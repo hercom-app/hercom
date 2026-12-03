@@ -15,7 +15,7 @@ const HERCOM_LOGO_URL = "https://www.hercom.pe/logo.png";
 const HERCOM_LOGO_MUTED_URL = "https://www.hercom.pe/logo-inverted.png";
 const HERCOM_SITE = "https://www.hercom.pe";
 const SOCIAL_LINKS = [
-  { label: "Facebook", url: "https://www.facebook.com/profile.php?id=61571135840620" },
+  { label: "Facebook", url: "https://www.facebook.com/share/1CunwzhXFP/" },
   { label: "Instagram", url: "https://www.instagram.com/hercomperu/reels/" },
   { label: "TikTok", url: "https://www.tiktok.com/@hercomchoferes" },
 ] as const;

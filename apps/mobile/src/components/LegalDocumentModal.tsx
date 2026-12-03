@@ -1,6 +1,11 @@
 import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { LegalDocument } from "@proyecto/legal";
+import {
+  LEGAL_AUDIENCE_LABELS,
+  type LegalAudienceGroup,
+  type LegalDocument,
+  type LegalSection,
+} from "@proyecto/legal";
 import { TacticalLabel, TacticalText, TacticalTitle } from "./tactical";
 import { TACTICAL_BORDER, TACTICAL_COLORS } from "../constants/theme";
 
@@ -12,6 +17,76 @@ type LegalDocumentModalProps = {
   onClose: () => void;
 };
 
+function partitionByAudience(sections: LegalSection[]) {
+  if (!sections.some((section) => section.group)) return null;
+
+  const order: LegalAudienceGroup[] = ["cliente", "chofer"];
+  const buckets = new Map<LegalAudienceGroup, LegalSection[]>();
+
+  for (const section of sections) {
+    const group = section.group ?? "cliente";
+    const list = buckets.get(group) ?? [];
+    list.push(section);
+    buckets.set(group, list);
+  }
+
+  return order
+    .filter((group) => buckets.has(group))
+    .map((group) => ({
+      group,
+      label: LEGAL_AUDIENCE_LABELS[group],
+      sections: buckets.get(group)!,
+    }));
+}
+
+function LegalSectionBlock({ section }: { section: LegalSection }) {
+  return (
+    <View className="mt-6">
+      <TacticalTitle size={16}>{section.title}</TacticalTitle>
+      {section.blocks.map((block, index) => {
+        if (block.kind === "callout") {
+          return (
+            <View
+              key={index}
+              className="mt-3 rounded-xl px-3 py-3"
+              style={{ backgroundColor: TACTICAL_COLORS.accent }}
+            >
+              <TacticalText
+                size={13}
+                className="font-semibold"
+                style={{ color: "#FFFFFF" }}
+              >
+                {block.text}
+              </TacticalText>
+            </View>
+          );
+        }
+        if (block.kind === "p") {
+          return (
+            <TacticalText key={index} size={13} tone="text" className="mt-2">
+              {block.text}
+            </TacticalText>
+          );
+        }
+        return (
+          <View key={index} className="mt-2">
+            {block.items.map((item) => (
+              <TacticalText
+                key={item}
+                size={13}
+                tone="text"
+                className="mt-1.5"
+              >
+                {`• ${item}`}
+              </TacticalText>
+            ))}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 /** Modal de lectura para términos, privacidad y autorizaciones. */
 export function LegalDocumentModal({
   visible,
@@ -21,6 +96,7 @@ export function LegalDocumentModal({
   onClose,
 }: LegalDocumentModalProps) {
   const insets = useSafeAreaInsets();
+  const audienceBlocks = document ? partitionByAudience(document.sections) : null;
 
   return (
     <Modal
@@ -67,56 +143,35 @@ export function LegalDocumentModal({
               <TacticalText size={13} tone="text" className="mt-3">
                 {document.lead}
               </TacticalText>
-              {document.sections.map((section) => (
-                <View key={section.id} className="mt-6">
-                  <TacticalTitle size={16}>{section.title}</TacticalTitle>
-                  {section.blocks.map((block, index) => {
-                    if (block.kind === "callout") {
-                      return (
-                        <View
-                          key={index}
-                          className="mt-3 rounded-xl px-3 py-3"
-                          style={{ backgroundColor: TACTICAL_COLORS.accent }}
-                        >
-                          <TacticalText
-                            size={13}
-                            className="font-semibold"
-                            style={{ color: "#FFFFFF" }}
-                          >
-                            {block.text}
-                          </TacticalText>
-                        </View>
-                      );
-                    }
-                    if (block.kind === "p") {
-                      return (
-                        <TacticalText
-                          key={index}
-                          size={13}
-                          tone="text"
-                          className="mt-2"
-                        >
-                          {block.text}
-                        </TacticalText>
-                      );
-                    }
-                    return (
-                      <View key={index} className="mt-2">
-                        {block.items.map((item) => (
-                          <TacticalText
-                            key={item}
-                            size={13}
-                            tone="text"
-                            className="mt-1.5"
-                          >
-                            {`• ${item}`}
-                          </TacticalText>
-                        ))}
+              {audienceBlocks
+                ? audienceBlocks.map((block, blockIndex) => (
+                    <View
+                      key={block.group}
+                      className={blockIndex > 0 ? "mt-10" : ""}
+                    >
+                      <View
+                        className="rounded-xl px-4 py-3"
+                        style={{
+                          backgroundColor: TACTICAL_COLORS.baseElevated,
+                          borderWidth: 1,
+                          borderColor: TACTICAL_BORDER,
+                        }}
+                      >
+                        <TacticalLabel tone="accent" size={10}>
+                          {block.label.toUpperCase()}
+                        </TacticalLabel>
                       </View>
-                    );
-                  })}
-                </View>
-              ))}
+                      {block.sections.map((section) => (
+                        <LegalSectionBlock
+                          key={section.id}
+                          section={section}
+                        />
+                      ))}
+                    </View>
+                  ))
+                : document.sections.map((section) => (
+                    <LegalSectionBlock key={section.id} section={section} />
+                  ))}
             </View>
           ) : (
             <TacticalText size={13} tone="text" className="mt-2">

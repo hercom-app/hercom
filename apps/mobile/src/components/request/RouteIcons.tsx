@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 
 type GlyphProps = {
   size?: number;
@@ -47,27 +47,32 @@ export function CloseGlyph({ size = 18, color = "#64748B" }: GlyphProps) {
   );
 }
 
-/** Mapa con un punto, para abrir el selector con el dedo. */
+/** Mapa plegado con pin (elegir en mapa), no icono de foto. */
 export function MapGlyph({ size = 22, color = "#0B70FE" }: GlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Rect
-        x="3.2"
-        y="4.2"
-        width="17.6"
-        height="15.6"
-        rx="2.2"
-        stroke={color}
-        strokeWidth={1.7}
-      />
       <Path
-        d="M3.5 15.2l4.6-3.1 3.8 2.6 4.4-3.4 4.2 2.2"
+        d="M9 3.2 3.4 5.8v14.6L9 17.8l6 2.6 5.6-2.4V5.8L15 3.2 9 5.6V3.2z"
         stroke={color}
-        strokeWidth={1.7}
-        strokeLinecap="round"
+        strokeWidth={1.75}
         strokeLinejoin="round"
       />
-      <Circle cx="15.2" cy="8.6" r="1.35" fill={color} />
+      <Path
+        d="M9 5.6v12.2M15 3.2v17"
+        stroke={color}
+        strokeWidth={1.75}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M12 8.2a2.35 2.35 0 110 4.7 2.35 2.35 0 010-4.7z"
+        fill={color}
+      />
+      <Path
+        d="M12 12.9v2.6"
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }

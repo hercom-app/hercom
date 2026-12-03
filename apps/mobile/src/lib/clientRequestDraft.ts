@@ -18,6 +18,7 @@ export type ClientRequestDraft = {
   forSelf: boolean;
   passengerName: string;
   passengerPhone: string;
+  scheduledPickupAt: number;
   flowStep: "compose" | "confirm";
 };
 

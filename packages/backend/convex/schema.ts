@@ -401,6 +401,8 @@ export default defineSchema({
     passengerName: v.optional(v.string()),
     /** Teléfono de quien usa el servicio. */
     passengerPhone: v.optional(v.string()),
+    /** Inicio deseado del servicio (ms), indicado por el cliente al pedir. */
+    scheduledPickupAt: v.optional(v.number()),
     requestedAt: v.number(),
     assignedAt: v.optional(v.number()),
     headingToPickupAt: v.optional(v.number()),

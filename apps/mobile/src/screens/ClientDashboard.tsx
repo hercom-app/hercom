@@ -72,8 +72,14 @@ import {
 } from "../components/request/HomeRequestSheet";
 import { LocationAccessPrompt } from "../components/request/LocationAccessPrompt";
 import { PinPickerScreen } from "../components/request/PinPickerScreen";
+import { ServiceSchedulePicker } from "../components/request/ServiceSchedulePicker";
 import { UserLocationDot } from "../components/request/UserLocationDot";
 import { CloseGlyph } from "../components/request/RouteIcons";
+import {
+  clampScheduledPickupAt,
+  defaultScheduledPickupAt,
+  formatScheduledPickup,
+} from "../lib/scheduledPickup";
 import {
   addressDraftFromText,
   createEmptyAddressDraft,
@@ -1243,6 +1249,11 @@ export function ClientDashboard() {
   const [passengerPhone, setPassengerPhone] = useState(
     () => peekClientRequestDraft()?.passengerPhone ?? "",
   );
+  const [scheduledPickupAt, setScheduledPickupAt] = useState(() =>
+    clampScheduledPickupAt(
+      peekClientRequestDraft()?.scheduledPickupAt ?? defaultScheduledPickupAt(),
+    ),
+  );
   const draftHydrated = useRef(peekClientRequestDraft() !== null);
   const [selectedActiveServiceId, setSelectedActiveServiceId] =
     useState<Id<"services"> | null>(null);
@@ -1294,12 +1305,24 @@ export function ClientDashboard() {
       setForSelf(draft.forSelf);
       setPassengerName(draft.passengerName);
       setPassengerPhone(draft.passengerPhone);
+      setScheduledPickupAt(
+        clampScheduledPickupAt(
+          draft.scheduledPickupAt ?? defaultScheduledPickupAt(),
+        ),
+      );
       setFlowStep(draft.flowStep);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (addressSearchField === null) {
+      return;
+    }
+    setScheduledPickupAt((previous) => clampScheduledPickupAt(previous));
+  }, [addressSearchField]);
 
   useEffect(() => {
     if (!draftHydrated.current) {
@@ -1320,6 +1343,7 @@ export function ClientDashboard() {
       forSelf,
       passengerName,
       passengerPhone,
+      scheduledPickupAt,
       flowStep,
     }).catch(() => undefined);
   }, [
@@ -1337,6 +1361,7 @@ export function ClientDashboard() {
     forSelf,
     passengerName,
     passengerPhone,
+    scheduledPickupAt,
     flowStep,
   ]);
   const homeMapRef = useRef<MapView>(null);
@@ -1853,6 +1878,7 @@ export function ClientDashboard() {
     setForSelf(true);
     setPassengerName("");
     setPassengerPhone("");
+    setScheduledPickupAt(defaultScheduledPickupAt());
     setFlowStep("compose");
   }
 
@@ -1886,6 +1912,8 @@ export function ClientDashboard() {
     setSubmitting(true);
     setError(null);
     setMessage(null);
+    const pickupAt = clampScheduledPickupAt(scheduledPickupAt);
+    setScheduledPickupAt(pickupAt);
     try {
       const cleanedExtraDestinations = extraDestinations
         .map((stop) => toServiceLocation(stop))
@@ -1907,6 +1935,7 @@ export function ClientDashboard() {
           : {}),
         basePrice: listPrice,
         ...(notes.trim() !== "" ? { notes: notes.trim() } : {}),
+        scheduledPickupAt: pickupAt,
         forSelf,
         ...(!forSelf
           ? {
@@ -2481,6 +2510,15 @@ export function ClientDashboard() {
                     }}
                   />
                 </View>
+
+                <ServiceSchedulePicker
+                  value={scheduledPickupAt}
+                  onChange={(next) =>
+                    setScheduledPickupAt(clampScheduledPickupAt(next))
+                  }
+                  disabled={submitting}
+                />
+
                 <TouchableOpacity
                   onPress={() =>
                     setExtraDestinations((previous) => [
@@ -2931,6 +2969,17 @@ export function ClientDashboard() {
               </Text>
             </TouchableOpacity>
           </View>
+
+          <Text
+            style={{
+              fontFamily: POPPINS.medium,
+              fontSize: 13,
+              color: HERCOM_COLORS.textMuted,
+              marginBottom: 16,
+            }}
+          >
+            {`Servicio programado: ${formatScheduledPickup(scheduledPickupAt)}`}
+          </Text>
 
           <Text
             style={{

@@ -132,6 +132,7 @@ export const createService = mutation({
     forSelf: v.optional(v.boolean()),
     passengerName: v.optional(v.string()),
     passengerPhone: v.optional(v.string()),
+    scheduledPickupAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
@@ -152,6 +153,15 @@ export const createService = mutation({
     const slot = await loadFirstTripsDiscountForWrite(ctx, user._id);
     const pricing = await buildServicePricingFields(ctx, basePrice, origin, slot);
 
+    if (args.scheduledPickupAt !== undefined) {
+      const minPickupAt = Date.now() + 60 * 60 * 1000 - 60_000;
+      if (args.scheduledPickupAt < minPickupAt) {
+        throw new Error(
+          "La hora del servicio debe ser al menos 1 hora después de ahora.",
+        );
+      }
+    }
+
     const serviceId = await ctx.db.insert("services", {
       clientId: user._id,
       origin,
@@ -163,6 +173,9 @@ export const createService = mutation({
       status: "pending",
       ...(args.notes !== undefined ? { notes: args.notes } : {}),
       ...passengerFields(user, args),
+      ...(args.scheduledPickupAt !== undefined
+        ? { scheduledPickupAt: args.scheduledPickupAt }
+        : {}),
       requestedAt: Date.now(),
     });
     await consumeFirstTripsSlot(ctx, user._id, slot);

@@ -54,7 +54,7 @@ const SERVICE_DISCOVERY = [
   },
 ] as const;
 
-const SERVICE_TILE_HEIGHT = 196;
+const SERVICE_TILE_HEIGHT = 188;
 const HORIZONTAL_PADDING = 16;
 const GRID_GAP = 10;
 const HOME_CARD_RADIUS = 18;
@@ -92,31 +92,31 @@ const SAFETY_FACTS: readonly {
   tone: SafetyFactTone;
 }[] = [
   {
-    key: "fallecidos",
+    key: "fallecidos-2025",
     label: "Fallecidos en 2025",
     value: "2,979",
     caption: "Cerca de 8 muertes al día",
     tone: "plain",
   },
   {
+    key: "fallecidos-2026",
+    label: "Fallecidos en 2026",
+    value: "2,664",
+    caption: "Hasta octubre",
+    tone: "danger",
+  },
+  {
     key: "accidente",
     label: "Multa con accidente",
     value: "S/ 5,500",
     caption: "Brevete cancelado de por vida",
-    tone: "danger",
-  },
-  {
-    key: "ebrio",
-    label: "Multa por manejar ebrio",
-    value: "S/ 2,750",
-    caption: "Licencia suspendida 3 años",
     tone: "primary",
   },
   {
-    key: "limite",
-    label: "Límite de alcohol",
-    value: "0.5 g/l",
-    caption: "En sangre, conductor particular",
+    key: "penal",
+    label: "Otras consecuencias",
+    value: "Cárcel",
+    caption: "Vehículo al depósito",
     tone: "plain",
   },
 ];
@@ -139,7 +139,7 @@ function HomeEditorialSectionHeader({
   subtitle,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
 }) {
   return (
     <View style={{ gap: 5 }}>
@@ -153,16 +153,18 @@ function HomeEditorialSectionHeader({
       >
         {title}
       </Text>
-      <Text
-        style={{
-          fontFamily: POPPINS.regular,
-          fontSize: 14,
-          lineHeight: 20,
-          color: HERCOM_COLORS.textMuted,
-        }}
-      >
-        {subtitle}
-      </Text>
+      {subtitle !== undefined && subtitle !== "" ? (
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: 14,
+            lineHeight: 20,
+            color: HERCOM_COLORS.textMuted,
+          }}
+        >
+          {subtitle}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -290,7 +292,7 @@ function SafetyAwarenessBlock() {
               color: HOME_HERO_MUTED,
             }}
           >
-            Conduce con responsabilidad o pide un chofer para remplazo.
+            Pide un chofer para remplazo.
           </Text>
         </View>
       </View>
@@ -327,16 +329,6 @@ function SafetyAwarenessBlock() {
             ))}
           </View>
         ))}
-        <Text
-          style={{
-            fontFamily: POPPINS.regular,
-            fontSize: 12,
-            lineHeight: 16,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          Fuente: SINADEF y Reglamento Nacional de Tránsito.
-        </Text>
 
         <Pressable
           onPress={() => {
@@ -387,30 +379,43 @@ function ServiceDiscoveryTile({
         flex: 1,
         minWidth: 0,
         height: SERVICE_TILE_HEIGHT,
-        opacity: pressed ? 0.94 : 1,
-        transform: [{ scale: pressed ? 0.985 : 1 }],
+        opacity: pressed ? 0.92 : 1,
       })}
     >
       <View
         collapsable={false}
         style={{
           flex: 1,
-          ...homeElevatedCardStyle(),
-          backgroundColor: "#F5F9FF",
+          borderRadius: HOME_CARD_RADIUS,
+          backgroundColor: "#F3F4F6",
           overflow: "hidden",
+          paddingTop: 12,
+          paddingHorizontal: 12,
+          paddingBottom: 0,
+          justifyContent: "space-between",
         }}
       >
         <View
           style={{
-            position: "absolute",
-            right: -36,
-            bottom: -36,
-            width: 150,
-            height: 150,
-            borderRadius: 75,
-            backgroundColor: HERCOM_COLORS.primarySoft,
+            flexDirection: "row",
+            alignItems: "flex-start",
+            gap: 6,
           }}
-        />
+        >
+          <Text
+            numberOfLines={2}
+            style={{
+              flex: 1,
+              fontFamily: POPPINS.semibold,
+              fontSize: 14,
+              lineHeight: 18,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            {title}
+          </Text>
+          <ChevronRightGlyph size={16} color={HERCOM_COLORS.primary} />
+        </View>
         {image !== null ? (
           <Image
             source={image}
@@ -418,54 +423,14 @@ function ServiceDiscoveryTile({
             fadeDuration={0}
             accessibilityIgnoresInvertColors
             style={{
-              position: "absolute",
-              right: -6,
-              bottom: 0,
-              width: "82%",
-              height: 128,
+              width: "118%",
+              height: 124,
+              alignSelf: "flex-end",
+              marginRight: -18,
+              marginBottom: -4,
             }}
           />
         ) : null}
-        <View style={{ paddingHorizontal: 14, paddingTop: 14, gap: 8 }}>
-          <Text
-            numberOfLines={2}
-            style={{
-              fontFamily: POPPINS.semibold,
-              fontSize: 15,
-              lineHeight: 20,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            {title}
-          </Text>
-          <View
-            style={{
-              alignSelf: "flex-start",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 2,
-              paddingLeft: 10,
-              paddingRight: 6,
-              paddingVertical: 4,
-              borderRadius: 999,
-              backgroundColor: HERCOM_COLORS.surface,
-              borderWidth: 1,
-              borderColor: HERCOM_COLORS.border,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: POPPINS.medium,
-                fontSize: 12,
-                lineHeight: 16,
-                color: HERCOM_COLORS.primary,
-              }}
-            >
-              Ver más
-            </Text>
-            <ChevronRightGlyph size={14} color={HERCOM_COLORS.primary} />
-          </View>
-        </View>
       </View>
     </Pressable>
   );
@@ -929,10 +894,7 @@ export function HomeRequestSheet({
         </View>
 
         <View style={{ gap: 12 }}>
-          <HomeEditorialSectionHeader
-            title="Cuidamos de ti y tu familia"
-            subtitle="Prevén accidentes y conoce cómo te respaldamos."
-          />
+          <HomeEditorialSectionHeader title="Cuidamos de ti y tu familia" />
           <SafetyAwarenessBlock />
         </View>
       </View>

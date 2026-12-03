@@ -54,7 +54,7 @@ const SERVICE_DISCOVERY = [
   },
 ] as const;
 
-const SERVICE_TILE_HEIGHT = 184;
+const SERVICE_TILE_HEIGHT = 196;
 const HORIZONTAL_PADDING = 16;
 const GRID_GAP = 10;
 const HOME_CARD_RADIUS = 18;
@@ -82,12 +82,53 @@ function homeElevatedCardStyle() {
   };
 }
 
-const SAFETY_TIPS = [
-  { key: "vida", label: "No expongas tu vida o la de otros" },
-  { key: "carcel", label: "Evita ir a la cárcel" },
-  { key: "multas", label: "Evita multas" },
-  { key: "accidentes", label: "Evita accidentes" },
-] as const;
+type SafetyFactTone = "danger" | "primary" | "plain";
+
+const SAFETY_FACTS: readonly {
+  key: string;
+  label: string;
+  value: string;
+  caption: string;
+  tone: SafetyFactTone;
+}[] = [
+  {
+    key: "fallecidos",
+    label: "Fallecidos en 2025",
+    value: "2,979",
+    caption: "Cerca de 8 muertes al día",
+    tone: "plain",
+  },
+  {
+    key: "accidente",
+    label: "Multa con accidente",
+    value: "S/ 5,500",
+    caption: "Brevete cancelado de por vida",
+    tone: "danger",
+  },
+  {
+    key: "ebrio",
+    label: "Multa por manejar ebrio",
+    value: "S/ 2,750",
+    caption: "Licencia suspendida 3 años",
+    tone: "primary",
+  },
+  {
+    key: "limite",
+    label: "Límite de alcohol",
+    value: "0.5 g/l",
+    caption: "En sangre, conductor particular",
+    tone: "plain",
+  },
+];
+
+const SAFETY_FACT_SURFACE: Record<
+  SafetyFactTone,
+  { background: string; dot: string | null }
+> = {
+  danger: { background: "#FDEEF0", dot: HERCOM_COLORS.danger },
+  primary: { background: HERCOM_COLORS.primarySoft, dot: HERCOM_COLORS.primary },
+  plain: { background: HERCOM_COLORS.surface, dot: null },
+};
 
 const COMMERCIAL_BASE =
   process.env.EXPO_PUBLIC_LIVE_SHARE_BASE_URL?.replace(/\/$/, "") ??
@@ -126,8 +167,87 @@ function HomeEditorialSectionHeader({
   );
 }
 
+function SafetyFactCard({
+  label,
+  value,
+  caption,
+  tone,
+}: Omit<(typeof SAFETY_FACTS)[number], "key">) {
+  const surface = SAFETY_FACT_SURFACE[tone];
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${value}. ${caption}`}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 132,
+        borderRadius: 16,
+        backgroundColor: surface.background,
+        borderWidth: 1,
+        borderColor: tone === "plain" ? HERCOM_COLORS.border : "transparent",
+        paddingHorizontal: 14,
+        paddingTop: 14,
+        paddingBottom: 14,
+        justifyContent: "space-between",
+      }}
+    >
+      {surface.dot !== null ? (
+        <View
+          style={{
+            position: "absolute",
+            top: 14,
+            right: 14,
+            width: 9,
+            height: 9,
+            borderRadius: 5,
+            backgroundColor: surface.dot,
+          }}
+        />
+      ) : null}
+      <Text
+        style={{
+          paddingRight: surface.dot !== null ? 16 : 0,
+          fontFamily: POPPINS.regular,
+          fontSize: 13,
+          lineHeight: 18,
+          color: HERCOM_COLORS.textMuted,
+        }}
+      >
+        {label}
+      </Text>
+      <View style={{ marginTop: 14 }}>
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          style={{
+            fontFamily: POPPINS.bold,
+            fontSize: 26,
+            lineHeight: 32,
+            color: HERCOM_COLORS.text,
+            fontVariant: ["tabular-nums"],
+          }}
+        >
+          {value}
+        </Text>
+        <Text
+          style={{
+            marginTop: 2,
+            fontFamily: POPPINS.medium,
+            fontSize: 12,
+            lineHeight: 16,
+            color: HERCOM_COLORS.textSecondary,
+          }}
+        >
+          {caption}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function SafetyAwarenessBlock() {
-  const tipRows = [SAFETY_TIPS.slice(0, 2), SAFETY_TIPS.slice(2, 4)];
+  const factRows = [SAFETY_FACTS.slice(0, 2), SAFETY_FACTS.slice(2, 4)];
   return (
     <View style={{ ...homeElevatedCardStyle(), overflow: "hidden" }}>
       <View style={{ height: 232 }}>
@@ -180,51 +300,43 @@ function SafetyAwarenessBlock() {
           paddingHorizontal: 14,
           paddingTop: 14,
           paddingBottom: 16,
-          gap: 8,
+          gap: 10,
           backgroundColor: HERCOM_COLORS.surface,
         }}
       >
-        {tipRows.map((row) => (
-          <View key={row.map((tip) => tip.key).join("-")} style={{ flexDirection: "row", gap: 8 }}>
-            {row.map((tip) => (
-              <View
-                key={tip.key}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  minHeight: 100,
-                  borderRadius: 14,
-                  backgroundColor: HERCOM_COLORS.primarySoft,
-                  borderWidth: 1,
-                  borderColor: HERCOM_COLORS.border,
-                  paddingHorizontal: 12,
-                  paddingVertical: 12,
-                  justifyContent: "flex-start",
-                }}
-              >
-                <View
-                  style={{
-                    width: 26,
-                    height: 3,
-                    borderRadius: 2,
-                    backgroundColor: HERCOM_COLORS.primary,
-                    marginBottom: 10,
-                  }}
-                />
-                <Text
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 13,
-                    lineHeight: 17,
-                    color: HERCOM_COLORS.text,
-                  }}
-                >
-                  {tip.label}
-                </Text>
-              </View>
+        <Text
+          style={{
+            fontFamily: POPPINS.bold,
+            fontSize: 17,
+            lineHeight: 22,
+            color: HERCOM_COLORS.text,
+          }}
+        >
+          Tomar y manejar no es una anécdota
+        </Text>
+        {factRows.map((row) => (
+          <View key={row.map((fact) => fact.key).join("-")} style={{ flexDirection: "row", gap: 10 }}>
+            {row.map((fact) => (
+              <SafetyFactCard
+                key={fact.key}
+                label={fact.label}
+                value={fact.value}
+                caption={fact.caption}
+                tone={fact.tone}
+              />
             ))}
           </View>
         ))}
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: 12,
+            lineHeight: 16,
+            color: HERCOM_COLORS.textMuted,
+          }}
+        >
+          Fuente: SINADEF y Reglamento Nacional de Tránsito.
+        </Text>
 
         <Pressable
           onPress={() => {
@@ -281,54 +393,78 @@ function ServiceDiscoveryTile({
     >
       <View
         collapsable={false}
-        style={{ flex: 1, ...homeElevatedCardStyle(), overflow: "hidden" }}
+        style={{
+          flex: 1,
+          ...homeElevatedCardStyle(),
+          backgroundColor: "#F5F9FF",
+          overflow: "hidden",
+        }}
       >
         <View
           style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 10,
-            paddingTop: 8,
-            paddingBottom: 4,
+            position: "absolute",
+            right: -36,
+            bottom: -36,
+            width: 150,
+            height: 150,
+            borderRadius: 75,
             backgroundColor: HERCOM_COLORS.primarySoft,
           }}
-        >
-          {image !== null ? (
-            <Image
-              source={image}
-              resizeMode="contain"
-              fadeDuration={0}
-              accessibilityIgnoresInvertColors
-              style={{ width: "100%", height: 108 }}
-            />
-          ) : null}
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 8,
-            paddingHorizontal: 12,
-            paddingVertical: 11,
-            borderTopWidth: 1,
-            borderTopColor: HERCOM_COLORS.border,
-            backgroundColor: HERCOM_COLORS.surface,
-          }}
-        >
+        />
+        {image !== null ? (
+          <Image
+            source={image}
+            resizeMode="contain"
+            fadeDuration={0}
+            accessibilityIgnoresInvertColors
+            style={{
+              position: "absolute",
+              right: -6,
+              bottom: 0,
+              width: "82%",
+              height: 128,
+            }}
+          />
+        ) : null}
+        <View style={{ paddingHorizontal: 14, paddingTop: 14, gap: 8 }}>
           <Text
             numberOfLines={2}
             style={{
-              flex: 1,
               fontFamily: POPPINS.semibold,
-              fontSize: 13,
-              lineHeight: 17,
+              fontSize: 15,
+              lineHeight: 20,
               color: HERCOM_COLORS.text,
             }}
           >
             {title}
           </Text>
-          <ChevronRightGlyph size={18} color={HERCOM_COLORS.primary} />
+          <View
+            style={{
+              alignSelf: "flex-start",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 2,
+              paddingLeft: 10,
+              paddingRight: 6,
+              paddingVertical: 4,
+              borderRadius: 999,
+              backgroundColor: HERCOM_COLORS.surface,
+              borderWidth: 1,
+              borderColor: HERCOM_COLORS.border,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: POPPINS.medium,
+                fontSize: 12,
+                lineHeight: 16,
+                color: HERCOM_COLORS.primary,
+              }}
+            >
+              Ver más
+            </Text>
+            <ChevronRightGlyph size={14} color={HERCOM_COLORS.primary} />
+          </View>
         </View>
       </View>
     </Pressable>
@@ -783,18 +919,7 @@ export function HomeRequestSheet({
         </View>
       )}
 
-      <View
-        style={{
-          marginTop: 24,
-          marginHorizontal: -4,
-          paddingHorizontal: 14,
-          paddingTop: 18,
-          paddingBottom: 20,
-          gap: 22,
-          borderRadius: 22,
-          backgroundColor: HERCOM_COLORS.canvas,
-        }}
-      >
+      <View style={{ marginTop: 24, gap: 26 }}>
         <View style={{ gap: 12 }}>
           <HomeEditorialSectionHeader
             title="Más formas de usar Hercom"

@@ -375,60 +375,39 @@ function ServiceDiscoveryTile({
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={title}
-      style={({ pressed }) => ({
-        flex: 1,
-        minWidth: 0,
-        height: SERVICE_TILE_HEIGHT,
-        opacity: pressed ? 0.92 : 1,
-      })}
+      style={{ flex: 1, minWidth: 0, height: SERVICE_TILE_HEIGHT }}
     >
       <View
         collapsable={false}
         style={{
           flex: 1,
-          borderRadius: HOME_CARD_RADIUS,
+          borderRadius: 16,
           backgroundColor: "#F3F4F6",
           overflow: "hidden",
           paddingTop: 12,
           paddingHorizontal: 12,
-          paddingBottom: 0,
+          paddingBottom: 6,
           justifyContent: "space-between",
         }}
       >
-        <View
+        <Text
+          numberOfLines={2}
           style={{
-            flexDirection: "row",
-            alignItems: "flex-start",
-            gap: 6,
+            fontFamily: POPPINS.semibold,
+            fontSize: 14,
+            lineHeight: 18,
+            color: HERCOM_COLORS.text,
           }}
         >
-          <Text
-            numberOfLines={2}
-            style={{
-              flex: 1,
-              fontFamily: POPPINS.semibold,
-              fontSize: 14,
-              lineHeight: 18,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            {title}
-          </Text>
-          <ChevronRightGlyph size={16} color={HERCOM_COLORS.primary} />
-        </View>
+          {title}
+        </Text>
         {image !== null ? (
           <Image
             source={image}
             resizeMode="contain"
             fadeDuration={0}
             accessibilityIgnoresInvertColors
-            style={{
-              width: "118%",
-              height: 124,
-              alignSelf: "flex-end",
-              marginRight: -18,
-              marginBottom: -4,
-            }}
+            style={{ width: "100%", height: 124, alignSelf: "flex-end" }}
           />
         ) : null}
       </View>
@@ -884,19 +863,33 @@ export function HomeRequestSheet({
         </View>
       )}
 
-      <View style={{ marginTop: 24, gap: 26 }}>
-        <View style={{ gap: 12 }}>
-          <HomeEditorialSectionHeader
-            title="Más formas de usar Hercom"
-            subtitle="Explora servicios y contacta a un ejecutivo desde la web."
-          />
-          <ServiceDiscoveryGrid />
-        </View>
+      <View style={{ marginTop: 22, gap: 10 }}>
+        <Text
+          style={{
+            fontFamily: POPPINS.bold,
+            fontSize: 17,
+            lineHeight: 22,
+            color: HERCOM_COLORS.text,
+          }}
+        >
+          Más formas de usar Hercom
+        </Text>
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: 13,
+            lineHeight: 18,
+            color: HERCOM_COLORS.textMuted,
+          }}
+        >
+          Haz click para ver más y contactar un ejecutivo
+        </Text>
+        <ServiceDiscoveryGrid />
+      </View>
 
-        <View style={{ gap: 12 }}>
-          <HomeEditorialSectionHeader title="Cuidamos de ti y tu familia" />
-          <SafetyAwarenessBlock />
-        </View>
+      <View style={{ marginTop: 22, gap: 12 }}>
+        <HomeEditorialSectionHeader title="Cuidamos de ti y tu familia" />
+        <SafetyAwarenessBlock />
       </View>
 
       {error !== null && (

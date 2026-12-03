@@ -1406,6 +1406,11 @@ export function ClientDashboard() {
   const homeSheetHeight = Math.round(
     Math.min(680, Math.max(500, screenHeight * 0.66)),
   );
+  /** Panel inicial: deja ver medio mapa y sube al hacer scroll. */
+  const homePanelCollapsedHeight = Math.round(
+    Math.min(480, Math.max(380, screenHeight * 0.5)),
+  );
+  const homePanelExpandedTop = insets.top + 64;
   const activeClientServices = (services ?? []).filter((service) =>
     isActiveServiceStatus(service.status),
   );
@@ -2615,7 +2620,7 @@ export function ClientDashboard() {
                 loadingIndicatorColor={HERCOM_COLORS.primary}
                 mapPadding={{
                   top: insets.top + 56,
-                  bottom: homeSheetHeight + 8,
+                  bottom: homePanelCollapsedHeight + 8,
                   left: 16,
                   right: 16,
                 }}
@@ -2657,8 +2662,16 @@ export function ClientDashboard() {
               </View>
             }
             bottomSheet={
-              <UberBottomSheet height={homeSheetHeight}>
-                <HomeRequestSheet
+              <HomeRequestSheet
+                  collapsedHeight={homePanelCollapsedHeight}
+                  expandedTop={homePanelExpandedTop}
+                  originTitle={
+                    origin.trim() === "" ? "Tu ubicación actual" : toPeopleAddress(origin)
+                  }
+                  {...(origin.trim() === ""
+                    ? {}
+                    : { originSubtitle: "Tu ubicación actual" })}
+                  onOriginPress={() => openAddressSearch("origin")}
                   recents={recentDestinations}
                   home={homePlace}
                   favorites={favoritePlaces}
@@ -2688,6 +2701,7 @@ export function ClientDashboard() {
                           address: place.address,
                           lat: place.lat,
                           lng: place.lng,
+                          label: place.label,
                         }),
                       "No se pudo guardar el favorito.",
                     )
@@ -2717,7 +2731,6 @@ export function ClientDashboard() {
                     openAddressSearch("destination");
                   }}
                 />
-              </UberBottomSheet>
             }
           />
         )}

@@ -1,444 +1,29 @@
-import { useEffect, useState } from "react";
-import {
-  Image,
-  KeyboardAvoidingView,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  type ImageSourcePropType,
-} from "react-native";
+import { useState } from "react";
+import { Text, View } from "react-native";
 import type { Id } from "@proyecto/backend/dataModel";
-import { AddressAutocomplete } from "../AddressAutocomplete";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
-import {
-  SAFETY_PRIORITY_PHOTO,
-  SERVICE_DISCOVERY_IMAGES,
-} from "../../constants/homeAssets";
 import type { AddressRegionFilter } from "../../lib/googlePlaces";
 import type { RecentDestination } from "../../lib/recentDestinations";
+import { HomeScrollSheet } from "./HomeScrollSheet";
+import { HomeTripCard, type HomeShortcut } from "./HomeTripCard";
+import { HomeServicesRail } from "./HomeServicesRail";
+import { HomeSafetySection } from "./HomeSafetySection";
 import {
-  ChevronRightGlyph,
-  ClockGlyph,
-  HomeGlyph,
-  SearchGlyph,
-} from "./RouteIcons";
+  HomePlaceEditor,
+  HomePlacesModal,
+  type HomePlaceListItem,
+  type PlaceDraft,
+} from "./HomePlaceModals";
 
-const SERVICE_DISCOVERY = [
-  {
-    key: "corporativo",
-    title: "Chofer Corporativo",
-    url: "https://hercom-landing.vercel.app/servicios/chofer-corporativo",
-    image: SERVICE_DISCOVERY_IMAGES.corporativo,
-  },
-  {
-    key: "premium",
-    title: "Chofer Premium",
-    url: "https://hercom-landing.vercel.app/servicios/chofer-premium",
-    image: SERVICE_DISCOVERY_IMAGES.premium,
-  },
-  {
-    key: "seguro",
-    title: "Chofer Seguro",
-    url: "https://hercom-landing.vercel.app/servicios/chofer-seguro",
-    image: SERVICE_DISCOVERY_IMAGES.seguro,
-  },
-  {
-    key: "flota",
-    title: "Chofer de Flota",
-    url: "https://hercom-landing.vercel.app/servicios/chofer-de-flota",
-    image: SERVICE_DISCOVERY_IMAGES.flota,
-  },
-] as const;
+export type { PlaceDraft } from "./HomePlaceModals";
 
-const SERVICE_TILE_HEIGHT = 188;
 const HORIZONTAL_PADDING = 16;
-const GRID_GAP = 10;
-const HOME_CARD_RADIUS = 18;
-const HOME_HERO_SCRIM = "rgba(15, 23, 42, 0.62)";
-const HOME_HERO_MUTED = "rgba(255, 255, 255, 0.82)";
-
-const HOME_CARD_SHADOW = Platform.select({
-  ios: {
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 14,
-  },
-  android: { elevation: 3 },
-  default: {},
-});
-
-function homeElevatedCardStyle() {
-  return {
-    borderRadius: HOME_CARD_RADIUS,
-    backgroundColor: HERCOM_COLORS.surface,
-    borderWidth: 1,
-    borderColor: HERCOM_COLORS.border,
-    ...HOME_CARD_SHADOW,
-  };
-}
-
-type SafetyFactTone = "danger" | "primary" | "plain";
-
-const SAFETY_FACTS: readonly {
-  key: string;
-  label: string;
-  value: string;
-  caption: string;
-  tone: SafetyFactTone;
-}[] = [
-  {
-    key: "fallecidos-2025",
-    label: "Fallecidos en 2025",
-    value: "2,979",
-    caption: "Cerca de 8 muertes al día",
-    tone: "plain",
-  },
-  {
-    key: "fallecidos-2026",
-    label: "Fallecidos en 2026",
-    value: "2,664",
-    caption: "Hasta octubre",
-    tone: "danger",
-  },
-  {
-    key: "accidente",
-    label: "Multa con accidente",
-    value: "S/ 5,500",
-    caption: "Brevete cancelado de por vida",
-    tone: "primary",
-  },
-  {
-    key: "penal",
-    label: "Otras consecuencias",
-    value: "Cárcel",
-    caption: "Vehículo al depósito",
-    tone: "plain",
-  },
-];
-
-const SAFETY_FACT_SURFACE: Record<
-  SafetyFactTone,
-  { background: string; dot: string | null }
-> = {
-  danger: { background: "#FDEEF0", dot: HERCOM_COLORS.danger },
-  primary: { background: HERCOM_COLORS.primarySoft, dot: HERCOM_COLORS.primary },
-  plain: { background: HERCOM_COLORS.surface, dot: null },
-};
 
 const COMMERCIAL_BASE =
   process.env.EXPO_PUBLIC_LIVE_SHARE_BASE_URL?.replace(/\/$/, "") ??
   "https://hercom-landing.vercel.app";
 
-function HomeEditorialSectionHeader({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle?: string;
-}) {
-  return (
-    <View style={{ gap: 5 }}>
-      <Text
-        style={{
-          fontFamily: POPPINS.bold,
-          fontSize: 18,
-          lineHeight: 24,
-          color: HERCOM_COLORS.text,
-        }}
-      >
-        {title}
-      </Text>
-      {subtitle !== undefined && subtitle !== "" ? (
-        <Text
-          style={{
-            fontFamily: POPPINS.regular,
-            fontSize: 14,
-            lineHeight: 20,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          {subtitle}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function SafetyFactCard({
-  label,
-  value,
-  caption,
-  tone,
-}: Omit<(typeof SAFETY_FACTS)[number], "key">) {
-  const surface = SAFETY_FACT_SURFACE[tone];
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label}: ${value}. ${caption}`}
-      style={{
-        flex: 1,
-        minWidth: 0,
-        minHeight: 132,
-        borderRadius: 16,
-        backgroundColor: surface.background,
-        borderWidth: 1,
-        borderColor: tone === "plain" ? HERCOM_COLORS.border : "transparent",
-        paddingHorizontal: 14,
-        paddingTop: 14,
-        paddingBottom: 14,
-        justifyContent: "space-between",
-      }}
-    >
-      {surface.dot !== null ? (
-        <View
-          style={{
-            position: "absolute",
-            top: 14,
-            right: 14,
-            width: 9,
-            height: 9,
-            borderRadius: 5,
-            backgroundColor: surface.dot,
-          }}
-        />
-      ) : null}
-      <Text
-        style={{
-          paddingRight: surface.dot !== null ? 16 : 0,
-          fontFamily: POPPINS.regular,
-          fontSize: 13,
-          lineHeight: 18,
-          color: HERCOM_COLORS.textMuted,
-        }}
-      >
-        {label}
-      </Text>
-      <View style={{ marginTop: 14 }}>
-        <Text
-          adjustsFontSizeToFit
-          numberOfLines={1}
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 26,
-            lineHeight: 32,
-            color: HERCOM_COLORS.text,
-            fontVariant: ["tabular-nums"],
-          }}
-        >
-          {value}
-        </Text>
-        <Text
-          style={{
-            marginTop: 2,
-            fontFamily: POPPINS.medium,
-            fontSize: 12,
-            lineHeight: 16,
-            color: HERCOM_COLORS.textSecondary,
-          }}
-        >
-          {caption}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function SafetyAwarenessBlock() {
-  const factRows = [SAFETY_FACTS.slice(0, 2), SAFETY_FACTS.slice(2, 4)];
-  return (
-    <View style={{ ...homeElevatedCardStyle(), overflow: "hidden" }}>
-      <View style={{ height: 232 }}>
-        <Image
-          source={SAFETY_PRIORITY_PHOTO}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-          accessibilityLabel="Escena de un accidente de tránsito"
-          style={{ width: "100%", height: "100%" }}
-        />
-        <View
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            paddingHorizontal: 16,
-            paddingTop: 24,
-            paddingBottom: 16,
-            backgroundColor: HOME_HERO_SCRIM,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: POPPINS.bold,
-              fontSize: 16,
-              lineHeight: 21,
-              letterSpacing: 0.28,
-              color: "#FFFFFF",
-            }}
-          >
-            Tu seguridad es nuestra prioridad
-          </Text>
-          <Text
-            style={{
-              marginTop: 6,
-              fontFamily: POPPINS.regular,
-              fontSize: 13,
-              lineHeight: 18,
-              color: HOME_HERO_MUTED,
-            }}
-          >
-            Pide un chofer para remplazo.
-          </Text>
-        </View>
-      </View>
-
-      <View
-        style={{
-          paddingHorizontal: 14,
-          paddingTop: 14,
-          paddingBottom: 16,
-          gap: 10,
-          backgroundColor: HERCOM_COLORS.surface,
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 17,
-            lineHeight: 22,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          Tomar y manejar no es una anécdota
-        </Text>
-        {factRows.map((row) => (
-          <View key={row.map((fact) => fact.key).join("-")} style={{ flexDirection: "row", gap: 10 }}>
-            {row.map((fact) => (
-              <SafetyFactCard
-                key={fact.key}
-                label={fact.label}
-                value={fact.value}
-                caption={fact.caption}
-                tone={fact.tone}
-              />
-            ))}
-          </View>
-        ))}
-
-        <Pressable
-          onPress={() => {
-            void Linking.openURL(`${COMMERCIAL_BASE}/cuidando-vidas`);
-          }}
-          accessibilityRole="link"
-          accessibilityLabel="Infórmame más sobre cuidar vidas"
-          style={({ pressed }) => ({
-            marginTop: 6,
-            height: 48,
-            borderRadius: 14,
-            backgroundColor: HERCOM_COLORS.primary,
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: pressed ? 0.88 : 1,
-          })}
-        >
-          <Text
-            style={{
-              fontFamily: POPPINS.semibold,
-              fontSize: 15,
-              color: "#FFFFFF",
-            }}
-          >
-            Infórmame más
-          </Text>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-function ServiceDiscoveryTile({
-  title,
-  image,
-  onPress,
-}: {
-  title: string;
-  image: ImageSourcePropType | null;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="link"
-      accessibilityLabel={title}
-      style={{ flex: 1, minWidth: 0, height: SERVICE_TILE_HEIGHT }}
-    >
-      <View
-        collapsable={false}
-        style={{
-          flex: 1,
-          borderRadius: 16,
-          backgroundColor: "#F3F4F6",
-          overflow: "hidden",
-          paddingTop: 12,
-          paddingHorizontal: 12,
-          paddingBottom: 6,
-          justifyContent: "space-between",
-        }}
-      >
-        <Text
-          numberOfLines={2}
-          style={{
-            fontFamily: POPPINS.semibold,
-            fontSize: 14,
-            lineHeight: 18,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          {title}
-        </Text>
-        {image !== null ? (
-          <Image
-            source={image}
-            resizeMode="contain"
-            fadeDuration={0}
-            accessibilityIgnoresInvertColors
-            style={{ width: "100%", height: 124, alignSelf: "flex-end" }}
-          />
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
-function ServiceDiscoveryGrid() {
-  const rows = [SERVICE_DISCOVERY.slice(0, 2), SERVICE_DISCOVERY.slice(2, 4)];
-  return (
-    <View style={{ width: "100%", gap: GRID_GAP }}>
-      {rows.map((row) => (
-        <View
-          key={row.map((s) => s.key).join("-")}
-          style={{ flexDirection: "row", width: "100%", gap: GRID_GAP }}
-        >
-          {row.map((service) => (
-            <ServiceDiscoveryTile
-              key={service.key}
-              title={service.title}
-              image={service.image}
-              onPress={() => {
-                void Linking.openURL(service.url);
-              }}
-            />
-          ))}
-        </View>
-      ))}
-    </View>
-  );
-}
+const FAVORITE_LABELS = ["Favorito 1", "Favorito 2"] as const;
 
 export type HomeSavedPlace = RecentDestination & {
   id: Id<"savedPlaces">;
@@ -446,13 +31,16 @@ export type HomeSavedPlace = RecentDestination & {
   label: string;
 };
 
-type PlaceDraft = {
-  address: string;
-  lat: number;
-  lng: number;
-};
+type FavoriteSlot = 0 | 1;
+
+type EditorTarget = { kind: "home" } | { kind: "favorite"; slot: FavoriteSlot };
 
 type HomeRequestSheetProps = {
+  collapsedHeight: number;
+  expandedTop: number;
+  originTitle: string;
+  originSubtitle?: string;
+  onOriginPress: () => void;
   recents: RecentDestination[];
   home: HomeSavedPlace | null;
   favorites: HomeSavedPlace[];
@@ -461,7 +49,7 @@ type HomeRequestSheetProps = {
   onSelectRecent: (place: RecentDestination) => void;
   onSetHome: (place: PlaceDraft) => Promise<void>;
   onLocateHome: () => void;
-  onSaveFavorite: (place: PlaceDraft) => Promise<void>;
+  onSaveFavorite: (place: PlaceDraft & { label: string }) => Promise<void>;
   onRemovePlace: (placeId: Id<"savedPlaces">) => Promise<void>;
   addressRegion: AddressRegionFilter;
   gpsCenter?: { lat: number; lng: number };
@@ -469,261 +57,32 @@ type HomeRequestSheetProps = {
   bottomInset: number;
 };
 
-function saveErrorMessage(error: unknown): string {
-  if (error instanceof Error && error.message.trim() !== "") {
-    return error.message;
-  }
-  return "No se pudo guardar el lugar.";
+/**
+ * «Favorito 1» y «Favorito 2» se guardan con esa etiqueta; los favoritos antiguos
+ * sin etiqueta ocupan los huecos libres en orden.
+ */
+function favoriteSlots(
+  favorites: HomeSavedPlace[],
+): [HomeSavedPlace | null, HomeSavedPlace | null] {
+  const byLabel = (label: string) => favorites.find((place) => place.label === label) ?? null;
+  let first = byLabel(FAVORITE_LABELS[0]);
+  let second = byLabel(FAVORITE_LABELS[1]);
+  const rest = favorites.filter((place) => place !== first && place !== second);
+  first ??= rest.shift() ?? null;
+  second ??= rest.shift() ?? null;
+  return [first, second];
 }
 
-const PLACE_CHIP_HEIGHT = 60;
-
-/** El borde va en un `View`: en Android un `Pressable` no pinta `borderWidth`. */
-const PLACE_CHIP_BOX = {
-  height: PLACE_CHIP_HEIGHT,
-  flexDirection: "row" as const,
-  alignItems: "center" as const,
-  gap: 10,
-  paddingHorizontal: 18,
-  borderRadius: 14,
-  borderWidth: 1,
-  borderColor: "#D0D6DE",
-  backgroundColor: "#FFFFFF",
-};
-
-const PLACE_CHIP_TEXT = {
-  fontFamily: POPPINS.semibold,
-  fontSize: 15,
-  color: HERCOM_COLORS.text,
-} as const;
-
-function RecientesSectionHeader() {
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-        marginTop: 6,
-        marginBottom: 2,
-      }}
-    >
-      <Text
-        style={{
-          fontFamily: POPPINS.medium,
-          fontSize: 13,
-          color: HERCOM_COLORS.textMuted,
-        }}
-      >
-        Recientes
-      </Text>
-      <View style={{ flex: 1, height: 1, backgroundColor: HERCOM_COLORS.border }} />
-    </View>
-  );
-}
-
-function RecentRowIcon() {
-  return (
-    <View
-      style={{
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: "#F3F4F6",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <ClockGlyph size={20} color={HERCOM_COLORS.text} />
-    </View>
-  );
-}
-
-function HomePlaceChip({
-  onPress,
-  onLongPress,
-}: {
-  onPress: () => void;
-  onLongPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      accessibilityRole="button"
-      accessibilityLabel="Casa"
-      accessibilityHint="Mantén presionado para editar"
-      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-    >
-      <View style={PLACE_CHIP_BOX}>
-        <HomeGlyph size={22} color={HERCOM_COLORS.primary} />
-        <Text numberOfLines={1} style={PLACE_CHIP_TEXT}>
-          Casa
-        </Text>
-      </View>
-    </Pressable>
-  );
-}
-
-/** Sin acción hasta que exista la vista de direcciones guardadas. */
-function MorePlacesChip() {
-  return (
-    <View
-      accessibilityRole="text"
-      accessibilityLabel="Más direcciones, próximamente"
-      style={PLACE_CHIP_BOX}
-    >
-      <Text numberOfLines={1} style={PLACE_CHIP_TEXT}>
-        Más
-      </Text>
-      <ChevronRightGlyph size={18} color={HERCOM_COLORS.textMuted} />
-    </View>
-  );
-}
-
-function HomePlaceEditor({
-  visible,
-  region,
-  gpsCenter,
-  onClose,
-  onSave,
-  onLocateOnMap,
-}: {
-  visible: boolean;
-  region: AddressRegionFilter;
-  gpsCenter?: { lat: number; lng: number };
-  onClose: () => void;
-  onSave: (place: PlaceDraft) => Promise<void>;
-  onLocateOnMap: () => void;
-}) {
-  const [draft, setDraft] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!visible) {
-      setDraft("");
-      setSaving(false);
-      setLocalError(null);
-    }
-  }, [visible]);
-
-  return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ flex: 1, backgroundColor: "#FFFFFF" }}
-      >
-        <View
-          style={{
-            flex: 1,
-            paddingHorizontal: 16,
-            paddingTop: 18,
-            paddingBottom: 24,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: 16,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: POPPINS.bold,
-                fontSize: 20,
-                color: HERCOM_COLORS.text,
-              }}
-            >
-              Casa
-            </Text>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={8}>
-              <Text
-                style={{
-                  fontFamily: POPPINS.semibold,
-                  fontSize: 15,
-                  color: HERCOM_COLORS.primary,
-                }}
-              >
-                Cerrar
-              </Text>
-            </Pressable>
-          </View>
-          <AddressAutocomplete
-            key={visible ? "home-editor-open" : "home-editor-closed"}
-            value={draft}
-            onChangeText={(value) => {
-              setDraft(value);
-              setLocalError(null);
-            }}
-            onPlaceSelected={(place) => {
-              setDraft(place.address);
-              void (async () => {
-                setSaving(true);
-                setLocalError(null);
-                try {
-                  await onSave({
-                    address: place.address,
-                    lat: place.lat,
-                    lng: place.lng,
-                  });
-                } catch (error) {
-                  setLocalError(saveErrorMessage(error));
-                } finally {
-                  setSaving(false);
-                }
-              })();
-            }}
-            expandedList
-            autoFocus
-            placeholder="Busca tu dirección"
-            region={region}
-            {...(gpsCenter !== undefined ? { gpsCenter } : {})}
-            disabled={saving}
-          />
-          <Pressable
-            onPress={onLocateOnMap}
-            accessibilityRole="button"
-            accessibilityLabel="Ubicar la casa en el mapa"
-            style={{
-              marginTop: 16,
-              borderRadius: 14,
-              backgroundColor: "#F3F4F6",
-              paddingVertical: 14,
-              alignItems: "center",
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: POPPINS.semibold,
-                fontSize: 15,
-                color: HERCOM_COLORS.text,
-              }}
-            >
-              Ubicar en el mapa
-            </Text>
-          </Pressable>
-          {localError !== null && (
-            <Text
-              style={{
-                marginTop: 10,
-                fontFamily: POPPINS.medium,
-                fontSize: 13,
-                color: HERCOM_COLORS.danger,
-              }}
-            >
-              {localError}
-            </Text>
-          )}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
-  );
+function sameAddress(left: string, right: string): boolean {
+  return left.trim().toLowerCase() === right.trim().toLowerCase();
 }
 
 export function HomeRequestSheet({
+  collapsedHeight,
+  expandedTop,
+  originTitle,
+  originSubtitle,
+  onOriginPress,
   recents,
   home,
   favorites,
@@ -732,194 +91,153 @@ export function HomeRequestSheet({
   onSelectRecent,
   onSetHome,
   onLocateHome,
+  onSaveFavorite,
   onRemovePlace,
   addressRegion,
   gpsCenter,
   error,
   bottomInset,
 }: HomeRequestSheetProps) {
-  const [homeEditorOpen, setHomeEditorOpen] = useState(false);
-  const savedAddresses = new Set(
-    [home?.address, ...favorites.map((place) => place.address)]
-      .filter((address): address is string => address !== undefined)
-      .map((address) => address.trim().toLowerCase()),
-  );
-  const visibleRecents = recents.filter(
-    (place) => !savedAddresses.has(place.address.trim().toLowerCase()),
-  );
+  const [editor, setEditor] = useState<EditorTarget | null>(null);
+  const [placesOpen, setPlacesOpen] = useState(false);
+  const slots = favoriteSlots(favorites);
+
+  const shortcuts: HomeShortcut[] = [
+    {
+      key: "home",
+      label: "Casa",
+      icon: "home",
+      saved: home !== null,
+      onPress: () => (home === null ? setEditor({ kind: "home" }) : onSelectRecent(home)),
+      onLongPress: () => setEditor({ kind: "home" }),
+    },
+    ...([0, 1] as const).map((slot): HomeShortcut => {
+      const place = slots[slot];
+      return {
+        key: `favorite-${slot}`,
+        label: FAVORITE_LABELS[slot],
+        icon: "star",
+        saved: place !== null,
+        onPress: () =>
+          place === null ? setEditor({ kind: "favorite", slot }) : onSelectRecent(place),
+        onLongPress: () => setEditor({ kind: "favorite", slot }),
+      };
+    }),
+  ];
+
+  const savedItems: HomePlaceListItem[] = [
+    ...(home !== null
+      ? [{ key: home.id, label: "Casa", place: home, icon: "home" as const }]
+      : []),
+    ...favorites.map((place): HomePlaceListItem => {
+      const slotIndex = slots.indexOf(place);
+      return {
+        key: place.id,
+        label: slotIndex === 0 || slotIndex === 1 ? FAVORITE_LABELS[slotIndex] : place.label,
+        place,
+        icon: "star" as const,
+        onRemove: () => {
+          void onRemovePlace(place.id);
+        },
+      };
+    }),
+  ];
+
+  const savedAddresses = [home, ...favorites]
+    .filter((place): place is HomeSavedPlace => place !== null)
+    .map((place) => place.address);
+  const recentItems: HomePlaceListItem[] = recents
+    .filter((place) => !savedAddresses.some((address) => sameAddress(address, place.address)))
+    .map((place) => ({ key: place.address, label: place.title, place, icon: "recent" }));
+
+  async function saveEditor(target: EditorTarget, place: PlaceDraft) {
+    if (target.kind === "home") {
+      await onSetHome(place);
+      return;
+    }
+    const current = slots[target.slot];
+    await onSaveFavorite({ ...place, label: FAVORITE_LABELS[target.slot] });
+    if (current !== null && !sameAddress(current.address, place.address)) {
+      await onRemovePlace(current.id);
+    }
+  }
 
   return (
     <>
-    <ScrollView
-      style={{ flex: 1 }}
-      nestedScrollEnabled
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator
-      contentContainerStyle={{
-        paddingHorizontal: HORIZONTAL_PADDING,
-        paddingBottom: bottomInset + 48,
-        flexGrow: 1,
-      }}
-    >
-      <Pressable
-        onPress={onSearchPress}
-        accessibilityRole="button"
-        accessibilityLabel="¿A dónde te llevará tu chofer para remplazo?"
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 12,
-          backgroundColor: HERCOM_COLORS.surface,
-          borderRadius: HOME_CARD_RADIUS,
-          borderWidth: 1,
-          borderColor: HERCOM_COLORS.border,
-          paddingHorizontal: 16,
-          paddingVertical: 16,
-          ...HOME_CARD_SHADOW,
-        }}
+      <HomeScrollSheet
+        collapsedHeight={collapsedHeight}
+        expandedTop={expandedTop}
+        bottomInset={bottomInset}
       >
-        <SearchGlyph size={22} color={HERCOM_COLORS.primary} />
-        <Text
-          style={{
-            flex: 1,
-            fontFamily: POPPINS.medium,
-            fontSize: 16,
-            lineHeight: 22,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          ¿A dónde te llevará tu chofer para remplazo?
-        </Text>
-      </Pressable>
-
-      {placesReady && (
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 12,
-            paddingVertical: 14,
-          }}
-        >
-          <HomePlaceChip
-            onPress={() => {
-              if (home === null) {
-                setHomeEditorOpen(true);
-                return;
-              }
-              onSelectRecent(home);
-            }}
-            onLongPress={() => setHomeEditorOpen(true)}
+        <View style={{ paddingHorizontal: HORIZONTAL_PADDING, gap: 26 }}>
+          <HomeTripCard
+            originTitle={originTitle}
+            {...(originSubtitle !== undefined ? { originSubtitle } : {})}
+            onOriginPress={onOriginPress}
+            onDestinationPress={onSearchPress}
+            shortcuts={shortcuts}
+            shortcutsReady={placesReady}
+            onMorePress={() => setPlacesOpen(true)}
           />
-          <MorePlacesChip />
-        </View>
-      )}
 
-      {visibleRecents.length > 0 && (
-        <View style={{ marginTop: 4 }}>
-          <RecientesSectionHeader />
-          {visibleRecents.map((place) => (
-            <Pressable
-              key={place.address}
-              onPress={() => onSelectRecent(place)}
-              accessibilityRole="button"
-              accessibilityLabel={place.title}
-              style={({ pressed }) => ({
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                paddingVertical: 12,
-                opacity: pressed ? 0.7 : 1,
-              })}
+          {error !== null && (
+            <Text
+              style={{
+                marginTop: -12,
+                textAlign: "center",
+                fontFamily: POPPINS.medium,
+                fontSize: 13,
+                color: HERCOM_COLORS.danger,
+              }}
             >
-              <RecentRowIcon />
-              <View style={{ flex: 1 }}>
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 16,
-                    color: HERCOM_COLORS.text,
-                  }}
-                >
-                  {place.title}
-                </Text>
-                {place.subtitle !== undefined && (
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      marginTop: 2,
-                      fontFamily: POPPINS.regular,
-                      fontSize: 13,
-                      color: HERCOM_COLORS.textMuted,
-                    }}
-                  >
-                    {place.subtitle}
-                  </Text>
-                )}
-              </View>
-            </Pressable>
-          ))}
+              {error}
+            </Text>
+          )}
+
+          <HomeServicesRail
+            commercialBaseUrl={COMMERCIAL_BASE}
+            horizontalPadding={HORIZONTAL_PADDING}
+          />
+
+          <HomeSafetySection commercialBaseUrl={COMMERCIAL_BASE} />
         </View>
-      )}
+      </HomeScrollSheet>
 
-      <View style={{ marginTop: 22, gap: 10 }}>
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 17,
-            lineHeight: 22,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          Más formas de usar Hercom
-        </Text>
-        <Text
-          style={{
-            fontFamily: POPPINS.regular,
-            fontSize: 13,
-            lineHeight: 18,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          Haz click para ver más y contactar un ejecutivo
-        </Text>
-        <ServiceDiscoveryGrid />
-      </View>
+      <HomePlaceEditor
+        visible={editor !== null}
+        title={
+          editor === null || editor.kind === "home" ? "Casa" : FAVORITE_LABELS[editor.slot]
+        }
+        region={addressRegion}
+        {...(gpsCenter !== undefined ? { gpsCenter } : {})}
+        onClose={() => setEditor(null)}
+        {...(editor?.kind === "home"
+          ? {
+              onLocateOnMap: () => {
+                setEditor(null);
+                onLocateHome();
+              },
+            }
+          : {})}
+        onSave={async (place) => {
+          if (editor === null) {
+            return;
+          }
+          await saveEditor(editor, place);
+          setEditor(null);
+        }}
+      />
 
-      <View style={{ marginTop: 22, gap: 12 }}>
-        <HomeEditorialSectionHeader title="Cuidamos de ti y tu familia" />
-        <SafetyAwarenessBlock />
-      </View>
-
-      {error !== null && (
-        <Text
-          style={{
-            marginTop: 14,
-            textAlign: "center",
-            fontFamily: POPPINS.medium,
-            fontSize: 13,
-            color: HERCOM_COLORS.danger,
-          }}
-        >
-          {error}
-        </Text>
-      )}
-    </ScrollView>
-    <HomePlaceEditor
-      visible={homeEditorOpen}
-      region={addressRegion}
-      {...(gpsCenter !== undefined ? { gpsCenter } : {})}
-      onClose={() => setHomeEditorOpen(false)}
-      onLocateOnMap={() => {
-        setHomeEditorOpen(false);
-        onLocateHome();
-      }}
-      onSave={async (place) => {
-        await onSetHome(place);
-        setHomeEditorOpen(false);
-      }}
-    />
+      <HomePlacesModal
+        visible={placesOpen}
+        saved={savedItems}
+        recents={recentItems}
+        onClose={() => setPlacesOpen(false)}
+        onSelect={(place) => {
+          setPlacesOpen(false);
+          onSelectRecent(place);
+        }}
+      />
     </>
   );
 }

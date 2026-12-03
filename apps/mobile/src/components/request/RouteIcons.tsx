@@ -115,6 +115,48 @@ export function PinGlyph({ size = 20, color = "#0F172A" }: GlyphProps) {
   );
 }
 
+export function StarGlyph({
+  size = 20,
+  color = "#0F172A",
+  filled = false,
+}: GlyphProps & { filled?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 3.8l2.5 5.1 5.6.8-4.05 3.95.95 5.6L12 16.6l-5 2.65.95-5.6L3.9 9.7l5.6-.8L12 3.8z"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+        fill={filled ? color : "none"}
+      />
+    </Svg>
+  );
+}
+
+export function ArrowRightGlyph({ size = 20, color = "#FFFFFF" }: GlyphProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function DotsGlyph({ size = 20, color = "#0F172A" }: GlyphProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="5.5" cy="12" r="1.8" fill={color} />
+      <Circle cx="12" cy="12" r="1.8" fill={color} />
+      <Circle cx="18.5" cy="12" r="1.8" fill={color} />
+    </Svg>
+  );
+}
+
 export function ChevronRightGlyph({ size = 18, color = "#0F172A" }: GlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

@@ -38,7 +38,7 @@ export function MapScreenLayout({
         </View>
       )}
       {bottomSheet !== undefined && (
-        <View className="absolute bottom-0 left-0 right-0 z-20">
+        <View pointerEvents="box-none" className="absolute bottom-0 left-0 right-0 z-20">
           {bottomSheet}
         </View>
       )}

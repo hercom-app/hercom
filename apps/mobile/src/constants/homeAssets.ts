@@ -1,5 +1,5 @@
 /** Cambia en cada publicación EAS Update para confirmar en el dispositivo que llegó el bundle. */
-export const HOME_UI_REVISION = "15";
+export const HOME_UI_REVISION = "17";
 
 /** Foto de conciencia: ocupa toda la tarjeta «Tu seguridad es nuestra prioridad». */
 export const SAFETY_PRIORITY_PHOTO = require("../../assets/images/safety/conciencia-accidente.jpg");

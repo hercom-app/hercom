@@ -54,9 +54,33 @@ const SERVICE_DISCOVERY = [
   },
 ] as const;
 
-const SERVICE_TILE_HEIGHT = 188;
+const SERVICE_TILE_HEIGHT = 184;
 const HORIZONTAL_PADDING = 16;
 const GRID_GAP = 10;
+const HOME_CARD_RADIUS = 18;
+const HOME_HERO_SCRIM = "rgba(15, 23, 42, 0.62)";
+const HOME_HERO_MUTED = "rgba(255, 255, 255, 0.82)";
+
+const HOME_CARD_SHADOW = Platform.select({
+  ios: {
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+  },
+  android: { elevation: 3 },
+  default: {},
+});
+
+function homeElevatedCardStyle() {
+  return {
+    borderRadius: HOME_CARD_RADIUS,
+    backgroundColor: HERCOM_COLORS.surface,
+    borderWidth: 1,
+    borderColor: HERCOM_COLORS.border,
+    ...HOME_CARD_SHADOW,
+  };
+}
 
 const SAFETY_TIPS = [
   { key: "vida", label: "No expongas tu vida o la de otros" },
@@ -69,18 +93,44 @@ const COMMERCIAL_BASE =
   process.env.EXPO_PUBLIC_LIVE_SHARE_BASE_URL?.replace(/\/$/, "") ??
   "https://hercom-landing.vercel.app";
 
+function HomeEditorialSectionHeader({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <View style={{ gap: 5 }}>
+      <Text
+        style={{
+          fontFamily: POPPINS.bold,
+          fontSize: 18,
+          lineHeight: 24,
+          color: HERCOM_COLORS.text,
+        }}
+      >
+        {title}
+      </Text>
+      <Text
+        style={{
+          fontFamily: POPPINS.regular,
+          fontSize: 14,
+          lineHeight: 20,
+          color: HERCOM_COLORS.textMuted,
+        }}
+      >
+        {subtitle}
+      </Text>
+    </View>
+  );
+}
+
 function SafetyAwarenessBlock() {
   const tipRows = [SAFETY_TIPS.slice(0, 2), SAFETY_TIPS.slice(2, 4)];
   return (
-    <View style={{ gap: 10 }}>
-      <View
-        style={{
-          height: 248,
-          borderRadius: 16,
-          overflow: "hidden",
-          backgroundColor: "#0E0F11",
-        }}
-      >
+    <View style={{ ...homeElevatedCardStyle(), overflow: "hidden" }}>
+      <View style={{ height: 232 }}>
         <Image
           source={SAFETY_PRIORITY_PHOTO}
           resizeMode="cover"
@@ -95,26 +145,45 @@ function SafetyAwarenessBlock() {
             left: 0,
             right: 0,
             paddingHorizontal: 16,
-            paddingTop: 18,
+            paddingTop: 24,
             paddingBottom: 16,
-            backgroundColor: "rgba(8, 8, 10, 0.72)",
+            backgroundColor: HOME_HERO_SCRIM,
           }}
         >
           <Text
             style={{
               fontFamily: POPPINS.bold,
-              fontSize: 17,
-              lineHeight: 22,
-              letterSpacing: 0.3,
+              fontSize: 16,
+              lineHeight: 21,
+              letterSpacing: 0.28,
               color: "#FFFFFF",
             }}
           >
-            TU SEGURIDAD ES NUESTRA PRIORIDAD
+            Tu seguridad es nuestra prioridad
+          </Text>
+          <Text
+            style={{
+              marginTop: 6,
+              fontFamily: POPPINS.regular,
+              fontSize: 13,
+              lineHeight: 18,
+              color: HOME_HERO_MUTED,
+            }}
+          >
+            Conduce con responsabilidad o pide un chofer para remplazo.
           </Text>
         </View>
       </View>
 
-      <View style={{ gap: 8 }}>
+      <View
+        style={{
+          paddingHorizontal: 14,
+          paddingTop: 14,
+          paddingBottom: 16,
+          gap: 8,
+          backgroundColor: HERCOM_COLORS.surface,
+        }}
+      >
         {tipRows.map((row) => (
           <View key={row.map((tip) => tip.key).join("-")} style={{ flexDirection: "row", gap: 8 }}>
             {row.map((tip) => (
@@ -123,17 +192,19 @@ function SafetyAwarenessBlock() {
                 style={{
                   flex: 1,
                   minWidth: 0,
-                  minHeight: 108,
-                  borderRadius: 16,
-                  backgroundColor: "#F3F4F6",
+                  minHeight: 100,
+                  borderRadius: 14,
+                  backgroundColor: HERCOM_COLORS.primarySoft,
+                  borderWidth: 1,
+                  borderColor: HERCOM_COLORS.border,
                   paddingHorizontal: 12,
-                  paddingVertical: 14,
+                  paddingVertical: 12,
                   justifyContent: "flex-start",
                 }}
               >
                 <View
                   style={{
-                    width: 28,
+                    width: 26,
                     height: 3,
                     borderRadius: 2,
                     backgroundColor: HERCOM_COLORS.primary,
@@ -143,8 +214,8 @@ function SafetyAwarenessBlock() {
                 <Text
                   style={{
                     fontFamily: POPPINS.semibold,
-                    fontSize: 14,
-                    lineHeight: 18,
+                    fontSize: 13,
+                    lineHeight: 17,
                     color: HERCOM_COLORS.text,
                   }}
                 >
@@ -154,33 +225,34 @@ function SafetyAwarenessBlock() {
             ))}
           </View>
         ))}
-      </View>
 
-      <Pressable
-        onPress={() => {
-          void Linking.openURL(`${COMMERCIAL_BASE}/cuidando-vidas`);
-        }}
-        accessibilityRole="link"
-        accessibilityLabel="Infórmame más sobre cuidar vidas"
-        style={({ pressed }) => ({
-          height: 48,
-          borderRadius: 14,
-          backgroundColor: HERCOM_COLORS.primary,
-          alignItems: "center",
-          justifyContent: "center",
-          opacity: pressed ? 0.88 : 1,
-        })}
-      >
-        <Text
-          style={{
-            fontFamily: POPPINS.semibold,
-            fontSize: 15,
-            color: "#FFFFFF",
+        <Pressable
+          onPress={() => {
+            void Linking.openURL(`${COMMERCIAL_BASE}/cuidando-vidas`);
           }}
+          accessibilityRole="link"
+          accessibilityLabel="Infórmame más sobre cuidar vidas"
+          style={({ pressed }) => ({
+            marginTop: 6,
+            height: 48,
+            borderRadius: 14,
+            backgroundColor: HERCOM_COLORS.primary,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? 0.88 : 1,
+          })}
         >
-          Infórmame más
-        </Text>
-      </Pressable>
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: 15,
+              color: "#FFFFFF",
+            }}
+          >
+            Infórmame más
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -199,41 +271,65 @@ function ServiceDiscoveryTile({
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={title}
-      style={{ flex: 1, minWidth: 0, height: SERVICE_TILE_HEIGHT }}
+      style={({ pressed }) => ({
+        flex: 1,
+        minWidth: 0,
+        height: SERVICE_TILE_HEIGHT,
+        opacity: pressed ? 0.94 : 1,
+        transform: [{ scale: pressed ? 0.985 : 1 }],
+      })}
     >
       <View
         collapsable={false}
-        style={{
-          flex: 1,
-          borderRadius: 16,
-          backgroundColor: "#F3F4F6",
-          overflow: "hidden",
-          paddingTop: 12,
-          paddingHorizontal: 12,
-          paddingBottom: 6,
-          justifyContent: "space-between",
-        }}
+        style={{ flex: 1, ...homeElevatedCardStyle(), overflow: "hidden" }}
       >
-        <Text
-          numberOfLines={2}
+        <View
           style={{
-            fontFamily: POPPINS.semibold,
-            fontSize: 14,
-            lineHeight: 18,
-            color: HERCOM_COLORS.text,
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: 10,
+            paddingTop: 8,
+            paddingBottom: 4,
+            backgroundColor: HERCOM_COLORS.primarySoft,
           }}
         >
-          {title}
-        </Text>
-        {image !== null ? (
-          <Image
-            source={image}
-            resizeMode="contain"
-            fadeDuration={0}
-            accessibilityIgnoresInvertColors
-            style={{ width: "100%", height: 124, alignSelf: "flex-end" }}
-          />
-        ) : null}
+          {image !== null ? (
+            <Image
+              source={image}
+              resizeMode="contain"
+              fadeDuration={0}
+              accessibilityIgnoresInvertColors
+              style={{ width: "100%", height: 108 }}
+            />
+          ) : null}
+        </View>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+            paddingHorizontal: 12,
+            paddingVertical: 11,
+            borderTopWidth: 1,
+            borderTopColor: HERCOM_COLORS.border,
+            backgroundColor: HERCOM_COLORS.surface,
+          }}
+        >
+          <Text
+            numberOfLines={2}
+            style={{
+              flex: 1,
+              fontFamily: POPPINS.semibold,
+              fontSize: 13,
+              lineHeight: 17,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            {title}
+          </Text>
+          <ChevronRightGlyph size={18} color={HERCOM_COLORS.primary} />
+        </View>
       </View>
     </Pressable>
   );
@@ -593,13 +689,16 @@ export function HomeRequestSheet({
           flexDirection: "row",
           alignItems: "center",
           gap: 12,
-          backgroundColor: "#F3F4F6",
-          borderRadius: 16,
+          backgroundColor: HERCOM_COLORS.surface,
+          borderRadius: HOME_CARD_RADIUS,
+          borderWidth: 1,
+          borderColor: HERCOM_COLORS.border,
           paddingHorizontal: 16,
           paddingVertical: 16,
+          ...HOME_CARD_SHADOW,
         }}
       >
-        <SearchGlyph size={22} color={HERCOM_COLORS.text} />
+        <SearchGlyph size={22} color={HERCOM_COLORS.primary} />
         <Text
           style={{
             flex: 1,
@@ -684,32 +783,33 @@ export function HomeRequestSheet({
         </View>
       )}
 
-      <View style={{ marginTop: 22, gap: 10 }}>
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 17,
-            lineHeight: 22,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          Más formas de usar Hercom
-        </Text>
-        <Text
-          style={{
-            fontFamily: POPPINS.regular,
-            fontSize: 13,
-            lineHeight: 18,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          Haz click para ver más y contactar un ejecutivo
-        </Text>
-        <ServiceDiscoveryGrid />
-      </View>
+      <View
+        style={{
+          marginTop: 24,
+          marginHorizontal: -4,
+          paddingHorizontal: 14,
+          paddingTop: 18,
+          paddingBottom: 20,
+          gap: 22,
+          borderRadius: 22,
+          backgroundColor: HERCOM_COLORS.canvas,
+        }}
+      >
+        <View style={{ gap: 12 }}>
+          <HomeEditorialSectionHeader
+            title="Más formas de usar Hercom"
+            subtitle="Explora servicios y contacta a un ejecutivo desde la web."
+          />
+          <ServiceDiscoveryGrid />
+        </View>
 
-      <View style={{ marginTop: 22 }}>
-        <SafetyAwarenessBlock />
+        <View style={{ gap: 12 }}>
+          <HomeEditorialSectionHeader
+            title="Cuidamos de ti y tu familia"
+            subtitle="Prevén accidentes y conoce cómo te respaldamos."
+          />
+          <SafetyAwarenessBlock />
+        </View>
       </View>
 
       {error !== null && (

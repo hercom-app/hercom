@@ -26,7 +26,7 @@ export default function Page() {
         image={NosotrosImg}
         imageAlt="Equipo de HERCOM"
         imageClassName="object-[50%_35%]"
-        title="Cuidamos de ti y de tu familia"
+        title="Piensa antes de tomar el volante !!!"
       />
 
       <section className="section pb-12 lg:pb-16">
@@ -34,7 +34,7 @@ export default function Page() {
           <div className="grid lg:grid-cols-[auto_1fr]">
             <div className="flex items-center bg-primary px-8 py-10 text-primary-foreground lg:max-w-xs lg:px-10 lg:py-12">
               <p className="text-2xl font-bold leading-snug tracking-tight">
-                Puntualidad y Confianza
+                Tu familia te espera en casa
               </p>
             </div>
             <div className="px-8 py-10 lg:px-12 lg:py-12">

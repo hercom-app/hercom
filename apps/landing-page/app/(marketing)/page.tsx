@@ -49,7 +49,7 @@ const DISCOVER = [
   },
   {
     title: "Cuidando vidas",
-    description: "Si vas a beber, no tomes el volante. Tu familia te espera en casa.",
+    description: "Si vas a beber, no tomes el volante. No arriesgues a tu familia",
     href: "/cuidando-vidas",
     image: ClienteImg,
     imageClassName: "object-[40%_40%]",
@@ -188,7 +188,7 @@ export default function Home() {
       <section className="section py-16 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div>
-            <h2 className={sectionTitle}>Tu seguridad es nuestra prioridad</h2>
+            <h2 className={sectionTitle}>Tu viaje seguro es nuestra prioridad</h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-default-600">
               Cada servicio está pensado para que tú y los tuyos regresen a
               casa sanos y salvos.

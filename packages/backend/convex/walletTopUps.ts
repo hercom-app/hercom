@@ -4,12 +4,10 @@ import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import {
-  lyraCheckoutMode,
-  lyraCreateFormToken,
-  lyraCreatePaymentUrl,
-  lyraOrderIsPaid,
-  lyraPublicKey,
-} from "./lib/lyra";
+  mpCreateCheckoutPreference,
+  mpExternalReferenceIsPaid,
+  newWalletTopUpExternalId,
+} from "./lib/mercadopago";
 
 type BeginTopUpResult = {
   orderDocId: Id<"walletTopUpOrders">;
@@ -17,7 +15,6 @@ type BeginTopUpResult = {
   formToken: string;
   checkoutUrl: string;
   amountPen: number;
-  publicKey: string;
 };
 
 type FulfillTopUpResult = {
@@ -45,12 +42,8 @@ function assertTopUpAmount(amountPen: number): number {
   return amount;
 }
 
-function newLyraOrderId(): string {
-  return `hercom-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 /**
- * Inicia recarga: crea orden pendiente y formToken Lyra (TEST con claves en Convex).
+ * Inicia recarga: orden pendiente + preferencia Checkout Pro (Mercado Pago).
  */
 export const beginTopUp = action({
   args: { amountPen: v.number() },
@@ -64,57 +57,36 @@ export const beginTopUp = action({
       throw new Error("Solo los choferes pueden recargar saldo.");
     }
     const amountPen = assertTopUpAmount(args.amountPen);
-    const lyraOrderId = newLyraOrderId();
+    const externalOrderId = newWalletTopUpExternalId();
     const email = ctxDriver.user.email?.trim() ?? "";
-    const mode = lyraCheckoutMode();
-    let checkoutUrl: string;
-    let formToken: string;
 
-    if (mode === "redirect") {
-      const payment = await lyraCreatePaymentUrl({
-        amountPen,
-        orderId: lyraOrderId,
-        ...(email !== "" ? { customerEmail: email } : {}),
-      });
-      checkoutUrl = payment.paymentURL;
-      formToken = payment.paymentOrderId;
-    } else {
-      formToken = await lyraCreateFormToken({
-        amountPen,
-        orderId: lyraOrderId,
-        ...(email !== "" ? { customerEmail: email } : {}),
-      });
-      const siteUrl =
-        process.env.CONVEX_SITE_URL?.replace(/\/$/, "") ??
-        process.env.SITE_URL?.replace(/\/$/, "");
-      if (siteUrl === undefined || siteUrl === "") {
-        throw new Error("Configura CONVEX_SITE_URL o SITE_URL en Convex.");
-      }
-      checkoutUrl = `${siteUrl}/lyra/checkout?order=${encodeURIComponent(lyraOrderId)}`;
-    }
+    const preference = await mpCreateCheckoutPreference({
+      amountPen,
+      externalReference: externalOrderId,
+      ...(email !== "" ? { customerEmail: email } : {}),
+    });
 
     const orderDocId = await ctx.runMutation(internal.walletTopUpOrders.insertPendingOrder, {
       driverId: ctxDriver.driver._id,
       userId,
       amountPen,
-      lyraOrderId,
-      formToken,
+      lyraOrderId: externalOrderId,
+      formToken: preference.preferenceId,
       ...(email !== "" ? { customerEmail: email } : {}),
     });
 
     return {
       orderDocId,
-      lyraOrderId,
-      formToken,
-      checkoutUrl,
+      lyraOrderId: externalOrderId,
+      formToken: preference.preferenceId,
+      checkoutUrl: preference.checkoutUrl,
       amountPen,
-      publicKey: lyraPublicKey(),
     };
   },
 });
 
 /**
- * Tras pagar en sandbox, consulta Lyra y acredita si el pedido está pagado.
+ * Tras pagar en Mercado Pago, consulta el pago y acredita si está aprobado.
  */
 export const fulfillTopUp = action({
   args: { orderDocId: v.id("walletTopUpOrders") },
@@ -140,10 +112,10 @@ export const fulfillTopUp = action({
       });
     }
 
-    const paid = await lyraOrderIsPaid(order.lyraOrderId);
+    const paid = await mpExternalReferenceIsPaid(order.lyraOrderId);
     if (!paid) {
       throw new Error(
-        "Izipay aún no marca el pago como aceptado. Espera unos segundos o revisa el Back Office.",
+        "Mercado Pago aún no marca el pago como aprobado. Espera unos segundos e inténtalo de nuevo.",
       );
     }
     return await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {

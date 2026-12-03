@@ -506,11 +506,12 @@ export default defineSchema({
 
   /**
    * Saldo en soles del chofer para la comisión de Hercom.
+   * `balance` = caché de `sum(top_up) − sum(commission_debit)` en `walletTransactions`.
    * Puede quedar negativo hasta el piso (S/-15).
    */
   driverWallets: defineTable({
     driverId: v.id("drivers"),
-    /** Saldo en soles. Negativo = comisión adeudada a Hercom. */
+    /** Saldo en soles (recargas a Hercom menos comisiones). */
     balance: v.optional(v.number()),
     /** Legacy: viajes prepagados. Ya no habilita ni cobra servicios. */
     tripCredits: v.optional(v.number()),
@@ -518,7 +519,8 @@ export default defineSchema({
   }).index("by_driver", ["driverId"]),
 
   /**
-   * Cobro Izipay/Lyra antes de acreditar la billetera del chofer.
+   * Cobro Mercado Pago (Checkout Pro) antes de acreditar la billetera del chofer.
+   * `lyraOrderId` / `formToken`: legacy de nombres → external_reference y preference_id.
    */
   walletTopUpOrders: defineTable({
     driverId: v.id("drivers"),

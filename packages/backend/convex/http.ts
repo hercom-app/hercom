@@ -1,6 +1,6 @@
 import { httpRouter } from "convex/server";
 import { auth } from "./auth";
-import { checkoutPage } from "./lyraCheckoutHttp";
+import { mercadopagoWebhook } from "./mercadopagoWebhookHttp";
 
 const http = httpRouter();
 
@@ -8,9 +8,15 @@ const http = httpRouter();
 auth.addHttpRoutes(http);
 
 http.route({
-  path: "/lyra/checkout",
+  path: "/mercadopago/webhook",
   method: "GET",
-  handler: checkoutPage,
+  handler: mercadopagoWebhook,
+});
+
+http.route({
+  path: "/mercadopago/webhook",
+  method: "POST",
+  handler: mercadopagoWebhook,
 });
 
 export default http;

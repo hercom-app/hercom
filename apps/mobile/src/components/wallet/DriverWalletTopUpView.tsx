@@ -13,18 +13,15 @@ import type { Id } from "@proyecto/backend/dataModel";
 import { api } from "@proyecto/backend";
 import * as WebBrowser from "expo-web-browser";
 import {
-  computeIzipayTopUpQuote,
   formatPenAmount,
-  IZIPAY_TOP_UP_FEE_FIXED_PEN,
-  IZIPAY_TOP_UP_FEE_RATE,
   parseTopUpAmountPen,
   validateTopUpAmountPen,
   WALLET_TOP_UP_MAX_PEN,
   WALLET_TOP_UP_MIN_PEN,
-} from "../../lib/izipayTopUpFees";
+} from "../../lib/walletTopUpFees";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
 import { TABULAR, TYPE } from "../../constants/theme";
-import { IzipayMark } from "./IzipayMark";
+import { MercadoPagoMark } from "./MercadoPagoMark";
 import { YangoWalletHeader } from "./YangoWalletHeader";
 import { WALLET_FONT, WALLET_TYPE, useWalletTheme } from "./walletUiTheme";
 
@@ -54,13 +51,6 @@ export function DriverWalletTopUpView({
   );
   const canPay = validationError === null && amountPen !== null;
 
-  const quote = useMemo(
-    () => computeIzipayTopUpQuote(amountPen ?? 0),
-    [amountPen],
-  );
-
-  const commissionLabel = `${(IZIPAY_TOP_UP_FEE_RATE * 100).toFixed(2)}% + PEN ${IZIPAY_TOP_UP_FEE_FIXED_PEN.toFixed(2)}`;
-
   async function handleConfirmPayment() {
     if (pendingOrderId === null) {
       return;
@@ -69,7 +59,7 @@ export function DriverWalletTopUpView({
     try {
       const result = await fulfillTopUp({ orderDocId: pendingOrderId });
       setPendingOrderId(null);
-      const credited = lastChargedPen ?? quote.amountPen;
+      const credited = lastChargedPen ?? amountPen ?? 0;
       Alert.alert(
         "Recarga acreditada",
         result.alreadyPaid === true
@@ -82,7 +72,7 @@ export function DriverWalletTopUpView({
         "Pago pendiente",
         convexErrorMessage(
           error,
-          "Si ya pagaste con tarjeta de prueba, espera unos segundos e inténtalo de nuevo.",
+          "Si ya pagaste en Mercado Pago, espera unos segundos e inténtalo de nuevo.",
         ),
       );
     } finally {
@@ -117,7 +107,7 @@ export function DriverWalletTopUpView({
       } catch {
         Alert.alert(
           "Confirma tu pago",
-          "Si ya pagaste en Izipay (tarjeta, Yape u otro medio), pulsa «Confirmar pago». Si no, inténtalo de nuevo.",
+          "Si ya pagaste en Mercado Pago (Yape, tarjeta u otro medio), pulsa «Confirmar pago». Si no, inténtalo de nuevo.",
           [
             { text: "Más tarde", style: "cancel" },
             {
@@ -129,10 +119,10 @@ export function DriverWalletTopUpView({
       }
     } catch (error) {
       Alert.alert(
-        "No se pudo abrir Izipay",
+        "No se pudo abrir Mercado Pago",
         convexErrorMessage(
           error,
-          "Revisa que Convex tenga las claves REST de Izipay (test o producción).",
+          "Revisa que Convex tenga MERCADOPAGO_ACCESS_TOKEN configurado.",
         ),
       );
     } finally {
@@ -157,7 +147,7 @@ export function DriverWalletTopUpView({
             color: wallet.textDim,
           }}
         >
-          {`Indica el monto (S/ ${WALLET_TOP_UP_MIN_PEN} – S/ ${WALLET_TOP_UP_MAX_PEN}). Tras pagar en Izipay, confirmamos y sumamos el saldo a tu billetera.`}
+          {`Indica el monto (S/ ${WALLET_TOP_UP_MIN_PEN} – S/ ${WALLET_TOP_UP_MAX_PEN}). Tras pagar en Mercado Pago, confirmamos y sumamos el saldo a tu billetera.`}
         </Text>
 
         <View
@@ -233,7 +223,7 @@ export function DriverWalletTopUpView({
             gap: 14,
           }}
         >
-          <IzipayMark />
+          <MercadoPagoMark />
           <View style={{ flex: 1 }}>
             <Text
               style={{
@@ -242,7 +232,7 @@ export function DriverWalletTopUpView({
                 color: wallet.text,
               }}
             >
-              Izipay
+              Mercado Pago
             </Text>
             <Text
               style={{
@@ -252,7 +242,7 @@ export function DriverWalletTopUpView({
                 color: wallet.textDim,
               }}
             >
-              {`Comisión pasarela (referencia): ${commissionLabel}`}
+              Yape, tarjeta y otros medios en Perú
             </Text>
           </View>
         </View>
@@ -272,8 +262,6 @@ export function DriverWalletTopUpView({
               flexDirection: "row",
               justifyContent: "space-between",
               paddingVertical: 14,
-              borderBottomWidth: 1,
-              borderBottomColor: wallet.border,
             }}
           >
             <Text
@@ -293,63 +281,7 @@ export function DriverWalletTopUpView({
                 ...TABULAR,
               }}
             >
-              {canPay ? formatPenAmount(quote.amountPen) : "—"}
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              paddingVertical: 14,
-              borderBottomWidth: 1,
-              borderBottomColor: wallet.border,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.regular,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-              }}
-            >
-              Comisión IZIPAY
-            </Text>
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.semibold,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-                ...TABULAR,
-              }}
-            >
-              {canPay ? `PEN ${quote.commissionPen.toFixed(2)}` : "—"}
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              paddingVertical: 14,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.regular,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-              }}
-            >
-              Cobro en pasarela (hoy)
-            </Text>
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.bold,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-                ...TABULAR,
-              }}
-            >
-              {canPay ? `PEN ${quote.amountPen.toFixed(2)}` : "—"}
+              {canPay ? formatPenAmount(amountPen) : "—"}
             </Text>
           </View>
         </View>
@@ -362,7 +294,7 @@ export function DriverWalletTopUpView({
             disabled={submitting}
             activeOpacity={0.9}
             accessibilityRole="button"
-            accessibilityLabel="Confirmar pago Izipay"
+            accessibilityLabel="Confirmar pago Mercado Pago"
             style={{
               height: 48,
               borderRadius: 14,
@@ -389,7 +321,7 @@ export function DriverWalletTopUpView({
           disabled={submitting || !canPay}
           activeOpacity={0.9}
           accessibilityRole="button"
-          accessibilityLabel="Recargar con Izipay"
+          accessibilityLabel="Recargar con Mercado Pago"
           style={{
             height: 56,
             borderRadius: 14,
@@ -410,8 +342,8 @@ export function DriverWalletTopUpView({
               }}
             >
               {canPay
-                ? `Pagar con Izipay · S/ ${quote.amountPen.toFixed(2)}`
-                : "Pagar con Izipay"}
+                ? `Pagar con Mercado Pago · S/ ${amountPen.toFixed(2)}`
+                : "Pagar con Mercado Pago"}
             </Text>
           )}
         </TouchableOpacity>

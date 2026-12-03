@@ -122,6 +122,36 @@ export function DriverIncomeTab({
   );
 }
 
+function WalletLedgerRow({
+  label,
+  value,
+  valueColor,
+  bold = false,
+}: {
+  label: string;
+  value: string;
+  valueColor: string;
+  bold?: boolean;
+}) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+      <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: valueColor, flex: 1 }}>
+        {label}
+      </Text>
+      <Text
+        style={{
+          fontFamily: bold ? POPPINS.bold : POPPINS.semibold,
+          fontSize: bold ? 18 : 15,
+          color: valueColor,
+          ...TABULAR,
+        }}
+      >
+        {value}
+      </Text>
+    </View>
+  );
+}
+
 function MoneySummary({
   money,
   onOpenDay,
@@ -131,7 +161,7 @@ function MoneySummary({
   onOpenDay: (dayKey: string) => void;
   onRecargar: () => void;
 }) {
-  const { colors } = useAppTheme();
+  const { colors, borderSoft } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<MovementFilter>("todos");
   const today = money.days[money.days.length - 1];
@@ -195,6 +225,40 @@ function MoneySummary({
         />
       </View>
 
+      <View
+        style={{
+          marginHorizontal: 16,
+          padding: 16,
+          borderRadius: UBER_RADIUS.card,
+          backgroundColor: colors.surfaceSunken,
+          gap: 12,
+        }}
+      >
+        <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: colors.textStrong }}>
+          Billetera digital
+        </Text>
+        <WalletLedgerRow
+          label="Recargas a Hercom"
+          value={`+${soles(money.totalTopUpsPen)}`}
+          valueColor={colors.textStrong}
+        />
+        <WalletLedgerRow
+          label="Comisiones Hercom"
+          value={`−${soles(money.totalCommissionsPen)}`}
+          valueColor={colors.steel}
+        />
+        <View style={{ height: 1, backgroundColor: borderSoft }} />
+        <WalletLedgerRow
+          label="Saldo disponible"
+          value={soles(money.balance)}
+          valueColor={colors.textStrong}
+          bold
+        />
+        <Text style={{ fontFamily: POPPINS.regular, fontSize: 12, color: colors.steel, lineHeight: 18 }}>
+          Pagas recargas a Hercom con Mercado Pago; del saldo se descuenta la comisión de cada viaje.
+        </Text>
+      </View>
+
       <TouchableOpacity
         onPress={onRecargar}
         activeOpacity={0.8}
@@ -202,6 +266,7 @@ function MoneySummary({
         accessibilityLabel="Recargar saldo"
         style={{
           marginHorizontal: 16,
+          marginTop: 12,
           padding: 16,
           borderRadius: UBER_RADIUS.card,
           backgroundColor: colors.surfaceSunken,

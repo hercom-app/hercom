@@ -13,6 +13,10 @@ import {
   getDriverTopUpPackage,
   type DriverTopUpPackageId,
 } from "./lib/driverTopUpPackages";
+import {
+  summarizeWalletLedger,
+  type WalletLedgerSummary,
+} from "./lib/walletLedger";
 
 const topUpPeriodValidator = v.union(
   v.literal("today"),
@@ -54,9 +58,12 @@ export const getMine = query({
       .query("driverWallets")
       .withIndex("by_driver", (q) => q.eq("driverId", driver._id))
       .unique();
+    const ledger = await loadWalletLedgerSummary(ctx, driver._id);
     return {
       driverId: driver._id,
-      balance: normalizePen(wallet?.balance ?? 0),
+      balance: ledger.balancePen,
+      totalTopUpsPen: ledger.totalTopUpsPen,
+      totalCommissionsPen: ledger.totalCommissionsPen,
       updatedAt: wallet?.updatedAt ?? 0,
     };
   },
@@ -283,6 +290,33 @@ export const topUpMine = mutation({
   },
 });
 
+export async function loadWalletLedgerSummary(
+  ctx: QueryCtx | MutationCtx,
+  driverId: Id<"drivers">,
+): Promise<WalletLedgerSummary> {
+  const transactions = await ctx.db
+    .query("walletTransactions")
+    .withIndex("by_driver", (q) => q.eq("driverId", driverId))
+    .collect();
+  return summarizeWalletLedger(transactions);
+}
+
+/** Alinea `driverWallets.balance` con recargas − comisiones del ledger. */
+export async function reconcileWalletBalanceFromLedger(
+  ctx: MutationCtx,
+  driverId: Id<"drivers">,
+): Promise<WalletLedgerSummary> {
+  const summary = await loadWalletLedgerSummary(ctx, driverId);
+  const wallet = await ensureWallet(ctx, driverId);
+  if (normalizePen(wallet.balance ?? 0) !== summary.balancePen) {
+    await ctx.db.patch(wallet._id, {
+      balance: summary.balancePen,
+      updatedAt: Date.now(),
+    });
+  }
+  return summary;
+}
+
 export async function ensureWallet(
   ctx: MutationCtx,
   driverId: Id<"drivers">,
@@ -306,11 +340,8 @@ export async function getWalletBalance(
   ctx: QueryCtx | MutationCtx,
   driverId: Id<"drivers">,
 ): Promise<number> {
-  const wallet = await ctx.db
-    .query("driverWallets")
-    .withIndex("by_driver", (q) => q.eq("driverId", driverId))
-    .unique();
-  return normalizePen(wallet?.balance ?? 0);
+  const summary = await loadWalletLedgerSummary(ctx, driverId);
+  return summary.balancePen;
 }
 
 /**
@@ -334,22 +365,20 @@ export async function debitCommissionForService(
   }
 
   const amount = normalizePen(args.commission);
-  const wallet = await ensureWallet(ctx, args.driverId);
   if (amount <= 0) {
-    return wallet;
+    return await ensureWallet(ctx, args.driverId);
   }
-  const nextBalance = normalizePen((wallet.balance ?? 0) - amount);
-  await ctx.db.patch(wallet._id, { balance: nextBalance, updatedAt: Date.now() });
-  await ctx.db.insert("walletTransactions", {
+  const txId = await ctx.db.insert("walletTransactions", {
     driverId: args.driverId,
     type: "commission_debit",
     amount,
-    balanceAfter: nextBalance,
     serviceId: args.serviceId,
     note: `Comisión Hercom S/${amount.toFixed(2)}`,
     createdAt: Date.now(),
   });
-  return (await ctx.db.get(wallet._id)) as Doc<"driverWallets">;
+  const summary = await reconcileWalletBalanceFromLedger(ctx, args.driverId);
+  await ctx.db.patch(txId, { balanceAfter: summary.balancePen });
+  return await ensureWallet(ctx, args.driverId);
 }
 
 async function creditBalance(
@@ -370,21 +399,19 @@ async function creditBalance(
   if (amount <= 0) {
     throw new Error("La recarga debe ser mayor a 0.");
   }
-  const wallet = await ensureWallet(ctx, args.driverId);
-  const nextBalance = normalizePen((wallet.balance ?? 0) + amount);
-  await ctx.db.patch(wallet._id, { balance: nextBalance, updatedAt: Date.now() });
-  await ctx.db.insert("walletTransactions", {
+  const txId = await ctx.db.insert("walletTransactions", {
     driverId: args.driverId,
     type: "top_up",
     amount,
     pricePenPaid: amount,
-    balanceAfter: nextBalance,
     ...(args.packageId !== undefined ? { packageId: args.packageId } : {}),
     ...(args.createdByUserId !== undefined ? { createdByUserId: args.createdByUserId } : {}),
     ...(args.note !== undefined ? { note: args.note } : {}),
     createdAt: Date.now(),
   });
-  return (await ctx.db.get(wallet._id)) as Doc<"driverWallets">;
+  const summary = await reconcileWalletBalanceFromLedger(ctx, args.driverId);
+  await ctx.db.patch(txId, { balanceAfter: summary.balancePen });
+  return await ensureWallet(ctx, args.driverId);
 }
 
 function getLocalDayRangeUtc(

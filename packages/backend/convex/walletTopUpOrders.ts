@@ -1,10 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "./_generated/server";
-import { ensureWallet } from "./driverWallets";
-
-function normalizePen(amount: number): number {
-  return Math.round(amount * 100) / 100;
-}
+import { reconcileWalletBalanceFromLedger } from "./driverWallets";
 
 export const getOrderForCheckout = internalQuery({
   args: { lyraOrderId: v.string() },
@@ -79,35 +75,33 @@ export const applyPaidOrder = internalMutation({
       return { credited: false, reason: "not_found" as const };
     }
     if (order.status === "paid") {
-      const wallet = await ensureWallet(ctx, order.driverId);
+      const summary = await reconcileWalletBalanceFromLedger(ctx, order.driverId);
       return {
         credited: true,
         alreadyPaid: true,
-        balance: normalizePen(wallet.balance ?? 0),
+        balance: summary.balancePen,
       };
     }
     if (order.status !== "pending") {
       return { credited: false, reason: "not_pending" as const };
     }
 
-    const wallet = await ensureWallet(ctx, order.driverId);
-    const nextBalance = normalizePen((wallet.balance ?? 0) + order.amountPen);
-    await ctx.db.patch(wallet._id, { balance: nextBalance, updatedAt: Date.now() });
-    await ctx.db.insert("walletTransactions", {
+    const txId = await ctx.db.insert("walletTransactions", {
       driverId: order.driverId,
       type: "top_up",
       amount: order.amountPen,
       pricePenPaid: order.amountPen,
-      balanceAfter: nextBalance,
       createdByUserId: order.userId,
-      note: `Recarga Izipay (test) S/${order.amountPen.toFixed(2)} · ${order.lyraOrderId}`,
+      note: `Recarga Mercado Pago S/${order.amountPen.toFixed(2)} · ${order.lyraOrderId}`,
       createdAt: Date.now(),
     });
+    const summary = await reconcileWalletBalanceFromLedger(ctx, order.driverId);
+    await ctx.db.patch(txId, { balanceAfter: summary.balancePen });
     await ctx.db.patch(order._id, {
       status: "paid",
       paidAt: Date.now(),
       updatedAt: Date.now(),
     });
-    return { credited: true, alreadyPaid: false, balance: nextBalance };
+    return { credited: true, alreadyPaid: false, balance: summary.balancePen };
   },
 });

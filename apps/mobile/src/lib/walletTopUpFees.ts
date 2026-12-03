@@ -1,15 +1,6 @@
-/** Comisión Izipay para recarga de saldo (referencia Yango / pasarela Perú). */
-export const IZIPAY_TOP_UP_FEE_RATE = 0.0248;
-export const IZIPAY_TOP_UP_FEE_FIXED_PEN = 0.34;
-
 /** Debe coincidir con `walletTopUps` en Convex (validación servidor). */
 export const WALLET_TOP_UP_MIN_PEN = 10;
 export const WALLET_TOP_UP_MAX_PEN = 500;
-
-/** @deprecated Usar WALLET_TOP_UP_MIN_PEN */
-export const IZIPAY_TOP_UP_MIN_PEN = WALLET_TOP_UP_MIN_PEN;
-/** @deprecated Usar WALLET_TOP_UP_MAX_PEN */
-export const IZIPAY_TOP_UP_MAX_PEN = WALLET_TOP_UP_MAX_PEN;
 
 /** Interpreta texto del chofer → soles (null si vacío o no numérico). */
 export function parseTopUpAmountPen(text: string): number | null {
@@ -38,23 +29,8 @@ export function validateTopUpAmountPen(amountPen: number | null): string | null 
   return null;
 }
 
-export type IzipayTopUpQuote = {
-  amountPen: number;
-  commissionPen: number;
-  totalDebitPen: number;
-};
-
 function roundPen(value: number): number {
   return Math.round(value * 100) / 100;
-}
-
-export function computeIzipayTopUpQuote(amountPen: number): IzipayTopUpQuote {
-  const safe = Number.isFinite(amountPen) ? amountPen : 0;
-  const commissionPen = roundPen(
-    safe * IZIPAY_TOP_UP_FEE_RATE + IZIPAY_TOP_UP_FEE_FIXED_PEN,
-  );
-  const totalDebitPen = roundPen(safe + commissionPen);
-  return { amountPen: safe, commissionPen, totalDebitPen };
 }
 
 export function formatWalletPen(amount: number): string {

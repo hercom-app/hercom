@@ -1,0 +1,127 @@
+export type MpPreferenceResponse = {
+  id?: string;
+  init_point?: string;
+  sandbox_init_point?: string;
+};
+
+export type MpPayment = {
+  id?: number;
+  status?: string;
+  external_reference?: string;
+  transaction_amount?: number;
+};
+
+function mpAccessToken(): string {
+  const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  if (token === undefined || token === "") {
+    throw new Error("Falta MERCADOPAGO_ACCESS_TOKEN en el entorno de Convex.");
+  }
+  return token;
+}
+
+export function convexPublicSiteUrl(): string {
+  const siteUrl =
+    process.env.CONVEX_SITE_URL?.replace(/\/$/, "") ??
+    process.env.SITE_URL?.replace(/\/$/, "");
+  if (siteUrl === undefined || siteUrl === "") {
+    throw new Error("Configura CONVEX_SITE_URL o SITE_URL en Convex.");
+  }
+  return siteUrl;
+}
+
+export function newWalletTopUpExternalId(): string {
+  return `hercom-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Checkout Pro: preferencia de pago (redirección a Mercado Pago — Yape, tarjeta, etc.).
+ */
+export async function mpCreateCheckoutPreference(args: {
+  amountPen: number;
+  externalReference: string;
+  customerEmail?: string;
+}): Promise<{ preferenceId: string; checkoutUrl: string }> {
+  const notificationUrl = `${convexPublicSiteUrl()}/mercadopago/webhook`;
+  const backUrl = "choferes://checkout/wallet";
+
+  const body: Record<string, unknown> = {
+    items: [
+      {
+        title: "Recarga billetera Hercom",
+        quantity: 1,
+        unit_price: args.amountPen,
+        currency_id: "PEN",
+      },
+    ],
+    external_reference: args.externalReference,
+    notification_url: notificationUrl,
+    back_urls: {
+      success: backUrl,
+      failure: backUrl,
+      pending: backUrl,
+    },
+    auto_return: "approved",
+    statement_descriptor: "HERCOM RECARGA",
+  };
+  if (args.customerEmail !== undefined && args.customerEmail !== "") {
+    body.payer = { email: args.customerEmail };
+  }
+
+  const response = await fetch("https://api.mercadopago.com/checkout/preferences", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${mpAccessToken()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  const json = (await response.json()) as MpPreferenceResponse & { message?: string };
+  if (!response.ok) {
+    throw new Error(`Mercado Pago (preferencia): ${json.message ?? response.statusText}`);
+  }
+
+  const preferSandbox =
+    (process.env.MERCADOPAGO_CHECKOUT_URL ?? "init_point").toLowerCase() ===
+    "sandbox_init_point";
+  const checkoutUrl = preferSandbox
+    ? (json.sandbox_init_point ?? json.init_point)
+    : (json.init_point ?? json.sandbox_init_point);
+
+  if (json.id === undefined || json.id === "" || checkoutUrl === undefined || checkoutUrl === "") {
+    throw new Error("Mercado Pago no devolvió enlace de pago.");
+  }
+
+  return { preferenceId: json.id, checkoutUrl };
+}
+
+export async function mpGetPayment(paymentId: string): Promise<MpPayment> {
+  const response = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+    headers: { Authorization: `Bearer ${mpAccessToken()}` },
+  });
+  const json = (await response.json()) as MpPayment & { message?: string };
+  if (!response.ok) {
+    throw new Error(`Mercado Pago (pago): ${json.message ?? response.statusText}`);
+  }
+  return json;
+}
+
+/** Consulta pagos por external_reference (respaldo al cerrar el navegador). */
+export async function mpExternalReferenceIsPaid(externalReference: string): Promise<boolean> {
+  const url = new URL("https://api.mercadopago.com/v1/payments/search");
+  url.searchParams.set("external_reference", externalReference);
+  url.searchParams.set("sort", "date_created");
+  url.searchParams.set("criteria", "desc");
+
+  const response = await fetch(url.toString(), {
+    headers: { Authorization: `Bearer ${mpAccessToken()}` },
+  });
+  const json = (await response.json()) as {
+    results?: MpPayment[];
+    message?: string;
+  };
+  if (!response.ok) {
+    throw new Error(`Mercado Pago (búsqueda): ${json.message ?? response.statusText}`);
+  }
+  return (json.results ?? []).some((payment) => payment.status === "approved");
+}

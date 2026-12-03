@@ -3,6 +3,7 @@ import { requireDriver } from "./lib/auth";
 import { normalizeMoney } from "./lib/money";
 import { driverFacingTripMoney } from "./lib/driverFare";
 import { getServiceStops } from "./lib/serviceStops";
+import { loadWalletLedgerSummary } from "./driverWallets";
 
 const BAR_DAYS = 7;
 const HISTORY_DAYS = 30;
@@ -132,10 +133,7 @@ export const getMine = query({
       .sort((a, b) => b.at - a.at)
       .slice(0, MAX_MOVEMENTS);
 
-    const wallet = await ctx.db
-      .query("driverWallets")
-      .withIndex("by_driver", (q) => q.eq("driverId", driver._id))
-      .unique();
+    const ledger = await loadWalletLedgerSummary(ctx, driver._id);
 
     return {
       todayKey: limaDateKey(now),
@@ -143,7 +141,10 @@ export const getMine = query({
       trips,
       topUps,
       movements,
-      balance: normalizeMoney(wallet?.balance ?? 0),
+      /** Saldo billetera = recargas a Hercom − comisiones. */
+      balance: ledger.balancePen,
+      totalTopUpsPen: ledger.totalTopUpsPen,
+      totalCommissionsPen: ledger.totalCommissionsPen,
     };
   },
 });

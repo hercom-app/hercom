@@ -1,4 +1,4 @@
-import { Platform, Pressable, Text, View } from "react-native";
+import { Platform, Text, TouchableOpacity, View } from "react-native";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import {
   ArrowRightGlyph,
@@ -42,15 +42,15 @@ const CARD_SHADOW = Platform.select({
   default: {},
 });
 
-const SHORTCUT_HEIGHT = 46;
+const SHORTCUT_HEIGHT = 44;
+const RAIL_WIDTH = 24;
 
-/** El borde va en un `View`: en Android un `Pressable` no pinta `borderWidth`. */
 const SHORTCUT_BOX = {
   height: SHORTCUT_HEIGHT,
   flexDirection: "row" as const,
   alignItems: "center" as const,
   justifyContent: "center" as const,
-  gap: 6,
+  gap: 5,
   paddingHorizontal: 8,
   borderRadius: 14,
   borderWidth: 1,
@@ -65,29 +65,40 @@ function OriginDot() {
         width: 22,
         height: 22,
         borderRadius: 11,
-        backgroundColor: "rgba(11, 112, 254, 0.16)",
+        backgroundColor: HERCOM_COLORS.primary,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
       <View
         style={{
-          width: 12,
-          height: 12,
-          borderRadius: 6,
-          backgroundColor: HERCOM_COLORS.primary,
-          borderWidth: 2,
-          borderColor: HERCOM_COLORS.white,
+          width: 8,
+          height: 8,
+          borderRadius: 4,
+          backgroundColor: HERCOM_COLORS.white,
         }}
       />
     </View>
   );
 }
 
-function ShortcutButton({ shortcut }: { shortcut: HomeShortcut }) {
-  const iconColor = HERCOM_COLORS.primary;
+function DestinationDot() {
   return (
-    <Pressable
+    <View
+      style={{
+        width: 10,
+        height: 10,
+        borderRadius: 5,
+        backgroundColor: "#94A3B8",
+      }}
+    />
+  );
+}
+
+function ShortcutButton({ shortcut }: { shortcut: HomeShortcut }) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
       onPress={shortcut.onPress}
       onLongPress={shortcut.onLongPress}
       accessibilityRole="button"
@@ -97,18 +108,18 @@ function ShortcutButton({ shortcut }: { shortcut: HomeShortcut }) {
           ? "Usar como destino. Mantén presionado para cambiarlo"
           : "Guardar esta dirección"
       }
-      style={({ pressed }) => ({ flex: 1, minWidth: 0, opacity: pressed ? 0.7 : 1 })}
+      style={{ flex: 1, minWidth: 0 }}
     >
       <View style={SHORTCUT_BOX}>
         {shortcut.icon === "home" ? (
-          <HomeGlyph size={17} color={iconColor} />
+          <HomeGlyph size={16} color={HERCOM_COLORS.primary} />
         ) : (
-          <StarGlyph size={17} color={iconColor} filled={shortcut.saved} />
+          <StarGlyph size={16} color={HERCOM_COLORS.primary} filled={shortcut.saved} />
         )}
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.85}
+          minimumFontScale={0.82}
           style={{
             flexShrink: 1,
             fontFamily: POPPINS.semibold,
@@ -119,13 +130,12 @@ function ShortcutButton({ shortcut }: { shortcut: HomeShortcut }) {
           {shortcut.label}
         </Text>
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
 export function HomeTripCard({
   originTitle,
-  originSubtitle,
   onOriginPress,
   onDestinationPress,
   shortcuts,
@@ -143,21 +153,35 @@ export function HomeTripCard({
         ...CARD_SHADOW,
       }}
     >
-      <Pressable
-        onPress={onOriginPress}
-        accessibilityRole="button"
-        accessibilityLabel={`Punto de recojo: ${originSubtitle ?? originTitle}`}
-        accessibilityHint="Cambiar el punto de recojo"
-        style={({ pressed }) => ({
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 12,
-          paddingVertical: 4,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        <OriginDot />
-        <View style={{ flex: 1, minWidth: 0 }}>
+      {/* Fila de origen con bolita azul a la izquierda y conector vertical */}
+      <View style={{ flexDirection: "row" }}>
+        <View
+          style={{
+            width: RAIL_WIDTH,
+            marginRight: 10,
+            alignItems: "center",
+            paddingTop: 8,
+          }}
+        >
+          <OriginDot />
+          <View
+            style={{
+              flex: 1,
+              width: 2,
+              marginTop: 4,
+              backgroundColor: "#CBD5E1",
+            }}
+          />
+        </View>
+
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onOriginPress}
+          accessibilityRole="button"
+          accessibilityLabel={`Punto de recojo: ${originTitle}`}
+          accessibilityHint="Cambiar el punto de recojo"
+          style={{ flex: 1, minWidth: 0, paddingBottom: 12 }}
+        >
           <Text
             style={{
               fontFamily: POPPINS.regular,
@@ -168,105 +192,120 @@ export function HomeTripCard({
           >
             Punto de recojo
           </Text>
-          <Text
-            numberOfLines={1}
+          <View
             style={{
-              fontFamily: POPPINS.semibold,
-              fontSize: 15,
-              lineHeight: 20,
-              color: HERCOM_COLORS.text,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              marginTop: 2,
             }}
           >
-            {originTitle}
-          </Text>
-          {originSubtitle !== undefined && (
             <Text
               numberOfLines={1}
               style={{
-                fontFamily: POPPINS.regular,
-                fontSize: 13,
-                lineHeight: 18,
-                color: HERCOM_COLORS.textMuted,
+                flexShrink: 1,
+                fontFamily: POPPINS.semibold,
+                fontSize: 15,
+                lineHeight: 20,
+                color: HERCOM_COLORS.text,
               }}
             >
-              {originSubtitle}
+              {originTitle}
             </Text>
-          )}
-        </View>
-        <ChevronRightGlyph size={18} color={HERCOM_COLORS.textMuted} />
-      </Pressable>
+            <ChevronRightGlyph size={16} color={HERCOM_COLORS.textMuted} />
+          </View>
+        </TouchableOpacity>
+      </View>
 
-      <View
-        style={{
-          marginLeft: 10,
-          width: 2,
-          height: 12,
-          borderRadius: 1,
-          backgroundColor: HERCOM_COLORS.border,
-        }}
-      />
-
-      <Pressable
-        onPress={onDestinationPress}
-        accessibilityRole="button"
-        accessibilityLabel={HOME_DESTINATION_PROMPT}
-        style={({ pressed }) => ({
-          marginTop: 4,
-          minHeight: 56,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          paddingLeft: 14,
-          paddingRight: 8,
-          paddingVertical: 8,
-          borderRadius: 16,
-          backgroundColor: HERCOM_COLORS.surfaceMuted,
-          opacity: pressed ? 0.85 : 1,
-        })}
-      >
-        <SearchGlyph size={20} color={HERCOM_COLORS.textSecondary} />
-        <Text
-          numberOfLines={2}
-          style={{
-            flex: 1,
-            fontFamily: POPPINS.medium,
-            fontSize: 15,
-            lineHeight: 20,
-            color: HERCOM_COLORS.textSecondary,
-          }}
-        >
-          {HOME_DESTINATION_PROMPT}
-        </Text>
+      {/* Fila de destino con bolita gris a la izquierda y cuadro gris con lupa + botón azul */}
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View
           style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: HERCOM_COLORS.primary,
+            width: RAIL_WIDTH,
+            marginRight: 10,
+            alignSelf: "stretch",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <ArrowRightGlyph size={20} color={HERCOM_COLORS.white} />
+          <View
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: "50%",
+              width: 2,
+              backgroundColor: "#CBD5E1",
+            }}
+          />
+          <DestinationDot />
         </View>
-      </Pressable>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={onDestinationPress}
+          accessibilityRole="button"
+          accessibilityLabel={HOME_DESTINATION_PROMPT}
+          style={{ flex: 1, minWidth: 0 }}
+        >
+          <View
+            style={{
+              minHeight: 54,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              paddingLeft: 14,
+              paddingRight: 7,
+              paddingVertical: 7,
+              borderRadius: 16,
+              backgroundColor: "#F1F5F9",
+            }}
+          >
+            <SearchGlyph size={20} color={HERCOM_COLORS.textMuted} />
+            <Text
+              numberOfLines={2}
+              style={{
+                flex: 1,
+                fontFamily: POPPINS.medium,
+                fontSize: 14,
+                lineHeight: 19,
+                color: HERCOM_COLORS.textMuted,
+              }}
+            >
+              {HOME_DESTINATION_PROMPT}
+            </Text>
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: HERCOM_COLORS.primary,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ArrowRightGlyph size={20} color={HERCOM_COLORS.white} />
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
 
       {shortcutsReady && (
         <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
           {shortcuts.map((shortcut) => (
             <ShortcutButton key={shortcut.key} shortcut={shortcut} />
           ))}
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={0.75}
             onPress={onMorePress}
             accessibilityRole="button"
             accessibilityLabel="Más"
             accessibilityHint="Ver todos tus lugares y destinos recientes"
-            style={({ pressed }) => ({ width: 50, opacity: pressed ? 0.7 : 1 })}
+            style={{ width: 48 }}
           >
             <View style={SHORTCUT_BOX}>
               <DotsGlyph size={20} color={HERCOM_COLORS.text} />
             </View>
-          </Pressable>
+          </TouchableOpacity>
         </View>
       )}
     </View>

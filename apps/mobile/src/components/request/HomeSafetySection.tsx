@@ -1,4 +1,4 @@
-import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
+import { Image, Linking, Platform, Text, TouchableOpacity, View } from "react-native";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { SAFETY_PRIORITY_PHOTO } from "../../constants/homeAssets";
 
@@ -25,7 +25,7 @@ const SAFETY_FACTS: SafetyFact[] = [
     key: "fallecidos-2026",
     label: "Fallecidos en 2026",
     value: "2,664",
-    caption: "Hasta octubre",
+    caption: "Se mantiene la cifra de 8 muertes al día",
     tone: "danger",
   },
   {
@@ -50,14 +50,14 @@ const FACT_SURFACE: Record<
 > = {
   danger: {
     background: HERCOM_COLORS.danger,
-    label: "rgba(255, 255, 255, 0.85)",
+    label: "rgba(255, 255, 255, 0.88)",
     value: HERCOM_COLORS.white,
     caption: HERCOM_COLORS.white,
     border: HERCOM_COLORS.danger,
   },
   primary: {
     background: HERCOM_COLORS.primary,
-    label: "rgba(255, 255, 255, 0.85)",
+    label: "rgba(255, 255, 255, 0.88)",
     value: HERCOM_COLORS.white,
     caption: HERCOM_COLORS.white,
     border: HERCOM_COLORS.primary,
@@ -91,17 +91,19 @@ function SafetyFactCard({ fact }: { fact: SafetyFact }) {
       style={{
         flex: 1,
         minWidth: 0,
-        minHeight: 132,
+        minHeight: 144,
         borderRadius: 16,
         backgroundColor: surface.background,
         borderWidth: 1,
         borderColor: surface.border,
         padding: 14,
-        justifyContent: "space-between",
+        justifyContent: "flex-start",
       }}
     >
       <Text
+        numberOfLines={2}
         style={{
+          minHeight: 36,
           fontFamily: POPPINS.medium,
           fontSize: 13,
           lineHeight: 18,
@@ -110,32 +112,31 @@ function SafetyFactCard({ fact }: { fact: SafetyFact }) {
       >
         {fact.label}
       </Text>
-      <View style={{ marginTop: 14 }}>
-        <Text
-          adjustsFontSizeToFit
-          numberOfLines={1}
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 26,
-            lineHeight: 32,
-            color: surface.value,
-            fontVariant: ["tabular-nums"],
-          }}
-        >
-          {fact.value}
-        </Text>
-        <Text
-          style={{
-            marginTop: 2,
-            fontFamily: POPPINS.medium,
-            fontSize: 12,
-            lineHeight: 16,
-            color: surface.caption,
-          }}
-        >
-          {fact.caption}
-        </Text>
-      </View>
+      <Text
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        style={{
+          marginTop: 8,
+          fontFamily: POPPINS.bold,
+          fontSize: 26,
+          lineHeight: 32,
+          color: surface.value,
+          fontVariant: ["tabular-nums"],
+        }}
+      >
+        {fact.value}
+      </Text>
+      <Text
+        style={{
+          marginTop: 6,
+          fontFamily: POPPINS.medium,
+          fontSize: 12,
+          lineHeight: 16,
+          color: surface.caption,
+        }}
+      >
+        {fact.caption}
+      </Text>
     </View>
   );
 }
@@ -232,32 +233,35 @@ export function HomeSafetySection({ commercialBaseUrl }: { commercialBaseUrl: st
             </View>
           ))}
 
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={0.88}
             onPress={() => {
               void Linking.openURL(`${commercialBaseUrl}/cuidando-vidas`);
             }}
             accessibilityRole="link"
             accessibilityLabel="Infórmame más sobre cuidar vidas"
-            style={({ pressed }) => ({
-              marginTop: 6,
-              height: 48,
-              borderRadius: 14,
-              backgroundColor: HERCOM_COLORS.primary,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: pressed ? 0.88 : 1,
-            })}
+            style={{ marginTop: 6 }}
           >
-            <Text
+            <View
               style={{
-                fontFamily: POPPINS.semibold,
-                fontSize: 15,
-                color: HERCOM_COLORS.white,
+                height: 48,
+                borderRadius: 14,
+                backgroundColor: HERCOM_COLORS.primary,
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              Infórmame más
-            </Text>
-          </Pressable>
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 15,
+                  color: HERCOM_COLORS.white,
+                }}
+              >
+                Infórmame más
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
       </View>
     </View>

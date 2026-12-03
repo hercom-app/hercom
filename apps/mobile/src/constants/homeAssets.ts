@@ -1,5 +1,5 @@
 /** Cambia en cada publicación EAS Update para confirmar en el dispositivo que llegó el bundle. */
-export const HOME_UI_REVISION = "21";
+export const HOME_UI_REVISION = "22";
 
 /** Foto de conciencia: ocupa toda la tarjeta «Tu seguridad es nuestra prioridad». */
 export const SAFETY_PRIORITY_PHOTO = require("../../assets/images/safety/conciencia-accidente.jpg");
@@ -10,8 +10,8 @@ function pexelsPhoto(id: number): string {
 
 /** Fotos de Pexels (licencia libre, sin atribución obligatoria). */
 export const SERVICE_PHOTOS = {
-  seguro: pexelsPhoto(18275559),
-  corporativo: pexelsPhoto(8052209),
+  seguro: pexelsPhoto(7714859),
+  corporativo: pexelsPhoto(8425044),
   premium: pexelsPhoto(9519973),
   flota: pexelsPhoto(14797990),
 } as const;

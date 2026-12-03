@@ -3,9 +3,9 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,11 +41,11 @@ function ModalHeader({ title, onClose }: { title: string; onClose: () => void })
       <Text style={{ fontFamily: POPPINS.bold, fontSize: 20, color: HERCOM_COLORS.text }}>
         {title}
       </Text>
-      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={8}>
+      <TouchableOpacity activeOpacity={0.7} onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar" hitSlop={8}>
         <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
           Cerrar
         </Text>
-      </Pressable>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -124,22 +124,26 @@ export function HomePlaceEditor({
             disabled={saving}
           />
           {onLocateOnMap !== undefined && (
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={0.75}
               onPress={onLocateOnMap}
               accessibilityRole="button"
               accessibilityLabel={`Ubicar ${title.toLowerCase()} en el mapa`}
-              style={{
-                marginTop: 16,
-                borderRadius: 14,
-                backgroundColor: HERCOM_COLORS.surfaceMuted,
-                paddingVertical: 14,
-                alignItems: "center",
-              }}
+              style={{ marginTop: 16 }}
             >
-              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.text }}>
-                Ubicar en el mapa
-              </Text>
-            </Pressable>
+              <View
+                style={{
+                  borderRadius: 14,
+                  backgroundColor: HERCOM_COLORS.surfaceMuted,
+                  paddingVertical: 14,
+                  alignItems: "center",
+                }}
+              >
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.text }}>
+                  Ubicar en el mapa
+                </Text>
+              </View>
+            </TouchableOpacity>
           )}
           {localError !== null && (
             <Text
@@ -217,52 +221,56 @@ function PlaceRow({
 }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-      <Pressable
+      <TouchableOpacity
+        activeOpacity={0.7}
         onPress={() => onSelect(item.place)}
         accessibilityRole="button"
         accessibilityLabel={`${item.label}: ${item.place.title}`}
-        style={({ pressed }) => ({
-          flex: 1,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 12,
-          paddingVertical: 12,
-          opacity: pressed ? 0.7 : 1,
-        })}
+        style={{ flex: 1, minWidth: 0 }}
       >
-        <PlaceRowIcon icon={item.icon} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text
-            numberOfLines={1}
-            style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.text }}
-          >
-            {item.icon === "recent" ? item.place.title : item.label}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={{
-              marginTop: 2,
-              fontFamily: POPPINS.regular,
-              fontSize: 13,
-              color: HERCOM_COLORS.textMuted,
-            }}
-          >
-            {item.icon === "recent" ? (item.place.subtitle ?? "") : item.place.address}
-          </Text>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            paddingVertical: 12,
+          }}
+        >
+          <PlaceRowIcon icon={item.icon} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text
+              numberOfLines={1}
+              style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.text }}
+            >
+              {item.icon === "recent" ? item.place.title : item.label}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={{
+                marginTop: 2,
+                fontFamily: POPPINS.regular,
+                fontSize: 13,
+                color: HERCOM_COLORS.textMuted,
+              }}
+            >
+              {item.icon === "recent" ? (item.place.subtitle ?? "") : item.place.address}
+            </Text>
+          </View>
         </View>
-      </Pressable>
+      </TouchableOpacity>
       {item.onRemove !== undefined && (
-        <Pressable
+        <TouchableOpacity
+          activeOpacity={0.65}
           onPress={item.onRemove}
           accessibilityRole="button"
           accessibilityLabel={`Quitar ${item.label}`}
           hitSlop={8}
-          style={({ pressed }) => ({ paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}
+          style={{ paddingHorizontal: 8 }}
         >
           <Text style={{ fontFamily: POPPINS.semibold, fontSize: 14, color: HERCOM_COLORS.danger }}>
             Quitar
           </Text>
-        </Pressable>
+        </TouchableOpacity>
       )}
     </View>
   );

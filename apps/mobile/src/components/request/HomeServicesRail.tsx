@@ -1,7 +1,7 @@
-import { Image, Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Linking, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { SERVICE_PHOTOS } from "../../constants/homeAssets";
-import { ArrowRightGlyph, ChevronRightGlyph } from "./RouteIcons";
+import { ArrowRightGlyph } from "./RouteIcons";
 
 const SERVICE_CARD_WIDTH = 164;
 const SERVICE_PHOTO_HEIGHT = 112;
@@ -9,7 +9,6 @@ const SERVICE_PHOTO_HEIGHT = 112;
 type HomeService = {
   key: string;
   title: string;
-  audience: string;
   slug: string;
   photo: string;
 };
@@ -18,28 +17,24 @@ const HOME_SERVICES: HomeService[] = [
   {
     key: "seguro",
     title: "Chofer Seguro",
-    audience: "Para empresarios",
     slug: "chofer-seguro",
     photo: SERVICE_PHOTOS.seguro,
   },
   {
     key: "corporativo",
     title: "Chofer Corporativo",
-    audience: "Para empresas",
     slug: "chofer-corporativo",
     photo: SERVICE_PHOTOS.corporativo,
   },
   {
     key: "premium",
     title: "Chofer Premium",
-    audience: "Para personas",
     slug: "chofer-premium",
     photo: SERVICE_PHOTOS.premium,
   },
   {
     key: "flota",
     title: "Chofer de Flota",
-    audience: "Vehículos especiales",
     slug: "chofer-de-flota",
     photo: SERVICE_PHOTOS.flota,
   },
@@ -64,15 +59,13 @@ function ServiceCard({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.88}
       onPress={onPress}
       accessibilityRole="link"
-      accessibilityLabel={`${service.title}, ${service.audience}`}
+      accessibilityLabel={service.title}
       accessibilityHint="Ver el servicio y contactar a un ejecutivo"
-      style={({ pressed }) => ({
-        width: SERVICE_CARD_WIDTH,
-        opacity: pressed ? 0.9 : 1,
-      })}
+      style={{ width: SERVICE_CARD_WIDTH }}
     >
       <View
         style={{
@@ -101,6 +94,7 @@ function ServiceCard({
         </View>
         <View
           style={{
+            minHeight: 58,
             flexDirection: "row",
             alignItems: "center",
             gap: 8,
@@ -108,30 +102,18 @@ function ServiceCard({
             paddingVertical: 10,
           }}
         >
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text
-              numberOfLines={1}
-              style={{
-                fontFamily: POPPINS.semibold,
-                fontSize: 14,
-                lineHeight: 19,
-                color: HERCOM_COLORS.text,
-              }}
-            >
-              {service.title}
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={{
-                fontFamily: POPPINS.regular,
-                fontSize: 12,
-                lineHeight: 16,
-                color: HERCOM_COLORS.textMuted,
-              }}
-            >
-              {service.audience}
-            </Text>
-          </View>
+          <Text
+            numberOfLines={2}
+            style={{
+              flex: 1,
+              fontFamily: POPPINS.semibold,
+              fontSize: 14,
+              lineHeight: 18,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            {service.title}
+          </Text>
           <View
             style={{
               width: 32,
@@ -146,7 +128,7 @@ function ServiceCard({
           </View>
         </View>
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -159,50 +141,16 @@ export function HomeServicesRail({
 }) {
   return (
     <View style={{ gap: 12 }}>
-      <View
+      <Text
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
+          fontFamily: POPPINS.bold,
+          fontSize: 18,
+          lineHeight: 24,
+          color: HERCOM_COLORS.text,
         }}
       >
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 18,
-            lineHeight: 24,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          Nuestros servicios
-        </Text>
-        <Pressable
-          onPress={() => {
-            void Linking.openURL(`${commercialBaseUrl}/servicios`);
-          }}
-          accessibilityRole="link"
-          accessibilityLabel="Ver todos los servicios"
-          hitSlop={10}
-          style={({ pressed }) => ({
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 2,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Text
-            style={{
-              fontFamily: POPPINS.semibold,
-              fontSize: 14,
-              color: HERCOM_COLORS.primary,
-            }}
-          >
-            Ver todo
-          </Text>
-          <ChevronRightGlyph size={16} color={HERCOM_COLORS.primary} />
-        </Pressable>
-      </View>
+        Nuestros servicios
+      </Text>
 
       <ScrollView
         horizontal

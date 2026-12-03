@@ -1,7 +1,7 @@
 /** URLs oficiales Hercom (web + app). */
 
 export const HERCOM_SOCIAL = {
-  facebook: "https://www.facebook.com/share/1CunwzhXFP/",
+  facebook: "https://www.facebook.com/profile.php?id=61597048445707",
   instagram: "https://www.instagram.com/hercomperu/reels/",
   tiktok: "https://www.tiktok.com/@hercomchoferes",
 } as const;

@@ -4,10 +4,16 @@ import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { internalMutation, internalQuery } from "./_generated/server";
 import {
+  ADMIN_ZONES,
+  CALLAO_DEPARTMENT,
+  CALLAO_PROVINCE,
+  CALLAO_ZONE,
   LIMA_DEPARTMENT,
   LIMA_PROVINCE,
   LIMA_ZONES,
-  limaZoneScopes,
+  adminZoneScopes,
+  findAdminZone,
+  type AdminZoneKey,
 } from "./data/limaZones";
 import { listDistrictsForProvince } from "./data/peruLocations";
 
@@ -34,8 +40,28 @@ function catalogCoverage() {
       (district) => !catalog.includes(district),
     ),
     duplicated,
-    zoneOf: (district: string) => zoned.get(district) ?? null,
+    zoneOfLimaDistrict: (district: string) => zoned.get(district) ?? null,
   };
+}
+
+function zoneLabelForRegion(
+  department: string | undefined,
+  province: string | undefined,
+  district: string | undefined,
+ limaZoneOf: (district: string) => string | null,
+): string | null {
+  const d = department?.trim() ?? "";
+  const p = province?.trim() ?? "";
+  const dist = district?.trim() ?? "";
+  if (d === CALLAO_DEPARTMENT && p === CALLAO_PROVINCE && dist !== "") {
+    if (CALLAO_ZONE.districts.includes(dist)) {
+      return CALLAO_ZONE.label;
+    }
+  }
+  if (d === LIMA_DEPARTMENT && p === LIMA_PROVINCE && dist !== "") {
+    return limaZoneOf(dist);
+  }
+  return null;
 }
 
 /**
@@ -58,13 +84,18 @@ export const coverageReport = internalQuery({
       kind: "drivers" | "applications" | "services",
     ) => {
       const place = `${department ?? "(sin dpto)"} · ${province ?? "(sin prov)"} · ${district ?? "(sin distrito)"}`;
-      const inLima =
-        department === LIMA_DEPARTMENT &&
-        province === LIMA_PROVINCE &&
-        district !== undefined &&
-        coverage.zoneOf(district) !== null;
-      const target = inLima ? byDistrict : outside;
-      const key = inLima ? (district as string) : place;
+      const zoneLabel = zoneLabelForRegion(
+        department,
+        province,
+        district,
+        coverage.zoneOfLimaDistrict,
+      );
+      const inZone = zoneLabel !== null;
+      const target = inZone ? byDistrict : outside;
+      const key =
+        inZone && department !== undefined && province !== undefined && district !== undefined
+          ? `${department}|${province}|${district}`
+          : place;
       const row = target.get(key) ?? bucket();
       row[kind] += 1;
       target.set(key, row);
@@ -98,16 +129,26 @@ export const coverageReport = internalQuery({
         inZonesNotInCatalog: coverage.inZonesNotInCatalog,
         duplicatedInZones: coverage.duplicated,
       },
-      zones: LIMA_ZONES.map((zone) => ({
+      zones: ADMIN_ZONES.map((zone) => ({
         zone: zone.label,
         districts: zone.districts.length,
       })),
       // Arreglos y no objetos: los nombres con tildes no son claves válidas en Convex.
-      dataInsideZones: [...byDistrict.entries()].map(([district, counts]) => ({
-        district,
-        zone: coverage.zoneOf(district),
-        ...counts,
-      })),
+      dataInsideZones: [...byDistrict.entries()].map(([key, counts]) => {
+        const [department, province, district] = key.split("|");
+        return {
+          department,
+          province,
+          district,
+          zone: zoneLabelForRegion(
+            department,
+            province,
+            district,
+            coverage.zoneOfLimaDistrict,
+          ),
+          ...counts,
+        };
+      }),
       dataOutsideZones: [...outside.entries()].map(([place, counts]) => ({
         place,
         ...counts,
@@ -258,9 +299,65 @@ async function ensurePasswordUser(
   return created;
 }
 
+const adminZoneKeyValidator = v.union(
+  v.literal("norte"),
+  v.literal("sur"),
+  v.literal("este"),
+  v.literal("centro_oeste"),
+  v.literal("callao"),
+);
+
+async function assignAdminZone(
+  ctx: MutationCtx,
+  zoneKey: AdminZoneKey,
+  email: string,
+  password: string,
+): Promise<{
+  zone: string;
+  email: string;
+  districts: number;
+  userId: string;
+}> {
+  const zone = findAdminZone(zoneKey);
+  if (zone === undefined) {
+    throw new Error(`Zona desconocida: ${zoneKey}`);
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail.includes("@")) {
+    throw new Error(`Correo inválido: ${email}`);
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `La clave de ${normalizedEmail} debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+    );
+  }
+  const user = await ensurePasswordUser(
+    ctx,
+    normalizedEmail,
+    `Admin ${zone.label}`,
+    password,
+  );
+
+  const existingScopes = await ctx.db
+    .query("adminDistrictScopes")
+    .withIndex("by_user", (q) => q.eq("userId", user._id))
+    .collect();
+  for (const row of existingScopes) {
+    await ctx.db.delete(row._id);
+  }
+  for (const scope of adminZoneScopes(zone)) {
+    await ctx.db.insert("adminDistrictScopes", { userId: user._id, ...scope });
+  }
+  return {
+    zone: zone.label,
+    email: normalizedEmail,
+    districts: zone.districts.length,
+    userId: user._id,
+  };
+}
+
 /**
- * Crea (o reasigna) los 4 admins de zona de Lima. Las claves se pasan por
- * argumento y no se guardan en el repositorio.
+ * Crea (o reasigna) admins de zona (Lima + Callao). La clave no se guarda en el repo.
  *
  *   npx convex run zoneAdmins:ensureLimaZoneAdmins --prod '{"admins":[{"zone":"norte","email":"...","password":"..."}, ...]}'
  */
@@ -268,56 +365,50 @@ export const ensureLimaZoneAdmins = internalMutation({
   args: {
     admins: v.array(
       v.object({
-        zone: v.union(
-          v.literal("norte"),
-          v.literal("sur"),
-          v.literal("este"),
-          v.literal("centro_oeste"),
-        ),
+        zone: adminZoneKeyValidator,
         email: v.string(),
         password: v.string(),
       }),
     ),
   },
   handler: async (ctx, args) => {
-    const out: Array<{
-      zone: string;
-      email: string;
-      districts: number;
-      userId: string;
-    }> = [];
+    const out = [];
     for (const item of args.admins) {
-      const zone = LIMA_ZONES.find((candidate) => candidate.key === item.zone);
-      if (zone === undefined) {
-        throw new Error(`Zona desconocida: ${item.zone}`);
-      }
-      const email = item.email.trim().toLowerCase();
-      if (!email.includes("@")) {
-        throw new Error(`Correo inválido: ${item.email}`);
-      }
-      if (item.password.length < MIN_PASSWORD_LENGTH) {
-        throw new Error(
-          `La clave de ${email} debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
-        );
-      }
-      const user = await ensurePasswordUser(ctx, email, `Admin ${zone.label}`, item.password);
+      out.push(
+        await assignAdminZone(ctx, item.zone, item.email, item.password),
+      );
+    }
+    return out;
+  },
+});
 
-      const existingScopes = await ctx.db
-        .query("adminDistrictScopes")
-        .withIndex("by_user", (q) => q.eq("userId", user._id))
-        .collect();
-      for (const row of existingScopes) {
-        await ctx.db.delete(row._id);
-      }
-      for (const scope of limaZoneScopes(zone)) {
-        await ctx.db.insert("adminDistrictScopes", { userId: user._id, ...scope });
-      }
-      out.push({
-        zone: zone.label,
-        email,
-        districts: zone.districts.length,
-        userId: user._id,
-      });
+/** Correos oficiales de los 5 admins operativos (Lima × 4 + Callao). */
+const HERCOM_ZONE_ADMIN_EMAILS: Record<AdminZoneKey, string> = {
+  norte: "lima.norte@hercom.com",
+  sur: "lima.sur@hercom.com",
+  este: "lima.este@hercom.com",
+  centro_oeste: "lima.centro@hercom.com",
+  callao: "callao@hercom.com",
+};
+
+/**
+ * Asegura los 5 admins de zona con los correos Hercom y la misma clave para todos.
+ *
+ *   npx convex run zoneAdmins:ensureHercomZoneAdmins --prod '{"password":"..."}'
+ */
+export const ensureHercomZoneAdmins = internalMutation({
+  args: { password: v.string() },
+  handler: async (ctx, args) => {
+    const out = [];
+    for (const zoneKey of Object.keys(HERCOM_ZONE_ADMIN_EMAILS) as AdminZoneKey[]) {
+      out.push(
+        await assignAdminZone(
+          ctx,
+          zoneKey,
+          HERCOM_ZONE_ADMIN_EMAILS[zoneKey],
+          args.password,
+        ),
+      );
     }
     return out;
   },

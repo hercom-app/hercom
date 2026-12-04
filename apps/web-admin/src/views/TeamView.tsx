@@ -19,9 +19,9 @@ import {
 } from "../lib/adminUi";
 import { DEFAULT_COUNTRY_CODE } from "../lib/adminFilters";
 import {
-  LIMA_ZONES,
-  limaZoneScopes,
-  type LimaZone,
+  ADMIN_ZONES,
+  adminZoneScopes,
+  type AdminZone,
 } from "@proyecto/backend/limaZones";
 
 export type DistrictDraft = {
@@ -64,9 +64,9 @@ export function DistrictPicker({
     setDraft(EMPTY_DRAFT);
   }
 
-  function addLimaZone(zone: LimaZone) {
+  function addAdminZone(zone: AdminZone) {
     const known = new Set(districts.map(districtKey));
-    const additions = limaZoneScopes(zone)
+    const additions = adminZoneScopes(zone)
       .map((scope) => ({ ...scope }))
       .filter((scope) => !known.has(districtKey(scope)));
     onChange([...districts, ...additions]);
@@ -76,14 +76,14 @@ export function DistrictPicker({
     <div className="space-y-3">
       <div>
         <p className="mb-1.5 text-xs font-medium text-zinc-500">
-          Zonas de Lima (agrega todos sus distritos)
+          Zonas operativas (agrega todos sus distritos)
         </p>
         <div className="flex flex-wrap gap-2">
-          {LIMA_ZONES.map((zone) => (
+          {ADMIN_ZONES.map((zone) => (
             <button
               key={zone.key}
               type="button"
-              onClick={() => addLimaZone(zone)}
+              onClick={() => addAdminZone(zone)}
               className={btnSecondaryClass}
             >
               {`${zone.label} (${zone.districts.length})`}

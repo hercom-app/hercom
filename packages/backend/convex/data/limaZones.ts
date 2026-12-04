@@ -4,9 +4,20 @@
  * en alguno de sus distritos. Los nombres deben coincidir con `PERU_DISTRICTS`
  * ("Lima|Lima") porque así se guardan en la inscripción del chofer.
  */
+export type LimaZoneKey = "norte" | "sur" | "este" | "centro_oeste";
+export type AdminZoneKey = LimaZoneKey | "callao";
+
 export type LimaZone = {
-  key: "norte" | "sur" | "este" | "centro_oeste";
+  key: LimaZoneKey;
   label: string;
+  districts: readonly string[];
+};
+
+export type AdminZone = {
+  key: AdminZoneKey;
+  label: string;
+  department: string;
+  province: string;
   districts: readonly string[];
 };
 
@@ -82,13 +93,59 @@ export const LIMA_ZONES: readonly LimaZone[] = [
 
 export const LIMA_DEPARTMENT = "Lima";
 export const LIMA_PROVINCE = "Lima";
+export const CALLAO_DEPARTMENT = "Callao";
+export const CALLAO_PROVINCE = "Callao";
+
+/** Provincia constitucional del Callao (6 distritos). */
+export const CALLAO_ZONE: AdminZone = {
+  key: "callao",
+  label: "Callao",
+  department: CALLAO_DEPARTMENT,
+  province: CALLAO_PROVINCE,
+  districts: [
+    "Bellavista",
+    "Callao",
+    "Carmen de la Legua Reynoso",
+    "La Perla",
+    "La Punta",
+    "Ventanilla",
+  ],
+};
 
 /** Convierte una zona en filas de `adminDistrictScopes`. */
-export function limaZoneScopes(zone: LimaZone) {
+export function adminZoneScopes(zone: Pick<AdminZone, "department" | "province" | "districts">) {
   return zone.districts.map((district) => ({
     countryCode: "PE",
-    department: LIMA_DEPARTMENT,
-    province: LIMA_PROVINCE,
+    department: zone.department,
+    province: zone.province,
     district,
   }));
+}
+
+/** @deprecated Usar adminZoneScopes */
+export function limaZoneScopes(zone: LimaZone) {
+  return adminZoneScopes({
+    department: LIMA_DEPARTMENT,
+    province: LIMA_PROVINCE,
+    districts: zone.districts,
+  });
+}
+
+export function limaZoneAsAdminZone(zone: LimaZone): AdminZone {
+  return {
+    key: zone.key,
+    label: zone.label,
+    department: LIMA_DEPARTMENT,
+    province: LIMA_PROVINCE,
+    districts: zone.districts,
+  };
+}
+
+export const ADMIN_ZONES: readonly AdminZone[] = [
+  ...LIMA_ZONES.map(limaZoneAsAdminZone),
+  CALLAO_ZONE,
+];
+
+export function findAdminZone(key: AdminZoneKey): AdminZone | undefined {
+  return ADMIN_ZONES.find((zone) => zone.key === key);
 }

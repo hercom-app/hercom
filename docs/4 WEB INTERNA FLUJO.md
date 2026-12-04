@@ -37,11 +37,16 @@ Las zonas se asignan por distrito en `adminDistrictScopes`. Un admin de zona ve 
 | `lima.sur@hercom.com` | Lima Sur | 14: Barranco, Chorrillos, Lurín, Miraflores, Pachacámac, Pucusana, Punta Hermosa, Punta Negra, San Bartolo, San Juan de Miraflores, Santa María del Mar, Santiago de Surco, Villa El Salvador, Villa María del Triunfo |
 | `lima.este@hercom.com` | Lima Este | 8: Ate, Chaclacayo, Cieneguilla, El Agustino, La Molina, Lurigancho-Chosica, San Juan de Lurigancho, Santa Anita |
 | `lima.centro@hercom.com` | Lima Centro-Oeste | 13: Breña, Cercado de Lima, Jesús María, La Victoria, Lince, Magdalena del Mar, Pueblo Libre, Rímac, San Borja, San Isidro, San Luis, San Miguel, Surquillo |
+| `callao@hercom.com` | Callao | 6: Bellavista, Callao, Carmen de la Legua Reynoso, La Perla, La Punta, Ventanilla |
 
-- Las 4 zonas suman los 43 distritos de Lima Metropolitana, sin repetir ninguno. La definición está en `packages/backend/convex/data/limaZones.ts`.
+Los cinco admins operativos comparten la misma clave de acceso (definida por operaciones; no va en el repositorio). Para recrearlas o cambiarla:
+
+`npx convex run zoneAdmins:ensureHercomZoneAdmins --prod '{"password":"..."}'`
+
+- Las 4 zonas de Lima suman los 43 distritos de Lima Metropolitana, sin repetir ninguno. La definición está en `packages/backend/convex/data/limaZones.ts`.
 - El catálogo de inscripción del chofer (`PERU_DISTRICTS` → "Lima|Lima") tiene los mismos 43 nombres. Se añadieron Lurín, Pachacámac, Pucusana, Punta Hermosa, Punta Negra y Lurigancho-Chosica, y "Lima" pasó a llamarse **Cercado de Lima**.
-- Un chofer cuyo distrito no esté en ninguna zona (por ejemplo, Callao) solo lo ve un administrador completo.
-- Crear una cuenta nueva o cambiar zonas: Cuentas de usuario → Crear admin. Los botones «Lima Norte», «Lima Sur», «Lima Este» y «Lima Centro-Oeste» agregan todos sus distritos de una vez. La columna **Zona** del listado muestra cuántos distritos tiene cada admin.
+- Los choferes de Callao los ve solo el admin `callao@hercom.com` (o un administrador completo).
+- Crear una cuenta nueva o cambiar zonas: Cuentas de usuario → Crear admin. Los botones «Lima Norte», «Lima Sur», «Lima Este», «Lima Centro-Oeste» y «Callao» agregan todos sus distritos de una vez. La columna **Zona** del listado muestra cuántos distritos tiene cada admin.
 - Verificación de cobertura: `npx convex run zoneAdmins:coverageReport --prod`.
 
 Las operaciones sensibles (mercados, recargas, promociones, cuentas, cotizaciones, errores, pagos y payouts) exigen administrador completo en el backend (`requireFullAdmin`), no solo ocultar el botón en la pantalla.

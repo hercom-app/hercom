@@ -18,6 +18,11 @@ import {
   labelClass,
 } from "../lib/adminUi";
 import { DEFAULT_COUNTRY_CODE } from "../lib/adminFilters";
+import {
+  LIMA_ZONES,
+  limaZoneScopes,
+  type LimaZone,
+} from "@proyecto/backend/limaZones";
 
 export type DistrictDraft = {
   countryCode: string;
@@ -59,8 +64,33 @@ export function DistrictPicker({
     setDraft(EMPTY_DRAFT);
   }
 
+  function addLimaZone(zone: LimaZone) {
+    const known = new Set(districts.map(districtKey));
+    const additions = limaZoneScopes(zone)
+      .map((scope) => ({ ...scope }))
+      .filter((scope) => !known.has(districtKey(scope)));
+    onChange([...districts, ...additions]);
+  }
+
   return (
     <div className="space-y-3">
+      <div>
+        <p className="mb-1.5 text-xs font-medium text-zinc-500">
+          Zonas de Lima (agrega todos sus distritos)
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {LIMA_ZONES.map((zone) => (
+            <button
+              key={zone.key}
+              type="button"
+              onClick={() => addLimaZone(zone)}
+              className={btnSecondaryClass}
+            >
+              {`${zone.label} (${zone.districts.length})`}
+            </button>
+          ))}
+        </div>
+      </div>
       <RegionFields
         countryCode={draft.countryCode}
         department={draft.department}

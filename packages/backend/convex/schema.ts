@@ -418,6 +418,8 @@ export default defineSchema({
     serviceHours: v.optional(v.number()),
     /** Tarifa horaria al crear/aceptar oferta (para comisión por tramos). */
     hourlyRateSnapshot: v.optional(v.number()),
+    /** true si la hora de inicio cayó en la franja nocturna y rigió la tarifa nocturna. */
+    nightRateApplied: v.optional(v.boolean()),
     /** Fin del tiempo contratado (ms); se fija al iniciar viaje con cliente. */
     serviceEndsAt: v.optional(v.number()),
     /** Cada aviso de extensión (+1 h), en orden, con fecha y hora. */

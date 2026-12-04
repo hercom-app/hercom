@@ -14,6 +14,7 @@ import type * as auth from "../auth.js";
 import type * as corporateQuotes from "../corporateQuotes.js";
 import type * as crons from "../crons.js";
 import type * as data_countryCatalog from "../data/countryCatalog.js";
+import type * as data_limaZones from "../data/limaZones.js";
 import type * as data_peruLocations from "../data/peruLocations.js";
 import type * as districtPricingRules from "../districtPricingRules.js";
 import type * as driverApplications from "../driverApplications.js";
@@ -92,6 +93,7 @@ import type * as users from "../users.js";
 import type * as verificape from "../verificape.js";
 import type * as walletTopUpOrders from "../walletTopUpOrders.js";
 import type * as walletTopUps from "../walletTopUps.js";
+import type * as zoneAdmins from "../zoneAdmins.js";
 
 import type {
   ApiFromModules,
@@ -106,6 +108,7 @@ declare const fullApi: ApiFromModules<{
   corporateQuotes: typeof corporateQuotes;
   crons: typeof crons;
   "data/countryCatalog": typeof data_countryCatalog;
+  "data/limaZones": typeof data_limaZones;
   "data/peruLocations": typeof data_peruLocations;
   districtPricingRules: typeof districtPricingRules;
   driverApplications: typeof driverApplications;
@@ -184,6 +187,7 @@ declare const fullApi: ApiFromModules<{
   verificape: typeof verificape;
   walletTopUpOrders: typeof walletTopUpOrders;
   walletTopUps: typeof walletTopUps;
+  zoneAdmins: typeof zoneAdmins;
 }>;
 
 /**

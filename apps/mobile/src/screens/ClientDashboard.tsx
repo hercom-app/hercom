@@ -115,6 +115,7 @@ import {
 } from "../lib/recentDestinations";
 import { canShareLiveTrip, isActiveServiceStatus } from "../lib/serviceStatus";
 import { ExtendTripPanel } from "../components/ExtendTripPanel";
+import { ServiceScheduleNotice } from "../components/ServiceScheduleNotice";
 import { canClientExtendTrip } from "../lib/tripExtension";
 import { formatServiceStopsLabel } from "../lib/wazeNavigation";
 import { useAppMode } from "../contexts/AppModeContext";
@@ -486,6 +487,14 @@ function ClientServiceCard({
           {`Promo: ${service.promotionName}`}
         </TacticalLabel>
       )}
+      <View style={{ marginTop: embedInTripSheet ? 4 : 8 }}>
+        <ServiceScheduleNotice
+          audience="client"
+          scheduledPickupAt={service.scheduledPickupAt}
+          nightRate={service.nightRateApplied === true}
+          hourlyRate={service.hourlyRateSnapshot}
+        />
+      </View>
       <View style={{ gap: 8, marginTop: embedInTripSheet ? 4 : 8 }}>
         <ClientRoutePoint
           color="#16A34A"

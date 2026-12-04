@@ -21,6 +21,7 @@ import { getDriverGpsForOffer } from "../../hooks/useDriverOfferLocation";
 import { toPeopleAddress } from "../../lib/googleGeocoding";
 import { canAffordOffer } from "../../lib/offerWallet";
 import { DiscountTag, quoteOffer, solesLabel } from "../FirstTripsFare";
+import { ServiceScheduleLine, ServiceScheduleNotice } from "../ServiceScheduleNotice";
 import {
   convexErrorMessage,
   isInsufficientBalanceError,
@@ -105,8 +106,8 @@ export function DriverRequestsTab({
   const listHeight =
     height - insets.top - insets.bottom - TITLE_BLOCK_HEIGHT - TAB_BAR_HEIGHT - 16;
   const cardHeight = Math.min(
-    196,
-    Math.max(148, Math.floor((listHeight - CARD_GAP * (VISIBLE_CARDS - 1)) / VISIBLE_CARDS)),
+    208,
+    Math.max(172, Math.floor((listHeight - CARD_GAP * (VISIBLE_CARDS - 1)) / VISIBLE_CARDS)),
   );
 
   function openOffer(service: OpenOfferService) {
@@ -435,6 +436,12 @@ function RequestCard({
 
       <View style={{ height: 1, backgroundColor: border }} />
 
+      <ServiceScheduleLine
+        scheduledPickupAt={card.scheduledPickupAt}
+        nightRate={card.nightRate}
+        hourlyRate={card.hourlyRate}
+      />
+
       <View style={{ gap: 4 }}>
         <LegLine km={card.pickup.km} minutes={card.pickup.minutes} address={toPeopleAddress(service.origin.address)} />
         <LegLine km={card.trip.km} minutes={card.trip.minutes} address={toPeopleAddress(card.destinationAddress)} />
@@ -610,6 +617,13 @@ function OfferSheet({
           </View>
         </View>
       </View>
+
+      <ServiceScheduleNotice
+        audience="driver"
+        scheduledPickupAt={card.scheduledPickupAt}
+        nightRate={card.nightRate}
+        hourlyRate={card.hourlyRate}
+      />
 
       <View
         style={{

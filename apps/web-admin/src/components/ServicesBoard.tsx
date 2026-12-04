@@ -19,7 +19,7 @@ import {
   tdClass,
   thClass,
 } from "../lib/adminUi";
-import { formatServiceRequestedAt } from "../lib/formatDateTime";
+import { formatDateTime, formatServiceRequestedAt } from "../lib/formatDateTime";
 import { ServiceRouteDetailModal } from "./ServiceRouteDetailModal";
 import { TruncatedAddressCell } from "./TruncatedAddressCell";
 
@@ -74,6 +74,12 @@ export function ServicesBoard({
             <thead className={tableHeadClass}>
               <tr>
                 <th className={thClass}>Fecha y hora</th>
+                <th
+                  className={thClass}
+                  title="services.scheduledPickupAt y services.nightRateApplied"
+                >
+                  Inicio del servicio
+                </th>
                 <th className={thClass} title="services.serviceType">
                   Producto
                 </th>
@@ -142,6 +148,23 @@ export function ServicesBoard({
                       className={`${tdClass} whitespace-nowrap text-xs font-semibold text-slate-900`}
                     >
                       {formatServiceRequestedAt(service)}
+                    </td>
+                    <td className={`${tdClass} whitespace-nowrap text-xs`}>
+                      {service.scheduledPickupAt !== undefined ? (
+                        <span className="font-semibold text-slate-900">
+                          {formatDateTime(service.scheduledPickupAt)}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                      {service.nightRateApplied === true && (
+                        <span className="mt-1 block w-fit rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">
+                          Nocturna
+                          {service.hourlyRateSnapshot !== undefined
+                            ? ` S/${service.hourlyRateSnapshot}/h`
+                            : ""}
+                        </span>
+                      )}
                     </td>
                     <td className={tdClass}>
                       <span

@@ -83,6 +83,22 @@ export function AccountsView({
       ? regionToQueryArgs(region)
       : "skip",
   );
+  const admins = useQuery(
+    api.users.listAdmins,
+    !isClients && isFullAdmin ? {} : "skip",
+  );
+  const zonesByUser = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const admin of admins ?? []) {
+      map.set(
+        admin._id,
+        admin.districtScopes.map((scope) =>
+          scope.district === "" ? `Toda ${scope.province}` : scope.district,
+        ),
+      );
+    }
+    return map;
+  }, [admins]);
   const setRole = useMutation(api.users.setRole);
 
   const filteredUsers = useMemo(() => {
@@ -244,6 +260,9 @@ export function AccountsView({
                   <th className={thClass}>Correo</th>
                   <th className={thClass}>Teléfono</th>
                   <th className={thClass}>Rol</th>
+                  {!isClients && isFullAdmin ? (
+                    <th className={thClass}>Zona</th>
+                  ) : null}
                   <th className={thClass}>Registro</th>
                 </tr>
               </thead>
@@ -278,6 +297,28 @@ export function AccountsView({
                         </span>
                       )}
                     </td>
+                    {!isClients && isFullAdmin ? (
+                      <td className={`${tdClass} max-w-[16rem] text-xs`}>
+                        {user.role === "admin" ? (
+                          admins === undefined ? (
+                            "…"
+                          ) : zonesByUser.has(user._id) &&
+                          (zonesByUser.get(user._id) ?? []).length > 0 ? (
+                            <span
+                              title={(zonesByUser.get(user._id) ?? []).join(", ")}
+                            >
+                              {`${(zonesByUser.get(user._id) ?? []).length} distrito(s)`}
+                            </span>
+                          ) : (
+                            "Todo el país"
+                          )
+                        ) : user.role === "superadmin" ? (
+                          "Todo el país"
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    ) : null}
                     <td className={`${tdClass} text-slate-500`}>
                       {formatDate(user._creationTime)}
                     </td>

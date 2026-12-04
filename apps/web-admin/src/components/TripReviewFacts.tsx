@@ -18,6 +18,7 @@ export type TripReviewFactsData = {
   requestedHours: number | null;
   scheduledPickupAt?: number | null;
   hourlyRate?: number | null;
+  nightRate?: boolean;
   executedDurationMs: number | null;
   departedWithClientAt: number | null;
   timeline: ServiceTimelineData;
@@ -204,7 +205,7 @@ export function TripReviewFacts({ review }: { review: TripReviewFactsData }) {
         <p className="text-sm font-semibold text-slate-900">
           {review.hourlyRate === undefined || review.hourlyRate === null
             ? "—"
-            : `S/${review.hourlyRate}/h`}
+            : `S/${review.hourlyRate}/h${review.nightRate === true ? " (nocturna)" : ""}`}
         </p>
       </div>
       <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">

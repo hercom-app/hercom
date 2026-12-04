@@ -213,6 +213,7 @@ Campos:
 - `notes` (optional string)
 - `serviceHours` (optional number, horas contratadas; crece con las extensiones). Con la app actual llega del cliente; con una app antigua se infiere de `basePrice / hourlyRate`.
 - `hourlyRateSnapshot` (optional number, tarifa por hora con la que se cotizó **este** servicio: la de día o la nocturna, según `scheduledPickupAt`). Las horas extra se calculan con esta tarifa. No cambia si el admin edita después el mercado.
+- `nightRateApplied` (optional boolean, `true` si el servicio se cotizó con la tarifa nocturna; ausente en pedidos de apps antiguas)
 - `scheduledPickupAt` (optional number, hora de inicio que el cliente elige al pedir; mínimo ahora + 1 h). Define si rigió la tarifa nocturna.
 - `requestedAt` (number, momento en que el cliente pidió; no es la hora del servicio)
 - `assignedAt` (optional number, momento en que el cliente eligió chofer o un admin asignó)

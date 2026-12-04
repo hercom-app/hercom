@@ -27,6 +27,23 @@ Código: `apps/web-admin` (Vite + React). Datos: Convex (`packages/backend/conve
 | Administrador de zona | `admin` con `adminDistrictScopes` | Choferes, Servicios, Clientes y Chat con usuarios, filtrados por el distrito de origen del servicio (distrito vacío = toda la provincia) |
 | RR. HH. | `hr` | Solo Choferes (puede editar los extras de RR. HH.; no ve saldos ni finanzas) |
 
+### 2.1 Admins de zona de Lima
+
+Las zonas se asignan por distrito en `adminDistrictScopes`. Un admin de zona ve a los choferes según el distrito con el que se inscribieron, y los servicios según el distrito del recojo. Los combos de **Choferes** y **Servicios** solo ofrecen los distritos de su zona.
+
+| Cuenta | Zona | Distritos |
+| --- | --- | --- |
+| `lima.norte@hercom.com` | Lima Norte | 8: Ancón, Carabayllo, Comas, Independencia, Los Olivos, Puente Piedra, San Martín de Porres, Santa Rosa |
+| `lima.sur@hercom.com` | Lima Sur | 14: Barranco, Chorrillos, Lurín, Miraflores, Pachacámac, Pucusana, Punta Hermosa, Punta Negra, San Bartolo, San Juan de Miraflores, Santa María del Mar, Santiago de Surco, Villa El Salvador, Villa María del Triunfo |
+| `lima.este@hercom.com` | Lima Este | 8: Ate, Chaclacayo, Cieneguilla, El Agustino, La Molina, Lurigancho-Chosica, San Juan de Lurigancho, Santa Anita |
+| `lima.centro@hercom.com` | Lima Centro-Oeste | 13: Breña, Cercado de Lima, Jesús María, La Victoria, Lince, Magdalena del Mar, Pueblo Libre, Rímac, San Borja, San Isidro, San Luis, San Miguel, Surquillo |
+
+- Las 4 zonas suman los 43 distritos de Lima Metropolitana, sin repetir ninguno. La definición está en `packages/backend/convex/data/limaZones.ts`.
+- El catálogo de inscripción del chofer (`PERU_DISTRICTS` → "Lima|Lima") tiene los mismos 43 nombres. Se añadieron Lurín, Pachacámac, Pucusana, Punta Hermosa, Punta Negra y Lurigancho-Chosica, y "Lima" pasó a llamarse **Cercado de Lima**.
+- Un chofer cuyo distrito no esté en ninguna zona (por ejemplo, Callao) solo lo ve un administrador completo.
+- Crear una cuenta nueva o cambiar zonas: Cuentas de usuario → Crear admin. Los botones «Lima Norte», «Lima Sur», «Lima Este» y «Lima Centro-Oeste» agregan todos sus distritos de una vez. La columna **Zona** del listado muestra cuántos distritos tiene cada admin.
+- Verificación de cobertura: `npx convex run zoneAdmins:coverageReport --prod`.
+
 Las operaciones sensibles (mercados, recargas, promociones, cuentas, cotizaciones, errores, pagos y payouts) exigen administrador completo en el backend (`requireFullAdmin`), no solo ocultar el botón en la pantalla.
 
 ---
@@ -102,6 +119,11 @@ Cómo se aplica (RN-066):
 - La tarifa nocturna rige **todo el servicio**, también las horas extra, aunque el viaje termine de día.
 - Ejemplo con 2 horas: inicio a las 22:59 = S/80; a las 23:00 = S/100; a las 04:59 = S/100; a las 05:00 = S/80.
 - El cambio vale para los **servicios nuevos**. Los ya creados conservan su tarifa (`hourlyRateSnapshot`).
+- Qué ven en la app:
+  - **Cliente**: al elegir la hora, una línea «Tarifa nocturna S/50/h · mínimo 2h = S/100». En su viaje ve «Inicio del servicio: …» y el aviso de tarifa nocturna.
+  - **Chofer**: en la lista de solicitudes, cada tarjeta muestra «Inicio …» y «Tarifa nocturna S/50/h». La hoja de oferta y el viaje activo repiten el aviso.
+  - **Web interna**: Servicios muestra la columna «Inicio del servicio» con la etiqueta «Nocturna S/50/h», y la ficha del servicio muestra la tarifa por hora.
+  - Solo los servicios creados con la versión nueva de la app llevan la marca de tarifa nocturna (`services.nightRateApplied`).
 - La app del cliente lee estos valores en vivo (`markets.getPublicPricing`) y muestra «Tarifa nocturna S/50/h» bajo la hora elegida. No hace falta publicar una versión nueva de la app para cambiar la franja o el monto.
 - El servidor recalcula el precio. Si la app envía una tarifa menor que la vigente, rechaza la solicitud y pide actualizar.
 
@@ -111,7 +133,7 @@ Si el mercado no existe o está inactivo, el backend usa los valores por defecto
 
 ### 4.3 Servicios
 
-1. **Tablero** (`ServicesBoard`, `services.listAllForAdmin`) con filtros por región, estado, tipo de servicio (app o premium) y canal de solicitud. Columnas: tarifa, comisión, anticipo y código de seguridad.
+1. **Tablero** (`ServicesBoard`, `services.listAllForAdmin`) con filtros por región, estado, tipo de servicio (app o premium) y canal de solicitud. Columnas: fecha y hora del pedido, **inicio del servicio** (con etiqueta «Nocturna» si aplica), tarifa, comisión, anticipo y código de seguridad.
 2. **En ruta ahora** (`serviceTracking.listLiveForAdmin`): viajes en curso con mapa en vivo (`LiveTripMap`, Leaflet).
 3. **Ficha del servicio** (`TripReviewFacts`):
    - Línea de tiempo: pidió, ofertó, eligió, anticipo, salió, llegó, checklist, inicio, extensiones, fin.

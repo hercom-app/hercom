@@ -20,6 +20,10 @@
       "types": "./convex/data/peruLocations.ts",
       "default": "./convex/data/peruLocations.ts"
     },
+    "./limaZones": {
+      "types": "./convex/data/limaZones.ts",
+      "default": "./convex/data/limaZones.ts"
+    },
     "./age": {
       "types": "./convex/lib/age.ts",
       "default": "./convex/lib/age.ts"

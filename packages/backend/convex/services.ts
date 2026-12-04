@@ -157,6 +157,7 @@ export const createService = mutation({
 
     let listPrice = args.basePrice;
     let fixedRate: { serviceHours: number; hourlyRate: number } | undefined;
+    let nightRateApplied: boolean | undefined;
     if (args.serviceHours !== undefined) {
       if (
         !Number.isInteger(args.serviceHours) ||
@@ -179,6 +180,7 @@ export const createService = mutation({
         );
       }
       listPrice = quote.listPrice;
+      nightRateApplied = quote.isNight;
       fixedRate = {
         serviceHours: args.serviceHours,
         hourlyRate: quote.hourlyRate,
@@ -209,6 +211,7 @@ export const createService = mutation({
       destination,
       ...(extraDestinations !== undefined ? { extraDestinations } : {}),
       ...pricing,
+      ...(nightRateApplied !== undefined ? { nightRateApplied } : {}),
       serviceType,
       requestChannel,
       status: "pending",
@@ -465,6 +468,12 @@ async function buildOfferCard(
   return {
     listPrice,
     serviceHours,
+    /** Hora de inicio que eligió el cliente (null en pedidos antiguos). */
+    scheduledPickupAt: service.scheduledPickupAt ?? null,
+    /** Tarifa por hora con la que se cotizó este servicio. */
+    hourlyRate: service.hourlyRateSnapshot ?? null,
+    /** true si rige la tarifa nocturna. */
+    nightRate: service.nightRateApplied === true,
     discountRate,
     commissionRate,
     discountKind: service.discountKind,
@@ -1628,6 +1637,7 @@ async function loadServiceReview(ctx: QueryCtx, service: Doc<"services">) {
     scheduledPickupAt: service.scheduledPickupAt ?? null,
     /** Tarifa por hora con la que se cotizó (día o nocturna). */
     hourlyRate: service.hourlyRateSnapshot ?? null,
+    nightRate: service.nightRateApplied === true,
     executedDurationMs:
       startedAt !== undefined && finishedAt !== undefined
         ? Math.max(finishedAt - startedAt, 0)

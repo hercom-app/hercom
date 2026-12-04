@@ -23,6 +23,7 @@ import { HERCOM_COLORS, POPPINS, TABULAR } from "../constants/theme";
 import { driverFacingTripMoney } from "@proyecto/backend/driverFare";
 import { DiscountTag, discountTitle, OfferCommission } from "./FirstTripsFare";
 import { DriverExtensionCard } from "./DriverExtensionCard";
+import { ServiceScheduleNotice } from "./ServiceScheduleNotice";
 import { clientAdvanceAmount } from "../lib/clientServiceMoney";
 
 const HEADLINES: Partial<Record<Doc<"services">["status"], string>> = {
@@ -214,6 +215,13 @@ export const ServiceCard = memo(function ServiceCard({
           </Text>
         )}
       </View>
+
+      <ServiceScheduleNotice
+        audience="driver"
+        scheduledPickupAt={service.scheduledPickupAt}
+        nightRate={service.nightRateApplied === true}
+        hourlyRate={service.hourlyRateSnapshot}
+      />
 
       <PassengerBanner
         forSelf={service.forSelf}

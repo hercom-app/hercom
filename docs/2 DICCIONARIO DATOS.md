@@ -211,16 +211,31 @@ Campos:
 - `requestChannel` (optional `"mobile_app" | "web_comercial" | "phone"`)
 - `status` (`"pending" | "assigned" | "heading_to_pickup" | "arrived_pickup" | "in_progress" | "arrived_destination" | "en_route" (legacy) | "finished" | "cancelled"`)
 - `notes` (optional string)
-- `requestedAt` (number, momento en que el cliente pidió)
+- `serviceHours` (optional number, horas contratadas; crece con las extensiones). Con la app actual llega del cliente; con una app antigua se infiere de `basePrice / hourlyRate`.
+- `hourlyRateSnapshot` (optional number, tarifa por hora con la que se cotizó **este** servicio: la de día o la nocturna, según `scheduledPickupAt`). Las horas extra se calculan con esta tarifa. No cambia si el admin edita después el mercado.
+- `scheduledPickupAt` (optional number, hora de inicio que el cliente elige al pedir; mínimo ahora + 1 h). Define si rigió la tarifa nocturna.
+- `requestedAt` (number, momento en que el cliente pidió; no es la hora del servicio)
 - `assignedAt` (optional number, momento en que el cliente eligió chofer o un admin asignó)
 - `headingToPickupAt` (optional number, momento en que el chofer salió)
 - `arrivedPickupAt` (optional number, momento en que el chofer llegó al recojo)
 - `checklistStartedAt` (optional number, primera apertura del checklist de recojo)
 - `departedWithClientAt` (optional number, inicio del viaje tras el código de seguridad)
 - `arrivedDestinationAt` (optional number)
-- `finishedAt` (optional number, fin del servicio)
+- `finishedAt` (optional number, fin real del servicio)
 - `cancelledAt` (optional number, cancelación)
+- `serviceEndsAt` (optional number, fin estimado del tiempo contratado: `departedWithClientAt` + `serviceHours`; se fija al iniciar el viaje y se mueve con cada extensión)
 - `extendedAt` (optional array of number, cada extensión de +1 h)
+
+Resumen de fechas del servicio:
+
+| Qué | Campo |
+| --- | --- |
+| Cuándo pidió el cliente | `requestedAt` |
+| Hora de inicio que eligió el cliente | `scheduledPickupAt` |
+| Inicio real (sale con el cliente) | `departedWithClientAt` |
+| Fin estimado del tiempo contratado | `serviceEndsAt` |
+| Llegada al destino | `arrivedDestinationAt` |
+| Fin real | `finishedAt` |
 
 Indices:
 - `by_client` sobre `clientId` (este índice es el que usa el cupo de primeros viajes)
@@ -285,6 +300,30 @@ Campos:
 Indices:
 - `by_active` sobre `active`
 - `by_department` sobre `department`
+
+## `markets` (tarifas y moneda por país; se edita en la web interna → Moneda y tipo de cambio)
+
+Un mercado por país del catálogo. Si el país no tiene fila, o está inactivo, el backend usa valores por defecto (`fallbackPricing`: tarifa de día S/40, mínimo 2 h, comisión 25%, **sin tarifa nocturna**).
+
+Campos:
+- `countryCode` (string, ej. `PE`), `name` (string)
+- `currencyCode` (string, ej. `PEN`), `currencySymbol` (string, ej. `S/`)
+- `usdExchangeRate` (number, moneda local por 1 USD)
+- `hourlyRate` (number, tarifa por hora de día; hoy S/40, fija desde la UI)
+- `nightRateEnabled` (optional boolean, activa la tarifa nocturna)
+- `nightHourlyRate` (optional number, tarifa por hora dentro de la franja nocturna; hoy S/50 en Perú)
+- `nightStartHour` (optional number 0-23, hora local en que empieza la franja; defecto 23)
+- `nightEndHour` (optional number 0-23, hora local en que termina; a esa hora ya rige la de día; defecto 5)
+- `minServiceHours` (number, contratación mínima; hoy 2)
+- `commissionRate` (number, 0.25) y campos legacy `commissionRateFromHour3/8`, `commissionFromHour3/8`
+- `maxDriverMarkupOverBase` (optional number, tope de recargo del chofer; 0.5 = +50%)
+- `maxDriverOfferDistanceKm` (optional number, radio chofer ↔ origen)
+- `active` (boolean), `createdAt`, `updatedAt`
+
+Franja nocturna: es `[nightStartHour, nightEndHour)` en la hora local del país (`America/Lima` para Perú). Con 23 → 5 cuentan las 23, 0, 1, 2, 3 y 4; a las 05:00 ya rige la tarifa de día. Si inicio = fin la franja queda anulada; el backend no deja guardarlo.
+
+Indices:
+- `by_country` sobre `countryCode`
 
 ## `serviceOffers` (ofertas de choferes por servicio pendiente)
 

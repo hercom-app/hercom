@@ -4,6 +4,12 @@
 export const HOURLY_SERVICE_RATE_PEN = 40;
 
 /**
+ * Tarifa horaria nocturna de referencia (franja 23:00–05:00, hora local).
+ * Es el valor inicial; se edita en la web interna → Moneda y tipo de cambio.
+ */
+export const NIGHT_HOURLY_SERVICE_RATE_PEN = 50;
+
+/**
  * Contratación mínima del servicio (en horas).
  */
 export const MIN_SERVICE_HOURS = 2;

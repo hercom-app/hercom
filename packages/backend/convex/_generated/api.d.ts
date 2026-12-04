@@ -49,6 +49,7 @@ import type * as lib_liveShare from "../lib/liveShare.js";
 import type * as lib_markets from "../lib/markets.js";
 import type * as lib_mercadopago from "../lib/mercadopago.js";
 import type * as lib_money from "../lib/money.js";
+import type * as lib_nightRate from "../lib/nightRate.js";
 import type * as lib_offerLimits from "../lib/offerLimits.js";
 import type * as lib_parsePeruBirthDate from "../lib/parsePeruBirthDate.js";
 import type * as lib_personName from "../lib/personName.js";
@@ -140,6 +141,7 @@ declare const fullApi: ApiFromModules<{
   "lib/markets": typeof lib_markets;
   "lib/mercadopago": typeof lib_mercadopago;
   "lib/money": typeof lib_money;
+  "lib/nightRate": typeof lib_nightRate;
   "lib/offerLimits": typeof lib_offerLimits;
   "lib/parsePeruBirthDate": typeof lib_parsePeruBirthDate;
   "lib/personName": typeof lib_personName;

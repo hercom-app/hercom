@@ -10,7 +10,39 @@ import {
   usdToLocal,
 } from "./lib/markets";
 import { normalizeMoney } from "./lib/money";
+import {
+  DEFAULT_NIGHT_END_HOUR,
+  DEFAULT_NIGHT_START_HOUR,
+} from "./lib/nightRate";
 import { normalizeCountryCode } from "./data/countryCatalog";
+
+function validateNightRate(args: {
+  nightRateEnabled?: boolean;
+  nightHourlyRate?: number;
+  nightStartHour?: number;
+  nightEndHour?: number;
+}) {
+  if (args.nightRateEnabled !== true) {
+    return;
+  }
+  if (
+    args.nightHourlyRate === undefined ||
+    !Number.isFinite(args.nightHourlyRate) ||
+    args.nightHourlyRate <= 0
+  ) {
+    throw new Error("La tarifa nocturna por hora debe ser mayor a 0.");
+  }
+  const start = args.nightStartHour ?? DEFAULT_NIGHT_START_HOUR;
+  const end = args.nightEndHour ?? DEFAULT_NIGHT_END_HOUR;
+  for (const hour of [start, end]) {
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+      throw new Error("Las horas de la franja nocturna deben ser enteros de 0 a 23.");
+    }
+  }
+  if (start === end) {
+    throw new Error("La hora de inicio y la de fin de la franja nocturna no pueden ser iguales.");
+  }
+}
 
 function validateMarketNumbers(args: {
   usdExchangeRate: number;
@@ -45,6 +77,10 @@ export const listForAdmin = query({
         market !== null
           ? {
               hourlyRate: market.hourlyRate,
+              nightRateEnabled: market.nightRateEnabled ?? false,
+              nightHourlyRate: market.nightHourlyRate,
+              nightStartHour: market.nightStartHour ?? DEFAULT_NIGHT_START_HOUR,
+              nightEndHour: market.nightEndHour ?? DEFAULT_NIGHT_END_HOUR,
               minServiceHours: market.minServiceHours,
               minServicePrice: normalizeMoney(
                 market.hourlyRate * market.minServiceHours,
@@ -109,6 +145,11 @@ export const getPublicPricing = query({
       currencySymbol: pricing.currencySymbol,
       usdExchangeRate: pricing.usdExchangeRate,
       hourlyRate: pricing.hourlyRate,
+      nightRateEnabled: pricing.nightRateEnabled ?? false,
+      nightHourlyRate: pricing.nightHourlyRate,
+      nightStartHour: pricing.nightStartHour ?? DEFAULT_NIGHT_START_HOUR,
+      nightEndHour: pricing.nightEndHour ?? DEFAULT_NIGHT_END_HOUR,
+      timezone: pricing.timezone,
       minServiceHours: pricing.minServiceHours,
       minServicePrice: pricing.minServicePrice,
       commissionRate: pricing.commissionRate,
@@ -163,6 +204,10 @@ export const upsert = mutation({
     currencySymbol: v.string(),
     usdExchangeRate: v.number(),
     hourlyRate: v.number(),
+    nightRateEnabled: v.optional(v.boolean()),
+    nightHourlyRate: v.optional(v.number()),
+    nightStartHour: v.optional(v.number()),
+    nightEndHour: v.optional(v.number()),
     minServiceHours: v.number(),
     commissionRate: v.number(),
     commissionRateFromHour3: v.optional(v.number()),
@@ -182,6 +227,7 @@ export const upsert = mutation({
     }
 
     validateMarketNumbers(args);
+    validateNightRate(args);
 
     const existing = await ctx.db
       .query("markets")
@@ -195,6 +241,18 @@ export const upsert = mutation({
       currencySymbol: args.currencySymbol.trim(),
       usdExchangeRate: normalizeMoney(args.usdExchangeRate),
       hourlyRate: normalizeMoney(args.hourlyRate),
+      ...(args.nightRateEnabled !== undefined
+        ? { nightRateEnabled: args.nightRateEnabled }
+        : {}),
+      ...(args.nightHourlyRate !== undefined
+        ? { nightHourlyRate: normalizeMoney(args.nightHourlyRate) }
+        : {}),
+      ...(args.nightStartHour !== undefined
+        ? { nightStartHour: Math.round(args.nightStartHour) }
+        : {}),
+      ...(args.nightEndHour !== undefined
+        ? { nightEndHour: Math.round(args.nightEndHour) }
+        : {}),
       minServiceHours: Math.round(args.minServiceHours),
       commissionRate: normalizeMoney(args.commissionRate),
       ...(args.commissionRateFromHour3 !== undefined
@@ -232,6 +290,40 @@ export const upsert = mutation({
 
     await ctx.db.patch(existing._id, payload);
     return existing._id;
+  },
+});
+
+/**
+ * Operación: fija la tarifa nocturna de un país sin pasar por la web interna.
+ *
+ *   npx convex run markets:setNightRate '{"countryCode":"PE","nightHourlyRate":50}' --prod
+ */
+export const setNightRate = internalMutation({
+  args: {
+    countryCode: v.string(),
+    nightHourlyRate: v.number(),
+    nightStartHour: v.optional(v.number()),
+    nightEndHour: v.optional(v.number()),
+    enabled: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const countryCode = normalizeCountryCode(args.countryCode);
+    const market = await ctx.db
+      .query("markets")
+      .withIndex("by_country", (q) => q.eq("countryCode", countryCode))
+      .unique();
+    if (market === null) {
+      throw new Error(`No hay mercado guardado para ${countryCode}.`);
+    }
+    const next = {
+      nightRateEnabled: args.enabled ?? true,
+      nightHourlyRate: args.nightHourlyRate,
+      nightStartHour: args.nightStartHour ?? DEFAULT_NIGHT_START_HOUR,
+      nightEndHour: args.nightEndHour ?? DEFAULT_NIGHT_END_HOUR,
+    };
+    validateNightRate(next);
+    await ctx.db.patch(market._id, { ...next, updatedAt: Date.now() });
+    return { countryCode, ...next };
   },
 });
 

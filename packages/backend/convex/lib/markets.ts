@@ -8,8 +8,13 @@ import {
 import {
   HOURLY_SERVICE_RATE_PEN,
   MIN_SERVICE_HOURS,
+  NIGHT_HOURLY_SERVICE_RATE_PEN,
   PLATFORM_COMMISSION_RATE,
 } from "./constants";
+import {
+  DEFAULT_NIGHT_END_HOUR,
+  DEFAULT_NIGHT_START_HOUR,
+} from "./nightRate";
 import { localToUsd, normalizeMoney, usdToLocal } from "./money";
 
 export type MarketPricing = {
@@ -19,6 +24,10 @@ export type MarketPricing = {
   currencySymbol: string;
   usdExchangeRate: number;
   hourlyRate: number;
+  nightRateEnabled?: boolean;
+  nightHourlyRate?: number;
+  nightStartHour?: number;
+  nightEndHour?: number;
   minServiceHours: number;
   minServicePrice: number;
   commissionRate: number;
@@ -57,6 +66,18 @@ function pricingFromMarket(
     level3Label: country.level3Label,
     timezone: country.timezone,
   };
+  if (market.nightRateEnabled !== undefined) {
+    pricing.nightRateEnabled = market.nightRateEnabled;
+  }
+  if (market.nightHourlyRate !== undefined) {
+    pricing.nightHourlyRate = market.nightHourlyRate;
+  }
+  if (market.nightStartHour !== undefined) {
+    pricing.nightStartHour = market.nightStartHour;
+  }
+  if (market.nightEndHour !== undefined) {
+    pricing.nightEndHour = market.nightEndHour;
+  }
   if (market.commissionRateFromHour3 !== undefined) {
     pricing.commissionRateFromHour3 = market.commissionRateFromHour3;
   }
@@ -149,6 +170,14 @@ export function buildDefaultMarketRecord(
     currencySymbol: country.defaultCurrencySymbol,
     usdExchangeRate: country.code === "PE" ? 3.75 : 1,
     hourlyRate: HOURLY_SERVICE_RATE_PEN,
+    ...(country.code === "PE"
+      ? {
+          nightRateEnabled: true,
+          nightHourlyRate: NIGHT_HOURLY_SERVICE_RATE_PEN,
+          nightStartHour: DEFAULT_NIGHT_START_HOUR,
+          nightEndHour: DEFAULT_NIGHT_END_HOUR,
+        }
+      : {}),
     minServiceHours: MIN_SERVICE_HOURS,
     commissionRate: PLATFORM_COMMISSION_RATE,
     active: true,

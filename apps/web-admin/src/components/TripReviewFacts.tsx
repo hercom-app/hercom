@@ -16,6 +16,8 @@ export type ServiceTimelineData = {
 
 export type TripReviewFactsData = {
   requestedHours: number | null;
+  scheduledPickupAt?: number | null;
+  hourlyRate?: number | null;
   executedDurationMs: number | null;
   departedWithClientAt: number | null;
   timeline: ServiceTimelineData;
@@ -188,6 +190,23 @@ export function TripReviewFacts({ review }: { review: TripReviewFactsData }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <ServiceTimeline timeline={review.timeline} />
+      <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+        <p className="text-xs font-medium text-slate-500">Inicio programado</p>
+        <p className="text-sm font-semibold text-slate-900">
+          {review.scheduledPickupAt === undefined ||
+          review.scheduledPickupAt === null
+            ? "—"
+            : formatDateTime(review.scheduledPickupAt)}
+        </p>
+      </div>
+      <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+        <p className="text-xs font-medium text-slate-500">Tarifa por hora</p>
+        <p className="text-sm font-semibold text-slate-900">
+          {review.hourlyRate === undefined || review.hourlyRate === null
+            ? "—"
+            : `S/${review.hourlyRate}/h`}
+        </p>
+      </div>
       <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
         <p className="text-xs font-medium text-slate-500">Tiempo pedido</p>
         <p className="text-sm font-semibold text-slate-900">

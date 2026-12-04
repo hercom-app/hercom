@@ -97,9 +97,9 @@ Hechos de negocio (fact types):
 | RN-008 | Un pago por servicio | Un `Servicio` NO DEBE generar mas de un `Pago` (creacion idempotente por `serviceId`). | Estructural | Validacion | Fija | Finanzas + Backend | Activa |
 | RN-009 | Comision de plataforma | La comision de Hercom DEBE ser el 25% de lo que gana el chofer (`offeredPrice * 0.25`), redondeada a 2 decimales. Una regla de distrito PUEDE fijar otro porcentaje. | Estructural | Calculo / Derivacion | Dinamica | Direccion + Finanzas | Activa |
 | RN-010 | Acceso autenticado | Para ejecutar operaciones de negocio, el usuario DEBE estar autenticado. | Operativa | Autorizacion | Fija | Seguridad | Activa |
-| RN-011 | Tarifa minima de contratacion | SI un cliente crea un servicio, ENTONCES `basePrice` DEBE ser >= S/80 (S/40/hora x 2 horas minimas de contratacion). | Operativa | Validacion | Fija | Operaciones | Activa |
+| RN-011 | Tarifa minima de contratacion | SI un cliente crea un servicio, ENTONCES `basePrice` DEBE ser >= S/80 de dia (S/40/hora x 2 horas minimas) o >= S/100 en franja nocturna (S/50/hora x 2 horas), segun RN-066. | Operativa | Validacion | Dinamica | Operaciones | Activa |
 | RN-012 | Estado inicial del servicio | SI un servicio se crea correctamente, ENTONCES su estado DEBE ser `pending` y registrar `requestedAt`. | Operativa | Flujo de trabajo | Fija | Operaciones | Activa |
-| RN-013 | Oferta de chofer | Un chofer disponible PUEDE ofertar tarifa para un servicio en `pending`, siempre que la oferta sea >= tarifa base (minimo S/80 = 2h x S/40/h). | Operativa | Flujo de trabajo | Fija | Operaciones | Activa |
+| RN-013 | Oferta de chofer | Un chofer disponible PUEDE ofertar tarifa para un servicio en `pending`, siempre que la oferta sea >= tarifa de lista del servicio (`catalogBasePrice`: minimo S/80 de dia o S/100 de noche, segun RN-066). | Operativa | Flujo de trabajo | Dinamica | Operaciones | Activa |
 | RN-014 | Seleccion de oferta por cliente | Solo el cliente dueño del servicio PUEDE aceptar una oferta de su servicio pendiente. | Operativa | Autorizacion | Fija | Operaciones | Activa |
 | RN-015 | Restriccion para aceptar oferta | SI el cliente acepta una oferta, ENTONCES el servicio DEBE estar en `pending`, el chofer en `available` y con saldo suficiente para que, descontada la comisión, no baje de S/-15. | Operativa | Validacion | Fija | Operaciones | Activa |
 | RN-016 | Efecto de aceptacion de oferta | SI una oferta es aceptada, ENTONCES el servicio pasa a `assigned`, se genera `securityCode`, el chofer pasa a `busy`, la oferta queda `accepted` y el resto de ofertas `rejected`. | Operativa | Flujo de trabajo | Fija | Operaciones | Activa |
@@ -152,6 +152,9 @@ Hechos de negocio (fact types):
 | RN-063 | Tope de descuento promocional | El descuento maximo DEBE ser 25% sobre la tarifa de lista; a ese tope la ganancia de Hercom es S/0 (ejemplo lista S/80, chofer neto S/60). | Operativa | Validacion | Fija | Finanzas | Activa |
 | RN-064 | Un solo descuento por viaje | Los descuentos NO se acumulan. SI al cliente le quedan primeros viajes, el servicio usa solo `users.firstTripsDiscountRate`. SI el cupo ya se gasto Y hay campaña activa de región y fecha, el servicio usa solo `promotions.discountRate`. NUNCA los dos a la vez. | Operativa | Flujo de trabajo | Fija | Backend + Operaciones | Activa |
 | RN-065 | GPS y region en app movil | Al solicitar servicio desde la app movil, el cliente PUEDE usar GPS + geocodificacion inversa (Google Maps) para autocompletar direccion de origen, coordenadas y departamento/provincia/distrito; puede corregir la region manualmente. | Operativa | Flujo de trabajo | Dinamica | App movil + Operaciones | Activa |
+| RN-066 | Tarifa nocturna | SI la hora de inicio del servicio (`scheduledPickupAt`, hora local del pais) cae dentro de la franja nocturna del mercado [`nightStartHour`, `nightEndHour`), ENTONCES la tarifa por hora DEBE ser `nightHourlyRate` (hoy S/50, de 23:00 a 05:00) en lugar de `hourlyRate` (S/40). Esa tarifa rige todo el servicio, incluidas las horas extra, y se guarda en `hourlyRateSnapshot`. A las 05:00 ya rige la tarifa de dia. | Operativa | Calculo / Derivacion | Dinamica | Direccion + Operaciones | Activa |
+| RN-067 | Hora de inicio programada | El cliente DEBE indicar la hora de inicio del servicio al pedirlo; por defecto es ahora + 1 hora y NO PUEDE ser anterior a ahora + 1 hora (tiempo minimo para que llegue un chofer). El backend rechaza una hora anterior a ese minimo. | Operativa | Validacion | Fija | Operaciones | Activa |
+| RN-068 | Tarifa nocturna editable | La tarifa nocturna, su hora de inicio y su hora de fin DEBEN poder editarse desde la web interna (Moneda y tipo de cambio) por un administrador completo, sin publicar una nueva version de la app. Un cambio NO afecta a servicios ya creados. | Operativa | Autorizacion | Dinamica | Direccion + Operaciones | Activa |
 
 ---
 
@@ -168,9 +171,12 @@ Hechos de negocio (fact types):
 
 ### 5.2 Regla de derivacion financiera
 
-- Tarifa horaria de referencia: S/40/hora.
+- Tarifa horaria de dia: S/40/hora (`markets.hourlyRate`).
+- Tarifa horaria nocturna: S/50/hora (`markets.nightHourlyRate`), de 23:00 a 05:00 hora local (`nightStartHour` / `nightEndHour`). Configurable en la web interna.
+- La tarifa se elige con la hora de INICIO del servicio (`scheduledPickupAt`): `hourlyRateSnapshot = nightHourlyRate` si esa hora cae en la franja, si no `hourlyRate`.
 - Contratacion minima del servicio: 2 horas.
-- Tarifa base minima (`basePrice`): S/80 (= S/40 x 2).
+- Tarifa de lista (`catalogBasePrice`) = `serviceHours x hourlyRateSnapshot`. Minimo: S/80 de dia, S/100 de noche.
+- Horas extra: `horas x hourlyRateSnapshot` (la misma tarifa del servicio, aunque la extension ocurra ya de dia).
 - `advanceAmount = round(offeredPrice * 0.25, 2 decimales)` (anticipo cliente → chofer, sobre la oferta, no sobre el precio con descuento)
 - Sin descuento: `driverCommission = round(offeredPrice * commissionRate, 2 decimales)` y `totalPrice = offeredPrice`
 - `commissionRate` por defecto 0.25, o el de la regla de distrito
@@ -197,7 +203,7 @@ Ejemplo lista S/80, comisión 25%, primeros viajes 15%, campaña 10%: los 3 prim
 
 ### 6.1 Flujo principal servicio -> ofertas -> saldo chofer -> pago
 
-1. SI cliente crea servicio con tarifa base valida (>= S/80, equivalente a 2h x S/40/h), ENTONCES estado inicial es `pending`.
+1. SI cliente crea servicio con hora de inicio valida (>= ahora + 1 h) y tarifa base valida (>= S/80 de dia o >= S/100 de noche, equivalente a 2h x tarifa por hora segun RN-066), ENTONCES estado inicial es `pending`.
 2. SI chofer disponible oferta tarifa (>= base), ENTONCES se registra oferta en `serviceOffers` y se notifica al cliente.
 3. SI cliente acepta una oferta valida, ENTONCES servicio `assigned`, chofer `busy`, se genera `securityCode` y `advanceAmount` (25% de `offeredPrice`).
 4. SI chofer confirma anticipo recibido, ENTONCES se registra `advanceConfirmedAt` y el chofer puede pasar a `heading_to_pickup`.
@@ -224,7 +230,7 @@ Ejemplo lista S/80, comisión 25%, primeros viajes 15%, campaña 10%: los 3 prim
 
 ### 6.3 Flujo del servicio (explicacion simple de negocio)
 
-1. El cliente solicita un servicio indicando punto de recojo (`origin`), punto de destino (`destination`) y tarifa base (minimo S/80 = S/40/h x 2h).
+1. El cliente solicita un servicio indicando punto de recojo (`origin`), punto de destino (`destination`), hora de inicio (minimo ahora + 1 h) y tiempo contratado. La tarifa base sale de horas x tarifa por hora (S/40 de dia, S/50 de 23:00 a 05:00; minimo 2 h).
 2. Los choferes disponibles envian ofertas de tarifa (>= tarifa base indicada por el cliente).
 3. El cliente elige una oferta y se confirma el chofer.
 4. El cliente entrega al chofer el anticipo del 25% sobre la tarifa acordada.
@@ -357,6 +363,22 @@ Caracteristica: Regla de tarifa minima
 ```
 
 ```gherkin
+Caracteristica: Tarifa nocturna (RN-066, RN-067)
+  Escenario: Servicio que empieza a las 23:00 se cotiza con tarifa nocturna
+    Dado que el mercado tiene tarifa nocturna S/50 de 23:00 a 05:00
+    Cuando el cliente pide 2 horas con inicio a las 23:00
+    Entonces la tarifa de lista es S/100 y hourlyRateSnapshot es 50
+
+  Escenario: Servicio que empieza a las 05:00 ya es de dia
+    Cuando el cliente pide 2 horas con inicio a las 05:00
+    Entonces la tarifa de lista es S/80 y hourlyRateSnapshot es 40
+
+  Escenario: Hora de inicio menor a ahora + 1 hora
+    Cuando el cliente intenta pedir con inicio dentro de 30 minutos
+    Entonces el sistema rechaza la solicitud
+```
+
+```gherkin
 Caracteristica: Anticipo del 25% antes de salir
   Escenario: Chofer no puede salir sin confirmar anticipo
     Dado que el servicio esta en estado assigned
@@ -380,6 +402,7 @@ Caracteristica: Seguridad de acceso
 
 | ID Regla | Implementacion principal |
 | --- | --- |
+| RN-066, RN-067, RN-068 | `packages/backend/convex/lib/nightRate.ts` (franja y tarifa), `packages/backend/convex/markets.ts` (`upsert`, `setNightRate`), `packages/backend/convex/services.ts` (`createService`), `apps/mobile/src/screens/ClientDashboard.tsx`, `apps/web-admin/src/views/MarketsView.tsx` |
 | RN-061, RN-062, RN-063, RN-064 | `packages/backend/convex/promotions.ts`, `packages/backend/convex/lib/pricing.ts`, `packages/backend/convex/lib/promotions.ts` |
 | RN-009, RN-011, RN-015, RN-017 a RN-029, RN-046, RN-047, RN-054, RN-055, RN-056, RN-057, RN-058, RN-059 | `packages/backend/convex/services.ts` |
 | RN-013, RN-014, RN-016, RN-041 a RN-043 | `packages/backend/convex/serviceOffers.ts` |
@@ -430,7 +453,7 @@ Recomendacion de mantenimiento:
 - `services`:
   - identidad/relaciones: `clientId`, `driverId`
   - ruta: `origin.address`, `origin.lat`, `origin.lng`, `destination.address`, `destination.lat`, `destination.lng`
-  - negocio precio: `basePrice` (min. S/80), `offeredPrice`, `advanceAmount`, `advanceConfirmedAt`, `totalPrice`, `driverCommission`
+  - negocio precio: `basePrice` (min. S/80 de dia, S/100 de noche), `serviceHours`, `hourlyRateSnapshot`, `scheduledPickupAt`, `offeredPrice`, `advanceAmount`, `advanceConfirmedAt`, `totalPrice`, `driverCommission`
   - clasificacion: `serviceType`, `requestChannel`
   - promocion: `catalogBasePrice` (lista), `discountRate` (columna del descuento en el viaje), `promotionId`, `promotionName`
   - cupo del cliente: `users.firstTripsDiscountLimit`, `users.firstTripsDiscountUsed`

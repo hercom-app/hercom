@@ -36,6 +36,7 @@ import {
   resolveServiceHoursAndHourlyRate,
 } from "./lib/pricing";
 import { computeServiceEndsAt } from "./lib/commissionTiers";
+import { quoteServiceListPrice } from "./lib/nightRate";
 import { requireDriver, requireFullAdmin, requireStaff, requireUser } from "./lib/auth";
 import { hasYapeOrPlin } from "./lib/driverPayout";
 import { resolveCommissionRate, resolveOfferLimits } from "./lib/offerLimits";
@@ -127,6 +128,11 @@ export const createService = mutation({
     destination: locationValidator,
     extraDestinations: v.optional(v.array(locationValidator)),
     basePrice: v.number(),
+    /**
+     * Horas contratadas. Con este dato el servidor fija la tarifa por hora según
+     * la hora de inicio (día o nocturna). Sin él (app antigua) se infiere del monto.
+     */
+    serviceHours: v.optional(v.number()),
     notes: v.optional(v.string()),
     requestChannel: v.optional(serviceRequestChannelValidator),
     forSelf: v.optional(v.boolean()),
@@ -139,19 +145,6 @@ export const createService = mutation({
     const origin = normalizeServiceLocation(args.origin);
     const destination = normalizeServiceLocation(args.destination);
     const market = await getMarketByCountry(ctx, origin.countryCode);
-    if (args.basePrice < market.minServicePrice) {
-      throw new Error(
-        `La tarifa base mínima es ${market.currencySymbol}${market.minServicePrice} (${market.currencySymbol}${market.hourlyRate}/hora × ${market.minServiceHours}h mínimas).`,
-      );
-    }
-    const extraDestinations = normalizeExtraDestinations(args.extraDestinations);
-    const basePrice = normalizeMoney(args.basePrice);
-    const { serviceType, requestChannel } = resolveServiceClassification(
-      user.role,
-      args.requestChannel,
-    );
-    const slot = await loadFirstTripsDiscountForWrite(ctx, user._id);
-    const pricing = await buildServicePricingFields(ctx, basePrice, origin, slot);
 
     if (args.scheduledPickupAt !== undefined) {
       const minPickupAt = Date.now() + 60 * 60 * 1000 - 60_000;
@@ -161,6 +154,54 @@ export const createService = mutation({
         );
       }
     }
+
+    let listPrice = args.basePrice;
+    let fixedRate: { serviceHours: number; hourlyRate: number } | undefined;
+    if (args.serviceHours !== undefined) {
+      if (
+        !Number.isInteger(args.serviceHours) ||
+        args.serviceHours < market.minServiceHours ||
+        args.serviceHours > 24
+      ) {
+        throw new Error(
+          `Las horas del servicio deben ser un entero entre ${market.minServiceHours} y 24.`,
+        );
+      }
+      // La tarifa depende de la hora de inicio; sin hora programada rige "ahora".
+      const quote = quoteServiceListPrice(
+        market,
+        args.scheduledPickupAt ?? Date.now(),
+        args.serviceHours,
+      );
+      if (args.basePrice + 0.01 < quote.listPrice) {
+        throw new Error(
+          `La tarifa ${quote.isNight ? "nocturna" : "de día"} es ${market.currencySymbol}${quote.hourlyRate}/hora. Actualiza la app y vuelve a solicitar.`,
+        );
+      }
+      listPrice = quote.listPrice;
+      fixedRate = {
+        serviceHours: args.serviceHours,
+        hourlyRate: quote.hourlyRate,
+      };
+    } else if (args.basePrice < market.minServicePrice) {
+      throw new Error(
+        `La tarifa base mínima es ${market.currencySymbol}${market.minServicePrice} (${market.currencySymbol}${market.hourlyRate}/hora × ${market.minServiceHours}h mínimas).`,
+      );
+    }
+    const extraDestinations = normalizeExtraDestinations(args.extraDestinations);
+    const basePrice = normalizeMoney(listPrice);
+    const { serviceType, requestChannel } = resolveServiceClassification(
+      user.role,
+      args.requestChannel,
+    );
+    const slot = await loadFirstTripsDiscountForWrite(ctx, user._id);
+    const pricing = await buildServicePricingFields(
+      ctx,
+      basePrice,
+      origin,
+      slot,
+      fixedRate,
+    );
 
     const serviceId = await ctx.db.insert("services", {
       clientId: user._id,
@@ -1583,6 +1624,10 @@ async function loadServiceReview(ctx: QueryCtx, service: Doc<"services">) {
   return {
     chargedAmount: normalizeMoney(service.offeredPrice ?? service.totalPrice),
     requestedHours: service.serviceHours ?? null,
+    /** Hora de inicio que eligió el cliente; define si rigió la tarifa nocturna. */
+    scheduledPickupAt: service.scheduledPickupAt ?? null,
+    /** Tarifa por hora con la que se cotizó (día o nocturna). */
+    hourlyRate: service.hourlyRateSnapshot ?? null,
     executedDurationMs:
       startedAt !== undefined && finishedAt !== undefined
         ? Math.max(finishedAt - startedAt, 0)
@@ -1941,10 +1986,14 @@ async function buildServicePricingFields(
     district?: string;
   },
   firstTrips: FirstTripsDiscountState,
+  /** Horas y tarifa por hora ya fijadas (día o nocturna). Sin esto se infieren del monto. */
+  fixedRate?: { serviceHours: number; hourlyRate: number },
 ) {
   const market = await getMarketByCountry(ctx, origin.countryCode);
   const catalogBasePrice = normalizeMoney(
-    Math.max(listBasePrice, market.minServicePrice),
+    fixedRate !== undefined
+      ? listBasePrice
+      : Math.max(listBasePrice, market.minServicePrice),
   );
   const region = {
     countryCode: resolveCountryCode(origin),
@@ -1955,6 +2004,8 @@ async function buildServicePricingFields(
   const { serviceHours, hourlyRateSnapshot } = resolveServiceHoursAndHourlyRate(
     catalogBasePrice,
     market,
+    fixedRate?.serviceHours,
+    fixedRate?.hourlyRate,
   );
   const commissionRate = await resolveCommissionRate(ctx, origin);
   const commissionOptions = { commissionRate };

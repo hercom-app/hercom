@@ -8,7 +8,12 @@ import {
   AdminPage,
 } from "../components/AdminLayout";
 import { DistrictPricingRulesPanel } from "../components/DistrictPricingRulesPanel";
-import { btnPrimaryClass, inputClass, labelClass } from "../lib/adminUi";
+import {
+  btnPrimaryClass,
+  inputClass,
+  labelClass,
+  selectClass,
+} from "../lib/adminUi";
 
 type MarketFormState = {
   currencyCode: string;
@@ -16,6 +21,10 @@ type MarketFormState = {
   usdExchangeRate: string;
   maxDriverMarkupPercent: string;
   maxDriverOfferDistanceKm: string;
+  nightRateEnabled: boolean;
+  nightHourlyRate: string;
+  nightStartHour: string;
+  nightEndHour: string;
   active: boolean;
 };
 
@@ -25,8 +34,18 @@ const EMPTY_FORM: MarketFormState = {
   usdExchangeRate: "",
   maxDriverMarkupPercent: "50",
   maxDriverOfferDistanceKm: "10",
+  nightRateEnabled: false,
+  nightHourlyRate: "50",
+  nightStartHour: "23",
+  nightEndHour: "5",
   active: true,
 };
+
+const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => hour);
+
+function hourLabel(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
 
 /** Valores fijos del producto (no se editan desde admin). */
 const FIXED_HOURLY_RATE = 40;
@@ -79,6 +98,10 @@ export function MarketsView() {
       maxDriverOfferDistanceKm: String(
         pricing.maxDriverOfferDistanceKm ?? 10,
       ),
+      nightRateEnabled: pricing.nightRateEnabled,
+      nightHourlyRate: String(pricing.nightHourlyRate ?? 50),
+      nightStartHour: String(pricing.nightStartHour),
+      nightEndHour: String(pricing.nightEndHour),
       active: pricing.active,
     });
   }, [selectedCountry, pricing]);
@@ -95,6 +118,10 @@ export function MarketsView() {
         currencySymbol: form.currencySymbol.trim(),
         usdExchangeRate: Number(form.usdExchangeRate),
         hourlyRate: pricing?.hourlyRate ?? FIXED_HOURLY_RATE,
+        nightRateEnabled: form.nightRateEnabled,
+        nightHourlyRate: Number(form.nightHourlyRate),
+        nightStartHour: Number(form.nightStartHour),
+        nightEndHour: Number(form.nightEndHour),
         minServiceHours: pricing?.minServiceHours ?? FIXED_MIN_SERVICE_HOURS,
         commissionRate: FIXED_COMMISSION_RATE,
         commissionRateFromHour3: pricing?.commissionRateFromHour3 ?? 0.15,
@@ -157,7 +184,8 @@ export function MarketsView() {
             <div className="mb-4 rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm leading-6 text-sky-950">
               <p className="font-semibold">Modelo comercial fijo</p>
               <p className="mt-1">
-                Cliente: tarifa mínima S/80 (2 h × S/40/h). Chofer: Hercom cobra el
+                Cliente: tarifa mínima S/80 (2 h × S/40/h de día; en la franja
+                nocturna rige la tarifa nocturna de abajo). Chofer: Hercom cobra el
                 25% de lo que gana en cada viaje y se lo descuenta del saldo. El
                 saldo puede bajar hasta S/-15; por debajo no puede tomar otro viaje.
                 Un distrito puede fijar otro porcentaje. Las horas extra las paga
@@ -220,6 +248,116 @@ export function MarketsView() {
                   className={inputClass}
                 />
               </Field>
+
+              <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-4">
+                <label className="flex items-start gap-2 text-sm text-zinc-700">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={form.nightRateEnabled}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        nightRateEnabled: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>
+                    <span className="block font-medium text-zinc-900">
+                      Tarifa nocturna
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-5 text-zinc-500">
+                      Si el servicio empieza dentro de la franja, la hora cuesta la
+                      tarifa nocturna en lugar de la de día (S/
+                      {pricing?.hourlyRate ?? FIXED_HOURLY_RATE}/h). Esa tarifa rige
+                      todo el servicio, incluidas las horas extra. Se mide con la hora
+                      de inicio que elige el cliente, en la hora local del país.
+                    </span>
+                  </span>
+                </label>
+
+                <div
+                  className={`grid gap-3 md:grid-cols-3 ${
+                    form.nightRateEnabled ? "" : "pointer-events-none opacity-50"
+                  }`}
+                >
+                  <Field
+                    label="Tarifa nocturna por hora"
+                    hint="Lo que paga el cliente por hora dentro de la franja."
+                  >
+                    <input
+                      type="number"
+                      min="1"
+                      step="0.5"
+                      required={form.nightRateEnabled}
+                      disabled={!form.nightRateEnabled}
+                      value={form.nightHourlyRate}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          nightHourlyRate: event.target.value,
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field
+                    label="Desde (hora local)"
+                    hint="Primera hora con tarifa nocturna. Ej. 23:00."
+                  >
+                    <select
+                      disabled={!form.nightRateEnabled}
+                      value={form.nightStartHour}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          nightStartHour: event.target.value,
+                        }))
+                      }
+                      className={selectClass}
+                    >
+                      {HOUR_OPTIONS.map((hour) => (
+                        <option key={hour} value={hour}>
+                          {hourLabel(hour)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field
+                    label="Hasta (hora local)"
+                    hint="A esta hora ya rige la tarifa de día. Ej. 05:00."
+                  >
+                    <select
+                      disabled={!form.nightRateEnabled}
+                      value={form.nightEndHour}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          nightEndHour: event.target.value,
+                        }))
+                      }
+                      className={selectClass}
+                    >
+                      {HOUR_OPTIONS.map((hour) => (
+                        <option key={hour} value={hour}>
+                          {hourLabel(hour)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                {form.nightRateEnabled && (
+                  <p className="text-xs leading-5 text-indigo-900">
+                    Franja actual: de {hourLabel(Number(form.nightStartHour))} a{" "}
+                    {hourLabel(Number(form.nightEndHour))} (la hora de fin ya es de
+                    día). Servicio mínimo nocturno: {pricing?.minServiceHours ?? 2} h
+                    × {Number(form.nightHourlyRate) || 0} ={" "}
+                    {(pricing?.minServiceHours ?? 2) *
+                      (Number(form.nightHourlyRate) || 0)}
+                    .
+                  </p>
+                )}
+              </div>
 
               <div className="grid gap-3 md:grid-cols-2">
                 <Field

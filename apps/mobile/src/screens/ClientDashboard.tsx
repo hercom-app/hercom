@@ -81,6 +81,11 @@ import {
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
+  formatHourLabel,
+  quoteServiceListPrice,
+  type NightRateConfig,
+} from "@proyecto/backend/nightRate";
+import {
   addressDraftFromText,
   createEmptyAddressDraft,
   toServiceLocation,
@@ -127,8 +132,6 @@ import * as Location from "expo-location";
 
 const DEFAULT_HOURLY_SERVICE_RATE = 40;
 const DEFAULT_MIN_SERVICE_HOURS = 2;
-const DEFAULT_MIN_SERVICE_PRICE =
-  DEFAULT_HOURLY_SERVICE_RATE * DEFAULT_MIN_SERVICE_HOURS;
 const DEFAULT_COUNTRY_CODE = "PE";
 const SERVICE_HOUR_OPTIONS = [2, 3, 4, 5, 6, 8] as const;
 const LIMA_REGION = {
@@ -1201,8 +1204,15 @@ export function ClientDashboard() {
   });
   const hourlyRate = market?.hourlyRate ?? DEFAULT_HOURLY_SERVICE_RATE;
   const minServiceHours = market?.minServiceHours ?? DEFAULT_MIN_SERVICE_HOURS;
-  const minServicePrice = market?.minServicePrice ?? DEFAULT_MIN_SERVICE_PRICE;
   const currencySymbol = market?.currencySymbol ?? "S/";
+  const rateConfig: NightRateConfig = {
+    hourlyRate,
+    nightRateEnabled: market?.nightRateEnabled,
+    nightHourlyRate: market?.nightHourlyRate,
+    nightStartHour: market?.nightStartHour,
+    nightEndHour: market?.nightEndHour,
+    timezone: market?.timezone ?? "America/Lima",
+  };
   const countryCode = market?.countryCode ?? DEFAULT_COUNTRY_CODE;
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1369,7 +1379,26 @@ export function ClientDashboard() {
   const unreadNotifications = (notifications ?? []).filter(
     (notification) => notification.readAt === undefined,
   ).length;
-  const listPrice = serviceHours * hourlyRate;
+  // La tarifa por hora depende de la hora de inicio del servicio (día o nocturna).
+  const rateQuote = quoteServiceListPrice(
+    rateConfig,
+    scheduledPickupAt,
+    serviceHours,
+  );
+  const effectiveHourlyRate = rateQuote.hourlyRate;
+  const isNightService = rateQuote.isNight;
+  const listPrice = rateQuote.listPrice;
+  const minServicePrice = minServiceHours * effectiveHourlyRate;
+  const nightRateHint =
+    rateConfig.nightRateEnabled === true &&
+    rateConfig.nightHourlyRate !== undefined
+      ? {
+          night: isNightService,
+          text: isNightService
+            ? `Tarifa nocturna: ${currencySymbol}${effectiveHourlyRate}/h`
+            : `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
+        }
+      : null;
   const addressRegion = {
     department,
     ...(province !== "" ? { province } : {}),
@@ -1914,6 +1943,8 @@ export function ClientDashboard() {
     setMessage(null);
     const pickupAt = clampScheduledPickupAt(scheduledPickupAt);
     setScheduledPickupAt(pickupAt);
+    // Si al ajustar la hora cambió la franja (día/noche), el precio se recalcula igual que en el servidor.
+    const submitQuote = quoteServiceListPrice(rateConfig, pickupAt, serviceHours);
     try {
       const cleanedExtraDestinations = extraDestinations
         .map((stop) => toServiceLocation(stop))
@@ -1933,7 +1964,8 @@ export function ClientDashboard() {
         ...(cleanedExtraDestinations.length > 0
           ? { extraDestinations: cleanedExtraDestinations }
           : {}),
-        basePrice: listPrice,
+        basePrice: submitQuote.listPrice,
+        serviceHours,
         ...(notes.trim() !== "" ? { notes: notes.trim() } : {}),
         scheduledPickupAt: pickupAt,
         forSelf,
@@ -2517,6 +2549,7 @@ export function ClientDashboard() {
                     setScheduledPickupAt(clampScheduledPickupAt(next))
                   }
                   disabled={submitting}
+                  rateHint={nightRateHint}
                 />
 
                 <TouchableOpacity
@@ -3064,8 +3097,9 @@ export function ClientDashboard() {
               marginBottom: 12,
             }}
           >
-            Tarifa {currencySymbol}
-            {hourlyRate}/h · mínimo {minServiceHours}h = {currencySymbol}
+            Tarifa {isNightService ? "nocturna " : ""}
+            {currencySymbol}
+            {effectiveHourlyRate}/h · mínimo {minServiceHours}h = {currencySymbol}
             {minServicePrice}
           </Text>
 
@@ -3111,7 +3145,7 @@ export function ClientDashboard() {
                     }}
                   >
                     {currencySymbol}
-                    {hours * hourlyRate}
+                    {hours * effectiveHourlyRate}
                   </Text>
                 </TouchableOpacity>
               );
@@ -3177,7 +3211,7 @@ export function ClientDashboard() {
               }}
             >
               {serviceHours}h × {currencySymbol}
-              {hourlyRate}
+              {effectiveHourlyRate}
             </Text>
           </View>
 

@@ -40,6 +40,10 @@
       "types": "./convex/lib/constants.ts",
       "default": "./convex/lib/constants.ts"
     },
+    "./nightRate": {
+      "types": "./convex/lib/nightRate.ts",
+      "default": "./convex/lib/nightRate.ts"
+    },
     "./driverFare": {
       "types": "./convex/lib/driverFare.ts",
       "default": "./convex/lib/driverFare.ts"

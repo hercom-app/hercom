@@ -301,9 +301,13 @@ export const acceptOffer = mutation({
 
     const market = await getMarketByCountry(ctx, service.origin.countryCode);
     const commissionRate = await resolveCommissionRate(ctx, service.origin);
+    // Horas y tarifa por hora quedaron fijadas al pedir el servicio (día o nocturna);
+    // la oferta del chofer no las cambia.
     const { serviceHours, hourlyRateSnapshot } = resolveServiceHoursAndHourlyRate(
       offer.offeredPrice,
       market,
+      service.serviceHours,
+      service.hourlyRateSnapshot,
     );
     const commission = computePlatformCommissionForService(
       offer.offeredPrice,

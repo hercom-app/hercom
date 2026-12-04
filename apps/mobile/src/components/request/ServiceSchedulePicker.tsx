@@ -15,6 +15,8 @@ type ServiceSchedulePickerProps = {
   value: number;
   onChange: (timestamp: number) => void;
   disabled?: boolean;
+  /** Aviso de tarifa según el horario elegido (p. ej. franja nocturna). */
+  rateHint?: { text: string; night: boolean } | null;
 };
 
 function startOfLocalDay(timestamp: number): number {
@@ -51,6 +53,7 @@ export function ServiceSchedulePicker({
   value,
   onChange,
   disabled = false,
+  rateHint = null,
 }: ServiceSchedulePickerProps) {
   const timeLabel = useMemo(
     () =>
@@ -198,6 +201,18 @@ export function ServiceSchedulePicker({
           }).format(new Date(minAt))}
           ). Pasos de 30 min hacia adelante.
         </Text>
+        {rateHint !== null && (
+          <Text
+            style={{
+              marginTop: 8,
+              fontFamily: POPPINS.semibold,
+              fontSize: 12,
+              color: rateHint.night ? HERCOM_COLORS.primary : HERCOM_COLORS.textMuted,
+            }}
+          >
+            {rateHint.text}
+          </Text>
+        )}
       </View>
     </View>
   );

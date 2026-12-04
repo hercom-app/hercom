@@ -655,6 +655,14 @@ export default defineSchema({
     /** Moneda local por 1 USD (ej. 3.75 PEN/USD). */
     usdExchangeRate: v.number(),
     hourlyRate: v.number(),
+    /** Tarifa nocturna activa (se aplica según la hora de inicio del servicio). */
+    nightRateEnabled: v.optional(v.boolean()),
+    /** Tarifa por hora dentro de la franja nocturna. */
+    nightHourlyRate: v.optional(v.number()),
+    /** Hora local (0-23) en que empieza la franja nocturna. Defecto 23. */
+    nightStartHour: v.optional(v.number()),
+    /** Hora local (0-23) en que termina; a esa hora ya rige la tarifa de día. Defecto 5. */
+    nightEndHour: v.optional(v.number()),
     minServiceHours: v.number(),
     /** Comisión por defecto del país. El cobro vigente usa 25% salvo regla de distrito. */
     commissionRate: v.number(),

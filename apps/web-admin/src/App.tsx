@@ -22,6 +22,7 @@ import { MarketsView } from "./views/MarketsView";
 import { SupportView } from "./views/SupportView";
 import { AppErrorsView } from "./views/AppErrorsView";
 import { QuotesView } from "./views/QuotesView";
+import { TeamView } from "./views/TeamView";
 
 const SCOPED_SECTIONS: AdminSection[] = ["drivers", "services", "clients", "support"];
 
@@ -196,6 +197,7 @@ function Dashboard() {
               audience="staff"
             />
           )}
+          {isFullAdmin && section === "team" && <TeamView />}
           {isFullAdmin && section === "quotes" && <QuotesView />}
           {section === "clients" && (
             <AccountsView

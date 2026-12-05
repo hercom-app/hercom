@@ -149,3 +149,55 @@ export const ADMIN_ZONES: readonly AdminZone[] = [
 export function findAdminZone(key: AdminZoneKey): AdminZone | undefined {
   return ADMIN_ZONES.find((zone) => zone.key === key);
 }
+
+/** Regiones donde aceptamos inscripción de choferes (presencia operativa). */
+export const DRIVER_REGISTRATION_REGIONS = [
+  { department: LIMA_DEPARTMENT, province: LIMA_PROVINCE },
+] as const;
+
+export function isDriverRegistrationRegion(
+  department: string,
+  province: string,
+): boolean {
+  const departmentTrim = department.trim();
+  const provinceTrim = province.trim();
+  return DRIVER_REGISTRATION_REGIONS.some(
+    (region) =>
+      region.department === departmentTrim && region.province === provinceTrim,
+  );
+}
+
+export function listDriverRegistrationDepartments(): string[] {
+  return [...new Set(DRIVER_REGISTRATION_REGIONS.map((r) => r.department))];
+}
+
+export function listDriverRegistrationProvinces(department: string): string[] {
+  const departmentTrim = department.trim();
+  return DRIVER_REGISTRATION_REGIONS.filter(
+    (region) => region.department === departmentTrim,
+  ).map((region) => region.province);
+}
+
+/** Etiqueta de zona operativa (Lima Norte, Callao, etc.) si el distrito pertenece a una. */
+export function adminZoneLabelForDistrict(
+  department: string,
+  province: string,
+  district: string,
+): string | null {
+  const dist = district.trim();
+  if (dist === "") {
+    return null;
+  }
+  const d = department.trim();
+  const p = province.trim();
+  for (const zone of ADMIN_ZONES) {
+    if (
+      zone.department === d &&
+      zone.province === p &&
+      zone.districts.includes(dist)
+    ) {
+      return zone.label;
+    }
+  }
+  return null;
+}

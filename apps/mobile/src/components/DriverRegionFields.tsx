@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { adminZoneLabelForDistrict } from "@proyecto/backend/limaZones";
 import {
   Dimensions,
   Modal,
@@ -30,6 +31,8 @@ type DriverRegionFieldsProps = {
   onDepartmentChange: (value: string) => void;
   onProvinceChange: (value: string) => void;
   onDistrictChange: (value: string) => void;
+  /** Solo Lima · Lima (área operativa actual). */
+  driverRegistration?: boolean;
   invalidDepartment?: boolean;
   invalidProvince?: boolean;
   invalidDistrict?: boolean;
@@ -49,6 +52,7 @@ export function DriverRegionFields({
   onDepartmentChange,
   onProvinceChange,
   onDistrictChange,
+  driverRegistration = false,
   invalidDepartment = false,
   invalidProvince = false,
   invalidDistrict = false,
@@ -60,18 +64,80 @@ export function DriverRegionFields({
   const [picker, setPicker] = useState<PickerTarget>(null);
   const sheetMaxHeight = Math.round(Dimensions.get("window").height * 0.72);
 
-  const countries = useQuery(api.geo.listCountries, {});
-  const geoConfig = useQuery(api.geo.getCountryConfig, { countryCode });
-  const level1 = useQuery(api.geo.listLevel1, { countryCode });
-  const level2 = useQuery(
-    api.geo.listLevel2,
-    department !== "" ? { countryCode, level1: department } : "skip",
+  const countries = useQuery(
+    api.geo.listCountries,
+    driverRegistration ? "skip" : {},
   );
-  const level3 = useQuery(
+  const geoConfig = useQuery(
+    api.geo.getCountryConfig,
+    driverRegistration ? "skip" : { countryCode },
+  );
+  const level1Full = useQuery(
+    api.geo.listLevel1,
+    driverRegistration ? "skip" : { countryCode },
+  );
+  const level2Full = useQuery(
+    api.geo.listLevel2,
+    !driverRegistration && department !== ""
+      ? { countryCode, level1: department }
+      : "skip",
+  );
+  const level3Full = useQuery(
     api.geo.listLevel3,
-    department !== "" && province !== ""
+    !driverRegistration && department !== "" && province !== ""
       ? { countryCode, level1: department, level2: province }
       : "skip",
+  );
+  const level1Registration = useQuery(
+    api.geo.listDriverRegistrationLevel1,
+    driverRegistration ? {} : "skip",
+  );
+  const level2Registration = useQuery(
+    api.geo.listDriverRegistrationLevel2,
+    driverRegistration && department !== "" ? { level1: department } : "skip",
+  );
+  const level3Registration = useQuery(
+    api.geo.listDriverRegistrationLevel3,
+    driverRegistration && department !== "" && province !== ""
+      ? { level1: department, level2: province }
+      : "skip",
+  );
+
+  const level1 = driverRegistration ? level1Registration : level1Full;
+  const level2 = driverRegistration ? level2Registration : level2Full;
+  const level3 = driverRegistration ? level3Registration : level3Full;
+
+  useEffect(() => {
+    if (!driverRegistration || level1Registration === undefined) {
+      return;
+    }
+    if (level1Registration.length === 1 && department === "") {
+      onDepartmentChange(level1Registration[0] ?? "");
+    }
+  }, [department, driverRegistration, level1Registration, onDepartmentChange]);
+
+  useEffect(() => {
+    if (!driverRegistration || level2Registration === undefined) {
+      return;
+    }
+    if (
+      department !== "" &&
+      level2Registration.length === 1 &&
+      province === ""
+    ) {
+      onProvinceChange(level2Registration[0] ?? "");
+    }
+  }, [
+    department,
+    driverRegistration,
+    level2Registration,
+    onProvinceChange,
+    province,
+  ]);
+
+  const zoneLabel = useMemo(
+    () => adminZoneLabelForDistrict(department, province, district),
+    [department, district, province],
   );
 
   const level1Label = geoConfig?.level1Label ?? "Departamento";
@@ -130,9 +196,10 @@ export function DriverRegionFields({
     setPicker(null);
   }
 
-  const countryName =
-    countries?.find((country) => country.code === countryCode)?.name ??
-    countryCode;
+  const countryName = driverRegistration
+    ? "Perú"
+    : (countries?.find((country) => country.code === countryCode)?.name ??
+      countryCode);
 
   function fieldStyle(invalid: boolean) {
     return {
@@ -146,8 +213,9 @@ export function DriverRegionFields({
   return (
     <View className="mb-4 gap-2">
       <TouchableOpacity
-        onPress={() => setPicker("country")}
-        className="px-4 py-3"
+        onPress={() => !driverRegistration && setPicker("country")}
+        disabled={driverRegistration}
+        className={`px-4 py-3 ${driverRegistration ? "opacity-90" : ""}`}
         style={fieldStyle(false)}
       >
         <TacticalLabel>País (*)</TacticalLabel>
@@ -207,6 +275,21 @@ export function DriverRegionFields({
         </TouchableOpacity>
         <UiFieldError message={errorDistrict} />
       </View>
+
+      {zoneLabel !== null ? (
+        <View
+          className="px-4 py-3"
+          style={{
+            ...fieldStyle(false),
+            borderColor: TACTICAL_COLORS.accent,
+          }}
+        >
+          <TacticalLabel tone="accent">Zona operativa</TacticalLabel>
+          <TacticalValue size={14} className="mt-0.5">
+            {zoneLabel}
+          </TacticalValue>
+        </View>
+      ) : null}
 
       <Modal
         visible={picker !== null}

@@ -101,6 +101,20 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    id: "team",
+    label: "Equipo y zonas",
+    description: "Admins y RR.HH. por zona",
+    icon: (
+      <NavIcon>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <circle cx="8" cy="9" r="2.5" />
+          <circle cx="16" cy="9" r="2.5" />
+          <path d="M4 19c0-2.5 2-4 4-4M12 19c0-2.5 2-4 4-4" strokeLinecap="round" />
+        </svg>
+      </NavIcon>
+    ),
+  },
+  {
     id: "clients",
     label: "Clientes",
     description: "Usuarios de la app",

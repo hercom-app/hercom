@@ -12,12 +12,17 @@ import {
   LIMA_PROVINCE,
   LIMA_ZONES,
   adminZoneScopes,
+  adminZoneLabelForDistrict,
   findAdminZone,
   type AdminZoneKey,
 } from "./data/limaZones";
 import { listDistrictsForProvince } from "./data/peruLocations";
+import { listDistrictScopes } from "./lib/adminAccess";
 
 const MIN_PASSWORD_LENGTH = 8;
+
+const LIMA_SINGLE_OPS_EMAIL = "lima@hercom.com";
+const LIMA_SINGLE_OPS_NAME = "Admin operativo";
 
 /** Distritos que el catálogo de inscripción ofrece y que ninguna zona cubre (o al revés). */
 function catalogCoverage() {
@@ -48,20 +53,18 @@ function zoneLabelForRegion(
   department: string | undefined,
   province: string | undefined,
   district: string | undefined,
- limaZoneOf: (district: string) => string | null,
+  limaZoneOf: (district: string) => string | null,
 ): string | null {
   const d = department?.trim() ?? "";
   const p = province?.trim() ?? "";
   const dist = district?.trim() ?? "";
-  if (d === CALLAO_DEPARTMENT && p === CALLAO_PROVINCE && dist !== "") {
-    if (CALLAO_ZONE.districts.includes(dist)) {
-      return CALLAO_ZONE.label;
-    }
+  if (d === "" || p === "" || dist === "") {
+    return null;
   }
-  if (d === LIMA_DEPARTMENT && p === LIMA_PROVINCE && dist !== "") {
-    return limaZoneOf(dist);
-  }
-  return null;
+  return (
+    adminZoneLabelForDistrict(d, p, dist) ??
+    (d === LIMA_DEPARTMENT && p === LIMA_PROVINCE ? limaZoneOf(dist) : null)
+  );
 }
 
 /**
@@ -243,11 +246,14 @@ export const renameCercadoDistrict = internalMutation({
   },
 });
 
+type StaffZoneRole = "admin" | "hr";
+
 async function ensurePasswordUser(
   ctx: MutationCtx,
   email: string,
   name: string,
   password: string,
+  role: StaffZoneRole,
 ): Promise<Doc<"users">> {
   const existing = await ctx.db
     .query("users")
@@ -257,8 +263,8 @@ async function ensurePasswordUser(
     if (existing.role === "superadmin" || existing.role === "driver") {
       throw new Error(`${email} ya existe con rol ${existing.role}; no se toca.`);
     }
-    if (existing.role !== "admin" || existing.name !== name) {
-      await ctx.db.patch(existing._id, { role: "admin", name });
+    if (existing.role !== role || existing.name !== name) {
+      await ctx.db.patch(existing._id, { role, name });
     }
     const account = await ctx.db
       .query("authAccounts")
@@ -270,7 +276,7 @@ async function ensurePasswordUser(
       await createAccount(ctx as never, {
         provider: "password",
         account: { id: email, secret: password },
-        profile: { email, name, role: "admin" as const },
+        profile: { email, name, role },
       });
     } else {
       await modifyAccountCredentials(ctx as never, {
@@ -284,7 +290,7 @@ async function ensurePasswordUser(
   await createAccount(ctx as never, {
     provider: "password",
     account: { id: email, secret: password },
-    profile: { email, name, role: "admin" as const },
+    profile: { email, name, role },
   });
   const created = await ctx.db
     .query("users")
@@ -293,8 +299,8 @@ async function ensurePasswordUser(
   if (created === null) {
     throw new Error(`No se pudo crear la cuenta ${email}.`);
   }
-  if (created.role !== "admin") {
-    await ctx.db.patch(created._id, { role: "admin", name });
+  if (created.role !== role) {
+    await ctx.db.patch(created._id, { role, name });
   }
   return created;
 }
@@ -307,16 +313,18 @@ const adminZoneKeyValidator = v.union(
   v.literal("callao"),
 );
 
-async function assignAdminZone(
+async function assignStaffZone(
   ctx: MutationCtx,
   zoneKey: AdminZoneKey,
   email: string,
   password: string,
+  staffRole: StaffZoneRole,
 ): Promise<{
   zone: string;
   email: string;
   districts: number;
   userId: string;
+  role: StaffZoneRole;
 }> {
   const zone = findAdminZone(zoneKey);
   if (zone === undefined) {
@@ -331,11 +339,13 @@ async function assignAdminZone(
       `La clave de ${normalizedEmail} debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
     );
   }
+  const namePrefix = staffRole === "hr" ? "RR.HH." : "Admin";
   const user = await ensurePasswordUser(
     ctx,
     normalizedEmail,
-    `Admin ${zone.label}`,
+    `${namePrefix} ${zone.label}`,
     password,
+    staffRole,
   );
 
   const existingScopes = await ctx.db
@@ -353,7 +363,17 @@ async function assignAdminZone(
     email: normalizedEmail,
     districts: zone.districts.length,
     userId: user._id,
+    role: staffRole,
   };
+}
+
+async function assignAdminZone(
+  ctx: MutationCtx,
+  zoneKey: AdminZoneKey,
+  email: string,
+  password: string,
+) {
+  return await assignStaffZone(ctx, zoneKey, email, password, "admin");
 }
 
 /**
@@ -411,5 +431,160 @@ export const ensureHercomZoneAdmins = internalMutation({
       );
     }
     return out;
+  },
+});
+
+/** Correos oficiales de RR.HH. por zona (misma cobertura que los admins operativos). */
+const HERCOM_ZONE_HR_EMAILS: Record<AdminZoneKey, string> = {
+  norte: "rrhh.lima.norte@hercom.com",
+  sur: "rrhh.lima.sur@hercom.com",
+  este: "rrhh.lima.este@hercom.com",
+  centro_oeste: "rrhh.lima.centro@hercom.com",
+  callao: "rrhh.callao@hercom.com",
+};
+
+/**
+ * Asegura 5 cuentas RR.HH. (una por zona) con los correos Hercom y la misma clave.
+ *
+ *   npx convex run zoneAdmins:ensureHercomZoneHrUsers --prod '{"password":"..."}'
+ */
+export const ensureHercomZoneHrUsers = internalMutation({
+  args: { password: v.string() },
+  handler: async (ctx, args) => {
+    const out = [];
+    for (const zoneKey of Object.keys(HERCOM_ZONE_HR_EMAILS) as AdminZoneKey[]) {
+      out.push(
+        await assignStaffZone(
+          ctx,
+          zoneKey,
+          HERCOM_ZONE_HR_EMAILS[zoneKey],
+          args.password,
+          "hr",
+        ),
+      );
+    }
+    return out;
+  },
+});
+
+async function deleteAuthForUser(
+  ctx: MutationCtx,
+  userId: Doc<"users">["_id"],
+  email: string | undefined,
+  phone: string | undefined,
+): Promise<void> {
+  const sessions = await ctx.db
+    .query("authSessions")
+    .withIndex("userId", (q) => q.eq("userId", userId))
+    .collect();
+  const sessionIds = new Set(sessions.map((session) => session._id));
+  const verifiers = await ctx.db.query("authVerifiers").collect();
+  for (const verifier of verifiers) {
+    if (verifier.sessionId !== undefined && sessionIds.has(verifier.sessionId)) {
+      await ctx.db.delete(verifier._id);
+    }
+  }
+  for (const session of sessions) {
+    const refreshTokens = await ctx.db
+      .query("authRefreshTokens")
+      .withIndex("sessionId", (q) => q.eq("sessionId", session._id))
+      .collect();
+    for (const token of refreshTokens) {
+      await ctx.db.delete(token._id);
+    }
+    await ctx.db.delete(session._id);
+  }
+  const accounts = await ctx.db.query("authAccounts").collect();
+  for (const account of accounts) {
+    if (account.userId !== userId) {
+      continue;
+    }
+    const codes = await ctx.db
+      .query("authVerificationCodes")
+      .withIndex("accountId", (q) => q.eq("accountId", account._id))
+      .collect();
+    for (const code of codes) {
+      await ctx.db.delete(code._id);
+    }
+    await ctx.db.delete(account._id);
+  }
+  const identifiers = [email, phone].filter(
+    (value): value is string => value !== undefined && value !== "",
+  );
+  for (const identifier of identifiers) {
+    const rateLimit = await ctx.db
+      .query("authRateLimits")
+      .withIndex("identifier", (q) => q.eq("identifier", identifier))
+      .unique();
+    if (rateLimit !== null) {
+      await ctx.db.delete(rateLimit._id);
+    }
+  }
+}
+
+async function deleteStaffUserByEmail(
+  ctx: MutationCtx,
+  email: string,
+): Promise<{ email: string; deleted: boolean; role?: string }> {
+  const normalized = email.trim().toLowerCase();
+  const user = await ctx.db
+    .query("users")
+    .withIndex("email", (q) => q.eq("email", normalized))
+    .unique();
+  if (user === null) {
+    return { email: normalized, deleted: false };
+  }
+  const scopes = await listDistrictScopes(ctx, user._id);
+  for (const row of scopes) {
+    await ctx.db.delete(row._id);
+  }
+  await deleteAuthForUser(ctx, user._id, user.email, user.phone);
+  const role = user.role;
+  await ctx.db.delete(user._id);
+  return { email: normalized, deleted: true, role };
+}
+
+async function ensureSingleOperationalAdmin(ctx: MutationCtx) {
+  const user = await ctx.db
+    .query("users")
+    .withIndex("email", (q) => q.eq("email", LIMA_SINGLE_OPS_EMAIL))
+    .unique();
+  if (user === null) {
+    throw new Error(
+      `No existe ${LIMA_SINGLE_OPS_EMAIL}. Ejecuta seed:ensureLimaProvinceAdmin y vuelve a correr este comando.`,
+    );
+  }
+  if (user.role === "superadmin") {
+    throw new Error(`${LIMA_SINGLE_OPS_EMAIL} es superadmin; no se modifica.`);
+  }
+  if (user.role !== "admin" || user.name !== LIMA_SINGLE_OPS_NAME) {
+    await ctx.db.patch(user._id, { role: "admin", name: LIMA_SINGLE_OPS_NAME });
+  }
+  const scopes = await listDistrictScopes(ctx, user._id);
+  for (const row of scopes) {
+    await ctx.db.delete(row._id);
+  }
+  return {
+    email: LIMA_SINGLE_OPS_EMAIL,
+    userId: user._id,
+    name: LIMA_SINGLE_OPS_NAME,
+    access: "operativo sin límite de distrito (único admin)",
+  };
+}
+
+/**
+ * Elimina los 5 admins por zona y deja solo `lima@hercom.com` como admin operativo.
+ *
+ *   npx convex run zoneAdmins:removeHercomZoneAdmins --prod
+ */
+export const removeHercomZoneAdmins = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const removed = [];
+    for (const email of Object.values(HERCOM_ZONE_ADMIN_EMAILS)) {
+      removed.push(await deleteStaffUserByEmail(ctx, email));
+    }
+    const singleAdmin = await ensureSingleOperationalAdmin(ctx);
+    return { removed, singleAdmin };
   },
 });

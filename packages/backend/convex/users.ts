@@ -119,12 +119,13 @@ export const getAdminContext = query({
     }
     const isStaff = isStaffRole(user.role);
     if (user.role === "hr") {
+      const access = await getAccessContext(ctx, user);
       return {
         ...user,
         isStaff: true as const,
         isFullAdmin: false,
         isHr: true as const,
-        districtScopes: [],
+        districtScopes: access.districtScopes,
       };
     }
     if (!isStaff) {
@@ -340,6 +341,24 @@ export const listAdmins = query({
   },
 });
 
+export const listHrUsers = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireFullAdmin(ctx);
+    const users = await ctx.db.query("users").collect();
+    const hrUsers = users.filter((user) => user.role === "hr");
+    return await Promise.all(
+      hrUsers.map(async (user) => {
+        const access = await getAccessContext(ctx, user);
+        return {
+          ...user,
+          districtScopes: access.districtScopes,
+        };
+      }),
+    );
+  },
+});
+
 /**
  * Crea un admin operativo con clave y una o más zonas (provincia o distrito).
  */
@@ -351,6 +370,7 @@ export const createHrUser = mutation({
     email: v.string(),
     password: v.string(),
     name: v.string(),
+    districts: v.array(districtScopeValidator),
   },
   handler: async (ctx, args) => {
     await requireFullAdmin(ctx);
@@ -365,6 +385,10 @@ export const createHrUser = mutation({
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
       throw new Error(`La clave debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`);
+    }
+    const districts = normalizeDistricts(args.districts);
+    if (districts.length === 0) {
+      throw new Error("Asigna al menos una zona (usa los botones de zona operativa).");
     }
 
     const existing = await ctx.db
@@ -390,6 +414,12 @@ export const createHrUser = mutation({
     }
     if (created.role !== "hr") {
       await ctx.db.patch(created._id, { role: "hr", name });
+    }
+    for (const district of districts) {
+      await ctx.db.insert("adminDistrictScopes", {
+        userId: created._id,
+        ...district,
+      });
     }
     return created._id;
   },
@@ -465,6 +495,35 @@ export const updateAdminDistricts = mutation({
       throw new Error("Solo se pueden editar distritos de admins operativos.");
     }
     const districts = normalizeDistricts(args.districts);
+    const existing = await listDistrictScopes(ctx, args.userId);
+    for (const row of existing) {
+      await ctx.db.delete(row._id);
+    }
+    for (const district of districts) {
+      await ctx.db.insert("adminDistrictScopes", {
+        userId: args.userId,
+        ...district,
+      });
+    }
+    return args.userId;
+  },
+});
+
+export const updateHrDistricts = mutation({
+  args: {
+    userId: v.id("users"),
+    districts: v.array(districtScopeValidator),
+  },
+  handler: async (ctx, args) => {
+    await requireFullAdmin(ctx);
+    const user = await ctx.db.get(args.userId);
+    if (user === null || user.role !== "hr") {
+      throw new Error("Solo se pueden editar zonas de cuentas RR.HH.");
+    }
+    const districts = normalizeDistricts(args.districts);
+    if (districts.length === 0) {
+      throw new Error("Asigna al menos una zona.");
+    }
     const existing = await listDistrictScopes(ctx, args.userId);
     for (const row of existing) {
       await ctx.db.delete(row._id);

@@ -3,6 +3,12 @@ import { query } from "./_generated/server";
 import { requireUser } from "./lib/auth";
 import { normalizeCountryCode } from "./data/countryCatalog";
 import {
+  isDriverRegistrationRegion,
+  listDriverRegistrationDepartments,
+  listDriverRegistrationProvinces,
+} from "./data/limaZones";
+import { listDistrictsForProvince } from "./data/peruLocations";
+import {
   getCountryGeoConfig,
   listLevel1ForCountry,
   listLevel2ForCountry,
@@ -70,5 +76,33 @@ export const listLevel3 = query({
       args.level1,
       args.level2,
     );
+  },
+});
+
+/** Inscripción chofer: solo departamentos con presencia (p. ej. Lima). */
+export const listDriverRegistrationLevel1 = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireUser(ctx);
+    return listDriverRegistrationDepartments();
+  },
+});
+
+export const listDriverRegistrationLevel2 = query({
+  args: { level1: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx);
+    return listDriverRegistrationProvinces(args.level1);
+  },
+});
+
+export const listDriverRegistrationLevel3 = query({
+  args: { level1: v.string(), level2: v.string() },
+  handler: async (ctx, args) => {
+    await requireUser(ctx);
+    if (!isDriverRegistrationRegion(args.level1, args.level2)) {
+      return [];
+    }
+    return listDistrictsForProvince(args.level1, args.level2);
   },
 });

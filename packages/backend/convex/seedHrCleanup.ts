@@ -3,6 +3,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { internalMutation } from "./_generated/server";
 import { createAccount, modifyAccountCredentials } from "@convex-dev/auth/server";
+import { listDistrictScopes } from "./lib/adminAccess";
 
 const HERCOM_STAFF_EMAILS = new Set([
   "ricardos@hercom.com",
@@ -143,6 +144,10 @@ export const ensureHrUser = internalMutation({
       "hr",
       HR_ADMIN_PASSWORD,
     );
+    const scopes = await listDistrictScopes(ctx, user._id);
+    for (const row of scopes) {
+      await ctx.db.delete(row._id);
+    }
     return {
       email: HR_ADMIN_EMAIL,
       password: HR_ADMIN_PASSWORD,

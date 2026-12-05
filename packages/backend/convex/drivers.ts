@@ -41,7 +41,7 @@ export const listAll = query({
     const user = await requireStaff(ctx);
     const access = await getAccessContext(ctx, user);
     const drivers = await ctx.db.query("drivers").collect();
-    if (canBrowseAllDriverRecords(user, access.isFullAdmin)) {
+    if (canBrowseAllDriverRecords(user, access)) {
       return drivers;
     }
     return drivers.filter((driver) =>

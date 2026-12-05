@@ -1709,7 +1709,7 @@ export const listHistoryForDriverAdmin = query({
       return [];
     }
     if (
-      !canBrowseAllDriverRecords(user, access.isFullAdmin) &&
+      !canBrowseAllDriverRecords(user, access) &&
       !driverMatchesDistrictScopes(driver, access.districtScopes)
     ) {
       return [];

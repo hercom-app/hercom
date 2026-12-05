@@ -21,12 +21,18 @@ export function isHrRole(role: Doc<"users">["role"]): boolean {
   return role === "hr";
 }
 
-/** RR.HH. y superadmin ven choferes de todo el país; admin operativo por zona. */
+/**
+ * Expedientes sin filtro por distrito: superadmin, admin sin zonas,
+ * o RR.HH. principal (hr sin distritos asignados).
+ */
 export function canBrowseAllDriverRecords(
   user: Pick<Doc<"users">, "role">,
-  isFullAdmin: boolean,
+  access: Pick<{ isFullAdmin: boolean; districtScopes: DistrictScope[] }, "isFullAdmin" | "districtScopes">,
 ): boolean {
-  return isFullAdmin || isHrRole(user.role);
+  if (access.isFullAdmin) {
+    return true;
+  }
+  return isHrRole(user.role) && access.districtScopes.length === 0;
 }
 
 export function isFullAdmin(

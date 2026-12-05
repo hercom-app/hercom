@@ -270,6 +270,7 @@ export function CreateHrUserForm({ onCreated }: { onCreated?: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPasswordState] = useState("");
+  const [districts, setDistricts] = useState<DistrictDraft[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -278,10 +279,11 @@ export function CreateHrUserForm({ onCreated }: { onCreated?: () => void }) {
     setError(null);
     setSaving(true);
     try {
-      await createHr({ name, email, password });
+      await createHr({ name, email, password, districts });
       setName("");
       setEmail("");
       setPasswordState("");
+      setDistricts([]);
       onCreated?.();
     } catch (createError) {
       setError(
@@ -328,9 +330,14 @@ export function CreateHrUserForm({ onCreated }: { onCreated?: () => void }) {
           required
         />
       </label>
+      <div>
+        <p className={labelClass}>Zonas asignadas</p>
+        <DistrictPicker districts={districts} onChange={setDistricts} />
+      </div>
       <p className="text-sm text-slate-500">
-        Solo verá la pestaña Choferes (filtros y expedientes). Sin viajes,
-        ingresos ni listado de clientes.
+        Solo verá expedientes de choferes en sus zonas (sin viajes, ingresos ni
+        clientes). Usa un botón de zona para agregar todos los distritos de una
+        vez.
       </p>
       {error !== null && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -339,7 +346,7 @@ export function CreateHrUserForm({ onCreated }: { onCreated?: () => void }) {
       )}
       <button
         type="submit"
-        disabled={saving}
+        disabled={saving || districts.length === 0}
         className={`${btnPrimaryClass} w-full sm:w-auto`}
       >
         {saving ? "Creando…" : "Crear cuenta RR.HH."}
@@ -348,22 +355,169 @@ export function CreateHrUserForm({ onCreated }: { onCreated?: () => void }) {
   );
 }
 
+function StaffZoneList({
+  staff,
+  editingId,
+  editingDistricts,
+  newPassword,
+  error,
+  onStartEdit,
+  onCloseEdit,
+  onDistrictsChange,
+  onSaveDistricts,
+  onPasswordChange,
+  onSavePassword,
+}: {
+  staff:
+    | Array<{
+        _id: Id<"users">;
+        name?: string | null;
+        email?: string | null;
+        districtScopes: DistrictDraft[];
+      }>
+    | undefined;
+  editingId: Id<"users"> | null;
+  editingDistricts: DistrictDraft[];
+  newPassword: string;
+  error: string | null;
+  onStartEdit: (user: { _id: Id<"users">; districtScopes: DistrictDraft[] }) => void;
+  onCloseEdit: () => void;
+  onDistrictsChange: (districts: DistrictDraft[]) => void;
+  onSaveDistricts: (userId: Id<"users">) => void;
+  onPasswordChange: (value: string) => void;
+  onSavePassword: (userId: Id<"users">) => void;
+}) {
+  const { page, setPage, pageCount, total, paged } = usePagedItems(staff);
+
+  return (
+    <>
+      {error !== null && (
+        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+      {staff === undefined ? (
+        <AdminLoading message="Cargando…" />
+      ) : staff.length === 0 ? (
+        <AdminEmpty message="Todavía no hay cuentas." />
+      ) : (
+        <>
+          <ul className="mt-4 divide-y divide-zinc-100">
+            {(paged ?? []).map((member) => {
+              const isEditing = editingId === member._id;
+              return (
+                <li key={member._id} className="py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-medium text-zinc-900">
+                        {member.name ?? "Sin nombre"}
+                      </p>
+                      <p className="text-sm text-zinc-500">
+                        {member.email ?? "—"}
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-zinc-600">
+                        {member.districtScopes.length === 0
+                          ? "Sin zonas: no verá expedientes hasta que asignes distritos."
+                          : member.districtScopes
+                              .map((scope) =>
+                                scope.district === ""
+                                  ? `Toda ${scope.province} (${scope.department})`
+                                  : `${scope.district} (${scope.province})`,
+                              )
+                              .join(" · ")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={`${btnSecondaryClass} w-full sm:w-auto`}
+                      onClick={() => {
+                        if (isEditing) {
+                          onCloseEdit();
+                          return;
+                        }
+                        onStartEdit(member);
+                      }}
+                    >
+                      {isEditing ? "Cerrar" : "Editar"}
+                    </button>
+                  </div>
+                  {isEditing ? (
+                    <div className="mt-4 space-y-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                      <DistrictPicker
+                        districts={editingDistricts}
+                        onChange={onDistrictsChange}
+                      />
+                      <button
+                        type="button"
+                        className={`${btnPrimaryClass} w-full sm:w-auto`}
+                        onClick={() => onSaveDistricts(member._id)}
+                      >
+                        Guardar distritos
+                      </button>
+                      <div className="flex max-w-md flex-col gap-2 sm:flex-row sm:items-end">
+                        <label className="block flex-1">
+                          <span className={labelClass}>Nueva clave</span>
+                          <input
+                            type="password"
+                            value={newPassword}
+                            onChange={(event) =>
+                              onPasswordChange(event.target.value)
+                            }
+                            className={inputClass}
+                            minLength={8}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className={`${btnSecondaryClass} w-full sm:w-auto`}
+                          disabled={newPassword.length < 8}
+                          onClick={() => onSavePassword(member._id)}
+                        >
+                          Actualizar clave
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          <AdminPagination
+            page={page}
+            pageCount={pageCount}
+            total={total}
+            onPageChange={setPage}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 export function TeamView() {
   const admins = useQuery(api.users.listAdmins);
-  const { page, setPage, pageCount, total, paged } = usePagedItems(admins);
+  const hrUsers = useQuery(api.users.listHrUsers);
   const updateDistricts = useMutation(api.users.updateAdminDistricts);
+  const updateHrDistricts = useMutation(api.users.updateHrDistricts);
   const setPassword = useMutation(api.users.setAdminPassword);
+  const setHrPassword = useMutation(api.users.setHrPassword);
   const [error, setError] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<Id<"users"> | null>(null);
+  const [editingRole, setEditingRole] = useState<"admin" | "hr" | null>(null);
   const [editingDistricts, setEditingDistricts] = useState<DistrictDraft[]>([]);
   const [newPassword, setNewPassword] = useState("");
 
   async function handleSaveDistricts(userId: Id<"users">) {
     setError(null);
     try {
-      await updateDistricts({ userId, districts: editingDistricts });
+      if (editingRole === "hr") {
+        await updateHrDistricts({ userId, districts: editingDistricts });
+      } else {
+        await updateDistricts({ userId, districts: editingDistricts });
+      }
       setEditingId(null);
+      setEditingRole(null);
     } catch (updateError) {
       setError(
         updateError instanceof Error
@@ -376,7 +530,11 @@ export function TeamView() {
   async function handlePassword(userId: Id<"users">) {
     setError(null);
     try {
-      await setPassword({ userId, password: newPassword });
+      if (editingRole === "hr") {
+        await setHrPassword({ userId, password: newPassword });
+      } else {
+        await setPassword({ userId, password: newPassword });
+      }
       setNewPassword("");
     } catch (passwordError) {
       setError(
@@ -403,107 +561,59 @@ export function TeamView() {
 
       <AdminCard>
         <h3 className="text-base font-semibold text-zinc-900">Admins creados</h3>
-        {error !== null && (
-          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-        {admins === undefined ? (
-          <AdminLoading message="Cargando equipo…" />
-        ) : admins.length === 0 ? (
-          <AdminEmpty message="Todavía no hay admins operativos." />
-        ) : (
-          <>
-          <ul className="mt-4 divide-y divide-zinc-100">
-            {(paged ?? []).map((admin) => {
-              const isEditing = editingId === admin._id;
-              return (
-                <li key={admin._id} className="py-4 first:pt-0 last:pb-0">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <p className="font-medium text-zinc-900">
-                        {admin.name ?? "Sin nombre"}
-                      </p>
-                      <p className="text-sm text-zinc-500">
-                        {admin.email ?? "—"}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-600">
-                        {admin.districtScopes.length === 0
-                          ? "Sin zonas (acceso legado total). Asigna provincias o distritos para limitarlo."
-                          : admin.districtScopes
-                              .map((scope) =>
-                                scope.district === ""
-                                  ? `Toda ${scope.province} (${scope.department})`
-                                  : `${scope.district} (${scope.province})`,
-                              )
-                              .join(" · ")}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className={`${btnSecondaryClass} w-full sm:w-auto`}
-                      onClick={() => {
-                        if (isEditing) {
-                          setEditingId(null);
-                          return;
-                        }
-                        setEditingId(admin._id);
-                        setEditingDistricts(admin.districtScopes);
-                        setNewPassword("");
-                      }}
-                    >
-                      {isEditing ? "Cerrar" : "Editar"}
-                    </button>
-                  </div>
-                  {isEditing ? (
-                    <div className="mt-4 space-y-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
-                      <DistrictPicker
-                        districts={editingDistricts}
-                        onChange={setEditingDistricts}
-                      />
-                      <button
-                        type="button"
-                        className={`${btnPrimaryClass} w-full sm:w-auto`}
-                        onClick={() => void handleSaveDistricts(admin._id)}
-                      >
-                        Guardar distritos
-                      </button>
-                      <div className="flex max-w-md flex-col gap-2 sm:flex-row sm:items-end">
-                        <label className="block flex-1">
-                          <span className={labelClass}>Nueva clave</span>
-                          <input
-                            type="password"
-                            value={newPassword}
-                            onChange={(event) =>
-                              setNewPassword(event.target.value)
-                            }
-                            className={inputClass}
-                            minLength={8}
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          className={`${btnSecondaryClass} w-full sm:w-auto`}
-                          disabled={newPassword.length < 8}
-                          onClick={() => void handlePassword(admin._id)}
-                        >
-                          Actualizar clave
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-          <AdminPagination
-            page={page}
-            pageCount={pageCount}
-            total={total}
-            onPageChange={setPage}
-          />
-          </>
-        )}
+        <StaffZoneList
+          staff={admins}
+          editingId={editingRole === "admin" ? editingId : null}
+          editingDistricts={editingDistricts}
+          newPassword={newPassword}
+          error={editingRole === "admin" ? error : null}
+          onStartEdit={(user) => {
+            setEditingId(user._id);
+            setEditingRole("admin");
+            setEditingDistricts(user.districtScopes);
+            setNewPassword("");
+            setError(null);
+          }}
+          onCloseEdit={() => {
+            setEditingId(null);
+            setEditingRole(null);
+          }}
+          onDistrictsChange={setEditingDistricts}
+          onSaveDistricts={(userId) => void handleSaveDistricts(userId)}
+          onPasswordChange={setNewPassword}
+          onSavePassword={(userId) => void handlePassword(userId)}
+        />
+      </AdminCard>
+
+      <AdminCard>
+        <h3 className="text-base font-semibold text-zinc-900">
+          Recursos humanos
+        </h3>
+        <div className="mt-4">
+          <CreateHrUserForm />
+        </div>
+        <StaffZoneList
+          staff={hrUsers}
+          editingId={editingRole === "hr" ? editingId : null}
+          editingDistricts={editingDistricts}
+          newPassword={newPassword}
+          error={editingRole === "hr" ? error : null}
+          onStartEdit={(user) => {
+            setEditingId(user._id);
+            setEditingRole("hr");
+            setEditingDistricts(user.districtScopes);
+            setNewPassword("");
+            setError(null);
+          }}
+          onCloseEdit={() => {
+            setEditingId(null);
+            setEditingRole(null);
+          }}
+          onDistrictsChange={setEditingDistricts}
+          onSaveDistricts={(userId) => void handleSaveDistricts(userId)}
+          onPasswordChange={setNewPassword}
+          onSavePassword={(userId) => void handlePassword(userId)}
+        />
       </AdminCard>
     </AdminPage>
   );

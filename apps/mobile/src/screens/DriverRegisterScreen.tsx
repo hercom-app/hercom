@@ -1184,6 +1184,7 @@ export function DriverRegisterScreen({
             <UiFieldError message={fieldError("sex")} className="mb-4" />
 
             <DriverRegionFields
+              driverRegistration
               countryCode={countryCode}
               department={department}
               province={province}

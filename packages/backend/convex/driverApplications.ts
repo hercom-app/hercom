@@ -22,6 +22,7 @@ import {
   formatDriverApplicationStatus,
   formatDriverStatus,
 } from "./lib/statusLabels";
+import { isDriverRegistrationRegion } from "./data/limaZones";
 
 /** URL temporal para subir archivos (fotos brevete, CUL PDF). */
 export const generateUploadUrl = mutation({
@@ -103,6 +104,11 @@ function validateOperatingRegion(args: {
   }
   if (district === "") {
     throw new Error("Selecciona tu distrito (nivel 3).");
+  }
+  if (!isDriverRegistrationRegion(department, province)) {
+    throw new Error(
+      "Por ahora solo aceptamos inscripciones en Lima · Lima (área de operación).",
+    );
   }
   return { countryCode, department, province, district };
 }
@@ -498,7 +504,7 @@ export const listPending = query({
       .withIndex("by_status", (q) => q.eq("status", "pending"))
       .order("desc")
       .collect();
-    if (!canBrowseAllDriverRecords(user, access.isFullAdmin)) {
+    if (!canBrowseAllDriverRecords(user, access)) {
       applications = applications.filter((application) =>
         originMatchesDistrictScopes(application, access.districtScopes),
       );
@@ -523,7 +529,7 @@ export const listForAdmin = query({
       .order("desc")
       .collect();
 
-    if (!canBrowseAllDriverRecords(user, access.isFullAdmin)) {
+    if (!canBrowseAllDriverRecords(user, access)) {
       applications = applications.filter((application) =>
         originMatchesDistrictScopes(application, access.districtScopes),
       );

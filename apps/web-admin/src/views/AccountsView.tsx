@@ -180,7 +180,8 @@ export function AccountsView({
             Nuevo usuario admin
           </h3>
           <p className="mt-1 text-sm text-zinc-500">
-            Crea un admin con clave y asígnale uno o varios distritos.
+            Para gestionar zonas de cuentas existentes, usa Equipo y zonas en el
+            menú. Aquí puedes crear un admin rápido con distritos.
           </p>
           <div className="mt-4">
             <CreateAdminUserForm onCreated={() => setShowCreate(false)} />
@@ -193,6 +194,9 @@ export function AccountsView({
           <h3 className="text-base font-semibold text-zinc-900">
             Nueva cuenta RR.HH.
           </h3>
+          <p className="mt-1 text-sm text-zinc-500">
+            Asigna al menos una zona operativa (botones Lima Norte, Sur, etc.).
+          </p>
           <div className="mt-4">
             <CreateHrUserForm onCreated={() => setShowCreateHr(false)} />
           </div>

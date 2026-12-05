@@ -11,7 +11,7 @@ import {
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import {
-  adminZonesForDepartment,
+  adminZonesForRegion,
   findAdminZone,
   type AdminZoneKey,
 } from "@proyecto/backend/limaZones";
@@ -187,21 +187,22 @@ export function AdminRegionFilters({
       )
     : (level2 ?? []);
 
-  const zoneOptions = adminZonesForDepartment(draft.department).filter(
-    (zone) => {
-      if (!scoped) {
-        return true;
-      }
-      return zone.districts.some((district) =>
-        allowedScopes.some(
-          (scope) =>
-            scope.department === zone.department &&
-            scope.province === zone.province &&
-            (scope.district === "" || scope.district === district),
-        ),
-      );
-    },
-  );
+  const zoneOptions =
+    draft.department !== "" && draft.province !== ""
+      ? adminZonesForRegion(draft.department, draft.province).filter((zone) => {
+          if (!scoped) {
+            return true;
+          }
+          return zone.districts.some((district) =>
+            allowedScopes.some(
+              (scope) =>
+                scope.department === zone.department &&
+                scope.province === zone.province &&
+                (scope.district === "" || scope.district === district),
+            ),
+          );
+        })
+      : [];
   const selectedZone = findAdminZone(
     (draft.zoneKey || "") as AdminZoneKey,
   );
@@ -299,46 +300,47 @@ export function AdminRegionFilters({
             ))}
           </select>
         <select
-          aria-label="Zona"
-          value={draft.zoneKey}
-          onChange={(event) => {
-            const zone = findAdminZone(event.target.value as AdminZoneKey);
-            setDraft({
-              ...draft,
-              zoneKey: event.target.value as RegionFilter["zoneKey"],
-              province: zone?.province ?? "",
-              district: "",
-            });
-          }}
-          className={`${rowSelect} ${geoCell}`}
-          disabled={draft.department === "" || zoneOptions.length === 0}
-        >
-          <option value="">Todas las zonas</option>
-          {zoneOptions.map((zone) => (
-            <option key={zone.key} value={zone.key}>
-              {zone.label}
-            </option>
-          ))}
-        </select>
-        <select
+          aria-label={level2Label}
           value={draft.province}
           onChange={(event) =>
             setDraft({
               ...draft,
               province: event.target.value,
+              zoneKey: "",
               district: "",
             })
           }
           className={`${rowSelect} ${geoCell}`}
-          disabled={draft.zoneKey === ""}
+          disabled={draft.department === ""}
         >
           <option value="">Todas las {level2Label.toLowerCase()}s</option>
-          {(draft.zoneKey !== "" && selectedZone !== undefined
-            ? [selectedZone.province]
-            : level2Options
-          ).map((item) => (
+          {level2Options.map((item) => (
             <option key={item} value={item}>
               {item}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Zona"
+          value={draft.zoneKey}
+          onChange={(event) =>
+            setDraft({
+              ...draft,
+              zoneKey: event.target.value as RegionFilter["zoneKey"],
+              district: "",
+            })
+          }
+          className={`${rowSelect} ${geoCell}`}
+          disabled={
+            draft.department === "" ||
+            draft.province === "" ||
+            zoneOptions.length === 0
+          }
+        >
+          <option value="">Todas las zonas</option>
+          {zoneOptions.map((zone) => (
+            <option key={zone.key} value={zone.key}>
+              {zone.label}
             </option>
           ))}
         </select>

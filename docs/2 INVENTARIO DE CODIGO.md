@@ -155,7 +155,7 @@ Entra por `index.html` → `src/main.tsx` → `src/App.tsx`. `App.tsx` decide la
 | `src/components/AdminSidebar.tsx` | Menú lateral. |
 | `src/components/AdminNav.tsx` | Nombres de las secciones. |
 | `src/components/AdminLayout.tsx` | Título, tarjeta, tabla, vacío y «Limpiar filtros». |
-| `src/components/AdminRegionFilters.tsx` | Filtro país → departamento → zona → provincia → distrito. |
+| `src/components/AdminRegionFilters.tsx` | Filtro país → departamento → provincia → zona → distrito. |
 | `src/components/AdminSessionManager.tsx` | Cierra la sesión a los 30 minutos sin uso. |
 | `src/components/AdminPagination.tsx` | Páginas de las tablas. |
 | `src/components/SignInForm.tsx` | Correo y contraseña. |

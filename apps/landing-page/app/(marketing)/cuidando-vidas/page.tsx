@@ -25,7 +25,7 @@ const STEPS: {
   imageClassName: string;
 }[] = [
   {
-    title: "Toma",
+    title: "¡No te Preocupes!",
     body: "Disfruta tu reunión, salida o celebración con tranquilidad, sabiendo que el regreso no depende de que arriesgues tu vida ni tu licencia.",
     image: PasoTomaImg,
     imageAlt: "Amigos brindando en una reunión",
@@ -192,7 +192,7 @@ export default function Page() {
       <section className="bg-default-100/70 py-16 dark:bg-default-50/50 lg:py-24">
         <div className="section">
           <h2 className="mx-auto max-w-4xl text-center text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl lg:text-5xl">
-            ¿QUE HACER EN CASO DE QUE HE TOMADO Y ESTOY CON MI VEHICULO?
+            ¿QUE HACER EN CASO SI HE TOMADO Y ESTOY CON MI VEHICULO?
           </h2>
 
           <ol className="mx-auto mt-14 max-w-3xl space-y-10 lg:space-y-12">

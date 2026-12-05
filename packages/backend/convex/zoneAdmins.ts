@@ -5,9 +5,6 @@ import type { MutationCtx } from "./_generated/server";
 import { internalMutation, internalQuery } from "./_generated/server";
 import {
   ADMIN_ZONES,
-  CALLAO_DEPARTMENT,
-  CALLAO_PROVINCE,
-  CALLAO_ZONE,
   LIMA_DEPARTMENT,
   LIMA_PROVINCE,
   LIMA_ZONES,

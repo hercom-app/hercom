@@ -206,7 +206,7 @@ export function AdminSidebar({
   isFullAdmin,
   isHrOnly = false,
   isOperations = false,
-  canManageMasters = true,
+  canManageMasters = false,
   mobileOpen,
   onMobileClose,
 }: AdminSidebarProps) {
@@ -235,6 +235,7 @@ export function AdminSidebar({
         ? "Gerencia"
         : "Admin";
   const profileIsRedundant =
+    !isOperations &&
     displayName.localeCompare(profileLabel, "es", { sensitivity: "accent" }) === 0;
   const hasEmail = userEmail !== undefined && userEmail !== "";
 

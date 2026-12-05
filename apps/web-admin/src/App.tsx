@@ -42,8 +42,9 @@ function Dashboard() {
   const isHr = me?.isHr === true;
   const isStaff = me?.isStaff === true;
   const isFullAdmin = me?.isFullAdmin === true;
-  const isOperations = me?.isOperations === true;
-  const canManageMasters = isFullAdmin && me?.canManageMasters !== false;
+  const isOperations =
+    me?.role === "operations" || me?.isOperations === true;
+  const canManageMasters = me?.canManageMasters === true;
 
   useEffect(() => {
     if (!isStaff) {
@@ -183,6 +184,7 @@ function Dashboard() {
           {isFullAdmin && section === "accounts" && (
             <AccountsView
               isFullAdmin={isFullAdmin}
+              canManageMasters={canManageMasters}
               districtScopes={me.districtScopes}
               audience="staff"
             />
@@ -194,6 +196,7 @@ function Dashboard() {
           {section === "clients" && (
             <AccountsView
               isFullAdmin={isFullAdmin}
+              canManageMasters={canManageMasters}
               districtScopes={me.districtScopes}
               audience="clients"
             />

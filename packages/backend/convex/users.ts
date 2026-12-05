@@ -12,6 +12,7 @@ import { normalizeCountryCode } from "./data/countryCatalog";
 import {
   getCurrentUser,
   requireFullAdmin,
+  requireMasterAdmin,
   requireStaff,
   requireTeamEditor,
   requireUser,
@@ -286,7 +287,7 @@ export const setRole = mutation({
     role: userRoleValidator,
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     if (args.role === "admin") {
       throw new Error(
         "Para crear un admin operativo usa el formulario de equipo (con distritos y clave).",

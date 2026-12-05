@@ -49,16 +49,18 @@ function formatDate(timestamp: number): string {
   }).format(new Date(timestamp));
 }
 
-type StaffRoleFilter = "" | "admin" | "superadmin" | "hr";
+type StaffRoleFilter = "" | "admin" | "superadmin" | "hr" | "operations";
 
 type AccountsViewProps = {
   isFullAdmin: boolean;
+  canManageMasters?: boolean;
   districtScopes: DistrictScopeOption[];
   audience?: "staff" | "clients";
 };
 
 export function AccountsView({
   isFullAdmin,
+  canManageMasters = false,
   districtScopes,
   audience = "staff",
 }: AccountsViewProps) {
@@ -123,7 +125,8 @@ export function AccountsView({
         (user) =>
           user.role === "admin" ||
           user.role === "superadmin" ||
-          user.role === "hr",
+          user.role === "hr" ||
+          user.role === "operations",
       );
     }
 
@@ -147,7 +150,7 @@ export function AccountsView({
       <AdminPageHeader
         title={isClients ? "Clientes" : "Cuentas de usuario"}
         actions={
-          !isClients && isFullAdmin ? (
+          !isClients && canManageMasters ? (
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               <button
                 type="button"
@@ -174,7 +177,7 @@ export function AccountsView({
         }
       />
 
-      {!isClients && isFullAdmin && showCreate ? (
+      {!isClients && canManageMasters && showCreate ? (
         <AdminCard>
           <h3 className="text-base font-semibold text-zinc-900">
             Nuevo usuario admin
@@ -189,7 +192,7 @@ export function AccountsView({
         </AdminCard>
       ) : null}
 
-      {!isClients && isFullAdmin && showCreateHr ? (
+      {!isClients && canManageMasters && showCreateHr ? (
         <AdminCard>
           <h3 className="text-base font-semibold text-zinc-900">
             Nueva cuenta RR.HH.
@@ -232,6 +235,7 @@ export function AccountsView({
                 <option value="admin">Admins</option>
                 <option value="superadmin">Superadmin</option>
                 <option value="hr">Recursos humanos</option>
+                <option value="operations">Operaciones</option>
               </select>
             ) : null}
             <input
@@ -282,7 +286,7 @@ export function AccountsView({
                     <td className={tdClass}>{user.email ?? "—"}</td>
                     <td className={tdClass}>{user.phone ?? "—"}</td>
                     <td className={tdClass}>
-                      {isFullAdmin && user.role !== "admin" ? (
+                      {canManageMasters && user.role !== "admin" ? (
                         <select
                           value={user.role}
                           onChange={(event) =>
@@ -296,6 +300,9 @@ export function AccountsView({
                           <option value="client">{ROLE_LABELS.client}</option>
                           <option value="superadmin">
                             {ROLE_LABELS.superadmin}
+                          </option>
+                          <option value="operations">
+                            {ROLE_LABELS.operations}
                           </option>
                         </select>
                       ) : (

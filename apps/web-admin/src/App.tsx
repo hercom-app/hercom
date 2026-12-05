@@ -10,7 +10,7 @@ import { api } from "@proyecto/backend";
 import { SignInForm } from "./components/SignInForm";
 import { AdminSessionManager } from "./components/AdminSessionManager";
 import { AdminCard } from "./components/AdminLayout";
-import { AdminSidebar, SECTION_META } from "./components/AdminSidebar";
+import { AdminSidebar } from "./components/AdminSidebar";
 import type { AdminSection } from "./components/AdminNav";
 import { AccountsView } from "./views/AccountsView";
 import { DriversView } from "./views/DriversView";
@@ -69,7 +69,6 @@ function Dashboard() {
     };
   }, [mobileNavOpen]);
 
-  const meta = SECTION_META[section];
   const userName = me?.name ?? me?.email ?? "Administrador";
 
   if (authLoading || me === undefined) {
@@ -129,42 +128,28 @@ function Dashboard() {
         onMobileClose={() => setMobileNavOpen(false)}
       />
 
-      <div className="lg:pl-[216px]">
-        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
-          <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden"
-                onClick={() => setMobileNavOpen(true)}
-                aria-label="Abrir menú"
-                aria-expanded={mobileNavOpen}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                >
-                  <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-                </svg>
-              </button>
-              <div className="min-w-0">
-                <h1 className="text-lg font-semibold leading-tight tracking-tight text-slate-900 sm:truncate sm:text-xl">
-                  {meta.title}
-                </h1>
-                {isFullAdmin && meta.description !== "" ? (
-                  <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:truncate sm:text-sm">
-                    {meta.description}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </header>
+      <div className="lg:pl-[240px]">
+        <div className="flex items-center px-5 pt-4 lg:hidden">
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#4B5563]"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Abrir menú"
+            aria-expanded={mobileNavOpen}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[18px] w-[18px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
 
-        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
           {section === "drivers" && (
             <DriversView
               isFullAdmin={isFullAdmin}
@@ -211,7 +196,7 @@ export default function App() {
   return (
     <>
       <AuthLoading>
-        <div className="flex min-h-dvh items-center justify-center bg-white">
+        <div className="flex min-h-dvh items-center justify-center bg-[#F7F8FA]">
           <p className="text-sm text-slate-500">Cargando…</p>
         </div>
       </AuthLoading>

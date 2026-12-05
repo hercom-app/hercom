@@ -123,7 +123,7 @@ export function SignInForm() {
   }
 
   return (
-    <div className="grid h-dvh max-h-dvh overflow-x-clip overflow-y-auto bg-white lg:grid-cols-2">
+    <div className="grid h-dvh max-h-dvh overflow-x-clip overflow-y-auto bg-[#F7F8FA] lg:grid-cols-2">
       <aside
         className="relative hidden overflow-hidden px-14 py-16 text-white lg:flex lg:flex-col lg:justify-center"
         style={{
@@ -144,7 +144,7 @@ export function SignInForm() {
         </div>
       </aside>
 
-      <main className="flex items-center justify-center overflow-hidden bg-white px-6 py-12 sm:px-10">
+      <main className="flex items-center justify-center overflow-hidden bg-[#F7F8FA] px-6 py-12 sm:px-10">
         <div className="login-panel-right w-full max-w-[380px]">
           <img
             src="/hercom-mark.png"

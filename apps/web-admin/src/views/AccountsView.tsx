@@ -24,7 +24,6 @@ import { AdminPagination, usePagedItems } from "../components/AdminPagination";
 import {
   btnPrimaryClass,
   btnSecondaryClass,
-  filterPanelClass,
   rowClass,
   selectClass as uiSelectClass,
   tableClass,
@@ -217,27 +216,29 @@ export function AccountsView({
           />
         </AdminRegionFilters>
       ) : (
-        <div className={`${filterPanelClass} flex flex-col gap-3 sm:flex-row sm:items-center`}>
-          {isFullAdmin ? (
-            <select
-              value={roleFilter}
-              onChange={(event) =>
-                setRoleFilter(event.target.value as StaffRoleFilter)
-              }
-              className={selectClass}
-            >
-              <option value="">Todos los roles</option>
-              <option value="admin">Admins</option>
-              <option value="superadmin">Superadmin</option>
-              <option value="hr">Recursos humanos</option>
-            </select>
-          ) : null}
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar nombre, correo o teléfono"
-            className={inputClass}
-          />
+        <div className="rounded-2xl border border-[#ECEEF2] bg-white p-5 shadow-card sm:p-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
+            {isFullAdmin ? (
+              <select
+                value={roleFilter}
+                onChange={(event) =>
+                  setRoleFilter(event.target.value as StaffRoleFilter)
+                }
+                className={`${selectClass} col-span-1 min-w-0 md:col-span-3 xl:col-span-3`}
+              >
+                <option value="">Todos los roles</option>
+                <option value="admin">Admins</option>
+                <option value="superadmin">Superadmin</option>
+                <option value="hr">Recursos humanos</option>
+              </select>
+            ) : null}
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar nombre, correo o teléfono"
+              className={`${inputClass} col-span-1 min-w-0 md:col-span-3 xl:col-span-9`}
+            />
+          </div>
         </div>
       )}
 

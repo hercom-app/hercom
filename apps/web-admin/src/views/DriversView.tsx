@@ -32,6 +32,7 @@ import {
   AdminEmpty,
   AdminLoading,
   AdminPage,
+  AdminPageHeader,
   AdminTableWrap,
 } from "../components/AdminLayout";
 import {
@@ -112,7 +113,8 @@ export function DriversView({
   listResetKey = 0,
 }: DriversViewProps) {
   const [region, setRegion] = useState<RegionFilter>(EMPTY_REGION_FILTER);
-  const [search, setSearch] = useState("");
+  const [nameSearch, setNameSearch] = useState("");
+  const [dniSearch, setDniSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [detail, setDetail] = useState<{
     userId: Id<"users">;
@@ -239,13 +241,14 @@ export function DriversView({
     }
     return rows.filter((row) => {
       if (
-        !matchesTextSearch(search, [
+        !matchesTextSearch(nameSearch, [
           row.nameSurnames,
           row.nameGivenNames,
-          row.dni,
-          row.application?.licenseNumber,
         ])
       ) {
+        return false;
+      }
+      if (!matchesTextSearch(dniSearch, [row.dni])) {
         return false;
       }
       if (hasRegionFilter(region)) {
@@ -270,11 +273,11 @@ export function DriversView({
       }
       return true;
     });
-  }, [rows, search, region, statusFilter]);
+  }, [rows, nameSearch, dniSearch, region, statusFilter]);
 
   const { page, setPage, pageCount, total, paged, pageSize } = usePagedItems(
     filteredRows,
-    `${region.department}|${region.province}|${region.district}|${search}|${statusFilter}`,
+    `${region.department}|${region.province}|${region.district}|${nameSearch}|${dniSearch}|${statusFilter}`,
     DRIVERS_PAGE_SIZE,
   );
 
@@ -355,26 +358,37 @@ export function DriversView({
 
   return (
     <AdminPage>
+      <AdminPageHeader
+        title="Choferes"
+        description="Perfiles, solicitudes y zona de operación."
+      />
       <AdminRegionFilters
-        layout="inline"
         value={region}
         onChange={setRegion}
         allowedScopes={isFullAdmin ? undefined : districtScopes}
         onClear={() => {
-          setSearch("");
+          setNameSearch("");
+          setDniSearch("");
           setStatusFilter("");
         }}
       >
         <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar nombre o DNI"
-          className={`${inputClass} w-auto shrink-0 min-w-[9.5rem] max-w-[13rem] py-2 text-sm`}
+          value={nameSearch}
+          onChange={(event) => setNameSearch(event.target.value)}
+          placeholder="Nombre o apellidos"
+          className={inputClass}
+        />
+        <input
+          value={dniSearch}
+          onChange={(event) => setDniSearch(event.target.value)}
+          placeholder="DNI"
+          inputMode="numeric"
+          className={inputClass}
         />
         <select
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
-          className={`${selectClass} w-auto shrink-0 min-w-[8.5rem] max-w-[11rem] py-2 text-sm`}
+          className={selectClass}
         >
           <option value="">Estado: todos</option>
           <option value="pending">Pendiente de revisión</option>
@@ -387,7 +401,15 @@ export function DriversView({
         {filteredRows === undefined ? (
           <AdminLoading message="Cargando choferes…" />
         ) : filteredRows.length === 0 ? (
-          <AdminEmpty message="No hay choferes ni solicitudes con estos filtros." />
+          <AdminEmpty
+            message="No hay choferes ni solicitudes con estos filtros."
+            onClear={() => {
+              setRegion(EMPTY_REGION_FILTER);
+              setNameSearch("");
+              setDniSearch("");
+              setStatusFilter("");
+            }}
+          />
         ) : (
           <>
           <AdminPagination

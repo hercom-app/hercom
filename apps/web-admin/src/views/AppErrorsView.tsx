@@ -85,23 +85,25 @@ export function AppErrorsView() {
 
   return (
     <AdminPage>
-      <AdminCard>
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-slate-900">
-              Errores reportados por la app
-            </p>
-            <p className="mt-1 text-sm text-slate-500">
-              Cada fila identifica al usuario (nombre, correo, celular, DNI) y
-              al celular.
-            </p>
-          </div>
+      <div className="rounded-2xl border border-[#ECEEF2] bg-white p-5 shadow-card sm:p-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
           <input
-            className={`${inputClass} sm:max-w-xs`}
+            className={`${inputClass} col-span-1 min-w-0 md:col-span-6 xl:col-span-9`}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar usuario, DNI, dispositivo…"
           />
+        </div>
+      </div>
+      <AdminCard>
+        <div className="mb-4">
+          <p className="text-[15px] font-semibold text-[#1F2937]">
+            Errores reportados por la app
+          </p>
+          <p className="mt-1 text-[13px] text-[#6B7280]">
+            Cada fila identifica al usuario (nombre, correo, celular, DNI) y
+            al celular.
+          </p>
         </div>
 
         {paged === undefined ? (

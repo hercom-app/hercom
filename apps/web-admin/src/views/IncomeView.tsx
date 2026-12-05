@@ -88,69 +88,51 @@ export function IncomeView({
         value={region}
         onChange={setRegion}
         allowedScopes={isFullAdmin ? undefined : districtScopes}
-      />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Desde
-          </span>
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(event) => setFromDate(event.target.value)}
-            className={inputClass}
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Hasta
-          </span>
-          <input
-            type="date"
-            value={toDate}
-            onChange={(event) => setToDate(event.target.value)}
-            className={inputClass}
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Estado
-          </span>
-          <select
-            value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as StatusFilter)
-            }
-            className={selectClass}
-          >
-            <option value="">Todos</option>
-            <option value="finished">Finalizado</option>
-            <option value="unattended">No atendido</option>
-            <option value="cancelled">Cancelado</option>
-            <option value="in_progress">En viaje</option>
-            <option value="assigned">Asignado</option>
-            <option value="pending">Pendiente</option>
-            <option value="heading_to_pickup">Yendo a recoger</option>
-            <option value="arrived_pickup">Llegó al punto</option>
-            <option value="arrived_destination">Llegó al destino</option>
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Tipo
-          </span>
-          <select
-            value={typeFilter}
-            onChange={(event) => setTypeFilter(event.target.value as TypeFilter)}
-            className={selectClass}
-          >
-            <option value="all">Todos</option>
-            <option value="app">App</option>
-            <option value="premium">Premium</option>
-          </select>
-        </label>
-      </div>
+      >
+        <input
+          type="date"
+          value={fromDate}
+          aria-label="Desde"
+          onChange={(event) => setFromDate(event.target.value)}
+          className={inputClass}
+        />
+        <input
+          type="date"
+          value={toDate}
+          aria-label="Hasta"
+          onChange={(event) => setToDate(event.target.value)}
+          className={inputClass}
+        />
+        <select
+          value={statusFilter}
+          aria-label="Estado"
+          onChange={(event) =>
+            setStatusFilter(event.target.value as StatusFilter)
+          }
+          className={selectClass}
+        >
+          <option value="">Estado: todos</option>
+          <option value="finished">Finalizado</option>
+          <option value="unattended">No atendido</option>
+          <option value="cancelled">Cancelado</option>
+          <option value="in_progress">En viaje</option>
+          <option value="assigned">Asignado</option>
+          <option value="pending">Pendiente</option>
+          <option value="heading_to_pickup">Yendo a recoger</option>
+          <option value="arrived_pickup">Llegó al punto</option>
+          <option value="arrived_destination">Llegó al destino</option>
+        </select>
+        <select
+          value={typeFilter}
+          aria-label="Tipo"
+          onChange={(event) => setTypeFilter(event.target.value as TypeFilter)}
+          className={selectClass}
+        >
+          <option value="all">Tipo: todos</option>
+          <option value="app">App</option>
+          <option value="premium">Premium</option>
+        </select>
+      </AdminRegionFilters>
 
       {report === undefined ? (
         <AdminCard>

@@ -1,4 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { EMPTY_REGION_FILTER, type RegionFilter } from "../lib/adminFilters";
@@ -17,12 +26,73 @@ type AdminRegionFiltersProps = {
   children?: ReactNode;
   allowedScopes?: DistrictScopeOption[] | undefined;
   onClear?: () => void;
-  /** Barra compacta en una sola línea (p. ej. Choferes). */
-  layout?: "default" | "inline";
 };
 
 function unique(values: string[]): string[] {
   return [...new Set(values.filter((value) => value !== ""))];
+}
+
+const geoCell = "col-span-1 min-w-0 md:col-span-3 xl:col-span-3";
+
+const xlSpanClass: Record<number, string> = {
+  1: "xl:col-span-1",
+  2: "xl:col-span-2",
+  3: "xl:col-span-3",
+  4: "xl:col-span-4",
+  5: "xl:col-span-5",
+  6: "xl:col-span-6",
+  7: "xl:col-span-7",
+  8: "xl:col-span-8",
+  9: "xl:col-span-9",
+};
+
+const mdSpanClass: Record<number, string> = {
+  1: "md:col-span-1",
+  2: "md:col-span-2",
+  3: "md:col-span-3",
+  4: "md:col-span-4",
+  5: "md:col-span-5",
+  6: "md:col-span-6",
+};
+
+/** Nueve columnas para los campos; las 3 últimas quedan para Limpiar y Filtrar. */
+function spansFor(count: number): number[] {
+  if (count <= 0) {
+    return [];
+  }
+  if (count === 1) {
+    return [9];
+  }
+  if (count === 2) {
+    return [6, 3];
+  }
+  if (count === 3) {
+    return [4, 2, 3];
+  }
+  if (count === 4) {
+    return [3, 2, 2, 2];
+  }
+  const base = Math.floor(9 / count);
+  const extra = 9 - base * count;
+  return Array.from({ length: count }, (_, index) => base + (index < extra ? 1 : 0));
+}
+
+function fieldCell(index: number, count: number): string {
+  const span = spansFor(count)[index] ?? 3;
+  const md = mdSpanClass[Math.min(span, 6)] ?? "md:col-span-3";
+  const xl = xlSpanClass[Math.min(span, 9)] ?? "xl:col-span-3";
+  return `col-span-1 min-w-0 ${md} ${xl}`;
+}
+
+function withCellClass(child: ReactNode, className: string): ReactNode {
+  if (!isValidElement(child)) {
+    return child;
+  }
+  const element = child as ReactElement<{ className?: string }>;
+  const previous = element.props.className ?? "";
+  return cloneElement(element, {
+    className: `${previous} ${className}`.trim(),
+  });
 }
 
 export function AdminRegionFilters({
@@ -31,9 +101,40 @@ export function AdminRegionFilters({
   children,
   allowedScopes,
   onClear,
-  layout = "default",
 }: AdminRegionFiltersProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<RegionFilter>(value);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root === null) {
+      return;
+    }
+    function markActive() {
+      if (root === null) {
+        return;
+      }
+      root.querySelectorAll<HTMLSelectElement>("select").forEach((field) => {
+        if (field.dataset.neutral === "true") {
+          field.dataset.active = "false";
+          return;
+        }
+        const current = field.value;
+        field.dataset.active =
+          current !== "" && current !== "all" ? "true" : "false";
+      });
+      root.querySelectorAll<HTMLInputElement>("input").forEach((field) => {
+        field.dataset.active = field.value.trim() !== "" ? "true" : "false";
+      });
+    }
+    markActive();
+    root.addEventListener("input", markActive);
+    root.addEventListener("change", markActive);
+    return () => {
+      root.removeEventListener("input", markActive);
+      root.removeEventListener("change", markActive);
+    };
+  }, [draft.countryCode, draft.department, draft.province, draft.district, children]);
 
   useEffect(() => {
     setDraft(value);
@@ -108,31 +209,18 @@ export function AdminRegionFilters({
   const level2Label = geoConfig?.level2Label ?? "Nivel 2";
   const level3Label = geoConfig?.level3Label ?? "Nivel 3";
 
-  const inline = layout === "inline";
-  const inlineSelect = `${selectClass} w-auto shrink-0 min-w-[5.75rem] max-w-[9.5rem] py-2 text-sm`;
-  const inlineBtn = "shrink-0 py-2";
+  const rowSelect = selectClass;
+
+  const childList = Children.toArray(children);
+  const placedChildren = childList.map((child, index) =>
+    withCellClass(child, fieldCell(index, childList.length)),
+  );
 
   return (
-    <div
-      className={
-        inline
-          ? "mb-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 [-webkit-overflow-scrolling:touch]"
-          : "mb-4 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-      }
-    >
-      {!inline && (
-        <p className="w-full text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Filtros
-        </p>
-      )}
-      <div
-        className={
-          inline
-            ? "contents"
-            : "grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        }
-      >
+    <div ref={rootRef} className="rounded-2xl border border-[#ECEEF2] bg-white p-5 shadow-card sm:p-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
         <select
+          data-neutral="true"
           value={draft.countryCode}
           onChange={(event) =>
             setDraft({
@@ -142,7 +230,7 @@ export function AdminRegionFilters({
               district: "",
             })
           }
-          className={inline ? inlineSelect : selectClass}
+          className={`${rowSelect} ${geoCell}`}
         >
           {countryOptions.map((code) => (
             <option key={code} value={code}>
@@ -150,12 +238,9 @@ export function AdminRegionFilters({
             </option>
           ))}
         </select>
-        <div>
-          <label className="sr-only" htmlFor="filter-department">
-            {level1Label}
-          </label>
           <select
             id="filter-department"
+            aria-label={level1Label}
             value={draft.department}
             onChange={(event) =>
               setDraft({
@@ -165,7 +250,7 @@ export function AdminRegionFilters({
                 district: "",
               })
             }
-            className={inline ? inlineSelect : selectClass}
+            className={`${rowSelect} ${geoCell}`}
           >
             <option value="">Todos los {level1Label.toLowerCase()}s</option>
             {level1Options.map((item) => (
@@ -174,7 +259,6 @@ export function AdminRegionFilters({
               </option>
             ))}
           </select>
-        </div>
         <select
           value={draft.province}
           onChange={(event) =>
@@ -184,7 +268,7 @@ export function AdminRegionFilters({
               district: "",
             })
           }
-          className={inline ? inlineSelect : selectClass}
+          className={`${rowSelect} ${geoCell}`}
           disabled={draft.department === ""}
         >
           <option value="">Todas las {level2Label.toLowerCase()}s</option>
@@ -199,7 +283,7 @@ export function AdminRegionFilters({
           onChange={(event) =>
             setDraft({ ...draft, district: event.target.value })
           }
-          className={inline ? inlineSelect : selectClass}
+          className={`${rowSelect} ${geoCell}`}
           disabled={draft.department === "" || draft.province === ""}
         >
           <option value="">Todos los {level3Label.toLowerCase()}s</option>
@@ -209,24 +293,11 @@ export function AdminRegionFilters({
             </option>
           ))}
         </select>
-      </div>
-      {children !== undefined && !inline ? (
-        <div className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {children}
-        </div>
-      ) : (
-        children
-      )}
-      <div
-        className={
-          inline
-            ? "contents"
-            : "flex w-full flex-col gap-2 sm:flex-row sm:justify-end"
-        }
-      >
+        {placedChildren}
+        <div className="col-span-1 flex items-center justify-end gap-2.5 md:col-span-6 xl:col-span-3 xl:col-start-10">
         <button
           type="button"
-          className={`${btnSecondaryClass} ${inline ? inlineBtn : "w-full sm:w-auto"}`}
+          className={`${btnSecondaryClass} min-w-0 flex-1`}
           onClick={() => {
             setDraft(EMPTY_REGION_FILTER);
             onChange(EMPTY_REGION_FILTER);
@@ -237,11 +308,12 @@ export function AdminRegionFilters({
         </button>
         <button
           type="button"
-          className={`${btnPrimaryClass} ${inline ? inlineBtn : "w-full sm:w-auto"}`}
+          className={`${btnPrimaryClass} min-w-0 flex-1`}
           onClick={() => onChange(draft)}
         >
           Filtrar
         </button>
+        </div>
       </div>
     </div>
   );

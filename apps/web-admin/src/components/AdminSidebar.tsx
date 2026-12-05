@@ -4,7 +4,6 @@ import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { AdminSection } from "./AdminNav";
 import { clearAdminSessionMarkers } from "../lib/adminSessionPolicy";
-import { btnSecondaryClass } from "../lib/adminUi";
 
 type NavItem = {
   id: AdminSection;
@@ -13,7 +12,7 @@ type NavItem = {
   icon: ReactNode;
 };
 
-const ICON_CLASS = "h-5 w-5 shrink-0";
+const ICON_CLASS = "h-4 w-4 shrink-0";
 
 function NavIcon({ children }: { children: ReactNode }) {
   return (
@@ -225,32 +224,42 @@ export function AdminSidebar({
     displayName.localeCompare(profileLabel, "es", { sensitivity: "accent" }) === 0;
   const hasEmail = userEmail !== undefined && userEmail !== "";
 
+  const initials = displayName
+    .split(/\s+/)
+    .filter((part) => part !== "")
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
   const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200/80 px-3 py-3">
-        <img
-          src="/hercom-mark.png"
-          alt="Hercom"
-          className="h-10 w-auto"
-        />
-        <p className="mt-2 text-sm font-semibold leading-snug text-slate-900">
-          {displayName}
-        </p>
-        {profileIsRedundant ? null : (
-          <p className="mt-0.5 text-[11px] font-medium leading-snug text-hercom-dark">
-            {profileLabel}
-          </p>
-        )}
-        {hasEmail ? (
-          <p className="mt-0.5 truncate text-[11px] leading-snug text-slate-600">
-            {userEmail}
-          </p>
-        ) : null}
+    <div className="flex h-full flex-col bg-white">
+      <div className="px-4 pb-3 pt-5">
+        <img src="/hercom-mark.png" alt="Hercom" className="h-9 w-auto" />
+        <div className="mt-4 flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[12px] font-semibold text-[#111827]">
+            {initials || "H"}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13.5px] font-semibold leading-tight text-[#111827]">
+              {displayName}
+            </p>
+            {profileIsRedundant ? null : (
+              <p className="mt-0.5 truncate text-[11px] font-medium text-[#0B70FE]">
+                {profileLabel}
+              </p>
+            )}
+            {hasEmail ? (
+              <p className="mt-0.5 truncate text-[11px] text-[#6B7280]">
+                {userEmail}
+              </p>
+            ) : null}
+          </div>
+        </div>
       </div>
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
-        <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-          MENU
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        <p className="mb-1.5 px-3.5 text-[11px] font-medium uppercase tracking-wider text-[#94A3B8]">
+          Menú
         </p>
         {navItems.map((item) => {
           const isActive = item.id === active;
@@ -262,16 +271,16 @@ export function AdminSidebar({
                 onChange(item.id);
                 onMobileClose();
               }}
-              className={`group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left transition ${
+              className={`group flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left transition ${
                 isActive
-                  ? "bg-hercom-muted text-hercom-dark"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  ? "border border-[#E2E8F0] bg-white font-semibold text-[#111827] shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
+                  : "border border-transparent text-[#4B5563] hover:bg-[#F1F5F9] hover:text-[#111827]"
               }`}
             >
               {item.icon}
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="block truncate text-sm font-medium">
+                  <span className="block truncate text-[13.5px]">
                     {item.label}
                   </span>
                   {item.id === "support" && supportUnread > 0 && (
@@ -292,14 +301,14 @@ export function AdminSidebar({
         })}
       </nav>
 
-      <div className="border-t border-slate-200/80 p-3">
+      <div className="p-3">
         <button
           type="button"
           onClick={() => {
             clearAdminSessionMarkers();
             void signOut();
           }}
-          className={`${btnSecondaryClass} w-full border-slate-400 font-semibold text-slate-800 hover:border-slate-600 hover:bg-slate-100`}
+          className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-[#E2E8F0] bg-transparent px-4 text-[13.5px] font-medium text-[#4B5563] transition hover:bg-[#F8FAFC]"
         >
           Cerrar sesión
         </button>
@@ -319,7 +328,7 @@ export function AdminSidebar({
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[min(216px,calc(100vw-1.5rem))] border-r border-slate-200/80 bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-transform duration-200 lg:w-[216px] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[min(240px,calc(100vw-1.5rem))] border-r border-[#ECEEF2] bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-transform duration-200 lg:w-[240px] lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

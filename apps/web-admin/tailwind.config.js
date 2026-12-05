@@ -42,15 +42,16 @@ export default {
           deeper: "#073E96",
         },
         admin: {
-          ink: "#18181b",
-          canvas: "#f4f4f5",
-          border: "#e4e4e7",
+          ink: "#111827",
+          canvas: "#F7F8FA",
+          border: "#ECEEF2",
         },
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.08)",
-        panel:
-          "0 0 0 1px rgb(24 24 27 / 0.04), 0 8px 24px -12px rgb(24 24 27 / 0.18)",
+        card: "0 4px 20px -2px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.02)",
+        panel: "0 1px 3px rgba(15, 23, 42, 0.04)",
+        chrome:
+          "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(15, 23, 42, 0.04)",
       },
     },
   },

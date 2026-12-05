@@ -130,23 +130,24 @@ export function QuotesView() {
         </button>
       </div>
 
-      <AdminCard>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <label className="text-sm text-zinc-600">
-            Canal
-            <select
-              value={sourceFilter}
-              onChange={(event) =>
-                setSourceFilter(event.target.value as SourceFilter)
-              }
-              className={`${selectClass} ml-2 inline-block w-auto min-w-[10rem]`}
-            >
-              <option value="">Todas</option>
-              <option value="web">Solo web</option>
-              <option value="manual">Solo manual</option>
-            </select>
-          </label>
+      <div className="rounded-2xl border border-[#ECEEF2] bg-white p-5 shadow-card sm:p-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
+          <select
+            aria-label="Canal"
+            value={sourceFilter}
+            onChange={(event) =>
+              setSourceFilter(event.target.value as SourceFilter)
+            }
+            className={`${selectClass} col-span-1 min-w-0 md:col-span-3 xl:col-span-3`}
+          >
+            <option value="">Canal: todas</option>
+            <option value="web">Solo web</option>
+            <option value="manual">Solo manual</option>
+          </select>
         </div>
+      </div>
+
+      <AdminCard>
         {filtered === undefined ? (
           <AdminLoading message="Cargando cotizaciones…" />
         ) : filtered.length === 0 ? (

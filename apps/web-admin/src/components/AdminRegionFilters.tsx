@@ -1,11 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
-import {
-  EMPTY_REGION_FILTER,
-  formatAdminScopeLabel,
-  type RegionFilter,
-} from "../lib/adminFilters";
+import { EMPTY_REGION_FILTER, type RegionFilter } from "../lib/adminFilters";
 import { btnPrimaryClass, btnSecondaryClass, selectClass } from "../lib/adminUi";
 
 export type DistrictScopeOption = {
@@ -113,25 +109,22 @@ export function AdminRegionFilters({
   const level3Label = geoConfig?.level3Label ?? "Nivel 3";
 
   const inline = layout === "inline";
+  const inlineSelect = `${selectClass} w-auto shrink-0 min-w-[5.75rem] max-w-[9.5rem] py-2 text-sm`;
+  const inlineBtn = "shrink-0 py-2";
 
   return (
     <div
       className={
         inline
-          ? "mb-3 flex flex-wrap items-center gap-2"
+          ? "mb-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 [-webkit-overflow-scrolling:touch]"
           : "mb-4 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
       }
     >
       {!inline && (
         <p className="w-full text-xs font-semibold uppercase tracking-wide text-slate-500">
-          {scoped ? "Zonas asignadas" : "Filtros"}
+          Filtros
         </p>
       )}
-      {scoped ? (
-        <p className="w-full text-xs text-slate-500">
-          Solo ves {allowedScopes.map(formatAdminScopeLabel).join(" · ")}.
-        </p>
-      ) : null}
       <div
         className={
           inline
@@ -149,7 +142,7 @@ export function AdminRegionFilters({
               district: "",
             })
           }
-          className={`${selectClass}${inline ? " min-w-[7rem] max-w-[9rem]" : ""}`}
+          className={inline ? inlineSelect : selectClass}
         >
           {countryOptions.map((code) => (
             <option key={code} value={code}>
@@ -172,7 +165,7 @@ export function AdminRegionFilters({
                 district: "",
               })
             }
-            className={`${selectClass}${inline ? " min-w-[8.5rem] max-w-[11rem]" : ""}`}
+            className={inline ? inlineSelect : selectClass}
           >
             <option value="">Todos los {level1Label.toLowerCase()}s</option>
             {level1Options.map((item) => (
@@ -191,7 +184,7 @@ export function AdminRegionFilters({
               district: "",
             })
           }
-          className={`${selectClass}${inline ? " min-w-[8.5rem] max-w-[11rem]" : ""}`}
+          className={inline ? inlineSelect : selectClass}
           disabled={draft.department === ""}
         >
           <option value="">Todas las {level2Label.toLowerCase()}s</option>
@@ -206,7 +199,7 @@ export function AdminRegionFilters({
           onChange={(event) =>
             setDraft({ ...draft, district: event.target.value })
           }
-          className={`${selectClass}${inline ? " min-w-[8.5rem] max-w-[11rem]" : ""}`}
+          className={inline ? inlineSelect : selectClass}
           disabled={draft.department === "" || draft.province === ""}
         >
           <option value="">Todos los {level3Label.toLowerCase()}s</option>
@@ -233,7 +226,7 @@ export function AdminRegionFilters({
       >
         <button
           type="button"
-          className={`${btnSecondaryClass} ${inline ? "" : "w-full sm:w-auto"}`}
+          className={`${btnSecondaryClass} ${inline ? inlineBtn : "w-full sm:w-auto"}`}
           onClick={() => {
             setDraft(EMPTY_REGION_FILTER);
             onChange(EMPTY_REGION_FILTER);
@@ -244,7 +237,7 @@ export function AdminRegionFilters({
         </button>
         <button
           type="button"
-          className={`${btnPrimaryClass} ${inline ? "" : "w-full sm:w-auto"}`}
+          className={`${btnPrimaryClass} ${inline ? inlineBtn : "w-full sm:w-auto"}`}
           onClick={() => onChange(draft)}
         >
           Filtrar

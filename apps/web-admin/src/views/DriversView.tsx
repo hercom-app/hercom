@@ -369,12 +369,12 @@ export function DriversView({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar nombre o DNI"
-          className={`${inputClass} min-w-[11rem]`}
+          className={`${inputClass} w-auto shrink-0 min-w-[9.5rem] max-w-[13rem] py-2 text-sm`}
         />
         <select
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
-          className={`${selectClass} min-w-[11rem]`}
+          className={`${selectClass} w-auto shrink-0 min-w-[8.5rem] max-w-[11rem] py-2 text-sm`}
         >
           <option value="">Estado: todos</option>
           <option value="pending">Pendiente de revisión</option>

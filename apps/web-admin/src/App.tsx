@@ -12,7 +12,6 @@ import { AdminSessionManager } from "./components/AdminSessionManager";
 import { AdminCard } from "./components/AdminLayout";
 import { AdminSidebar, SECTION_META } from "./components/AdminSidebar";
 import type { AdminSection } from "./components/AdminNav";
-import { formatAdminScopeLabel } from "./lib/adminFilters";
 import { AccountsView } from "./views/AccountsView";
 import { DriversView } from "./views/DriversView";
 import { TopUpsView } from "./views/TopUpsView";
@@ -130,7 +129,7 @@ function Dashboard() {
         onMobileClose={() => setMobileNavOpen(false)}
       />
 
-      <div className="lg:pl-[272px]">
+      <div className="lg:pl-[216px]">
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
           <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
@@ -155,15 +154,9 @@ function Dashboard() {
                 <h1 className="text-lg font-semibold leading-tight tracking-tight text-slate-900 sm:truncate sm:text-xl">
                   {meta.title}
                 </h1>
-                {(isFullAdmin ? meta.description : me.districtScopes
-                    .map(formatAdminScopeLabel)
-                    .join(" · ") || meta.description) !== "" ? (
+                {isFullAdmin && meta.description !== "" ? (
                   <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:truncate sm:text-sm">
-                    {isFullAdmin
-                      ? meta.description
-                      : me.districtScopes
-                          .map(formatAdminScopeLabel)
-                          .join(" · ") || meta.description}
+                    {meta.description}
                   </p>
                 ) : null}
               </div>

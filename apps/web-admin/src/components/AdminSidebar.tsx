@@ -227,29 +227,29 @@ export function AdminSidebar({
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200/80 px-5 py-4">
+      <div className="border-b border-slate-200/80 px-3 py-3">
         <img
           src="/hercom-mark.png"
           alt="Hercom"
-          className="h-14 w-auto"
+          className="h-10 w-auto"
         />
-        <p className="mt-3 text-sm font-semibold leading-snug text-slate-900">
+        <p className="mt-2 text-sm font-semibold leading-snug text-slate-900">
           {displayName}
         </p>
         {profileIsRedundant ? null : (
-          <p className="mt-1 text-xs font-medium leading-snug text-hercom-dark">
+          <p className="mt-0.5 text-[11px] font-medium leading-snug text-hercom-dark">
             {profileLabel}
           </p>
         )}
         {hasEmail ? (
-          <p className="mt-1 break-all text-xs leading-snug text-slate-600">
+          <p className="mt-0.5 truncate text-[11px] leading-snug text-slate-600">
             {userEmail}
           </p>
         ) : null}
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
+        <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
           MENU
         </p>
         {navItems.map((item) => {
@@ -262,7 +262,7 @@ export function AdminSidebar({
                 onChange(item.id);
                 onMobileClose();
               }}
-              className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition ${
+              className={`group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left transition ${
                 isActive
                   ? "bg-hercom-muted text-hercom-dark"
                   : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
@@ -292,7 +292,7 @@ export function AdminSidebar({
         })}
       </nav>
 
-      <div className="border-t border-slate-200/80 p-4">
+      <div className="border-t border-slate-200/80 p-3">
         <button
           type="button"
           onClick={() => {
@@ -319,7 +319,7 @@ export function AdminSidebar({
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[min(272px,calc(100vw-1.5rem))] border-r border-slate-200/80 bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-transform duration-200 lg:w-[272px] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[min(216px,calc(100vw-1.5rem))] border-r border-slate-200/80 bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-transform duration-200 lg:w-[216px] lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

@@ -22,6 +22,7 @@ import { SupportView } from "./views/SupportView";
 import { AppErrorsView } from "./views/AppErrorsView";
 import { QuotesView } from "./views/QuotesView";
 import { TeamView } from "./views/TeamView";
+import { AdminErrorBoundary } from "./components/AdminErrorBoundary";
 
 const SCOPED_SECTIONS: AdminSection[] = ["drivers", "services", "clients", "support"];
 
@@ -45,6 +46,8 @@ function Dashboard() {
   const isOperations =
     me?.role === "operations" || me?.isOperations === true;
   const canManageMasters = me?.canManageMasters === true;
+  const canReviewDriverApplications =
+    me?.canReviewDriverApplications === true;
 
   useEffect(() => {
     if (!isStaff) {
@@ -165,7 +168,8 @@ function Dashboard() {
             <DriversView
               isFullAdmin={isFullAdmin}
               showFinance={isFullAdmin}
-              canEditHrExtras={isHr || isFullAdmin}
+              canEditHrExtras={isHr || me?.role === "superadmin"}
+              canReviewDriverApplication={canReviewDriverApplications}
               districtScopes={me.districtScopes}
               listResetKey={driversListResetKey}
             />
@@ -179,7 +183,9 @@ function Dashboard() {
           )}
           {isFullAdmin && section === "topups" && <TopUpsView />}
           {isFullAdmin && section === "promotions" && (
-            <PromotionsView readOnly={!canManageMasters} />
+            <AdminErrorBoundary screen="promotions">
+              <PromotionsView readOnly={!canManageMasters} />
+            </AdminErrorBoundary>
           )}
           {isFullAdmin && section === "accounts" && (
             <AccountsView

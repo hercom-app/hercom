@@ -148,6 +148,7 @@ type DriverDossierPanelProps = {
   finance: DriverFinanceInfo;
   showFinance?: boolean;
   canEditHrExtras?: boolean;
+  canReviewApplication?: boolean;
 };
 
 function formatAdditionalLanguages(application: DriverApplicationForAdmin): string {
@@ -168,6 +169,7 @@ export function DriverDossierPanel({
   finance,
   showFinance = true,
   canEditHrExtras = false,
+  canReviewApplication = false,
 }: DriverDossierPanelProps) {
   const approveApplication = useMutation(api.driverApplications.approve);
   const rejectApplication = useMutation(api.driverApplications.reject);
@@ -648,7 +650,7 @@ export function DriverDossierPanel({
       <p className="text-sm font-medium text-red-600">{error}</p>
     )}
 
-    {application.status === "pending" && (
+    {application.status === "pending" && canReviewApplication && (
       <div className="flex w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         {ageBlock !== null && (
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">

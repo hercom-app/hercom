@@ -4,7 +4,13 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { normalizeCountryCode } from "./data/countryCatalog";
 import { driverApplicationStatusValidator, sexValidator } from "./schema";
-import { getCurrentUser, requireStaff, requireStaffForRegion, requireUser } from "./lib/auth";
+import {
+  getCurrentUser,
+  requireDriverApplicationReviewer,
+  requireStaff,
+  requireStaffForRegion,
+  requireUser,
+} from "./lib/auth";
 import { assertDniAvailable } from "./lib/identity";
 import {
   canBrowseAllDriverRecords,
@@ -371,6 +377,7 @@ export const approve = mutation({
       throw new Error("Solicitud no encontrada.");
     }
     try {
+      await requireDriverApplicationReviewer(ctx);
       await requireStaffForRegion(ctx, application);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -426,8 +433,7 @@ export const updateHrProfileExtras = mutation({
   },
   handler: async (ctx, args) => {
     const staff = await requireStaff(ctx);
-    const access = await getAccessContext(ctx, staff);
-    if (!isHrRole(staff.role) && !access.isFullAdmin) {
+    if (!isHrRole(staff.role) && staff.role !== "superadmin") {
       throw new Error(
         "No autorizado: solo RR.HH. o superadmin puede editar la ficha RR.HH.",
       );
@@ -478,6 +484,7 @@ export const reject = mutation({
       throw new Error("Solicitud no encontrada.");
     }
     try {
+      await requireDriverApplicationReviewer(ctx);
       await requireStaffForRegion(ctx, application);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

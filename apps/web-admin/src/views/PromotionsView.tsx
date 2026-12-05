@@ -71,7 +71,7 @@ export function PromotionsView({ readOnly = false }: { readOnly?: boolean }) {
   const discountRate = Number(discountPercent) / 100;
   const pricingPreview = useQuery(
     api.promotions.previewPricing,
-    Number.isFinite(discountRate) && discountRate > 0
+    !readOnly && Number.isFinite(discountRate) && discountRate > 0
       ? { listPrice: 80, discountRate, countryCode }
       : "skip",
   );

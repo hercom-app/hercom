@@ -85,6 +85,7 @@ type DriversViewProps = {
   isFullAdmin: boolean;
   showFinance?: boolean;
   canEditHrExtras?: boolean;
+  canReviewDriverApplication?: boolean;
   districtScopes: DistrictScopeOption[];
   /** Incrementa al pulsar «Choferes» en el menú para salir del detalle. */
   listResetKey?: number;
@@ -111,6 +112,7 @@ export function DriversView({
   isFullAdmin,
   showFinance = isFullAdmin,
   canEditHrExtras = false,
+  canReviewDriverApplication = false,
   districtScopes,
   listResetKey = 0,
 }: DriversViewProps) {
@@ -362,6 +364,7 @@ export function DriversView({
             finance={selectedRow.finance}
             showFinance={showFinance}
             canEditHrExtras={canEditHrExtras}
+            canReviewApplication={canReviewDriverApplication}
           />
         )}
       </AdminPage>

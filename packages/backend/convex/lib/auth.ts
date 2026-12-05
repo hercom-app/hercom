@@ -4,6 +4,7 @@ import type { QueryCtx } from "../_generated/server";
 import {
   canAccessRegion,
   getAccessContext,
+  isHrRole,
   isStaffRole,
 } from "./adminAccess";
 import type { GeoRegion } from "./regionFilters";
@@ -84,6 +85,19 @@ export async function requireTeamEditor(ctx: QueryCtx): Promise<Doc<"users">> {
   if (user.role === "operations") {
     throw new Error(
       "No autorizado: el equipo y las zonas los gestiona gerencia.",
+    );
+  }
+  return user;
+}
+
+/** Aprobar o rechazar alta de chofer: solo gerencia (superadmin) o RR.HH. */
+export async function requireDriverApplicationReviewer(
+  ctx: QueryCtx,
+): Promise<Doc<"users">> {
+  const user = await requireStaff(ctx);
+  if (user.role !== "superadmin" && !isHrRole(user.role)) {
+    throw new Error(
+      "No autorizado: solo gerencia o RR.HH. puede aprobar o rechazar solicitudes de chofer.",
     );
   }
   return user;

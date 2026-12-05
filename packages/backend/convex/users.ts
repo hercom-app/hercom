@@ -134,6 +134,7 @@ export const getAdminContext = query({
         isHr: true as const,
         canManageMasters: false,
         isOperations: false,
+        canReviewDriverApplications: true as const,
         districtScopes: access.districtScopes,
       };
     }
@@ -145,6 +146,7 @@ export const getAdminContext = query({
         isHr: false as const,
         canManageMasters: false,
         isOperations: false,
+        canReviewDriverApplications: false as const,
         districtScopes: [],
       };
     }
@@ -158,6 +160,7 @@ export const getAdminContext = query({
       canManageMasters:
         access.isFullAdmin && user.role !== "operations",
       isOperations: user.role === "operations",
+      canReviewDriverApplications: user.role === "superadmin",
     };
   },
 });

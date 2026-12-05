@@ -162,7 +162,7 @@ Una fila por persona. El rol decide qué puede hacer. Un chofer también tiene u
 | `emailVerificationTime` | no | number | Momento en que el correo quedó verificado. |
 | `phoneVerificationTime` | no | number | Momento en que el teléfono quedó verificado. |
 | `isAnonymous` | no | boolean | `true` si la cuenta se creó sin identidad (flujo anónimo de Convex Auth). |
-| `role` | sí | `client` \| `driver` \| `admin` \| `superadmin` \| `hr` \| `operations` | Qué es esta persona. `client` pide viajes. `driver` los ofrece. `admin` opera el panel, con o sin distritos. `superadmin` ve todo, incluidos tipo de cambio, descuentos y promociones. `operations` ve lo mismo que gerencia excepto esos maestros. `hr` ve expedientes de choferes. |
+| `role` | sí | `client` \| `driver` \| `admin` \| `superadmin` \| `hr` \| `operations` | Qué es esta persona. `client` pide viajes. `driver` los ofrece. `admin` opera el panel según sus distritos. `superadmin` es gerencia: maestros, alta de equipo y edición de promociones. `operations` es operaciones (p. ej. `operaciones@hercom.com`): panel amplio sin moneda ni tipo de cambio; promociones y equipo solo lectura; sin errores de app. `hr` ve expedientes de choferes por zona. |
 | `expoPushToken` | no | string | Token de Expo para avisos push del sistema en el celular. |
 | `dni` | no | string | DNI declarado. En el panel se contrasta con RENIEC; aquí se guarda lo que la persona dijo. |
 | `firstName` | no | string | Nombres. |

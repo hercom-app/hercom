@@ -87,7 +87,7 @@ Hechos de negocio (fact types):
 
 | ID | Nombre de la regla | Descripcion / Logica (lenguaje natural estructurado) | Tipo SBVR | Categoria | Estabilidad | Fuente / Stakeholder | Estado |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RN-001 | Roles validos de usuario | Un `Usuario` DEBE tener rol dentro de {`client`,`driver`,`admin`}. | Estructural | Validacion | Fija | Producto + Seguridad | Activa |
+| RN-001 | Roles validos de usuario | Un `Usuario` DEBE tener rol dentro de {`client`,`driver`,`admin`,`superadmin`,`hr`,`operations`}. | Estructural | Validacion | Fija | Producto + Seguridad | Activa |
 | RN-002 | Estados validos de servicio | Un `Servicio` DEBE tener estado dentro de {`pending`,`assigned`,`heading_to_pickup`,`arrived_pickup`,`in_progress`,`arrived_destination`,`en_route`,`finished`,`cancelled`}. | Estructural | Flujo de trabajo | Fija | Operaciones | Activa |
 | RN-003 | Estados validos de chofer | Un `Chofer` DEBE tener estado dentro de {`available`,`busy`,`offline`}. | Estructural | Flujo de trabajo | Fija | Operaciones | Activa |
 | RN-004 | Estados validos de pago | Un `Pago` DEBE tener estado dentro de {`pending`,`paid`}. | Estructural | Flujo de trabajo | Fija | Finanzas | Activa |
@@ -154,8 +154,9 @@ Hechos de negocio (fact types):
 | RN-065 | GPS y region en app movil | Al solicitar servicio desde la app movil, el cliente PUEDE usar GPS + geocodificacion inversa (Google Maps) para autocompletar direccion de origen, coordenadas y departamento/provincia/distrito; puede corregir la region manualmente. | Operativa | Flujo de trabajo | Dinamica | App movil + Operaciones | Activa |
 | RN-066 | Tarifa nocturna | SI la hora de inicio del servicio (`scheduledPickupAt`, hora local del pais) cae dentro de la franja nocturna del mercado [`nightStartHour`, `nightEndHour`), ENTONCES la tarifa por hora DEBE ser `nightHourlyRate` (hoy S/50, de 23:00 a 05:00) en lugar de `hourlyRate` (S/40). Esa tarifa rige todo el servicio, incluidas las horas extra, y se guarda en `hourlyRateSnapshot`. A las 05:00 ya rige la tarifa de dia. | Operativa | Calculo / Derivacion | Dinamica | Direccion + Operaciones | Activa |
 | RN-067 | Hora de inicio programada | El cliente DEBE indicar la hora de inicio del servicio al pedirlo; por defecto es ahora + 1 hora y NO PUEDE ser anterior a ahora + 1 hora (tiempo minimo para que llegue un chofer). El backend rechaza una hora anterior a ese minimo. | Operativa | Validacion | Fija | Operaciones | Activa |
-| RN-068 | Tarifa nocturna editable | La tarifa nocturna, su hora de inicio y su hora de fin DEBEN poder editarse desde la web interna (Moneda y tipo de cambio) por un administrador completo, sin publicar una nueva version de la app. Un cambio NO afecta a servicios ya creados. | Operativa | Autorizacion | Dinamica | Direccion + Operaciones | Activa |
+| RN-068 | Tarifa nocturna editable | La tarifa nocturna, su hora de inicio y su hora de fin DEBEN poder editarse desde la web interna (Moneda y tipo de cambio) solo por gerencia (`superadmin`), sin publicar una nueva version de la app. Rol `operations` no entra. Un cambio NO afecta a servicios ya creados. | Operativa | Autorizacion | Dinamica | Direccion | Activa |
 | RN-069 | Cobertura Lima y Callao | Hercom SOLO opera en la provincia de Lima (zonas Norte, Sur, Este y Centro-Oeste) y en la provincia constitucional del Callao. Un pedido, una inscripción de chofer, un combo geográfico o una sugerencia de dirección NO DEBE ofrecer otro departamento o provincia. El distrito se elige después de la zona. | Operativa | Validacion | Dinamica | Operaciones | Activa |
+| RN-070 | Rol `operations` en panel interno | `operaciones@hercom.com` y cuentas con rol `operations` NO son `superadmin`. Tienen el mismo alcance operativo que gerencia (choferes, servicios, recargas, cuentas, clientes, chat, cotizaciones premium) salvo: (1) NO ven ni editan Moneda y tipo de cambio; (2) ven Promociones solo en lectura; (3) ven Equipo y zonas solo en lectura; (4) NO ven Errores de app. Crear campañas, altas de equipo y maestros financieros queda solo para `superadmin` (gerencia). | Operativa | Autorizacion | Dinamica | Direccion + Operaciones | Activa |
 
 ---
 
@@ -405,6 +406,7 @@ Caracteristica: Seguridad de acceso
 | --- | --- |
 | RN-066, RN-067, RN-068 | `packages/backend/convex/lib/nightRate.ts` (franja y tarifa), `packages/backend/convex/markets.ts` (`upsert`, `setNightRate`), `packages/backend/convex/services.ts` (`createService`), `apps/mobile/src/screens/ClientDashboard.tsx`, `apps/web-admin/src/views/MarketsView.tsx` |
 | RN-061, RN-062, RN-063, RN-064 | `packages/backend/convex/promotions.ts`, `packages/backend/convex/lib/pricing.ts`, `packages/backend/convex/lib/promotions.ts` |
+| RN-070 | `packages/backend/convex/users.ts` (`getAdminContext`), `packages/backend/convex/lib/auth.ts` (`requireMasterAdmin`, `requireTeamEditor`), `apps/web-admin/src/App.tsx`, `apps/web-admin/src/components/AdminSidebar.tsx`, `apps/web-admin/src/views/PromotionsView.tsx`, `apps/web-admin/src/views/TeamView.tsx` |
 | RN-009, RN-011, RN-015, RN-017 a RN-029, RN-046, RN-047, RN-054, RN-055, RN-056, RN-057, RN-058, RN-059 | `packages/backend/convex/services.ts` |
 | RN-013, RN-014, RN-016, RN-041 a RN-043 | `packages/backend/convex/serviceOffers.ts` |
 | RN-020 a RN-024 | `packages/backend/convex/driverWallets.ts` + `apps/mobile/src/screens/DriverDashboard.tsx` |

@@ -9,7 +9,13 @@ import {
   listDistrictScopes,
 } from "./lib/adminAccess";
 import { normalizeCountryCode } from "./data/countryCatalog";
-import { getCurrentUser, requireFullAdmin, requireStaff, requireUser } from "./lib/auth";
+import {
+  getCurrentUser,
+  requireFullAdmin,
+  requireStaff,
+  requireTeamEditor,
+  requireUser,
+} from "./lib/auth";
 import {
   assertDniAvailable,
   findDniOwnerUserId,
@@ -126,6 +132,7 @@ export const getAdminContext = query({
         isFullAdmin: false,
         isHr: true as const,
         canManageMasters: false,
+        isOperations: false,
         districtScopes: access.districtScopes,
       };
     }
@@ -136,6 +143,7 @@ export const getAdminContext = query({
         isFullAdmin: false,
         isHr: false as const,
         canManageMasters: false,
+        isOperations: false,
         districtScopes: [],
       };
     }
@@ -148,6 +156,7 @@ export const getAdminContext = query({
       districtScopes: access.districtScopes,
       canManageMasters:
         access.isFullAdmin && user.role !== "operations",
+      isOperations: user.role === "operations",
     };
   },
 });
@@ -377,7 +386,7 @@ export const createHrUser = mutation({
     districts: v.array(districtScopeValidator),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireTeamEditor(ctx);
     const email = args.email.trim().toLowerCase();
     const name = args.name.trim();
     const password = args.password;
@@ -437,7 +446,7 @@ export const createAdminUser = mutation({
     districts: v.array(districtScopeValidator),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireTeamEditor(ctx);
     const email = args.email.trim().toLowerCase();
     const name = args.name.trim();
     const password = args.password;
@@ -493,7 +502,7 @@ export const updateAdminDistricts = mutation({
     districts: v.array(districtScopeValidator),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireTeamEditor(ctx);
     const user = await ctx.db.get(args.userId);
     if (user === null || user.role !== "admin") {
       throw new Error("Solo se pueden editar distritos de admins operativos.");
@@ -519,7 +528,7 @@ export const updateHrDistricts = mutation({
     districts: v.array(districtScopeValidator),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireTeamEditor(ctx);
     const user = await ctx.db.get(args.userId);
     if (user === null || user.role !== "hr") {
       throw new Error("Solo se pueden editar zonas de cuentas RR.HH.");
@@ -548,7 +557,7 @@ export const setHrPassword = mutation({
     password: v.string(),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireTeamEditor(ctx);
     const user = await ctx.db.get(args.userId);
     if (user === null || user.role !== "hr") {
       throw new Error("Solo se puede cambiar la clave de una cuenta RR.HH.");
@@ -574,7 +583,7 @@ export const setAdminPassword = mutation({
     password: v.string(),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireTeamEditor(ctx);
     const user = await ctx.db.get(args.userId);
     if (user === null || user.role !== "admin") {
       throw new Error("Solo se puede cambiar la clave de un admin operativo.");

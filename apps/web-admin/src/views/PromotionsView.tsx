@@ -45,7 +45,7 @@ function formatRegion(promotion: {
 
 type ActiveFilter = "" | "active" | "inactive";
 
-export function PromotionsView() {
+export function PromotionsView({ readOnly = false }: { readOnly?: boolean }) {
   const promotions = useQuery(api.promotions.listForAdmin, {});
   const createPromotion = useMutation(api.promotions.create);
   const setActive = useMutation(api.promotions.setActive);
@@ -150,7 +150,11 @@ export function PromotionsView() {
     <AdminPage>
       <AdminPageHeader
         title="Promociones"
-        description="Campaña de fechas. No se acumula con los primeros 3 viajes. Tope 25%."
+        description={
+          readOnly
+            ? "Solo consulta. Crear, activar o eliminar campañas es tarea de gerencia."
+            : "Campaña de fechas. No se acumula con los primeros 3 viajes. Tope 25%."
+        }
       />
 
       <AdminRegionFilters
@@ -178,6 +182,7 @@ export function PromotionsView() {
         />
       </AdminRegionFilters>
 
+      {!readOnly ? (
       <AdminCard>
         <h2 className="mb-4 font-display text-lg font-bold tracking-tight text-slate-900">
           Nueva promoción
@@ -255,6 +260,7 @@ export function PromotionsView() {
           {error !== null && <p className="text-sm text-red-600">{error}</p>}
         </form>
       </AdminCard>
+      ) : null}
 
       <AdminCard>
         <h2 className="mb-3 font-display text-lg font-bold tracking-tight text-slate-900">
@@ -288,31 +294,45 @@ export function PromotionsView() {
                     {formatDateInput(promotion.endsAt)}
                   </p>
                 </div>
-                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void setActive({
-                        promotionId: promotion._id,
-                        active: !promotion.active,
-                      })
-                    }
-                    className={`min-h-11 rounded-full px-3 py-2 text-xs font-semibold ${
+                {readOnly ? (
+                  <span
+                    className={`inline-flex min-h-11 items-center rounded-full px-3 py-2 text-xs font-semibold ${
                       promotion.active
                         ? "bg-emerald-100 text-emerald-800"
                         : "bg-slate-200 text-slate-600"
                     }`}
                   >
                     {promotion.active ? "Activa" : "Inactiva"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void removePromotion({ promotionId: promotion._id })}
-                    className="min-h-11 text-xs font-semibold text-red-600 hover:text-red-700"
-                  >
-                    Eliminar
-                  </button>
-                </div>
+                  </span>
+                ) : (
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void setActive({
+                          promotionId: promotion._id,
+                          active: !promotion.active,
+                        })
+                      }
+                      className={`min-h-11 rounded-full px-3 py-2 text-xs font-semibold ${
+                        promotion.active
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {promotion.active ? "Activa" : "Inactiva"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void removePromotion({ promotionId: promotion._id })
+                      }
+                      className="min-h-11 text-xs font-semibold text-red-600 hover:text-red-700"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

@@ -78,6 +78,17 @@ export async function requireMasterAdmin(ctx: QueryCtx): Promise<Doc<"users">> {
   return user;
 }
 
+/** Alta y edición de equipo (admins y RR.HH.). Operaciones solo consulta. */
+export async function requireTeamEditor(ctx: QueryCtx): Promise<Doc<"users">> {
+  const user = await requireFullAdmin(ctx);
+  if (user.role === "operations") {
+    throw new Error(
+      "No autorizado: el equipo y las zonas los gestiona gerencia.",
+    );
+  }
+  return user;
+}
+
 /**
  * Staff con permiso sobre una zona (superadmin, o admin de esa provincia/distrito).
  */

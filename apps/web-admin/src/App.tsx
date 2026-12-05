@@ -42,6 +42,7 @@ function Dashboard() {
   const isHr = me?.isHr === true;
   const isStaff = me?.isStaff === true;
   const isFullAdmin = me?.isFullAdmin === true;
+  const isOperations = me?.isOperations === true;
   const canManageMasters = isFullAdmin && me?.canManageMasters !== false;
 
   useEffect(() => {
@@ -57,13 +58,13 @@ function Dashboard() {
     if (!isFullAdmin && !SCOPED_SECTIONS.includes(section)) {
       setSection("drivers");
     }
-    if (
-      !canManageMasters &&
-      (section === "markets" || section === "promotions")
-    ) {
+    if (!canManageMasters && section === "markets") {
       setSection("drivers");
     }
-  }, [canManageMasters, isFullAdmin, isHr, isStaff, section]);
+    if (isOperations && section === "errors") {
+      setSection("drivers");
+    }
+  }, [canManageMasters, isFullAdmin, isHr, isOperations, isStaff, section]);
 
   useEffect(() => {
     if (!mobileNavOpen) {
@@ -131,6 +132,7 @@ function Dashboard() {
         userEmail={me.email}
         isFullAdmin={isFullAdmin}
         isHrOnly={isHr}
+        isOperations={isOperations}
         canManageMasters={canManageMasters}
         mobileOpen={mobileNavOpen}
         onMobileClose={() => setMobileNavOpen(false)}
@@ -175,7 +177,9 @@ function Dashboard() {
             />
           )}
           {isFullAdmin && section === "topups" && <TopUpsView />}
-          {canManageMasters && section === "promotions" && <PromotionsView />}
+          {isFullAdmin && section === "promotions" && (
+            <PromotionsView readOnly={!canManageMasters} />
+          )}
           {isFullAdmin && section === "accounts" && (
             <AccountsView
               isFullAdmin={isFullAdmin}
@@ -183,7 +187,9 @@ function Dashboard() {
               audience="staff"
             />
           )}
-          {isFullAdmin && section === "team" && <TeamView />}
+          {isFullAdmin && section === "team" && (
+            <TeamView readOnly={isOperations} />
+          )}
           {isFullAdmin && section === "quotes" && <QuotesView />}
           {section === "clients" && (
             <AccountsView
@@ -193,7 +199,9 @@ function Dashboard() {
             />
           )}
           {section === "support" && <SupportView />}
-          {isFullAdmin && section === "errors" && <AppErrorsView />}
+          {isFullAdmin && !isOperations && section === "errors" && (
+            <AppErrorsView />
+          )}
         </main>
       </div>
     </div>

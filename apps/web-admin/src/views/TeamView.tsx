@@ -367,6 +367,7 @@ function StaffZoneList({
   onSaveDistricts,
   onPasswordChange,
   onSavePassword,
+  readOnly = false,
 }: {
   staff:
     | Array<{
@@ -386,6 +387,7 @@ function StaffZoneList({
   onSaveDistricts: (userId: Id<"users">) => void;
   onPasswordChange: (value: string) => void;
   onSavePassword: (userId: Id<"users">) => void;
+  readOnly?: boolean;
 }) {
   const { page, setPage, pageCount, total, paged } = usePagedItems(staff);
 
@@ -427,19 +429,21 @@ function StaffZoneList({
                               .join(" · ")}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className={`${btnSecondaryClass} w-full sm:w-auto`}
-                      onClick={() => {
-                        if (isEditing) {
-                          onCloseEdit();
-                          return;
-                        }
-                        onStartEdit(member);
-                      }}
-                    >
-                      {isEditing ? "Cerrar" : "Editar"}
-                    </button>
+                    {readOnly ? null : (
+                      <button
+                        type="button"
+                        className={`${btnSecondaryClass} w-full sm:w-auto`}
+                        onClick={() => {
+                          if (isEditing) {
+                            onCloseEdit();
+                            return;
+                          }
+                          onStartEdit(member);
+                        }}
+                      >
+                        {isEditing ? "Cerrar" : "Editar"}
+                      </button>
+                    )}
                   </div>
                   {isEditing ? (
                     <div className="mt-4 space-y-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
@@ -494,7 +498,7 @@ function StaffZoneList({
   );
 }
 
-export function TeamView() {
+export function TeamView({ readOnly = false }: { readOnly?: boolean }) {
   const admins = useQuery(api.users.listAdmins);
   const hrUsers = useQuery(api.users.listHrUsers);
   const updateDistricts = useMutation(api.users.updateAdminDistricts);
@@ -549,15 +553,21 @@ export function TeamView() {
     <AdminPage>
       <AdminPageHeader
         title="Equipo interno"
-        description="Crea admins con su clave y asígnales provincias o distritos. Sin distrito, el admin ve toda la provincia (choferes, solicitudes y servicios de esa zona)."
+        description={
+          readOnly
+            ? "Solo consulta quién tiene acceso y qué zonas cubre cada cuenta."
+            : "Crea admins con su clave y asígnales provincias o distritos. Sin distrito, el admin ve toda la provincia (choferes, solicitudes y servicios de esa zona)."
+        }
       />
 
-      <AdminCard>
-        <h3 className="text-base font-semibold text-zinc-900">Nuevo admin</h3>
-        <div className="mt-4">
-          <CreateAdminUserForm />
-        </div>
-      </AdminCard>
+      {!readOnly ? (
+        <AdminCard>
+          <h3 className="text-base font-semibold text-zinc-900">Nuevo admin</h3>
+          <div className="mt-4">
+            <CreateAdminUserForm />
+          </div>
+        </AdminCard>
+      ) : null}
 
       <AdminCard>
         <h3 className="text-base font-semibold text-zinc-900">Admins creados</h3>
@@ -582,6 +592,7 @@ export function TeamView() {
           onSaveDistricts={(userId) => void handleSaveDistricts(userId)}
           onPasswordChange={setNewPassword}
           onSavePassword={(userId) => void handlePassword(userId)}
+          readOnly={readOnly}
         />
       </AdminCard>
 
@@ -589,9 +600,11 @@ export function TeamView() {
         <h3 className="text-base font-semibold text-zinc-900">
           Recursos humanos
         </h3>
-        <div className="mt-4">
-          <CreateHrUserForm />
-        </div>
+        {!readOnly ? (
+          <div className="mt-4">
+            <CreateHrUserForm />
+          </div>
+        ) : null}
         <StaffZoneList
           staff={hrUsers}
           editingId={editingRole === "hr" ? editingId : null}
@@ -613,6 +626,7 @@ export function TeamView() {
           onSaveDistricts={(userId) => void handleSaveDistricts(userId)}
           onPasswordChange={setNewPassword}
           onSavePassword={(userId) => void handlePassword(userId)}
+          readOnly={readOnly}
         />
       </AdminCard>
     </AdminPage>

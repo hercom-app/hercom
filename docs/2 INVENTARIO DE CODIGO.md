@@ -284,7 +284,7 @@ Cada archivo es un módulo de Convex. La app llama a estas funciones. No hay scr
 | `data/countryCatalog.ts` | Países que el sistema conoce. Hoy opera Perú. |
 | `lib/*` | Cálculos sin base de datos: precio, noche, comisión, acceso por distrito, nombre, edad, PDF de cotización, Mercado Pago. |
 
-`lib/auth.ts` separa gerencia (`requireMasterAdmin`) de operaciones. Operaciones ve el panel completo menos tipo de cambio, descuentos por zona y promociones.
+`lib/auth.ts` separa gerencia (`requireMasterAdmin`, `requireTeamEditor`) de operaciones. Operaciones no edita moneda, promociones ni equipo; ve esas secciones en solo lectura (RN-070).
 
 ## 8. Qué se quitó
 

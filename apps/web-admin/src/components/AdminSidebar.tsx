@@ -192,6 +192,7 @@ type AdminSidebarProps = {
   userEmail?: string | undefined;
   isFullAdmin: boolean;
   isHrOnly?: boolean;
+  isOperations?: boolean;
   canManageMasters?: boolean;
   mobileOpen: boolean;
   onMobileClose: () => void;
@@ -204,6 +205,8 @@ export function AdminSidebar({
   userEmail,
   isFullAdmin,
   isHrOnly = false,
+  isOperations = false,
+  canManageMasters = true,
   mobileOpen,
   onMobileClose,
 }: AdminSidebarProps) {
@@ -212,15 +215,25 @@ export function AdminSidebar({
   const navItems = isHrOnly
     ? NAV_ITEMS.filter((item) => HR_SECTIONS.includes(item.id))
     : isFullAdmin
-      ? NAV_ITEMS
+      ? NAV_ITEMS.filter((item) => {
+          if (!canManageMasters && item.id === "markets") {
+            return false;
+          }
+          if (isOperations && item.id === "errors") {
+            return false;
+          }
+          return true;
+        })
       : NAV_ITEMS.filter((item) => SCOPED_ADMIN_SECTIONS.includes(item.id));
 
   const displayName = userName.trim() !== "" ? userName.trim() : "Administrador";
   const profileLabel = isHrOnly
     ? "Recursos humanos"
-    : isFullAdmin
-      ? "Superadmin"
-      : "Admin";
+    : isOperations
+      ? "Operaciones"
+      : isFullAdmin
+        ? "Gerencia"
+        : "Admin";
   const profileIsRedundant =
     displayName.localeCompare(profileLabel, "es", { sensitivity: "accent" }) === 0;
   const hasEmail = userEmail !== undefined && userEmail !== "";

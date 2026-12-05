@@ -7,7 +7,7 @@ import { normalizeMoney } from "./lib/money";
 import { quoteDriverFare } from "./lib/driverFare";
 import { computePromotionalPricing } from "./lib/pricing";
 import { applyPromotionToListPrice, findActivePromotion } from "./lib/promotions";
-import { requireMasterAdmin, requireUser } from "./lib/auth";
+import { requireFullAdmin, requireMasterAdmin, requireUser } from "./lib/auth";
 import {
   hasFirstTripsDiscountRoom,
   readFirstTripsDiscount,
@@ -80,7 +80,7 @@ export const listDistricts = query({
 export const listForAdmin = query({
   args: {},
   handler: async (ctx) => {
-    await requireMasterAdmin(ctx);
+    await requireFullAdmin(ctx);
     return await ctx.db.query("promotions").order("desc").collect();
   },
 });

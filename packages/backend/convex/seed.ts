@@ -374,6 +374,14 @@ function isAdminPanelUser(user: Doc<"users">): boolean {
   return user.role === "admin" || user.role === "superadmin";
 }
 
+function isStaffUser(user: Doc<"users">): boolean {
+  return (
+    user.role === "admin" ||
+    user.role === "superadmin" ||
+    user.role === "hr"
+  );
+}
+
 async function deleteStorageIfPresent(
   ctx: MutationCtx,
   storageId: Id<"_storage"> | undefined,
@@ -757,6 +765,30 @@ export const clearDriversKeepHercomStaff = internalMutation({
     return {
       message: "Choferes y clientes eliminados; solo staff Hercom.",
       staffEmails: [...HERCOM_STAFF_EMAILS],
+      ...result,
+    };
+  },
+});
+
+/**
+ * Reinicia choferes e inscripciones (perfiles, solicitudes, billeteras y viajes).
+ * Conserva todo el staff del panel (incl. RR.HH. por zona) y las cuentas cliente.
+ *
+ *   npx convex run seed:clearDriverRegistrationsKeepStaff --prod
+ */
+export const clearDriverRegistrationsKeepStaff = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const users = await ctx.db.query("users").collect();
+    const keepIds = new Set(
+      users
+        .filter((user) => isStaffUser(user) || user.role === "client")
+        .map((user) => user._id),
+    );
+    const result = await purgeDriversClientsAndTrips(ctx, keepIds);
+    return {
+      message:
+        "Choferes e inscripciones eliminados. Staff del panel y clientes conservados.",
       ...result,
     };
   },

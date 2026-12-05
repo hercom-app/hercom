@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { requireFullAdmin } from "./lib/auth";
+import { requireMasterAdmin } from "./lib/auth";
 import { normalizeCountryCode } from "./data/countryCatalog";
 import { normalizeMoney } from "./lib/money";
 
@@ -10,7 +10,7 @@ export const listForAdmin = query({
     department: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const countryCode =
       args.countryCode !== undefined
         ? normalizeCountryCode(args.countryCode)
@@ -47,7 +47,7 @@ export const upsert = mutation({
     active: v.boolean(),
   },
   handler: async (ctx, args) => {
-    const admin = await requireFullAdmin(ctx);
+    const admin = await requireMasterAdmin(ctx);
     const countryCode = normalizeCountryCode(args.countryCode);
     const department = args.department.trim();
     if (department === "") {
@@ -118,7 +118,7 @@ export const upsert = mutation({
 export const remove = mutation({
   args: { ruleId: v.id("districtPricingRules") },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     await ctx.db.delete(args.ruleId);
   },
 });

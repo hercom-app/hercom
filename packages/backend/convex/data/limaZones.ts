@@ -150,10 +150,97 @@ export function findAdminZone(key: AdminZoneKey): AdminZone | undefined {
   return ADMIN_ZONES.find((zone) => zone.key === key);
 }
 
-/** Regiones donde aceptamos inscripción de choferes (presencia operativa). */
-export const DRIVER_REGISTRATION_REGIONS = [
+/**
+ * Cobertura vigente de Hercom. No hay filas de esto en la base:
+ * la lista vive aquí y el resto de la app la consulta.
+ * Lima Metropolitana (provincia de Lima, 4 zonas) y la provincia
+ * constitucional del Callao (1 zona). Otras provincias o departamentos
+ * no se ofrecen en combos, inscripciones, pedidos ni sugerencias.
+ */
+export const OPERATIONAL_REGIONS = [
   { department: LIMA_DEPARTMENT, province: LIMA_PROVINCE },
+  { department: CALLAO_DEPARTMENT, province: CALLAO_PROVINCE },
 ] as const;
+
+/**
+ * Rectángulo que cubre Lima Metropolitana y el Callao.
+ * Places lo usa como restricción dura (no solo sesgo).
+ * Norte Ancón, sur San Bartolo, oeste La Punta, este Chosica.
+ */
+export const OPERATIONAL_BOUNDS = {
+  low: { latitude: -12.62, longitude: -77.23 },
+  high: { latitude: -11.72, longitude: -76.6 },
+} as const;
+
+export const OUTSIDE_OPERATION_MESSAGE =
+  "Hercom todavía no opera fuera de Lima Metropolitana (provincia de Lima) y el Callao.";
+
+/** Inscripción de choferes: las mismas regiones donde hay operación. */
+export const DRIVER_REGISTRATION_REGIONS = OPERATIONAL_REGIONS;
+
+export function isOperationalRegion(
+  department: string,
+  province: string,
+): boolean {
+  const departmentTrim = department.trim();
+  const provinceTrim = province.trim();
+  return OPERATIONAL_REGIONS.some(
+    (region) =>
+      region.department === departmentTrim && region.province === provinceTrim,
+  );
+}
+
+export function listOperationalDepartments(): string[] {
+  return [...new Set(OPERATIONAL_REGIONS.map((region) => region.department))];
+}
+
+export function listOperationalProvinces(department: string): string[] {
+  const departmentTrim = department.trim();
+  return OPERATIONAL_REGIONS.filter(
+    (region) => region.department === departmentTrim,
+  ).map((region) => region.province);
+}
+
+export function adminZonesForDepartment(department: string): AdminZone[] {
+  const departmentTrim = department.trim();
+  return ADMIN_ZONES.filter((zone) => zone.department === departmentTrim);
+}
+
+export function adminZonesForRegion(
+  department: string,
+  province: string,
+): AdminZone[] {
+  const departmentTrim = department.trim();
+  const provinceTrim = province.trim();
+  return ADMIN_ZONES.filter(
+    (zone) =>
+      zone.department === departmentTrim && zone.province === provinceTrim,
+  );
+}
+
+export function isOperationalDistrict(
+  department: string,
+  province: string,
+  district: string,
+): boolean {
+  return adminZoneLabelForDistrict(department, province, district) !== null;
+}
+
+export function assertOperationalLocation(location: {
+  department?: string;
+  province?: string;
+  district?: string;
+}): void {
+  const department = location.department?.trim() ?? "";
+  const province = location.province?.trim() ?? "";
+  const district = location.district?.trim() ?? "";
+  if (!isOperationalRegion(department, province)) {
+    throw new Error(OUTSIDE_OPERATION_MESSAGE);
+  }
+  if (district !== "" && !isOperationalDistrict(department, province, district)) {
+    throw new Error(OUTSIDE_OPERATION_MESSAGE);
+  }
+}
 
 export function isDriverRegistrationRegion(
   department: string,

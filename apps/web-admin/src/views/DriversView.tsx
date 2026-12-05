@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -20,7 +20,9 @@ import { DriverServicesHistory } from "../components/DriverServicesHistory";
 import { ServiceLivePanel } from "../components/ServiceLivePanel";
 import { AdminPagination, usePagedItems } from "../components/AdminPagination";
 import {
+  clearedRegionFilter,
   EMPTY_REGION_FILTER,
+  districtMatchesZone,
   hasRegionFilter,
   inputClass,
   matchesTextSearch,
@@ -126,6 +128,13 @@ export function DriversView({
     setDetail(null);
     setOpenServiceId(null);
   }, [listResetKey]);
+
+  const clearFilters = useCallback(() => {
+    setRegion(clearedRegionFilter());
+    setNameSearch("");
+    setDniSearch("");
+    setStatusFilter("");
+  }, []);
 
   const drivers = useQuery(api.drivers.listAll, {});
   const applications = useQuery(api.driverApplications.listForAdmin, {});
@@ -259,6 +268,9 @@ export function DriversView({
           return false;
         }
         if (region.district !== "" && row.district !== region.district) {
+          return false;
+        }
+        if (!districtMatchesZone(row.district, region)) {
           return false;
         }
       }
@@ -403,12 +415,7 @@ export function DriversView({
         ) : filteredRows.length === 0 ? (
           <AdminEmpty
             message="No hay choferes ni solicitudes con estos filtros."
-            onClear={() => {
-              setRegion(EMPTY_REGION_FILTER);
-              setNameSearch("");
-              setDniSearch("");
-              setStatusFilter("");
-            }}
+            onClear={clearFilters}
           />
         ) : (
           <>

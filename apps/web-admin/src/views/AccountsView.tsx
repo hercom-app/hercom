@@ -39,6 +39,7 @@ const ROLE_LABELS: Record<string, string> = {
   admin: "Admin",
   superadmin: "Superadmin",
   hr: "Recursos humanos",
+  operations: "Operaciones",
 };
 
 function formatDate(timestamp: number): string {
@@ -207,6 +208,7 @@ export function AccountsView({
           value={region}
           onChange={setRegion}
           allowedScopes={isFullAdmin ? undefined : districtScopes}
+          onClear={() => setSearch("")}
         >
           <input
             value={search}

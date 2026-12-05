@@ -3,11 +3,14 @@ import { query } from "./_generated/server";
 import { requireUser } from "./lib/auth";
 import { normalizeCountryCode } from "./data/countryCatalog";
 import {
+  adminZonesForRegion,
   isDriverRegistrationRegion,
+  isOperationalRegion,
   listDriverRegistrationDepartments,
   listDriverRegistrationProvinces,
+  listOperationalDepartments,
+  listOperationalProvinces,
 } from "./data/limaZones";
-import { listDistrictsForProvince } from "./data/peruLocations";
 import {
   getCountryGeoConfig,
   listLevel1ForCountry,
@@ -43,7 +46,11 @@ export const listLevel1 = query({
   },
   handler: async (ctx, args) => {
     await requireUser(ctx);
-    return listLevel1ForCountry(normalizeCountryCode(args.countryCode));
+    const countryCode = normalizeCountryCode(args.countryCode);
+    if (countryCode === "PE") {
+      return listOperationalDepartments();
+    }
+    return listLevel1ForCountry(countryCode);
   },
 });
 
@@ -55,10 +62,11 @@ export const listLevel2 = query({
   },
   handler: async (ctx, args) => {
     await requireUser(ctx);
-    return listLevel2ForCountry(
-      normalizeCountryCode(args.countryCode),
-      args.level1,
-    );
+    const countryCode = normalizeCountryCode(args.countryCode);
+    if (countryCode === "PE") {
+      return listOperationalProvinces(args.level1);
+    }
+    return listLevel2ForCountry(countryCode, args.level1);
   },
 });
 
@@ -71,11 +79,16 @@ export const listLevel3 = query({
   },
   handler: async (ctx, args) => {
     await requireUser(ctx);
-    return listLevel3ForCountry(
-      normalizeCountryCode(args.countryCode),
-      args.level1,
-      args.level2,
-    );
+    const countryCode = normalizeCountryCode(args.countryCode);
+    if (countryCode === "PE") {
+      if (!isOperationalRegion(args.level1, args.level2)) {
+        return [];
+      }
+      return adminZonesForRegion(args.level1, args.level2).flatMap(
+        (zone) => [...zone.districts],
+      );
+    }
+    return listLevel3ForCountry(countryCode, args.level1, args.level2);
   },
 });
 
@@ -103,6 +116,8 @@ export const listDriverRegistrationLevel3 = query({
     if (!isDriverRegistrationRegion(args.level1, args.level2)) {
       return [];
     }
-    return listDistrictsForProvince(args.level1, args.level2);
+    return adminZonesForRegion(args.level1, args.level2).flatMap(
+      (zone) => [...zone.districts],
+    );
   },
 });

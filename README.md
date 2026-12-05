@@ -38,7 +38,7 @@ backend único de Convex compartido por tres aplicaciones.
 ```
 proyecto/
 ├─ packages/backend/          # Backend Convex (schema, auth, funciones)
-├─ apps/web-comercial/        # Web clientes (Vite + React + Tailwind)
+├─ apps/landing-page/         # Web pública (Next.js)
 ├─ apps/web-admin/            # Panel admin (Vite + React + Tailwind)
 ├─ apps/mobile/               # App choferes (Expo + NativeWind)
 ├─ docs/                      # Guías operativas
@@ -54,8 +54,7 @@ proyecto/
 | --- | --- | --- |
 | Móvil | Login Hercom | `apps/mobile/src/screens/SignInScreen.tsx` |
 | Móvil | Panel del chofer | `apps/mobile/src/screens/DriverDashboard.tsx` |
-| Web comercial | Login / registro | `apps/web-comercial/src/components/SignInForm.tsx` |
-| Web comercial | Solicitar + mis servicios | `apps/web-comercial/src/App.tsx` |
+| Web pública | Marketing y cotización | `apps/landing-page/app/(marketing)/page.tsx` |
 | Web admin | Login admin | `apps/web-admin/src/components/SignInForm.tsx` |
 | Web admin | Tablero + pagos + comisiones | `apps/web-admin/src/App.tsx` |
 
@@ -92,7 +91,7 @@ decide qué pantalla mostrar).
 
 | Archivo | Qué hace |
 | --- | --- |
-| `HercomLogo.tsx` | Renderiza `assets/images/hercom-logo.png`. |
+| `SignInScreenBackground.tsx` | Portada del login. Usa `assets/images/hercom-mark.png`. |
 | `AvailabilityToggle.tsx` | Cambia estado: disponible / desconectado / en servicio. |
 | `ServiceCard.tsx` | Tarjeta de viaje con botones Iniciar / Finalizar. |
 
@@ -106,37 +105,16 @@ decide qué pantalla mostrar).
 
 ```
 apps/mobile/assets/images/
-└── hercom-logo.png    ← logo principal Hercom (reemplazar este archivo)
+└── hercom-mark.png    ← marca del login
 ```
 
-Uso en código: `require("../../assets/images/hercom-logo.png")` desde componentes en
-`src/`.
+Uso en código: `require("../../assets/images/hercom-mark.png")` desde `SignInScreen.tsx`.
 
 ---
 
-### Web comercial (`apps/web-comercial/`)
+### Web pública (`apps/landing-page/`)
 
-| Archivo | Función |
-| --- | --- |
-| `src/main.tsx` | Arranca React + ConvexAuthProvider. |
-| `src/App.tsx` | Sin sesión → login. Con sesión → formulario + lista de servicios. |
-| `src/components/SignInForm.tsx` | **Vista login/registro** de clientes. |
-| `src/components/RequestServiceForm.tsx` | **Vista solicitud:** origen, destino, precio. |
-| `src/components/MyServices.tsx` | **Vista seguimiento:** lista de servicios del cliente en tiempo real. |
-| `src/index.css` | Estilos Tailwind globales. |
-| `tailwind.config.js` | Tema visual web comercial. |
-| `.env.local` | `VITE_CONVEX_URL` |
-
-**Imágenes — dónde poner logos**
-
-```
-apps/web-comercial/public/          ← crear esta carpeta
-└── logo-hercom.png                 ← accesible como /logo-hercom.png
-```
-
-O bien: `apps/web-comercial/src/assets/` e importar en componentes.
-
-Puerto: **http://localhost:5173**
+Sitio de marketing, legales, cotización corporativa y mapa de un viaje compartido. Next.js. Puerto: **http://localhost:3000**.
 
 ---
 
@@ -169,7 +147,6 @@ Puerto: **http://localhost:5174**
 | `convex/services.ts` | Ciclo de vida del viaje (crear, asignar, estados). |
 | `convex/payments.ts` | Pagos de clientes. |
 | `convex/payouts.ts` | Comisiones de choferes. |
-| `convex/seed.ts` | Datos demo (`npx convex run seed:seedDemo`). |
 | `convex/lib/auth.ts` | Helpers: `requireUser`, `requireRole`, `requireDriver`. |
 | `convex/lib/constants.ts` | `COMMISSION_RATE` (20 %). |
 | `.env.local` | Generado por `convex dev` (no editar a mano). |

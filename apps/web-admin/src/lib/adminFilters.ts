@@ -1,8 +1,15 @@
+import {
+  findAdminZone,
+  type AdminZoneKey,
+} from "@proyecto/backend/limaZones";
+
 export type RegionFilter = {
   countryCode: string;
   department: string;
   province: string;
   district: string;
+  /** Zona operativa (Lima Norte, Callao, …). Vacío = todas las de la provincia. */
+  zoneKey: AdminZoneKey | "";
 };
 
 export const DEFAULT_COUNTRY_CODE = "PE";
@@ -12,7 +19,13 @@ export const EMPTY_REGION_FILTER: RegionFilter = {
   department: "",
   province: "",
   district: "",
+  zoneKey: "",
 };
+
+/** Copia nueva para que React detecte el cambio al limpiar. */
+export function clearedRegionFilter(): RegionFilter {
+  return { ...EMPTY_REGION_FILTER };
+}
 
 export function formatAdminScopeLabel(scope: {
   department: string;
@@ -26,7 +39,26 @@ export function formatAdminScopeLabel(scope: {
 }
 
 export function hasRegionFilter(filter: RegionFilter): boolean {
-  return filter.department !== "";
+  return filter.department !== "" || filter.zoneKey !== "";
+}
+
+/** Distrito del listado entra en la zona elegida (si hay zona y no hay distrito exacto). */
+export function districtMatchesZone(
+  district: string | undefined,
+  filter: RegionFilter,
+): boolean {
+  if (filter.zoneKey === "") {
+    return true;
+  }
+  const zone = findAdminZone(filter.zoneKey);
+  if (zone === undefined) {
+    return true;
+  }
+  const name = district?.trim() ?? "";
+  if (filter.district !== "") {
+    return name === filter.district;
+  }
+  return zone.districts.includes(name);
 }
 
 export function regionToQueryArgs(filter: RegionFilter): {

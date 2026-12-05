@@ -125,6 +125,7 @@ export const getAdminContext = query({
         isStaff: true as const,
         isFullAdmin: false,
         isHr: true as const,
+        canManageMasters: false,
         districtScopes: access.districtScopes,
       };
     }
@@ -134,6 +135,7 @@ export const getAdminContext = query({
         isStaff: false as const,
         isFullAdmin: false,
         isHr: false as const,
+        canManageMasters: false,
         districtScopes: [],
       };
     }
@@ -144,6 +146,8 @@ export const getAdminContext = query({
       isFullAdmin: access.isFullAdmin,
       isHr: false as const,
       districtScopes: access.districtScopes,
+      canManageMasters:
+        access.isFullAdmin && user.role !== "operations",
     };
   },
 });
@@ -595,51 +599,6 @@ export const assertStaffCaller = internalQuery({
   handler: async (ctx) => {
     await requireStaff(ctx);
     return { ok: true as const };
-  },
-});
-
-/**
- * Asegura que un Gmail ya logueado figure en Clientes (rol client + email).
- *
- *   npx convex run users:ensureVisibleClientByEmail --prod '{"email":"correo@gmail.com"}'
- */
-export const ensureVisibleClientByEmail = internalMutation({
-  args: {
-    email: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const trimmed = args.email.trim();
-    const normalized = trimmed.toLowerCase();
-    const users = await ctx.db.query("users").collect();
-    const user =
-      users.find(
-        (row) => (row.email ?? "").trim().toLowerCase() === normalized,
-      ) ?? null;
-    if (user === null) {
-      throw new Error(
-        "No hay usuario con ese correo. Tiene que haber iniciado sesión en la app.",
-      );
-    }
-
-    const patch: { email?: string; role?: "client" } = {};
-    if ((user.email ?? "").trim() === "") {
-      patch.email = normalized;
-    }
-    if (user.role !== "admin" && user.role !== "superadmin" && user.role !== "client") {
-      patch.role = "client";
-    }
-    if (Object.keys(patch).length > 0) {
-      await ctx.db.patch(user._id, patch);
-    }
-
-    const next = await ctx.db.get(user._id);
-    return {
-      userId: user._id,
-      email: next?.email ?? user.email ?? normalized,
-      role: next?.role ?? user.role,
-      name: next?.name ?? user.name ?? null,
-      patched: Object.keys(patch),
-    };
   },
 });
 

@@ -155,6 +155,7 @@ Hechos de negocio (fact types):
 | RN-066 | Tarifa nocturna | SI la hora de inicio del servicio (`scheduledPickupAt`, hora local del pais) cae dentro de la franja nocturna del mercado [`nightStartHour`, `nightEndHour`), ENTONCES la tarifa por hora DEBE ser `nightHourlyRate` (hoy S/50, de 23:00 a 05:00) en lugar de `hourlyRate` (S/40). Esa tarifa rige todo el servicio, incluidas las horas extra, y se guarda en `hourlyRateSnapshot`. A las 05:00 ya rige la tarifa de dia. | Operativa | Calculo / Derivacion | Dinamica | Direccion + Operaciones | Activa |
 | RN-067 | Hora de inicio programada | El cliente DEBE indicar la hora de inicio del servicio al pedirlo; por defecto es ahora + 1 hora y NO PUEDE ser anterior a ahora + 1 hora (tiempo minimo para que llegue un chofer). El backend rechaza una hora anterior a ese minimo. | Operativa | Validacion | Fija | Operaciones | Activa |
 | RN-068 | Tarifa nocturna editable | La tarifa nocturna, su hora de inicio y su hora de fin DEBEN poder editarse desde la web interna (Moneda y tipo de cambio) por un administrador completo, sin publicar una nueva version de la app. Un cambio NO afecta a servicios ya creados. | Operativa | Autorizacion | Dinamica | Direccion + Operaciones | Activa |
+| RN-069 | Cobertura Lima y Callao | Hercom SOLO opera en la provincia de Lima (zonas Norte, Sur, Este y Centro-Oeste) y en la provincia constitucional del Callao. Un pedido, una inscripción de chofer, un combo geográfico o una sugerencia de dirección NO DEBE ofrecer otro departamento o provincia. El distrito se elige después de la zona. | Operativa | Validacion | Dinamica | Operaciones | Activa |
 
 ---
 
@@ -490,9 +491,9 @@ Recomendacion de mantenimiento:
   - `apps/mobile/src/screens/ClientDashboard.tsx`: solicitud y seguimiento del servicio
 - Web:
   - `apps/web-admin/src/components/ServicesBoard.tsx`: monitoreo interno de estados, anticipo y tipo de viaje
-  - `apps/web-admin/src/components/PromotionsPanel.tsx`: promociones festivas por region
-  - `apps/web-comercial/src/components/MyServices.tsx`: seguimiento cliente
-  - `apps/web-comercial/src/components/NotificationsPanel.tsx`: notificaciones cliente
+  - `apps/web-admin/src/views/PromotionsView.tsx`: promociones festivas por region
+  - `apps/mobile/src/screens/ClientDashboard.tsx`: seguimiento del cliente
+  - `apps/mobile/src/components/NotificationBridge.tsx`: notificaciones del cliente
 
 ### 10.3 Campos/artefactos del flujo extendido implementado
 

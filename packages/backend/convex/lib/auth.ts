@@ -67,6 +67,17 @@ export async function requireFullAdmin(ctx: QueryCtx): Promise<Doc<"users">> {
   return user;
 }
 
+/** Gerencia: tipo de cambio, reglas de precio y promociones. Operaciones no entra. */
+export async function requireMasterAdmin(ctx: QueryCtx): Promise<Doc<"users">> {
+  const user = await requireFullAdmin(ctx);
+  if (user.role === "operations") {
+    throw new Error(
+      "No autorizado: el tipo de cambio, los descuentos y las promociones los gestiona gerencia.",
+    );
+  }
+  return user;
+}
+
 /**
  * Staff con permiso sobre una zona (superadmin, o admin de esa provincia/distrito).
  */

@@ -1,9 +1,8 @@
 import { v } from "convex/values";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { SUPPORTED_COUNTRIES } from "./data/countryCatalog";
-import { requireFullAdmin, requireUser } from "./lib/auth";
+import { requireMasterAdmin, requireUser } from "./lib/auth";
 import {
-  buildDefaultMarketRecord,
   getMarketByCountry,
   localToUsd,
   marketMoneySummary,
@@ -67,7 +66,7 @@ function validateMarketNumbers(args: {
 export const listForAdmin = query({
   args: {},
   handler: async (ctx) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const markets = await ctx.db.query("markets").collect();
     const byCode = new Map(markets.map((market) => [market.countryCode, market]));
 
@@ -119,7 +118,7 @@ export const getPricing = query({
     countryCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const pricing = await getMarketByCountry(ctx, args.countryCode);
     const sample = marketMoneySummary(pricing, pricing.minServicePrice);
     return {
@@ -173,7 +172,7 @@ export const convert = query({
     direction: v.union(v.literal("local_to_usd"), v.literal("usd_to_local")),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const pricing = await getMarketByCountry(ctx, args.countryCode);
     const local =
       args.direction === "usd_to_local"
@@ -219,7 +218,7 @@ export const upsert = mutation({
     active: v.boolean(),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const countryCode = normalizeCountryCode(args.countryCode);
     const country = SUPPORTED_COUNTRIES.find((item) => item.code === countryCode);
     if (country === undefined) {
@@ -290,61 +289,5 @@ export const upsert = mutation({
 
     await ctx.db.patch(existing._id, payload);
     return existing._id;
-  },
-});
-
-/**
- * Operación: fija la tarifa nocturna de un país sin pasar por la web interna.
- *
- *   npx convex run markets:setNightRate '{"countryCode":"PE","nightHourlyRate":50}' --prod
- */
-export const setNightRate = internalMutation({
-  args: {
-    countryCode: v.string(),
-    nightHourlyRate: v.number(),
-    nightStartHour: v.optional(v.number()),
-    nightEndHour: v.optional(v.number()),
-    enabled: v.optional(v.boolean()),
-  },
-  handler: async (ctx, args) => {
-    const countryCode = normalizeCountryCode(args.countryCode);
-    const market = await ctx.db
-      .query("markets")
-      .withIndex("by_country", (q) => q.eq("countryCode", countryCode))
-      .unique();
-    if (market === null) {
-      throw new Error(`No hay mercado guardado para ${countryCode}.`);
-    }
-    const next = {
-      nightRateEnabled: args.enabled ?? true,
-      nightHourlyRate: args.nightHourlyRate,
-      nightStartHour: args.nightStartHour ?? DEFAULT_NIGHT_START_HOUR,
-      nightEndHour: args.nightEndHour ?? DEFAULT_NIGHT_END_HOUR,
-    };
-    validateNightRate(next);
-    await ctx.db.patch(market._id, { ...next, updatedAt: Date.now() });
-    return { countryCode, ...next };
-  },
-});
-
-/**
- * Crea mercados por defecto para países soportados (idempotente).
- */
-export const ensureDefaults = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    let created = 0;
-    for (const country of SUPPORTED_COUNTRIES) {
-      const existing = await ctx.db
-        .query("markets")
-        .withIndex("by_country", (q) => q.eq("countryCode", country.code))
-        .unique();
-      if (existing !== null) {
-        continue;
-      }
-      await ctx.db.insert("markets", buildDefaultMarketRecord(country));
-      created += 1;
-    }
-    return { created };
   },
 });

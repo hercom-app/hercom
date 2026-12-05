@@ -10,7 +10,12 @@ import {
 } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
-import { EMPTY_REGION_FILTER, type RegionFilter } from "../lib/adminFilters";
+import {
+  adminZonesForDepartment,
+  findAdminZone,
+  type AdminZoneKey,
+} from "@proyecto/backend/limaZones";
+import { clearedRegionFilter, type RegionFilter } from "../lib/adminFilters";
 import { btnPrimaryClass, btnSecondaryClass, selectClass } from "../lib/adminUi";
 
 export type DistrictScopeOption = {
@@ -55,25 +60,26 @@ const mdSpanClass: Record<number, string> = {
   6: "md:col-span-6",
 };
 
-/** Nueve columnas para los campos; las 3 últimas quedan para Limpiar y Filtrar. */
+/** Seis columnas para los campos extra: distrito ocupa 3 y los botones las últimas 3. */
 function spansFor(count: number): number[] {
+  const budget = 6;
   if (count <= 0) {
     return [];
   }
   if (count === 1) {
-    return [9];
+    return [6];
   }
   if (count === 2) {
-    return [6, 3];
+    return [3, 3];
   }
   if (count === 3) {
-    return [4, 2, 3];
+    return [2, 2, 2];
   }
   if (count === 4) {
-    return [3, 2, 2, 2];
+    return [2, 2, 1, 1];
   }
-  const base = Math.floor(9 / count);
-  const extra = 9 - base * count;
+  const base = Math.floor(budget / count);
+  const extra = budget - base * count;
   return Array.from({ length: count }, (_, index) => base + (index < extra ? 1 : 0));
 }
 
@@ -134,7 +140,7 @@ export function AdminRegionFilters({
       root.removeEventListener("input", markActive);
       root.removeEventListener("change", markActive);
     };
-  }, [draft.countryCode, draft.department, draft.province, draft.district, children]);
+  }, [draft.countryCode, draft.department, draft.province, draft.zoneKey, draft.district, children]);
 
   useEffect(() => {
     setDraft(value);
@@ -155,17 +161,6 @@ export function AdminRegionFilters({
       ? "skip"
       : { countryCode: draft.countryCode, level1: draft.department },
   );
-  const level3 = useQuery(
-    api.geo.listLevel3,
-    scoped || draft.department === "" || draft.province === ""
-      ? "skip"
-      : {
-          countryCode: draft.countryCode,
-          level1: draft.department,
-          level2: draft.province,
-        },
-  );
-
   const countryOptions = scoped
     ? unique(allowedScopes.map((scope) => scope.countryCode))
     : (countries ?? []).map((country) => country.code);
@@ -191,19 +186,41 @@ export function AdminRegionFilters({
           .map((scope) => scope.province),
       )
     : (level2 ?? []);
-  const level3Options = scoped
-    ? unique(
-        allowedScopes
-          .filter(
+
+  const zoneOptions = adminZonesForDepartment(draft.department).filter(
+    (zone) => {
+      if (!scoped) {
+        return true;
+      }
+      return zone.districts.some((district) =>
+        allowedScopes.some(
+          (scope) =>
+            scope.department === zone.department &&
+            scope.province === zone.province &&
+            (scope.district === "" || scope.district === district),
+        ),
+      );
+    },
+  );
+  const selectedZone = findAdminZone(
+    (draft.zoneKey || "") as AdminZoneKey,
+  );
+  const zoneDistricts =
+    selectedZone !== undefined &&
+    selectedZone.department === draft.department &&
+    selectedZone.province === draft.province
+      ? selectedZone.districts.filter((district) => {
+          if (!scoped) {
+            return true;
+          }
+          return allowedScopes.some(
             (scope) =>
-              scope.countryCode === draft.countryCode &&
               scope.department === draft.department &&
               scope.province === draft.province &&
-              scope.district.trim() !== "",
-          )
-          .map((scope) => scope.district),
-      )
-    : (level3 ?? []);
+              (scope.district === "" || scope.district === district),
+          );
+        })
+      : [];
 
   const level1Label = geoConfig?.level1Label ?? "Nivel 1";
   const level2Label = geoConfig?.level2Label ?? "Nivel 2";
@@ -216,6 +233,26 @@ export function AdminRegionFilters({
     withCellClass(child, fieldCell(index, childList.length)),
   );
 
+  function handleClear() {
+    const cleared = clearedRegionFilter();
+    onClear?.();
+    setDraft(cleared);
+    onChange(cleared);
+    queueMicrotask(() => {
+      rootRef.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  function handleApply() {
+    onChange(draft);
+    queueMicrotask(() => {
+      rootRef.current?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  const actionCell =
+    "relative z-10 col-span-1 flex items-center justify-end gap-2.5 md:col-span-6 xl:col-span-3 xl:col-start-10";
+
   return (
     <div ref={rootRef} className="rounded-2xl border border-[#ECEEF2] bg-white p-5 shadow-card sm:p-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
@@ -227,6 +264,7 @@ export function AdminRegionFilters({
               countryCode: event.target.value,
               department: "",
               province: "",
+              zoneKey: "",
               district: "",
             })
           }
@@ -247,6 +285,7 @@ export function AdminRegionFilters({
                 ...draft,
                 department: event.target.value,
                 province: "",
+                zoneKey: "",
                 district: "",
               })
             }
@@ -260,6 +299,28 @@ export function AdminRegionFilters({
             ))}
           </select>
         <select
+          aria-label="Zona"
+          value={draft.zoneKey}
+          onChange={(event) => {
+            const zone = findAdminZone(event.target.value as AdminZoneKey);
+            setDraft({
+              ...draft,
+              zoneKey: event.target.value as RegionFilter["zoneKey"],
+              province: zone?.province ?? "",
+              district: "",
+            });
+          }}
+          className={`${rowSelect} ${geoCell}`}
+          disabled={draft.department === "" || zoneOptions.length === 0}
+        >
+          <option value="">Todas las zonas</option>
+          {zoneOptions.map((zone) => (
+            <option key={zone.key} value={zone.key}>
+              {zone.label}
+            </option>
+          ))}
+        </select>
+        <select
           value={draft.province}
           onChange={(event) =>
             setDraft({
@@ -269,50 +330,51 @@ export function AdminRegionFilters({
             })
           }
           className={`${rowSelect} ${geoCell}`}
-          disabled={draft.department === ""}
+          disabled={draft.zoneKey === ""}
         >
           <option value="">Todas las {level2Label.toLowerCase()}s</option>
-          {level2Options.map((item) => (
+          {(draft.zoneKey !== "" && selectedZone !== undefined
+            ? [selectedZone.province]
+            : level2Options
+          ).map((item) => (
             <option key={item} value={item}>
               {item}
             </option>
           ))}
         </select>
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
         <select
           value={draft.district}
           onChange={(event) =>
             setDraft({ ...draft, district: event.target.value })
           }
           className={`${rowSelect} ${geoCell}`}
-          disabled={draft.department === "" || draft.province === ""}
+          disabled={draft.zoneKey === ""}
         >
           <option value="">Todos los {level3Label.toLowerCase()}s</option>
-          {level3Options.map((item) => (
+          {zoneDistricts.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>
           ))}
         </select>
         {placedChildren}
-        <div className="col-span-1 flex items-center justify-end gap-2.5 md:col-span-6 xl:col-span-3 xl:col-start-10">
-        <button
-          type="button"
-          className={`${btnSecondaryClass} min-w-0 flex-1`}
-          onClick={() => {
-            setDraft(EMPTY_REGION_FILTER);
-            onChange(EMPTY_REGION_FILTER);
-            onClear?.();
-          }}
-        >
-          Limpiar
-        </button>
-        <button
-          type="button"
-          className={`${btnPrimaryClass} min-w-0 flex-1`}
-          onClick={() => onChange(draft)}
-        >
-          Filtrar
-        </button>
+        <div className={actionCell}>
+          <button
+            type="button"
+            className={`${btnSecondaryClass} min-w-0 flex-1`}
+            onClick={handleClear}
+          >
+            Limpiar
+          </button>
+          <button
+            type="button"
+            className={`${btnPrimaryClass} min-w-0 flex-1`}
+            onClick={handleApply}
+          >
+            Filtrar
+          </button>
         </div>
       </div>
     </div>

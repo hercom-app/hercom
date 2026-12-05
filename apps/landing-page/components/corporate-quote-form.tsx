@@ -59,10 +59,15 @@ function fold(value: string): string {
     .toLowerCase();
 }
 
+const OPERATIONAL_PLACE_KEYS = new Set(["Lima|Lima", "Callao|Callao"]);
+
 function buildPlaces(): Place[] {
   const places: Place[] = [];
   for (const department of PERU_DEPARTMENTS) {
     for (const province of listProvincesForDepartment(department)) {
+      if (!OPERATIONAL_PLACE_KEYS.has(`${department}|${province}`)) {
+        continue;
+      }
       const districts = PERU_DISTRICTS[`${department}|${province}`];
       if (districts === undefined) {
         places.push({ district: province, province, department });
@@ -80,7 +85,11 @@ const PLACES = buildPlaces();
 
 function searchPlaces(query: string): Place[] {
   const term = fold(query.trim());
-  if (term === "") return PLACES.filter((place) => place.province === "Lima").slice(0, 8);
+  if (term === "") {
+    return PLACES.filter(
+      (place) => place.province === "Lima" || place.province === "Callao",
+    ).slice(0, 8);
+  }
   const starts: Place[] = [];
   const contains: Place[] = [];
   const region: Place[] = [];

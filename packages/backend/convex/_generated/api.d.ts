@@ -74,11 +74,7 @@ import type * as payouts from "../payouts.js";
 import type * as promotions from "../promotions.js";
 import type * as quoteMail from "../quoteMail.js";
 import type * as reniec from "../reniec.js";
-import type * as reports from "../reports.js";
 import type * as savedPlaces from "../savedPlaces.js";
-import type * as seed from "../seed.js";
-import type * as seedHrCleanup from "../seedHrCleanup.js";
-import type * as seedOwner from "../seedOwner.js";
 import type * as serviceChecklists from "../serviceChecklists.js";
 import type * as serviceExtensions from "../serviceExtensions.js";
 import type * as serviceMessages from "../serviceMessages.js";
@@ -93,7 +89,6 @@ import type * as users from "../users.js";
 import type * as verificape from "../verificape.js";
 import type * as walletTopUpOrders from "../walletTopUpOrders.js";
 import type * as walletTopUps from "../walletTopUps.js";
-import type * as zoneAdmins from "../zoneAdmins.js";
 
 import type {
   ApiFromModules,
@@ -168,11 +163,7 @@ declare const fullApi: ApiFromModules<{
   promotions: typeof promotions;
   quoteMail: typeof quoteMail;
   reniec: typeof reniec;
-  reports: typeof reports;
   savedPlaces: typeof savedPlaces;
-  seed: typeof seed;
-  seedHrCleanup: typeof seedHrCleanup;
-  seedOwner: typeof seedOwner;
   serviceChecklists: typeof serviceChecklists;
   serviceExtensions: typeof serviceExtensions;
   serviceMessages: typeof serviceMessages;
@@ -187,7 +178,6 @@ declare const fullApi: ApiFromModules<{
   verificape: typeof verificape;
   walletTopUpOrders: typeof walletTopUpOrders;
   walletTopUps: typeof walletTopUps;
-  zoneAdmins: typeof zoneAdmins;
 }>;
 
 /**

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
@@ -17,6 +17,7 @@ import { AdminPagination, usePagedItems } from "../components/AdminPagination";
 import { formatDateTime } from "../lib/formatDateTime";
 import { liveStatusLabel } from "../lib/liveTrip";
 import {
+  districtMatchesZone,
   EMPTY_REGION_FILTER,
   regionToQueryArgs,
   selectClass,
@@ -54,7 +55,15 @@ export function ServicesView({
     ...(channelFilter !== "" ? { requestChannel: channelFilter } : {}),
   };
 
-  const services = useQuery(api.services.listAllForAdmin, queryArgs);
+  const servicesRaw = useQuery(api.services.listAllForAdmin, queryArgs);
+  const services = useMemo(() => {
+    if (servicesRaw === undefined) {
+      return undefined;
+    }
+    return servicesRaw.filter((service) =>
+      districtMatchesZone(service.origin.district, region),
+    );
+  }, [servicesRaw, region]);
   const liveTrips = useQuery(api.serviceTracking.listLiveForAdmin);
   const {
     page: livePage,
@@ -134,6 +143,11 @@ export function ServicesView({
         value={region}
         onChange={setRegion}
         allowedScopes={isFullAdmin ? undefined : districtScopes}
+        onClear={() => {
+          setStatusFilter("");
+          setTypeFilter("all");
+          setChannelFilter("");
+        }}
       >
         <select
           value={statusFilter}

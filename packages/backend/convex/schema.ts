@@ -14,6 +14,8 @@ export const userRoleValidator = v.union(
   v.literal("superadmin"),
   /** Recursos humanos: solo expedientes de choferes (sin viajes ni ingresos). */
   v.literal("hr"),
+  /** Operación diaria. Igual que gerencia, sin maestros (tipo de cambio, descuentos, promociones). */
+  v.literal("operations"),
 );
 
 export const districtScopeValidator = v.object({

@@ -7,7 +7,7 @@ import { normalizeMoney } from "./lib/money";
 import { quoteDriverFare } from "./lib/driverFare";
 import { computePromotionalPricing } from "./lib/pricing";
 import { applyPromotionToListPrice, findActivePromotion } from "./lib/promotions";
-import { requireFullAdmin, requireUser } from "./lib/auth";
+import { requireMasterAdmin, requireUser } from "./lib/auth";
 import {
   hasFirstTripsDiscountRoom,
   readFirstTripsDiscount,
@@ -80,7 +80,7 @@ export const listDistricts = query({
 export const listForAdmin = query({
   args: {},
   handler: async (ctx) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     return await ctx.db.query("promotions").order("desc").collect();
   },
 });
@@ -92,7 +92,7 @@ export const previewPricing = query({
     countryCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const market = await getMarketByCountry(ctx, args.countryCode);
     const rate = Math.min(
       Math.max(args.discountRate, 0),
@@ -157,7 +157,7 @@ export const create = mutation({
     active: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const user = await requireFullAdmin(ctx);
+    const user = await requireMasterAdmin(ctx);
     const countryCode = normalizeCountryCode(args.countryCode);
     const market = await getMarketByCountry(ctx, countryCode);
     const discountRate = normalizeMoney(args.discountRate);
@@ -201,7 +201,7 @@ export const setActive = mutation({
     active: v.boolean(),
   },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const promotion = await ctx.db.get(args.promotionId);
     if (promotion === null) {
       throw new Error("Promoción no encontrada.");
@@ -214,7 +214,7 @@ export const setActive = mutation({
 export const remove = mutation({
   args: { promotionId: v.id("promotions") },
   handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
+    await requireMasterAdmin(ctx);
     const promotion = await ctx.db.get(args.promotionId);
     if (promotion === null) {
       throw new Error("Promoción no encontrada.");

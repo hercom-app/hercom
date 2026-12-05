@@ -1,4 +1,10 @@
 import {
+  isOperationalDistrict,
+  isOperationalRegion,
+  OPERATIONAL_BOUNDS,
+  OUTSIDE_OPERATION_MESSAGE,
+} from "@proyecto/backend/limaZones";
+import {
   matchDepartment,
   matchProvince,
   resolvePeruRegionFromGoogleComponents,
@@ -122,29 +128,21 @@ export type AddressRegionFilter = {
   district?: string;
 };
 
-type LocationBias = {
-  lat: number;
-  lng: number;
-  radiusMeters: number;
-};
-
-/** Radio seguro para Places API (New): máximo 50 km, usamos menos por margen. */
-const DEFAULT_LOCATION_BIAS_RADIUS_METERS = 25_000;
-const MAX_LOCATION_BIAS_RADIUS_METERS = 49_999;
-
 const PLACES_AUTOCOMPLETE_URL =
   "https://places.googleapis.com/v1/places:autocomplete";
 
-/** Centros aproximados para sesgar sugerencias cuando no hay GPS. */
-const PROVINCE_BIAS_CENTERS: Record<string, { lat: number; lng: number }> = {
-  "Lima|Lima": { lat: -12.0464, lng: -77.0428 },
-  "Callao|Callao": { lat: -12.0561, lng: -77.1181 },
-  "Arequipa|Arequipa": { lat: -16.409, lng: -71.5375 },
-  "La Libertad|Trujillo": { lat: -8.1116, lng: -79.0288 },
-  "Cusco|Cusco": { lat: -13.5319, lng: -71.9675 },
-  "Lambayeque|Chiclayo": { lat: -6.7714, lng: -79.8409 },
-  "Piura|Piura": { lat: -5.1783, lng: -80.6544 },
-};
+function coordinateInsideOperation(lat: number, lng: number): boolean {
+  return (
+    lat >= OPERATIONAL_BOUNDS.low.latitude &&
+    lat <= OPERATIONAL_BOUNDS.high.latitude &&
+    lng >= OPERATIONAL_BOUNDS.low.longitude &&
+    lng <= OPERATIONAL_BOUNDS.high.longitude
+  );
+}
+
+/** Ciudades donde Hercom no opera: se descartan aunque Google las devuelva. */
+const OUTSIDE_SUGGESTION =
+  /\b(arequipa|cusco|cuzco|trujillo|piura|chiclayo|iquitos|huancayo|tacna|puno|cajamarca|chimbote|huaraz|ica|ayacucho|pucallpa|huánuco|huanuco|tarapoto|tumbes)\b/i;
 
 function getComponent(
   components: PlacesNewAddressComponent[],
@@ -203,16 +201,6 @@ export function isGooglePlacesConfigured(): boolean {
   return isGoogleMapsApiKeyConfigured();
 }
 
-/** Centro por defecto (Lima) cuando aún no hay GPS ni región elegida. */
-const DEFAULT_BIAS_CENTER = { lat: -12.0464, lng: -77.0428 };
-
-function normalizeCircleRadiusMeters(radiusMeters?: number): number {
-  if (radiusMeters === undefined || !Number.isFinite(radiusMeters) || radiusMeters <= 0) {
-    return DEFAULT_LOCATION_BIAS_RADIUS_METERS;
-  }
-  return Math.min(MAX_LOCATION_BIAS_RADIUS_METERS, radiusMeters);
-}
-
 function isValidCoordinate(lat: number, lng: number): boolean {
   return (
     Number.isFinite(lat) &&
@@ -224,65 +212,36 @@ function isValidCoordinate(lat: number, lng: number): boolean {
   );
 }
 
-function toPlacesLocationBias(bias: LocationBias): {
-  circle: {
-    center: { latitude: number; longitude: number };
-    radius: number;
-  };
-} {
-  return {
-    circle: {
-      center: {
-        latitude: bias.lat,
-        longitude: bias.lng,
-      },
-      radius: normalizeCircleRadiusMeters(bias.radiusMeters),
-    },
-  };
-}
-
-export function buildLocationBias(
-  region: AddressRegionFilter,
-  gps?: { lat: number; lng: number },
-): LocationBias {
-  const radiusMeters = DEFAULT_LOCATION_BIAS_RADIUS_METERS;
-
-  if (gps !== undefined && isValidCoordinate(gps.lat, gps.lng)) {
-    return {
-      lat: gps.lat,
-      lng: gps.lng,
-      radiusMeters,
-    };
+export function placeIsInsideOperation(place: {
+  department?: string;
+  province?: string;
+  district?: string;
+}): boolean {
+  const department = matchDepartment(place.department) ?? place.department?.trim() ?? "";
+  const province =
+    department === ""
+      ? (place.province?.trim() ?? "")
+      : (matchProvince(department, place.province) ?? place.province?.trim() ?? "");
+  if (!isOperationalRegion(department, province)) {
+    return false;
   }
-
-  if (
-    region.department !== "" &&
-    region.province !== undefined &&
-    region.province !== ""
-  ) {
-    const center = PROVINCE_BIAS_CENTERS[`${region.department}|${region.province}`];
-    if (center !== undefined) {
-      return {
-        lat: center.lat,
-        lng: center.lng,
-        radiusMeters,
-      };
-    }
+  const district = place.district?.trim() ?? "";
+  if (district === "") {
+    return true;
   }
-
-  return {
-    lat: DEFAULT_BIAS_CENTER.lat,
-    lng: DEFAULT_BIAS_CENTER.lng,
-    radiusMeters,
-  };
+  return isOperationalDistrict(department, province, district);
 }
 
 export function selectedPlaceMatchesRegion(
   place: SelectedPlace,
   region: AddressRegionFilter,
 ): boolean {
+  if (!placeIsInsideOperation(place)) {
+    return false;
+  }
+
   if (region.department === "") {
-    return place.department !== undefined;
+    return true;
   }
 
   const placeDepartment = matchDepartment(place.department);
@@ -327,6 +286,10 @@ export function selectedPlaceMatchesDestinationRegion(
     return false;
   }
 
+  if (!placeIsInsideOperation(place)) {
+    return false;
+  }
+
   if (pickupRegion.department === "") {
     return true;
   }
@@ -344,7 +307,7 @@ export function destinationRegionMismatchMessage(
   pickupRegion: AddressRegionFilter,
 ): string {
   if (pickupRegion.department === "") {
-    return "La dirección seleccionada no está en Perú.";
+    return OUTSIDE_OPERATION_MESSAGE;
   }
   return `El destino debe estar en ${formatAdjacentDepartmentsLabel(pickupRegion.department)}.`;
 }
@@ -374,19 +337,30 @@ export async function fetchPlaceSuggestions(
   }
 
   const apiKey = requireGoogleMapsApiKey();
-  const locationBias = buildLocationBias(options.region, options.gpsCenter);
   const body: Record<string, unknown> = {
     input: trimmed,
     includedRegionCodes: ["PE"],
     languageCode: "es",
     regionCode: "PE",
     sessionToken: options.sessionToken,
-    locationBias: toPlacesLocationBias(locationBias),
+    locationRestriction: {
+      rectangle: {
+        low: {
+          latitude: OPERATIONAL_BOUNDS.low.latitude,
+          longitude: OPERATIONAL_BOUNDS.low.longitude,
+        },
+        high: {
+          latitude: OPERATIONAL_BOUNDS.high.latitude,
+          longitude: OPERATIONAL_BOUNDS.high.longitude,
+        },
+      },
+    },
   };
 
   if (
     options.gpsCenter !== undefined &&
-    isValidCoordinate(options.gpsCenter.lat, options.gpsCenter.lng)
+    isValidCoordinate(options.gpsCenter.lat, options.gpsCenter.lng) &&
+    coordinateInsideOperation(options.gpsCenter.lat, options.gpsCenter.lng)
   ) {
     body.origin = {
       latitude: options.gpsCenter.lat,
@@ -451,7 +425,13 @@ export async function fetchPlaceSuggestions(
       }
       return item;
     })
-    .filter((item): item is PlaceSuggestion => item !== null);
+    .filter((item): item is PlaceSuggestion => item !== null)
+    .filter(
+      (item) =>
+        !OUTSIDE_SUGGESTION.test(
+          `${item.description} ${item.secondaryText ?? ""}`,
+        ),
+    );
 
   return sortSuggestionsByDistance(items).slice(
     0,

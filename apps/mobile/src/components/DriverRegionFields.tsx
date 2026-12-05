@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { adminZoneLabelForDistrict } from "@proyecto/backend/limaZones";
+import {
+  ADMIN_ZONES,
+  type AdminZoneKey,
+} from "@proyecto/backend/limaZones";
 import {
   Dimensions,
   Modal,
@@ -41,7 +44,7 @@ type DriverRegionFieldsProps = {
   errorDistrict?: string | null;
 };
 
-type PickerTarget = "country" | "level1" | "level2" | "level3" | null;
+type PickerTarget = "country" | "level1" | "level2" | "zone" | "level3" | null;
 
 export function DriverRegionFields({
   countryCode,
@@ -62,6 +65,7 @@ export function DriverRegionFields({
 }: DriverRegionFieldsProps) {
   const insets = useSafeAreaInsets();
   const [picker, setPicker] = useState<PickerTarget>(null);
+  const [zoneKey, setZoneKey] = useState<AdminZoneKey | "">("");
   const sheetMaxHeight = Math.round(Dimensions.get("window").height * 0.72);
 
   const countries = useQuery(
@@ -82,12 +86,6 @@ export function DriverRegionFields({
       ? { countryCode, level1: department }
       : "skip",
   );
-  const level3Full = useQuery(
-    api.geo.listLevel3,
-    !driverRegistration && department !== "" && province !== ""
-      ? { countryCode, level1: department, level2: province }
-      : "skip",
-  );
   const level1Registration = useQuery(
     api.geo.listDriverRegistrationLevel1,
     driverRegistration ? {} : "skip",
@@ -96,16 +94,8 @@ export function DriverRegionFields({
     api.geo.listDriverRegistrationLevel2,
     driverRegistration && department !== "" ? { level1: department } : "skip",
   );
-  const level3Registration = useQuery(
-    api.geo.listDriverRegistrationLevel3,
-    driverRegistration && department !== "" && province !== ""
-      ? { level1: department, level2: province }
-      : "skip",
-  );
-
   const level1 = driverRegistration ? level1Registration : level1Full;
   const level2 = driverRegistration ? level2Registration : level2Full;
-  const level3 = driverRegistration ? level3Registration : level3Full;
 
   useEffect(() => {
     if (!driverRegistration || level1Registration === undefined) {
@@ -135,10 +125,35 @@ export function DriverRegionFields({
     province,
   ]);
 
-  const zoneLabel = useMemo(
-    () => adminZoneLabelForDistrict(department, province, district),
-    [department, district, province],
+  const zoneOptions = useMemo(
+    () =>
+      ADMIN_ZONES.filter(
+        (zone) => zone.department === department && zone.province === province,
+      ),
+    [department, province],
   );
+  const selectedZone = zoneOptions.find((zone) => zone.key === zoneKey);
+  const districtOptions =
+    selectedZone === undefined ? [] : [...selectedZone.districts];
+
+  useEffect(() => {
+    setZoneKey("");
+  }, [department, province]);
+
+  useEffect(() => {
+    if (district === "") {
+      return;
+    }
+    const match = ADMIN_ZONES.find(
+      (zone) =>
+        zone.department === department &&
+        zone.province === province &&
+        zone.districts.includes(district),
+    );
+    if (match !== undefined) {
+      setZoneKey(match.key);
+    }
+  }, [department, district, province]);
 
   const level1Label = geoConfig?.level1Label ?? "Departamento";
   const level2Label = geoConfig?.level2Label ?? "Provincia";
@@ -152,6 +167,8 @@ export function DriverRegionFields({
         return level1Label;
       case "level2":
         return level2Label;
+      case "zone":
+        return "Zona";
       case "level3":
         return level3Label;
       default:
@@ -170,12 +187,17 @@ export function DriverRegionFields({
         return (level1 ?? []).map((item) => ({ value: item, label: item }));
       case "level2":
         return (level2 ?? []).map((item) => ({ value: item, label: item }));
+      case "zone":
+        return zoneOptions.map((zone) => ({
+          value: zone.key,
+          label: zone.label,
+        }));
       case "level3":
-        return (level3 ?? []).map((item) => ({ value: item, label: item }));
+        return districtOptions.map((item) => ({ value: item, label: item }));
       default:
         return [];
     }
-  }, [countries, level1, level2, level3, picker]);
+  }, [countries, districtOptions, level1, level2, picker, zoneOptions]);
 
   function handleSelect(value: string) {
     if (picker === "country") {
@@ -189,6 +211,10 @@ export function DriverRegionFields({
       onDistrictChange("");
     } else if (picker === "level2") {
       onProvinceChange(value);
+      onDistrictChange("");
+      setZoneKey("");
+    } else if (picker === "zone") {
+      setZoneKey(value as AdminZoneKey);
       onDistrictChange("");
     } else if (picker === "level3") {
       onDistrictChange(value);
@@ -259,11 +285,27 @@ export function DriverRegionFields({
 
       <View>
         <TouchableOpacity
-          onPress={() => province !== "" && setPicker("level3")}
-          disabled={department === "" || province === ""}
+          onPress={() => province !== "" && zoneOptions.length > 0 && setPicker("zone")}
+          disabled={province === "" || zoneOptions.length === 0}
           className={`px-4 py-3 ${
-            department === "" || province === "" ? "opacity-50" : ""
+            province === "" || zoneOptions.length === 0 ? "opacity-50" : ""
           }`}
+          style={fieldStyle(false)}
+        >
+          <TacticalLabel>Zona (*)</TacticalLabel>
+          <TacticalValue size={14} className="mt-0.5">
+            {selectedZone !== undefined
+              ? selectedZone.label
+              : "Selecciona la zona"}
+          </TacticalValue>
+        </TouchableOpacity>
+      </View>
+
+      <View>
+        <TouchableOpacity
+          onPress={() => zoneKey !== "" && setPicker("level3")}
+          disabled={zoneKey === ""}
+          className={`px-4 py-3 ${zoneKey === "" ? "opacity-50" : ""}`}
           style={fieldStyle(invalidDistrict)}
         >
           <TacticalLabel>{`${level3Label} (*)`}</TacticalLabel>
@@ -275,21 +317,6 @@ export function DriverRegionFields({
         </TouchableOpacity>
         <UiFieldError message={errorDistrict} />
       </View>
-
-      {zoneLabel !== null ? (
-        <View
-          className="px-4 py-3"
-          style={{
-            ...fieldStyle(false),
-            borderColor: TACTICAL_COLORS.accent,
-          }}
-        >
-          <TacticalLabel tone="accent">Zona operativa</TacticalLabel>
-          <TacticalValue size={14} className="mt-0.5">
-            {zoneLabel}
-          </TacticalValue>
-        </View>
-      ) : null}
 
       <Modal
         visible={picker !== null}

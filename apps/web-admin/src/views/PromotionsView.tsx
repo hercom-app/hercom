@@ -153,7 +153,14 @@ export function PromotionsView() {
         description="Campaña de fechas. No se acumula con los primeros 3 viajes. Tope 25%."
       />
 
-      <AdminRegionFilters value={listRegion} onChange={setListRegion}>
+      <AdminRegionFilters
+        value={listRegion}
+        onChange={setListRegion}
+        onClear={() => {
+          setActiveFilter("");
+          setSearch("");
+        }}
+      >
         <select
           value={activeFilter}
           onChange={(event) => setActiveFilter(event.target.value as ActiveFilter)}

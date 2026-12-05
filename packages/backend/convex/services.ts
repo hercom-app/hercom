@@ -22,8 +22,6 @@ import { driverFacingTripMoney } from "./lib/driverFare";
 import { quoteDriverFare } from "./lib/driverFare";
 import {
   consumeFirstTripsSlot,
-  DEFAULT_FIRST_TRIPS_DISCOUNT_LIMIT,
-  DEFAULT_FIRST_TRIPS_DISCOUNT_RATE,
   hasFirstTripsDiscountRoom,
   loadFirstTripsDiscountForWrite,
   occupiesFirstTripsSlot,
@@ -38,6 +36,7 @@ import {
 import { computeServiceEndsAt } from "./lib/commissionTiers";
 import { quoteServiceListPrice } from "./lib/nightRate";
 import { requireDriver, requireFullAdmin, requireStaff, requireUser } from "./lib/auth";
+import { assertOperationalLocation } from "./data/limaZones";
 import { hasYapeOrPlin } from "./lib/driverPayout";
 import { resolveCommissionRate, resolveOfferLimits } from "./lib/offerLimits";
 import {
@@ -59,10 +58,7 @@ import { getCurrentStop, getServiceStops } from "./lib/serviceStops";
 import { driverPhotoUrl } from "./lib/driverPublicPhoto";
 import { ensureServiceTracking } from "./serviceTracking";
 import { finalizeServiceRouteArchive } from "./lib/serviceRouteArchive";
-import {
-  isTerminalServiceStatus,
-  isUnattendedService,
-} from "./lib/serviceClosure";
+import { isTerminalServiceStatus } from "./lib/serviceClosure";
 import { resolveDriverLocationForOffers } from "./lib/driverLocation";
 import { resolveDriverOfferRadiusKm } from "./lib/driverOfferDiscovery";
 import {
@@ -71,7 +67,6 @@ import {
 } from "./lib/personName";
 import { estimateRoadLeg, isWithinDriverServiceRadius } from "./lib/geoDistance";
 import {
-  deleteVehicleChecklistPhotos,
   hasRequiredVehiclePhotos,
   MISSING_VEHICLE_PHOTOS_MESSAGE,
 } from "./lib/vehicleChecklistPhotos";
@@ -144,6 +139,8 @@ export const createService = mutation({
     const user = await requireUser(ctx);
     const origin = normalizeServiceLocation(args.origin);
     const destination = normalizeServiceLocation(args.destination);
+    assertOperationalLocation(origin);
+    assertOperationalLocation(destination);
     const market = await getMarketByCountry(ctx, origin.countryCode);
 
     if (args.scheduledPickupAt !== undefined) {
@@ -191,6 +188,9 @@ export const createService = mutation({
       );
     }
     const extraDestinations = normalizeExtraDestinations(args.extraDestinations);
+    for (const stop of extraDestinations ?? []) {
+      assertOperationalLocation(stop);
+    }
     const basePrice = normalizeMoney(listPrice);
     const { serviceType, requestChannel } = resolveServiceClassification(
       user.role,
@@ -254,6 +254,8 @@ export const createPremiumServiceAsAdmin = mutation({
     }
     const origin = normalizeServiceLocation(args.origin);
     const destination = normalizeServiceLocation(args.destination);
+    assertOperationalLocation(origin);
+    assertOperationalLocation(destination);
     const market = await getMarketByCountry(ctx, origin.countryCode);
     if (args.basePrice < market.minServicePrice) {
       throw new Error(
@@ -261,6 +263,9 @@ export const createPremiumServiceAsAdmin = mutation({
       );
     }
     const extraDestinations = normalizeExtraDestinations(args.extraDestinations);
+    for (const stop of extraDestinations ?? []) {
+      assertOperationalLocation(stop);
+    }
     const basePrice = normalizeMoney(args.basePrice);
     const slot = await loadFirstTripsDiscountForWrite(ctx, args.clientId);
     const pricing = await buildServicePricingFields(ctx, basePrice, origin, slot);
@@ -520,219 +525,6 @@ export const expireStalePending = internalMutation({
   },
 });
 
-async function purgeAllServicesAndReleaseDrivers(ctx: MutationCtx): Promise<{
-  deletedOffers: number;
-  deletedServices: number;
-  releasedDrivers: number;
-}> {
-  const offers = await ctx.db.query("serviceOffers").collect();
-  for (const offer of offers) {
-    await ctx.db.delete(offer._id);
-  }
-  const services = await ctx.db.query("services").collect();
-  for (const service of services) {
-    await ctx.db.delete(service._id);
-  }
-
-  const drivers = await ctx.db.query("drivers").collect();
-  let releasedDrivers = 0;
-  for (const driver of drivers) {
-    if (driver.status !== "available") {
-      await ctx.db.patch(driver._id, { status: "available" });
-      releasedDrivers += 1;
-    }
-  }
-
-  return {
-    deletedOffers: offers.length,
-    deletedServices: services.length,
-    releasedDrivers,
-  };
-}
-
-/**
- * DEMO: borra todos los servicios y ofertas, y libera choferes.
- * Uso: `npx convex run services:purgeAllForDemo`
- */
-export const purgeAllForDemo = internalMutation({
-  args: {},
-  handler: async (ctx) => purgeAllServicesAndReleaseDrivers(ctx),
-});
-
-/** Superadmin: borra todos los servicios y deja choferes disponibles. */
-export const purgeAllServicesForAdmin = mutation({
-  args: {},
-  handler: async (ctx) => {
-    await requireFullAdmin(ctx);
-    return await purgeAllServicesAndReleaseDrivers(ctx);
-  },
-});
-
-/**
- * Borra los servicios en curso (y sus filas relacionadas) y libera choferes "busy".
- * El historial cerrado y los movimientos de saldo no se tocan.
- * Uso: `npx convex run services:purgeActiveServices --prod`
- */
-export const purgeActiveServices = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const services = await ctx.db.query("services").collect();
-    const active = services.filter(
-      (service) => !isTerminalServiceStatus(service.status),
-    );
-    const deleteIds = new Set(active.map((service) => service._id));
-
-    const relatedTables = [
-      "serviceOffers",
-      "serviceTracking",
-      "payments",
-      "serviceRatings",
-    ] as const;
-    let deletedRelated = 0;
-    for (const table of relatedTables) {
-      const rows = await ctx.db.query(table).collect();
-      for (const row of rows) {
-        if (deleteIds.has(row.serviceId)) {
-          await ctx.db.delete(row._id);
-          deletedRelated += 1;
-        }
-      }
-    }
-    const checklists = await ctx.db.query("serviceVehicleChecklists").collect();
-    for (const checklist of checklists) {
-      if (deleteIds.has(checklist.serviceId)) {
-        await deleteVehicleChecklistPhotos(ctx, checklist.vehiclePhotos);
-        await ctx.db.delete(checklist._id);
-        deletedRelated += 1;
-      }
-    }
-
-    const notifications = await ctx.db.query("notifications").collect();
-    for (const notification of notifications) {
-      if (
-        notification.serviceId !== undefined &&
-        deleteIds.has(notification.serviceId)
-      ) {
-        await ctx.db.delete(notification._id);
-        deletedRelated += 1;
-      }
-    }
-
-    for (const service of active) {
-      await ctx.db.delete(service._id);
-    }
-
-    const drivers = await ctx.db.query("drivers").collect();
-    const releasedDrivers: string[] = [];
-    for (const driver of drivers) {
-      if (driver.status === "busy") {
-        await ctx.db.patch(driver._id, { status: "available" });
-        releasedDrivers.push(driver.fullName ?? driver._id);
-      }
-    }
-
-    return {
-      deletedServices: active.map((service) => ({
-        serviceId: service._id,
-        status: service.status,
-      })),
-      deletedRelated,
-      releasedDrivers,
-    };
-  },
-});
-
-/**
- * DEMO: deja solo el servicio más reciente (el que acabas de pedir) y borra el resto.
- * Uso: `npx convex run services:keepLatestForDemo`
- */
-export const keepLatestForDemo = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const services = await ctx.db.query("services").collect();
-    if (services.length === 0) {
-      return { kept: null, deletedServices: 0 };
-    }
-    services.sort((a, b) => b.requestedAt - a.requestedAt);
-    const keep = services[0]!;
-    const toDelete = services.slice(1);
-    const deleteIds = new Set(toDelete.map((service) => service._id));
-
-    const relatedTables = [
-      "serviceOffers",
-      "serviceTracking",
-      "payments",
-      "serviceRatings",
-    ] as const;
-    for (const table of relatedTables) {
-      const rows = await ctx.db.query(table).collect();
-      for (const row of rows) {
-        if (deleteIds.has(row.serviceId)) {
-          await ctx.db.delete(row._id);
-        }
-      }
-    }
-    const checklists = await ctx.db.query("serviceVehicleChecklists").collect();
-    for (const checklist of checklists) {
-      if (deleteIds.has(checklist.serviceId)) {
-        await deleteVehicleChecklistPhotos(ctx, checklist.vehiclePhotos);
-        await ctx.db.delete(checklist._id);
-      }
-    }
-
-    const notifications = await ctx.db.query("notifications").collect();
-    for (const notification of notifications) {
-      if (
-        notification.serviceId !== undefined &&
-        deleteIds.has(notification.serviceId)
-      ) {
-        await ctx.db.delete(notification._id);
-      }
-    }
-
-    const walletTx = await ctx.db.query("walletTransactions").collect();
-    for (const tx of walletTx) {
-      if (tx.serviceId !== undefined && deleteIds.has(tx.serviceId)) {
-        await ctx.db.delete(tx._id);
-      }
-    }
-
-    for (const service of toDelete) {
-      await ctx.db.delete(service._id);
-    }
-
-    const keepDriverId = keep.driverId;
-    const drivers = await ctx.db.query("drivers").collect();
-    let releasedDrivers = 0;
-    for (const driver of drivers) {
-      if (driver.status !== "busy") {
-        continue;
-      }
-      if (keepDriverId !== undefined && driver._id === keepDriverId) {
-        continue;
-      }
-      await ctx.db.patch(driver._id, { status: "available" });
-      releasedDrivers += 1;
-    }
-
-    return {
-      kept: {
-        serviceId: keep._id,
-        status: keep.status,
-        origin: keep.origin.address,
-        destination: keep.destination.address,
-        requestedAt: keep.requestedAt,
-      },
-      deletedServices: toDelete.length,
-      releasedDrivers,
-    };
-  },
-});
-
-/**
- * Transiciones de estado permitidas por parte del chofer.
- * Nota: `en_route` se conserva por compatibilidad con datos legacy.
- */
 const DRIVER_TRANSITIONS: Record<Doc<"services">["status"], Doc<"services">["status"][]> = {
   pending: [],
   assigned: ["heading_to_pickup", "cancelled"],
@@ -1891,82 +1683,6 @@ function closedServicePatch(
     closureReason,
   };
 }
-
-/**
- * Pasa a status `unattended` registros legacy (cancelled sin chofer).
- * Uso: `npx convex run internal/services:backfillUnattendedStatus --prod`
- */
-export const backfillUnattendedStatus = internalMutation({
-  args: {
-    serviceId: v.optional(v.id("services")),
-  },
-  handler: async (ctx, args) => {
-    const candidates =
-      args.serviceId !== undefined
-        ? [await ctx.db.get(args.serviceId)].filter(
-            (row): row is Doc<"services"> => row !== null,
-          )
-        : await ctx.db.query("services").collect();
-
-    let updated = 0;
-    for (const service of candidates) {
-      if (!isUnattendedService(service) || service.status === "unattended") {
-        continue;
-      }
-      await ctx.db.patch(service._id, {
-        status: "unattended",
-        closureReason: undefined,
-        ...(service.cancelledAt === undefined
-          ? { cancelledAt: Date.now() }
-          : {}),
-      });
-      updated += 1;
-    }
-    return { updated };
-  },
-});
-
-/**
- * Escribe en cada usuario el tope y los cupos ya usados.
- * Uso: `npx convex run services:backfillFirstTripsDiscount --prod`
- */
-export const backfillFirstTripsDiscount = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const users = await ctx.db.query("users").collect();
-    const services = await ctx.db.query("services").collect();
-    const usedByClient = new Map<string, number>();
-    for (const service of services) {
-      if (!occupiesFirstTripsSlot(service.status)) {
-        continue;
-      }
-      usedByClient.set(
-        service.clientId,
-        (usedByClient.get(service.clientId) ?? 0) + 1,
-      );
-    }
-    let updated = 0;
-    for (const user of users) {
-      const used = usedByClient.get(user._id) ?? 0;
-      const limit = user.firstTripsDiscountLimit ?? DEFAULT_FIRST_TRIPS_DISCOUNT_LIMIT;
-      const rate = user.firstTripsDiscountRate ?? DEFAULT_FIRST_TRIPS_DISCOUNT_RATE;
-      if (
-        user.firstTripsDiscountLimit === limit &&
-        user.firstTripsDiscountUsed === used &&
-        user.firstTripsDiscountRate === rate
-      ) {
-        continue;
-      }
-      await ctx.db.patch(user._id, {
-        firstTripsDiscountLimit: limit,
-        firstTripsDiscountUsed: used,
-        firstTripsDiscountRate: rate,
-      });
-      updated += 1;
-    }
-    return { users: users.length, updated };
-  },
-});
 
 function resolveServiceClassification(
   userRole: Doc<"users">["role"],

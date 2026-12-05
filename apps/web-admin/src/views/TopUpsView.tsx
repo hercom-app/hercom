@@ -100,7 +100,15 @@ export function TopUpsView() {
         description="Recargas de saldo del chofer. La región filtra choferes con servicios en esa zona."
       />
 
-      <AdminRegionFilters value={region} onChange={setRegion}>
+      <AdminRegionFilters
+        value={region}
+        onChange={setRegion}
+        onClear={() => {
+          setPeriod("today");
+          setDriverStatus("");
+          setSearch("");
+        }}
+      >
         <select
           value={period}
           onChange={(event) => setPeriod(event.target.value as PeriodFilter)}

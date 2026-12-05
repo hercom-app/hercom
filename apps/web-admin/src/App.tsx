@@ -42,6 +42,7 @@ function Dashboard() {
   const isHr = me?.isHr === true;
   const isStaff = me?.isStaff === true;
   const isFullAdmin = me?.isFullAdmin === true;
+  const canManageMasters = isFullAdmin && me?.canManageMasters !== false;
 
   useEffect(() => {
     if (!isStaff) {
@@ -56,7 +57,13 @@ function Dashboard() {
     if (!isFullAdmin && !SCOPED_SECTIONS.includes(section)) {
       setSection("drivers");
     }
-  }, [isFullAdmin, isHr, isStaff, section]);
+    if (
+      !canManageMasters &&
+      (section === "markets" || section === "promotions")
+    ) {
+      setSection("drivers");
+    }
+  }, [canManageMasters, isFullAdmin, isHr, isStaff, section]);
 
   useEffect(() => {
     if (!mobileNavOpen) {
@@ -124,6 +131,7 @@ function Dashboard() {
         userEmail={me.email}
         isFullAdmin={isFullAdmin}
         isHrOnly={isHr}
+        canManageMasters={canManageMasters}
         mobileOpen={mobileNavOpen}
         onMobileClose={() => setMobileNavOpen(false)}
       />
@@ -159,7 +167,7 @@ function Dashboard() {
               listResetKey={driversListResetKey}
             />
           )}
-          {isFullAdmin && section === "markets" && <MarketsView />}
+          {canManageMasters && section === "markets" && <MarketsView />}
           {section === "services" && (
             <ServicesView
               isFullAdmin={isFullAdmin}
@@ -167,7 +175,7 @@ function Dashboard() {
             />
           )}
           {isFullAdmin && section === "topups" && <TopUpsView />}
-          {isFullAdmin && section === "promotions" && <PromotionsView />}
+          {canManageMasters && section === "promotions" && <PromotionsView />}
           {isFullAdmin && section === "accounts" && (
             <AccountsView
               isFullAdmin={isFullAdmin}

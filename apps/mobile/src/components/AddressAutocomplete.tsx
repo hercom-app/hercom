@@ -396,8 +396,8 @@ export function AddressAutocomplete({
         throw new Error(
           regionMatchMode === "destination"
             ? destinationRegionMismatchMessage(pickup)
-            : region.department === ""
-              ? "La dirección seleccionada no está en Perú."
+              : region.department === ""
+              ? "Hercom todavía no opera fuera de Lima Metropolitana (provincia de Lima) y el Callao."
               : `La dirección está fuera de ${formatRegionScopeLabel(region)}.`,
         );
       }

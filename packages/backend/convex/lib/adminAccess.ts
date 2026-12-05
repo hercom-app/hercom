@@ -13,7 +13,10 @@ export type DistrictScope = {
 
 export function isStaffRole(role: Doc<"users">["role"]): boolean {
   return (
-    role === "admin" || role === "superadmin" || role === "hr"
+    role === "admin" ||
+    role === "superadmin" ||
+    role === "hr" ||
+    role === "operations"
   );
 }
 
@@ -39,7 +42,7 @@ export function isFullAdmin(
   user: Pick<Doc<"users">, "role">,
   scopes: DistrictScope[],
 ): boolean {
-  if (user.role === "superadmin") {
+  if (user.role === "superadmin" || user.role === "operations") {
     return true;
   }
   // Dueños existentes: admin sin distritos asignados conserva acceso total.

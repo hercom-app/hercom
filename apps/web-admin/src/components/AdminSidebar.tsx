@@ -192,6 +192,7 @@ type AdminSidebarProps = {
   userEmail?: string | undefined;
   isFullAdmin: boolean;
   isHrOnly?: boolean;
+  canManageMasters?: boolean;
   mobileOpen: boolean;
   onMobileClose: () => void;
 };

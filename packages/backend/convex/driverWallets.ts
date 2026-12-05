@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { requireDriver, requireFullAdmin } from "./lib/auth";
@@ -170,98 +170,6 @@ export const listTopUpsForAdmin = query({
       totalPricePen,
       count: items.length,
       items,
-    };
-  },
-});
-
-/**
- * Recargas del día para panel admin.
- */
-export const listTopUpsTodayForAdmin = query({
-  args: {
-    timezoneOffsetMinutes: v.optional(v.number()),
-  },
-  handler: async (ctx, args) => {
-    await requireFullAdmin(ctx);
-    const { startMs, endMs } = getLocalDayRangeUtc(
-      args.timezoneOffsetMinutes ?? 0,
-      Date.now(),
-    );
-    const topUps = await ctx.db
-      .query("walletTransactions")
-      .withIndex("by_type_created", (q) =>
-        q.eq("type", "top_up").gte("createdAt", startMs).lt("createdAt", endMs),
-      )
-      .order("desc")
-      .collect();
-    const items = await Promise.all(
-      topUps.map(async (tx) => {
-        const driver = await ctx.db.get(tx.driverId);
-        const user = driver !== null ? await ctx.db.get(driver.userId) : null;
-        return {
-          ...tx,
-          driverStatus: driver?.status ?? "offline",
-          driverStatusLabel: formatDriverStatus(driver?.status ?? "offline"),
-          plate: driver?.vehicle.plate ?? "N/A",
-          userName: user?.name ?? "Sin nombre",
-          userEmail: user?.email ?? "Sin correo",
-        };
-      }),
-    );
-    const totalTrips = items.reduce((sum, item) => sum + item.amount, 0);
-    const totalPricePen = normalizePen(
-      items.reduce((sum, item) => sum + (item.pricePenPaid ?? 0), 0),
-    );
-    return {
-      startMs,
-      endMs,
-      totalTrips,
-      totalPricePen,
-      count: items.length,
-      items,
-    };
-  },
-});
-
-/**
- * Limpieza total vía CLI (sin sesión admin). Ej.: npx convex run driverWallets:internalWipeAllDriverWalletData --prod
- */
-export const internalWipeAllDriverWalletData = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const transactions = await ctx.db.query("walletTransactions").collect();
-    for (const tx of transactions) {
-      await ctx.db.delete(tx._id);
-    }
-    const wallets = await ctx.db.query("driverWallets").collect();
-    for (const wallet of wallets) {
-      await ctx.db.delete(wallet._id);
-    }
-    return {
-      deletedTransactions: transactions.length,
-      deletedWallets: wallets.length,
-    };
-  },
-});
-
-/**
- * Borra historial de billetera y pone viajes en 0 (migración al modelo por viajes).
- */
-export const resetAllTripAccountsForAdmin = mutation({
-  args: {},
-  handler: async (ctx) => {
-    await requireFullAdmin(ctx);
-    const transactions = await ctx.db.query("walletTransactions").collect();
-    for (const tx of transactions) {
-      await ctx.db.delete(tx._id);
-    }
-    const wallets = await ctx.db.query("driverWallets").collect();
-    for (const wallet of wallets) {
-      await ctx.db.delete(wallet._id);
-    }
-    return {
-      deletedTransactions: transactions.length,
-      deletedWallets: wallets.length,
     };
   },
 });

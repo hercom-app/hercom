@@ -9,7 +9,6 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "backend:dev": "pnpm --filter @proyecto/backend dev",
-    "web:comercial": "pnpm --filter @proyecto/web-comercial dev",
     "web:admin": "pnpm --filter @proyecto/web-admin dev",
     "mobile": "pnpm --filter @proyecto/mobile start",
     "mobile:tunnel": "pnpm --filter @proyecto/mobile start:tunnel",

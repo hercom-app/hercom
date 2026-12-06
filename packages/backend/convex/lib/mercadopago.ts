@@ -106,8 +106,9 @@ export async function mpGetPayment(paymentId: string): Promise<MpPayment> {
   return json;
 }
 
-/** Consulta pagos por external_reference (respaldo al cerrar el navegador). */
-export async function mpExternalReferenceIsPaid(externalReference: string): Promise<boolean> {
+async function mpSearchPaymentsByExternalReference(
+  externalReference: string,
+): Promise<MpPayment[]> {
   const url = new URL("https://api.mercadopago.com/v1/payments/search");
   url.searchParams.set("external_reference", externalReference);
   url.searchParams.set("sort", "date_created");
@@ -123,5 +124,37 @@ export async function mpExternalReferenceIsPaid(externalReference: string): Prom
   if (!response.ok) {
     throw new Error(`Mercado Pago (búsqueda): ${json.message ?? response.statusText}`);
   }
-  return (json.results ?? []).some((payment) => payment.status === "approved");
+  return json.results ?? [];
+}
+
+/** Último pago asociado al external_reference (más reciente primero). */
+export async function mpLatestPaymentForExternalReference(
+  externalReference: string,
+): Promise<MpPayment | null> {
+  const results = await mpSearchPaymentsByExternalReference(externalReference);
+  return results[0] ?? null;
+}
+
+export type MpExternalPaymentStatus = "approved" | "pending" | "none";
+
+export async function mpExternalReferencePaymentStatus(
+  externalReference: string,
+): Promise<MpExternalPaymentStatus> {
+  const payment = await mpLatestPaymentForExternalReference(externalReference);
+  if (payment === null) {
+    return "none";
+  }
+  if (payment.status === "approved") {
+    return "approved";
+  }
+  if (payment.status === "pending" || payment.status === "in_process") {
+    return "pending";
+  }
+  return "none";
+}
+
+/** Consulta pagos por external_reference (respaldo al cerrar el navegador). */
+export async function mpExternalReferenceIsPaid(externalReference: string): Promise<boolean> {
+  const results = await mpSearchPaymentsByExternalReference(externalReference);
+  return results.some((payment) => payment.status === "approved");
 }

@@ -1,0 +1,786 @@
+================================================================================
+AUDITORÍA MERCADO PAGO — CHECKOUT PRO (HERCOM)
+Paquete para revisor interno o soporte Mercado Pago (Perú)
+Generado desde el repositorio hercom. Sin credenciales reales.
+================================================================================
+
+Referencias oficiales (documentación Mercado Pago PE):
+- Checkout Pro: https://www.mercadopago.com.pe/developers/es/docs/checkout-pro/overview
+- Credenciales: https://www.mercadopago.com.pe/developers/es/docs/your-integrations/credentials
+- Integración mobile: https://www.mercadopago.com.pe/developers/es/docs/checkout-pro/mobile-integration
+- Preferencias API: https://www.mercadopago.com.pe/developers/es/reference/preferences/_checkout_preferences/post
+- Webhooks: https://www.mercadopago.com.pe/developers/es/docs/your-integrations/notifications/webhooks
+- Compras de prueba: https://www.mercadopago.com.pe/developers/es/docs/checkout-pro/additional-content/test-purchase
+- Panel apps: https://www.mercadopago.com.pe/developers/panel/app
+
+================================================================================
+1. RESUMEN EJECUTIVO
+================================================================================
+
+País:              Perú (PE)
+Producto:          Checkout Pro (preferencia + redirección a checkout MP)
+Stack mobile:      React Native 0.86 + Expo ~57 (expo-web-browser)
+Backend pagos:     Convex (actions + httpAction webhook)
+Caso de uso:       Recarga billetera del chofer (moneda PEN)
+App MP (panel):    HercomRecarga (nombre documentado en .env.example)
+
+Flujo resumido:
+  1. Chofer ingresa monto en app → action beginTopUp
+  2. Backend crea orden pending + POST /checkout/preferences
+  3. App abre checkoutUrl con WebBrowser.openBrowserAsync (no WebView propio)
+  4. Al cerrar navegador → fulfillTopUp (búsqueda por external_reference)
+  5. Webhook /mercadopago/webhook acredita si pago approved (paralelo)
+
+NOTA PARA REVISOR — Completar antes de enviar:
+  [ ] Síntoma observado: checkout en mercadopago.com.pe con banner "Test" (captura)
+  [ ] Objetivo: validar pasos "Configurar ambiente de desarrollo" según doc MP
+
+================================================================================
+2. MAPA DE DESPLIEGUE (ANONIMIZADO)
+================================================================================
+
+Mobile (EAS / .env) — EXPO_PUBLIC_CONVEX_URL:
+  https://<prod-deployment>.convex.cloud
+  (Mismo URL en profiles development, preview y production en eas.json)
+
+Convex producción — SITE_URL (base notification_url):
+  https://<prod-deployment>.convex.site
+
+Convex dev local (convex dev) — deployment separado:
+  https://<dev-deployment>.convex.cloud / .convex.site
+
+Webhook público (debe coincidir con SITE_URL del deployment que usa la app):
+  https://<prod-deployment>.convex.site/mercadopago/webhook
+
+¿App y webhook en el mismo deployment Convex?
+  Sí — la app apunta a <prod-deployment>; variables MP deben estar en ese deployment.
+
+================================================================================
+3. AMBIENTE MERCADO PAGO (SOLO METADATOS — RELLENAR/VERIFICAR EN CONVEX)
+================================================================================
+
+Variable                          | En Convex prod | Valor seguro para auditoría
+----------------------------------|----------------|----------------------------
+MERCADOPAGO_ACCESS_TOKEN          | Sí             | Prefijo: APP_USR-**** (no TEST-)
+MERCADOPAGO_CHECKOUT_URL          | Sí             | init_point (no sandbox_init_point)
+SITE_URL                          | Sí             | https://<prod-deployment>.convex.site
+CONVEX_SITE_URL                   | (dev)          | https://<dev-deployment>.convex.site
+
+INCONSISTENCIA A VALIDAR CON MP:
+  - Checkout UI muestra modo "Test" (reportado por equipo)
+  - Backend documentado en repo usa APP_USR + init_point (perfil producción en doc MP)
+  - Revisar si MP permite banner Test con credenciales producción o si hay mezcla de entornos
+
+Checklist "Configurar ambiente de desarrollo" (marcar en panel + código):
+  [ ] App creada en Tus integraciones
+  [ ] Credenciales de PRUEBA (TEST-) en backend si se prueba con banner Test
+  [ ] MERCADOPAGO_CHECKOUT_URL=sandbox_init_point cuando se use token TEST-
+  [ ] Cuentas comprador/vendedor de prueba creadas
+  [ ] Webhook URL registrada en entorno PRUEBA del panel (tema payment)
+  [ ] Compra de prueba documentada (estado esperado: approved vs pending según medio)
+
+================================================================================
+4. CÓDIGO — packages/backend/convex/lib/mercadopago.ts
+================================================================================
+
+export type MpPreferenceResponse = {
+  id?: string;
+  init_point?: string;
+  sandbox_init_point?: string;
+};
+
+export type MpPayment = {
+  id?: number;
+  status?: string;
+  external_reference?: string;
+  transaction_amount?: number;
+};
+
+function mpAccessToken(): string {
+  const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  if (token === undefined || token === "") {
+    throw new Error("Falta MERCADOPAGO_ACCESS_TOKEN en el entorno de Convex.");
+  }
+  return token;
+}
+
+export function convexPublicSiteUrl(): string {
+  const siteUrl =
+    process.env.CONVEX_SITE_URL?.replace(/\/$/, "") ??
+    process.env.SITE_URL?.replace(/\/$/, "");
+  if (siteUrl === undefined || siteUrl === "") {
+    throw new Error("Configura CONVEX_SITE_URL o SITE_URL en Convex.");
+  }
+  return siteUrl;
+}
+
+export function newWalletTopUpExternalId(): string {
+  return `hercom-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Checkout Pro: preferencia de pago (redirección a Mercado Pago — Yape, tarjeta, etc.).
+ */
+export async function mpCreateCheckoutPreference(args: {
+  amountPen: number;
+  externalReference: string;
+  customerEmail?: string;
+}): Promise<{ preferenceId: string; checkoutUrl: string }> {
+  const notificationUrl = `${convexPublicSiteUrl()}/mercadopago/webhook`;
+  const backUrl = "choferes://checkout/wallet";
+
+  const body: Record<string, unknown> = {
+    items: [
+      {
+        title: "Recarga billetera Hercom",
+        quantity: 1,
+        unit_price: args.amountPen,
+        currency_id: "PEN",
+      },
+    ],
+    external_reference: args.externalReference,
+    notification_url: notificationUrl,
+    back_urls: {
+      success: backUrl,
+      failure: backUrl,
+      pending: backUrl,
+    },
+    auto_return: "approved",
+    statement_descriptor: "HERCOM RECARGA",
+  };
+  if (args.customerEmail !== undefined && args.customerEmail !== "") {
+    body.payer = { email: args.customerEmail };
+  }
+
+  const response = await fetch("https://api.mercadopago.com/checkout/preferences", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${mpAccessToken()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  const json = (await response.json()) as MpPreferenceResponse & { message?: string };
+  if (!response.ok) {
+    throw new Error(`Mercado Pago (preferencia): ${json.message ?? response.statusText}`);
+  }
+
+  const preferSandbox =
+    (process.env.MERCADOPAGO_CHECKOUT_URL ?? "init_point").toLowerCase() ===
+    "sandbox_init_point";
+  const checkoutUrl = preferSandbox
+    ? (json.sandbox_init_point ?? json.init_point)
+    : (json.init_point ?? json.sandbox_init_point);
+
+  if (json.id === undefined || json.id === "" || checkoutUrl === undefined || checkoutUrl === "") {
+    throw new Error("Mercado Pago no devolvió enlace de pago.");
+  }
+
+  return { preferenceId: json.id, checkoutUrl };
+}
+
+export async function mpGetPayment(paymentId: string): Promise<MpPayment> {
+  const response = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+    headers: { Authorization: `Bearer ${mpAccessToken()}` },
+  });
+  const json = (await response.json()) as MpPayment & { message?: string };
+  if (!response.ok) {
+    throw new Error(`Mercado Pago (pago): ${json.message ?? response.statusText}`);
+  }
+  return json;
+}
+
+/** Consulta pagos por external_reference (respaldo al cerrar el navegador). */
+export async function mpExternalReferenceIsPaid(externalReference: string): Promise<boolean> {
+  const url = new URL("https://api.mercadopago.com/v1/payments/search");
+  url.searchParams.set("external_reference", externalReference);
+  url.searchParams.set("sort", "date_created");
+  url.searchParams.set("criteria", "desc");
+
+  const response = await fetch(url.toString(), {
+    headers: { Authorization: `Bearer ${mpAccessToken()}` },
+  });
+  const json = (await response.json()) as {
+    results?: MpPayment[];
+    message?: string;
+  };
+  if (!response.ok) {
+    throw new Error(`Mercado Pago (búsqueda): ${json.message ?? response.statusText}`);
+  }
+  return (json.results ?? []).some((payment) => payment.status === "approved");
+}
+
+================================================================================
+5. CÓDIGO — packages/backend/convex/walletTopUps.ts
+================================================================================
+
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { v } from "convex/values";
+import { action } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import {
+  mpCreateCheckoutPreference,
+  mpExternalReferenceIsPaid,
+  newWalletTopUpExternalId,
+} from "./lib/mercadopago";
+
+type BeginTopUpResult = {
+  orderDocId: Id<"walletTopUpOrders">;
+  lyraOrderId: string;
+  formToken: string;
+  checkoutUrl: string;
+  amountPen: number;
+};
+
+type FulfillTopUpResult = {
+  credited: boolean;
+  alreadyPaid?: boolean;
+  balance?: number;
+  reason?: "not_found" | "not_pending";
+};
+
+export const WALLET_TOP_UP_MIN_PEN = 10;
+export const WALLET_TOP_UP_MAX_PEN = 500;
+
+function normalizePen(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+function assertTopUpAmount(amountPen: number): number {
+  const amount = normalizePen(amountPen);
+  if (!Number.isFinite(amount) || amount < WALLET_TOP_UP_MIN_PEN) {
+    throw new Error(`El monto mínimo de recarga es S/${WALLET_TOP_UP_MIN_PEN}.`);
+  }
+  if (amount > WALLET_TOP_UP_MAX_PEN) {
+    throw new Error(`El monto máximo de recarga es S/${WALLET_TOP_UP_MAX_PEN}.`);
+  }
+  return amount;
+}
+
+/**
+ * Inicia recarga: orden pendiente + preferencia Checkout Pro (Mercado Pago).
+ */
+export const beginTopUp = action({
+  args: { amountPen: v.number() },
+  handler: async (ctx, args): Promise<BeginTopUpResult> => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) {
+      throw new Error("Inicia sesión como chofer.");
+    }
+    const ctxDriver = await ctx.runQuery(internal.walletTopUpOrders.getDriverByUser, { userId });
+    if (ctxDriver === null) {
+      throw new Error("Solo los choferes pueden recargar saldo.");
+    }
+    const amountPen = assertTopUpAmount(args.amountPen);
+    const externalOrderId = newWalletTopUpExternalId();
+    const email = ctxDriver.user.email?.trim() ?? "";
+
+    const preference = await mpCreateCheckoutPreference({
+      amountPen,
+      externalReference: externalOrderId,
+      ...(email !== "" ? { customerEmail: email } : {}),
+    });
+
+    const orderDocId = await ctx.runMutation(internal.walletTopUpOrders.insertPendingOrder, {
+      driverId: ctxDriver.driver._id,
+      userId,
+      amountPen,
+      lyraOrderId: externalOrderId,
+      formToken: preference.preferenceId,
+      ...(email !== "" ? { customerEmail: email } : {}),
+    });
+
+    return {
+      orderDocId,
+      lyraOrderId: externalOrderId,
+      formToken: preference.preferenceId,
+      checkoutUrl: preference.checkoutUrl,
+      amountPen,
+    };
+  },
+});
+
+/**
+ * Tras pagar en Mercado Pago, consulta el pago y acredita si está aprobado.
+ */
+export const fulfillTopUp = action({
+  args: { orderDocId: v.id("walletTopUpOrders") },
+  handler: async (ctx, args): Promise<FulfillTopUpResult> => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) {
+      throw new Error("Inicia sesión como chofer.");
+    }
+    const ctxDriver = await ctx.runQuery(internal.walletTopUpOrders.getDriverByUser, { userId });
+    if (ctxDriver === null) {
+      throw new Error("Solo los choferes pueden recargar saldo.");
+    }
+    const order = await ctx.runQuery(internal.walletTopUpOrders.getOrderForDriver, {
+      orderDocId: args.orderDocId,
+      driverId: ctxDriver.driver._id,
+    });
+    if (order === null) {
+      throw new Error("Orden de recarga no encontrada.");
+    }
+    if (order.status === "paid") {
+      return await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
+        orderDocId: args.orderDocId,
+      });
+    }
+
+    const paid = await mpExternalReferenceIsPaid(order.lyraOrderId);
+    if (!paid) {
+      throw new Error(
+        "Mercado Pago aún no marca el pago como aprobado. Espera unos segundos e inténtalo de nuevo.",
+      );
+    }
+    return await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
+      orderDocId: args.orderDocId,
+    });
+  },
+});
+
+Nota nombres legacy:
+  lyraOrderId  → external_reference en Mercado Pago
+  formToken    → preference_id de la preferencia
+
+================================================================================
+6. CÓDIGO — packages/backend/convex/walletTopUpOrders.ts (COMPLETO)
+================================================================================
+
+import { v } from "convex/values";
+import { internalMutation, internalQuery } from "./_generated/server";
+import { reconcileWalletBalanceFromLedger } from "./driverWallets";
+
+export const getOrderForCheckout = internalQuery({
+  args: { lyraOrderId: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("walletTopUpOrders")
+      .withIndex("by_lyra_order", (q) => q.eq("lyraOrderId", args.lyraOrderId))
+      .unique();
+  },
+});
+
+export const insertPendingOrder = internalMutation({
+  args: {
+    driverId: v.id("drivers"),
+    userId: v.id("users"),
+    amountPen: v.number(),
+    lyraOrderId: v.string(),
+    formToken: v.string(),
+    customerEmail: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    return await ctx.db.insert("walletTopUpOrders", {
+      driverId: args.driverId,
+      userId: args.userId,
+      amountPen: args.amountPen,
+      lyraOrderId: args.lyraOrderId,
+      formToken: args.formToken,
+      status: "pending",
+      ...(args.customerEmail !== undefined ? { customerEmail: args.customerEmail } : {}),
+      createdAt: now,
+      updatedAt: now,
+    });
+  },
+});
+
+export const getDriverByUser = internalQuery({
+  args: { userId: v.id("users") },
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    if (user === null) {
+      return null;
+    }
+    const driver = await ctx.db
+      .query("drivers")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .unique();
+    return driver === null ? null : { user, driver };
+  },
+});
+
+export const getOrderForDriver = internalQuery({
+  args: {
+    orderDocId: v.id("walletTopUpOrders"),
+    driverId: v.id("drivers"),
+  },
+  handler: async (ctx, args) => {
+    const order = await ctx.db.get(args.orderDocId);
+    if (order === null || order.driverId !== args.driverId) {
+      return null;
+    }
+    return order;
+  },
+});
+
+export const applyPaidOrder = internalMutation({
+  args: { orderDocId: v.id("walletTopUpOrders") },
+  handler: async (ctx, args) => {
+    const order = await ctx.db.get(args.orderDocId);
+    if (order === null) {
+      return { credited: false, reason: "not_found" as const };
+    }
+    if (order.status === "paid") {
+      const summary = await reconcileWalletBalanceFromLedger(ctx, order.driverId);
+      return {
+        credited: true,
+        alreadyPaid: true,
+        balance: summary.balancePen,
+      };
+    }
+    if (order.status !== "pending") {
+      return { credited: false, reason: "not_pending" as const };
+    }
+
+    const txId = await ctx.db.insert("walletTransactions", {
+      driverId: order.driverId,
+      type: "top_up",
+      amount: order.amountPen,
+      pricePenPaid: order.amountPen,
+      createdByUserId: order.userId,
+      note: `Recarga Mercado Pago S/${order.amountPen.toFixed(2)} · ${order.lyraOrderId}`,
+      createdAt: Date.now(),
+    });
+    const summary = await reconcileWalletBalanceFromLedger(ctx, order.driverId);
+    await ctx.db.patch(txId, { balanceAfter: summary.balancePen });
+    await ctx.db.patch(order._id, {
+      status: "paid",
+      paidAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+    return { credited: true, alreadyPaid: false, balance: summary.balancePen };
+  },
+});
+
+================================================================================
+7. CÓDIGO — packages/backend/convex/mercadopagoWebhookHttp.ts (COMPLETO)
+================================================================================
+
+import type { ActionCtx } from "./_generated/server";
+import { httpAction } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { mpGetPayment } from "./lib/mercadopago";
+
+async function tryCreditPayment(ctx: ActionCtx, paymentId: string): Promise<void> {
+  const payment = await mpGetPayment(paymentId);
+  if (payment.status !== "approved") {
+    return;
+  }
+  const externalRef = payment.external_reference?.trim();
+  if (externalRef === undefined || externalRef === "") {
+    return;
+  }
+  const order = await ctx.runQuery(internal.walletTopUpOrders.getOrderForCheckout, {
+    lyraOrderId: externalRef,
+  });
+  if (order === null || order.status !== "pending") {
+    return;
+  }
+  await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
+    orderDocId: order._id,
+  });
+}
+
+/** Webhooks Checkout Pro (tema `payment`). */
+export const mercadopagoWebhook = httpAction(async (ctx, request) => {
+  try {
+    if (request.method === "GET" || request.method === "POST") {
+      const url = new URL(request.url);
+      const topic =
+        url.searchParams.get("topic")?.trim() ??
+        url.searchParams.get("type")?.trim() ??
+        "";
+      let paymentId =
+        url.searchParams.get("id")?.trim() ??
+        url.searchParams.get("data.id")?.trim() ??
+        "";
+
+      if (paymentId === "" && request.method === "POST") {
+        const raw = await request.text();
+        if (raw !== "") {
+          try {
+            const body = JSON.parse(raw) as {
+              type?: string;
+              data?: { id?: string | number };
+            };
+            const bodyType = body.type ?? "";
+            if (bodyType === "payment" || bodyType.includes("payment")) {
+              paymentId =
+                body.data?.id !== undefined ? String(body.data.id) : "";
+            }
+          } catch {
+            /* not JSON */
+          }
+        }
+      }
+
+      const isPaymentTopic =
+        topic === "" || topic === "payment" || topic.includes("payment");
+      if (isPaymentTopic && paymentId !== "") {
+        await tryCreditPayment(ctx, paymentId);
+      }
+    }
+  } catch {
+    /* MP reintenta; evitamos 500 salvo errores graves */
+  }
+  return new Response("OK", { status: 200 });
+});
+
+GAP VS DOC WEBHOOKS:
+  - No se valida firma x-signature / secret del webhook
+  - Siempre responde 200 OK aunque falle el procesamiento interno
+
+================================================================================
+8. CÓDIGO — packages/backend/convex/http.ts (COMPLETO)
+================================================================================
+
+import { httpRouter } from "convex/server";
+import { auth } from "./auth";
+import { mercadopagoWebhook } from "./mercadopagoWebhookHttp";
+
+const http = httpRouter();
+
+auth.addHttpRoutes(http);
+
+http.route({
+  path: "/mercadopago/webhook",
+  method: "GET",
+  handler: mercadopagoWebhook,
+});
+
+http.route({
+  path: "/mercadopago/webhook",
+  method: "POST",
+  handler: mercadopagoWebhook,
+});
+
+export default http;
+
+================================================================================
+9. CÓDIGO — packages/backend/convex/schema.ts (FRAGMENTOS)
+================================================================================
+
+export const walletTopUpOrderStatusValidator = v.union(
+  v.literal("pending"),
+  v.literal("paid"),
+  v.literal("failed"),
+  v.literal("expired"),
+);
+
+  /**
+   * Cobro Mercado Pago (Checkout Pro) antes de acreditar la billetera del chofer.
+   * `lyraOrderId` / `formToken`: legacy de nombres → external_reference y preference_id.
+   */
+  walletTopUpOrders: defineTable({
+    driverId: v.id("drivers"),
+    userId: v.id("users"),
+    amountPen: v.number(),
+    lyraOrderId: v.string(),
+    formToken: v.string(),
+    status: walletTopUpOrderStatusValidator,
+    customerEmail: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    paidAt: v.optional(v.number()),
+  })
+    .index("by_lyra_order", ["lyraOrderId"])
+    .index("by_driver", ["driverId"])
+    .index("by_driver_status", ["driverId", "status"]),
+
+Nota: estados failed/expired existen en schema; no hay mutaciones MP que los asignen hoy.
+
+================================================================================
+10. CÓDIGO — apps/mobile/src/components/wallet/DriverWalletTopUpView.tsx (FRAGMENTOS)
+================================================================================
+
+import * as WebBrowser from "expo-web-browser";
+import { useAction } from "convex/react";
+import { api } from "@proyecto/backend";
+
+export function DriverWalletTopUpView(...) {
+  const beginTopUp = useAction(api.walletTopUps.beginTopUp);
+  const fulfillTopUp = useAction(api.walletTopUps.fulfillTopUp);
+  // ...
+
+  async function handleConfirmPayment() {
+    if (pendingOrderId === null) return;
+    setSubmitting(true);
+    try {
+      const result = await fulfillTopUp({ orderDocId: pendingOrderId });
+      // Alert éxito ...
+    } catch (error) {
+      // Alert "Pago pendiente" ...
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleRecargar() {
+    // validación monto ...
+    try {
+      const session = await beginTopUp({ amountPen: chargedPen });
+      setPendingOrderId(session.orderDocId);
+      await WebBrowser.openBrowserAsync(session.checkoutUrl, {
+        presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN,
+      });
+      try {
+        const result = await fulfillTopUp({ orderDocId: session.orderDocId });
+        // Alert éxito ...
+      } catch {
+        // Alert "Confirma tu pago" → botón handleConfirmPayment
+      }
+    } catch (error) {
+      // Alert error abrir MP ...
+    } finally {
+      setSubmitting(false);
+    }
+  }
+}
+
+Comportamiento mobile relevante para doc MP:
+  - Custom Tabs / SFSafariViewController vía expo-web-browser (recomendado vs WebView login)
+  - fulfillTopUp corre cuando el usuario CIERRA el browser (promise de openBrowserAsync)
+  - back_urls choferes://checkout/wallet NO tiene listener dedicado en app (solo intent filter Android)
+  - Reintento manual con "Confirmar pago"
+
+================================================================================
+11. CÓDIGO — apps/mobile/app.json (FRAGMENTOS — API KEYS REDACTADAS)
+================================================================================
+
+    "scheme": "choferes",
+    "ios": {
+      "bundleIdentifier": "com.proyecto.choferes",
+      "config": {
+        "googleMapsApiKey": "[REDACTED]"
+      },
+      ...
+    },
+    "android": {
+      "package": "com.proyecto.choferes",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "data": [
+            {
+              "scheme": "choferes",
+              "host": "checkout",
+              "pathPrefix": "/wallet"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "[REDACTED]"
+        }
+      }
+    },
+    "plugins": [
+      ...
+      "expo-web-browser",
+      ...
+    ]
+
+iOS: scheme global "choferes" sin path checkout/wallet explícito en Info.plist (solo Android intentFilters).
+
+================================================================================
+12. VERSIONES — apps/mobile/package.json (FRAGMENTO)
+================================================================================
+
+    "expo": "~57.0.22",
+    "expo-web-browser": "~57.0.3",
+    "expo-linking": "~57.0.10",
+    "convex": "^1.23.0",
+    "react-native": "0.86.3",
+
+================================================================================
+13. DESPLIEGUE APP — apps/mobile/eas.json (FRAGMENTO)
+================================================================================
+
+  "development" | "preview" | "production": {
+    "env": {
+      "EXPO_PUBLIC_CONVEX_URL": "https://<prod-deployment>.convex.cloud"
+    }
+  }
+
+La app no incluye credenciales Mercado Pago; todo MP vive en Convex.
+
+================================================================================
+14. packages/backend/.env.example (COMENTARIOS MP)
+================================================================================
+
+# Mercado Pago (Checkout Pro) — dashboard Convex (prod + dev)
+# App HercomRecarga en https://www.mercadopago.com.pe/developers/panel/app
+# MERCADOPAGO_ACCESS_TOKEN=APP_USR-...
+# MERCADOPAGO_CHECKOUT_URL=init_point
+# Webhook: https://<deployment>.convex.site/mercadopago/webhook (tema payment)
+
+================================================================================
+15. RESPUESTA PREFERENCIA (PLANTILLA SANITIZADA — ADJUNTAR UNA REAL)
+================================================================================
+
+{
+  "id": "PREF-REDACTED",
+  "init_point": "https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=REDACTED",
+  "sandbox_init_point": "(si aplica)",
+  "campo_usado_por_backend": "init_point | sandbox_init_point",
+  "banner_test_en_ui": true
+}
+
+================================================================================
+16. EVIDENCIA RUNTIME — CHECKLIST ADJUNTOS (NO INCLUIDOS EN ESTE TXT)
+================================================================================
+
+[ ] Captura checkout mercadopago.com.pe (banner Test + medios de pago)
+[ ] Panel MP → Webhooks → URL + eventos (entorno Prueba/Producción)
+[ ] Panel MP → Credenciales → solo confirmar tipo, no pegar tokens
+[ ] Log Convex: error/éxito al crear preferencia
+[ ] Log Convex: llamada webhook tras pago
+[ ] Estado del pago en panel (approved / pending / rejected)
+
+================================================================================
+17. PREGUNTAS PARA MERCADO PAGO / REVISOR
+================================================================================
+
+1. Con Access Token prefijo APP_USR y MERCADOPAGO_CHECKOUT_URL=init_point, ¿es
+   esperado ver el banner "Test" en mercadopago.com.pe?
+
+2. Para completar "Configurar ambiente de desarrollo", ¿debemos forzar TEST- +
+   sandbox_init_point en Convex mientras probamos en la app?
+
+3. ¿La notification_url en la preferencia basta o debe coincidir exactamente
+   con la URL registrada en Tus integraciones → Webhooks?
+
+4. ¿back_urls con custom scheme choferes://checkout/wallet es válido con
+   auto_return approved en React Native + expo-web-browser?
+
+5. En pruebas Checkout Pro con Yape, ¿el status esperado es pending? ¿Debemos
+   acreditar billetera solo con approved (como hace el código hoy)?
+
+6. ¿Hay requisitos adicionales Perú (PEN) para habilitar Yape en Checkout Pro?
+
+================================================================================
+18. ÍNDICE DE ARCHIVOS FUENTE EN REPO
+================================================================================
+
+packages/backend/convex/lib/mercadopago.ts
+packages/backend/convex/walletTopUps.ts
+packages/backend/convex/walletTopUpOrders.ts
+packages/backend/convex/mercadopagoWebhookHttp.ts
+packages/backend/convex/http.ts
+packages/backend/convex/schema.ts (walletTopUpOrders)
+apps/mobile/src/components/wallet/DriverWalletTopUpView.tsx
+apps/mobile/app.json
+apps/mobile/package.json
+apps/mobile/eas.json
+packages/backend/.env.example
+
+================================================================================
+FIN DEL PAQUETE
+================================================================================

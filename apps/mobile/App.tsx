@@ -25,6 +25,7 @@ import { AppErrorBridge } from "./src/components/AppErrorBridge";
 import { BrandSplash } from "./src/components/BrandSplash";
 import { AuthSessionGuard } from "./src/components/AuthSessionGuard";
 import { LiveShareLinkListener } from "./src/components/LiveShareLinkListener";
+import { WalletCheckoutReturnListener } from "./src/components/WalletCheckoutReturnListener";
 import { NotificationBridge } from "./src/components/NotificationBridge";
 import { PendingRegistrationSubmit } from "./src/components/PendingRegistrationSubmit";
 import { AppModeProvider } from "./src/contexts/AppModeContext";
@@ -131,6 +132,7 @@ function AuthChrome() {
       edges={["left", "right"]}
     >
       <LiveShareLinkListener />
+      <WalletCheckoutReturnListener />
       <AuthLoading>
         <BrandSplash />
       </AuthLoading>

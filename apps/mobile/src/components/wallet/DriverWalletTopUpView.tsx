@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -20,6 +20,9 @@ import {
   WALLET_TOP_UP_MIN_PEN,
 } from "../../lib/walletTopUpFees";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
+import {
+  setWalletCheckoutReturnHandler,
+} from "../../lib/walletCheckoutReturn";
 import { TABULAR, TYPE } from "../../constants/theme";
 import { MercadoPagoMark } from "./MercadoPagoMark";
 import { YangoWalletHeader } from "./YangoWalletHeader";
@@ -28,6 +31,13 @@ import { WALLET_FONT, WALLET_TYPE, useWalletTheme } from "./walletUiTheme";
 type DriverWalletTopUpViewProps = {
   onBack: () => void;
   onTopUpComplete?: () => void;
+};
+
+type FulfillTopUpActionResult = {
+  credited: boolean;
+  alreadyPaid?: boolean;
+  balance?: number;
+  paymentStatus?: "approved" | "pending" | "not_found";
 };
 
 export function DriverWalletTopUpView({
@@ -43,6 +53,8 @@ export function DriverWalletTopUpView({
     null,
   );
   const [lastChargedPen, setLastChargedPen] = useState<number | null>(null);
+  const syncInFlightRef = useRef(false);
+  const pendingOrderIdRef = useRef<Id<"walletTopUpOrders"> | null>(null);
 
   const amountPen = useMemo(() => parseTopUpAmountPen(amountText), [amountText]);
   const validationError = useMemo(
@@ -51,33 +63,75 @@ export function DriverWalletTopUpView({
   );
   const canPay = validationError === null && amountPen !== null;
 
-  async function handleConfirmPayment() {
-    if (pendingOrderId === null) {
+  useEffect(() => {
+    pendingOrderIdRef.current = pendingOrderId;
+  }, [pendingOrderId]);
+
+  const processFulfillResult = useCallback(
+    (result: FulfillTopUpActionResult, chargedPen: number) => {
+      if (result.credited) {
+        setPendingOrderId(null);
+        Alert.alert(
+          "Recarga acreditada",
+          result.alreadyPaid === true
+            ? `Tu saldo es S/ ${result.balance?.toFixed(2) ?? "—"}.`
+            : `Se sumaron S/ ${chargedPen.toFixed(2)}. Saldo S/ ${result.balance?.toFixed(2) ?? "—"}.`,
+        );
+        onTopUpComplete?.();
+        return;
+      }
+
+      if (result.paymentStatus === "pending") {
+        Alert.alert(
+          "Pago en proceso",
+          "Mercado Pago registró tu pago (Yape, transferencia u otro medio offline). El saldo se acreditará cuando MP lo apruebe. Puedes pulsar «Confirmar pago» en unos segundos.",
+        );
+        return;
+      }
+
+      Alert.alert(
+        "Confirma tu pago",
+        "Aún no vemos un pago aprobado. Si ya pagaste con tarjeta o dinero disponible, espera unos segundos y pulsa «Confirmar pago».",
+        [{ text: "Entendido", style: "default" }],
+      );
+    },
+    [onTopUpComplete],
+  );
+
+  const syncPendingTopUp = useCallback(async () => {
+    const orderDocId = pendingOrderIdRef.current;
+    if (orderDocId === null || syncInFlightRef.current) {
       return;
     }
+    syncInFlightRef.current = true;
     setSubmitting(true);
+    const chargedPen = lastChargedPen ?? amountPen ?? 0;
     try {
-      const result = await fulfillTopUp({ orderDocId: pendingOrderId });
-      setPendingOrderId(null);
-      const credited = lastChargedPen ?? amountPen ?? 0;
-      Alert.alert(
-        "Recarga acreditada",
-        result.alreadyPaid === true
-          ? `Tu saldo es S/ ${result.balance?.toFixed(2) ?? "—"}.`
-          : `Se sumaron S/ ${credited.toFixed(2)}. Saldo S/ ${result.balance?.toFixed(2) ?? "—"}.`,
-      );
-      onTopUpComplete?.();
+      const result = (await fulfillTopUp({ orderDocId })) as FulfillTopUpActionResult;
+      processFulfillResult(result, chargedPen);
     } catch (error) {
       Alert.alert(
-        "Pago pendiente",
+        "No pudimos confirmar",
         convexErrorMessage(
           error,
-          "Si ya pagaste en Mercado Pago, espera unos segundos e inténtalo de nuevo.",
+          "Revisa tu conexión e inténtalo de nuevo en unos segundos.",
         ),
       );
     } finally {
+      syncInFlightRef.current = false;
       setSubmitting(false);
     }
+  }, [amountPen, fulfillTopUp, lastChargedPen, processFulfillResult]);
+
+  useEffect(() => {
+    setWalletCheckoutReturnHandler(() => {
+      void syncPendingTopUp();
+    });
+    return () => setWalletCheckoutReturnHandler(null);
+  }, [syncPendingTopUp]);
+
+  async function handleConfirmPayment() {
+    await syncPendingTopUp();
   }
 
   async function handleRecargar() {
@@ -91,31 +145,17 @@ export function DriverWalletTopUpView({
       const session = await beginTopUp({ amountPen: chargedPen });
       setLastChargedPen(chargedPen);
       setPendingOrderId(session.orderDocId);
+      pendingOrderIdRef.current = session.orderDocId;
+
       await WebBrowser.openBrowserAsync(session.checkoutUrl, {
         presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN,
       });
-      try {
-        const result = await fulfillTopUp({ orderDocId: session.orderDocId });
-        setPendingOrderId(null);
-        Alert.alert(
-          "Recarga acreditada",
-          result.alreadyPaid === true
-            ? `Tu saldo es S/ ${result.balance?.toFixed(2) ?? "—"}.`
-            : `Se sumaron S/ ${chargedPen.toFixed(2)}. Saldo S/ ${result.balance?.toFixed(2) ?? "—"}.`,
-        );
-        onTopUpComplete?.();
-      } catch {
-        Alert.alert(
-          "Confirma tu pago",
-          "Si ya pagaste en Mercado Pago (Yape, tarjeta u otro medio), pulsa «Confirmar pago». Si no, inténtalo de nuevo.",
-          [
-            { text: "Más tarde", style: "cancel" },
-            {
-              text: "Confirmar pago",
-              onPress: () => void handleConfirmPayment(),
-            },
-          ],
-        );
+
+      if (pendingOrderIdRef.current === session.orderDocId) {
+        const result = (await fulfillTopUp({
+          orderDocId: session.orderDocId,
+        })) as FulfillTopUpActionResult;
+        processFulfillResult(result, chargedPen);
       }
     } catch (error) {
       Alert.alert(
@@ -149,6 +189,39 @@ export function DriverWalletTopUpView({
         >
           {`Indica el monto (S/ ${WALLET_TOP_UP_MIN_PEN} – S/ ${WALLET_TOP_UP_MAX_PEN}). Tras pagar en Mercado Pago, confirmamos y sumamos el saldo a tu billetera.`}
         </Text>
+
+        <View
+          style={{
+            marginTop: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            borderRadius: 12,
+            backgroundColor: wallet.surface,
+            borderWidth: 1,
+            borderColor: wallet.border,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: WALLET_FONT.semibold,
+              fontSize: WALLET_TYPE.caption,
+              color: wallet.text,
+            }}
+          >
+            Prueba con gerencia
+          </Text>
+          <Text
+            style={{
+              marginTop: 4,
+              fontFamily: WALLET_FONT.regular,
+              fontSize: WALLET_TYPE.caption,
+              color: wallet.textDim,
+              lineHeight: 18,
+            }}
+          >
+            Tarjeta: elige «Dinero disponible» o tarjeta de prueba (titular APRO) para ver el saldo al instante. Yape/BCP: es normal que quede «en proceso»; el saldo sube cuando Mercado Pago aprueba.
+          </Text>
+        </View>
 
         <View
           style={{

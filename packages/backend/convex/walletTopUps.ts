@@ -5,7 +5,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import {
   mpCreateCheckoutPreference,
-  mpExternalReferenceIsPaid,
+  mpExternalReferencePaymentStatus,
   newWalletTopUpExternalId,
 } from "./lib/mercadopago";
 
@@ -21,8 +21,17 @@ type FulfillTopUpResult = {
   credited: boolean;
   alreadyPaid?: boolean;
   balance?: number;
+  paymentStatus?: "approved" | "pending" | "not_found";
   reason?: "not_found" | "not_pending";
 };
+
+const FULFILL_POLL_MS = [0, 1500, 3000, 5000, 8000, 12000] as const;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
 
 export const WALLET_TOP_UP_MIN_PEN = 10;
 export const WALLET_TOP_UP_MAX_PEN = 500;
@@ -107,19 +116,56 @@ export const fulfillTopUp = action({
       throw new Error("Orden de recarga no encontrada.");
     }
     if (order.status === "paid") {
-      return await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
+      const paidAlready = await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
         orderDocId: args.orderDocId,
       });
+      return { ...paidAlready, paymentStatus: "approved" as const };
     }
 
-    const paid = await mpExternalReferenceIsPaid(order.lyraOrderId);
-    if (!paid) {
-      throw new Error(
-        "Mercado Pago aún no marca el pago como aprobado. Espera unos segundos e inténtalo de nuevo.",
-      );
+    let sawPending = false;
+    for (const waitMs of FULFILL_POLL_MS) {
+      if (waitMs > 0) {
+        await sleep(waitMs);
+      }
+
+      const refreshed = await ctx.runQuery(internal.walletTopUpOrders.getOrderForDriver, {
+        orderDocId: args.orderDocId,
+        driverId: ctxDriver.driver._id,
+      });
+      if (refreshed === null) {
+        throw new Error("Orden de recarga no encontrada.");
+      }
+      if (refreshed.status === "paid") {
+        const paidAlready = await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
+          orderDocId: args.orderDocId,
+        });
+        return { ...paidAlready, paymentStatus: "approved" as const };
+      }
+
+      const mpStatus = await mpExternalReferencePaymentStatus(refreshed.lyraOrderId);
+      if (mpStatus === "approved") {
+        const credited = await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
+          orderDocId: args.orderDocId,
+        });
+        return { ...credited, paymentStatus: "approved" as const };
+      }
+      if (mpStatus === "pending") {
+        sawPending = true;
+      }
     }
-    return await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
-      orderDocId: args.orderDocId,
-    });
+
+    if (sawPending) {
+      return {
+        credited: false,
+        paymentStatus: "pending",
+        reason: "not_pending",
+      };
+    }
+
+    return {
+      credited: false,
+      paymentStatus: "not_found",
+      reason: "not_found",
+    };
   },
 });

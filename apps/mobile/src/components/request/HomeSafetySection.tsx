@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { SAFETY_PRIORITY_PHOTO } from "../../constants/homeAssets";
@@ -54,103 +55,10 @@ function WarningTriangleIcon({
   );
 }
 
-/** Mazo sobre bloque de juez (símbolo de justicia). */
-function GavelWatermarkIcon({ size = 40, color = "#0F172A" }: { size?: number; color?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Rect
-        x={3}
-        y={17}
-        width={11}
-        height={4}
-        rx={1}
-        stroke={color}
-        strokeWidth={1.35}
-        fill={`${color}18`}
-      />
-      <Path
-        d="M15 5.5 18.5 9M9.5 11l6-6"
-        stroke={color}
-        strokeWidth={1.5}
-        strokeLinecap="round"
-      />
-      <Rect
-        x={13.2}
-        y={3.8}
-        width={6.2}
-        height={3.4}
-        rx={0.8}
-        transform="rotate(45 16.3 5.5)"
-        stroke={color}
-        strokeWidth={1.35}
-        fill={`${color}22`}
-      />
-      <Path d="M9.5 11 5.5 17.5" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-/** Factura / papel con monedas. */
-function FineCoinsWatermarkIcon({ size = 40, color = "#0F172A" }: { size?: number; color?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M6 3.5h9l3 3.5V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"
-        stroke={color}
-        strokeWidth={1.35}
-        strokeLinejoin="round"
-      />
-      <Path d="M15 3.5V7H18.5" stroke={color} strokeWidth={1.35} strokeLinecap="round" />
-      <Path d="M7.5 10.5h7M7.5 13.5h5.5" stroke={color} strokeWidth={1.2} strokeLinecap="round" />
-      <Circle cx={15.5} cy={16.5} r={2.4} stroke={color} strokeWidth={1.2} fill={`${color}14`} />
-      <Circle cx={17.8} cy={18.8} r={2.1} stroke={color} strokeWidth={1.2} fill={`${color}10`} />
-      <Path
-        d="M15 16.5h2.2M16.1 15.4v2.2"
-        stroke={color}
-        strokeWidth={0.9}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-/** Grúa de remolque (depósito vehicular). */
-function CraneWatermarkIcon({ size = 40, color = "#0F172A" }: { size?: number; color?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M3 18h14M5 18V14h8v4"
-        stroke={color}
-        strokeWidth={1.35}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Circle cx={7} cy={18.8} r={1.2} fill={color} />
-      <Circle cx={12} cy={18.8} r={1.2} fill={color} />
-      <Path
-        d="M9 14V9l6-2v7"
-        stroke={color}
-        strokeWidth={1.35}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Path d="M15 7l4-1.5" stroke={color} strokeWidth={1.35} strokeLinecap="round" />
-      <Path
-        d="M19 5.5v5.5"
-        stroke={color}
-        strokeWidth={1.35}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M19 11v3.5M17.2 14.5h3.6"
-        stroke={color}
-        strokeWidth={1.35}
-        strokeLinecap="round"
-      />
-      <Path d="M19 14.5v2" stroke={color} strokeWidth={1.2} strokeLinecap="round" />
-    </Svg>
-  );
-}
+const CONSEQUENCE_ICON_COLOR = "#0F172A";
+const CONSEQUENCE_ICON_SIZE = 32;
+const CONSEQUENCE_ICON_OPACITY = 0.2;
+const CONSEQUENCE_CARD_MIN_HEIGHT = 122;
 
 const BENTO_GRID_CELL = 18;
 
@@ -324,12 +232,14 @@ function FatalitiesBentoCard() {
   );
 }
 
+type ConsequenceIconName = ComponentProps<typeof Ionicons>["name"];
+
 type ConsequenceCardProps = {
   title: string;
   detail: string;
   backgroundColor: string;
   accessibilityLabel: string;
-  watermark: ReactNode;
+  iconName: ConsequenceIconName;
 };
 
 function ConsequenceCard({
@@ -337,7 +247,7 @@ function ConsequenceCard({
   detail,
   backgroundColor,
   accessibilityLabel,
-  watermark,
+  iconName,
 }: ConsequenceCardProps) {
   return (
     <View
@@ -346,7 +256,7 @@ function ConsequenceCard({
       style={{
         flex: 1,
         minWidth: 0,
-        minHeight: 118,
+        minHeight: CONSEQUENCE_CARD_MIN_HEIGHT,
         borderRadius: 14,
         backgroundColor,
         borderWidth: 1,
@@ -354,7 +264,6 @@ function ConsequenceCard({
         paddingHorizontal: 10,
         paddingTop: 10,
         paddingBottom: 12,
-        justifyContent: "flex-end",
         overflow: "hidden",
       }}
     >
@@ -362,37 +271,47 @@ function ConsequenceCard({
         pointerEvents="none"
         style={{
           position: "absolute",
-          top: 6,
-          right: 6,
-          opacity: 0.25,
+          top: 8,
+          right: 8,
+          opacity: CONSEQUENCE_ICON_OPACITY,
         }}
       >
-        {watermark}
+        <Ionicons
+          name={iconName}
+          size={CONSEQUENCE_ICON_SIZE}
+          color={CONSEQUENCE_ICON_COLOR}
+        />
       </View>
-      <Text
-        numberOfLines={1}
-        style={{
-          fontFamily: POPPINS.semibold,
-          fontSize: 14,
-          lineHeight: 18,
-          color: "#0F172A",
-        }}
-      >
-        {title}
-      </Text>
-      <Text
-        numberOfLines={2}
-        style={{
-          marginTop: 4,
-          minHeight: 34,
-          fontFamily: POPPINS.medium,
-          fontSize: 12,
-          lineHeight: 16,
-          color: "#334155",
-        }}
-      >
-        {detail}
-      </Text>
+
+      <View style={{ flex: 1 }} />
+
+      <View style={{ justifyContent: "flex-end", minHeight: 56 }}>
+        <Text
+          numberOfLines={1}
+          style={{
+            height: 18,
+            fontFamily: POPPINS.semibold,
+            fontSize: 14,
+            lineHeight: 18,
+            color: "#0F172A",
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          numberOfLines={2}
+          style={{
+            marginTop: 4,
+            height: 34,
+            fontFamily: POPPINS.medium,
+            fontSize: 12,
+            lineHeight: 16,
+            color: "#334155",
+          }}
+        >
+          {detail}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -405,21 +324,21 @@ function ConsequenceCardsRow() {
         detail="Pena de cárcel"
         backgroundColor="#C4CED6"
         accessibilityLabel="Prisión. Pena de cárcel."
-        watermark={<GavelWatermarkIcon />}
+        iconName="scale-outline"
       />
       <ConsequenceCard
         title="Multa"
         detail="S/ 5,500"
         backgroundColor="#9AAAB8"
         accessibilityLabel="Multa. Cinco mil quinientos soles."
-        watermark={<FineCoinsWatermarkIcon />}
+        iconName="receipt-outline"
       />
       <ConsequenceCard
         title="Depósito"
         detail="Internamiento del vehículo"
         backgroundColor="#CFCAC0"
         accessibilityLabel="Depósito. Internamiento del vehículo."
-        watermark={<CraneWatermarkIcon />}
+        iconName="car-outline"
       />
     </View>
   );

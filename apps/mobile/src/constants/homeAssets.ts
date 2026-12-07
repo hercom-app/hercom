@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from "react-native";
 
 /** Cambia en cada publicación EAS Update para confirmar en el dispositivo que llegó el bundle. */
-export const HOME_UI_REVISION = "25";
+export const HOME_UI_REVISION = "26";
 
 /** Foto de conciencia: ocupa toda la tarjeta «Tu seguridad es nuestra prioridad». */
 export const SAFETY_PRIORITY_PHOTO = require("../../assets/images/safety/conciencia-accidente.jpg");

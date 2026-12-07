@@ -1,4 +1,13 @@
-import { Image, Linking, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  type ImageSourcePropType,
+  Linking,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { SERVICE_PHOTOS } from "../../constants/homeAssets";
 import { ArrowRightGlyph } from "./RouteIcons";
@@ -10,15 +19,15 @@ type HomeService = {
   key: string;
   title: string;
   slug: string;
-  photo: string;
+  photo: ImageSourcePropType;
 };
 
 const HOME_SERVICES: HomeService[] = [
   {
-    key: "seguro",
-    title: "Chofer Seguro",
-    slug: "chofer-seguro",
-    photo: SERVICE_PHOTOS.seguro,
+    key: "premium",
+    title: "Chofer Premium",
+    slug: "chofer-premium",
+    photo: SERVICE_PHOTOS.premium,
   },
   {
     key: "corporativo",
@@ -27,10 +36,10 @@ const HOME_SERVICES: HomeService[] = [
     photo: SERVICE_PHOTOS.corporativo,
   },
   {
-    key: "premium",
-    title: "Chofer Premium",
-    slug: "chofer-premium",
-    photo: SERVICE_PHOTOS.premium,
+    key: "seguro",
+    title: "Chofer Seguro",
+    slug: "chofer-seguro",
+    photo: SERVICE_PHOTOS.seguro,
   },
   {
     key: "flota",
@@ -86,7 +95,7 @@ function ServiceCard({
           }}
         >
           <Image
-            source={{ uri: service.photo }}
+            source={service.photo}
             resizeMode="cover"
             accessibilityIgnoresInvertColors
             style={{ width: "100%", height: "100%" }}

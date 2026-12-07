@@ -1,6 +1,6 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Image, Linking, Platform, Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { SAFETY_PRIORITY_PHOTO } from "../../constants/homeAssets";
@@ -59,6 +59,42 @@ const CONSEQUENCE_ICON_COLOR = "#0F172A";
 const CONSEQUENCE_ICON_SIZE = 32;
 const CONSEQUENCE_ICON_OPACITY = 0.2;
 const CONSEQUENCE_CARD_MIN_HEIGHT = 122;
+
+function ConsequenceMciIcon({
+  name,
+  size = CONSEQUENCE_ICON_SIZE,
+}: {
+  name: ComponentProps<typeof MaterialCommunityIcons>["name"];
+  size?: number;
+}) {
+  return (
+    <MaterialCommunityIcons
+      name={name}
+      size={size}
+      color={CONSEQUENCE_ICON_COLOR}
+    />
+  );
+}
+
+/** Recibo + monedas apiladas (Material Community Icons). */
+function ReceiptWithCoinsWatermark() {
+  return (
+    <View style={{ width: 38, height: 34 }}>
+      <MaterialCommunityIcons
+        name="receipt-text-outline"
+        size={30}
+        color={CONSEQUENCE_ICON_COLOR}
+        style={{ position: "absolute", top: 0, left: 0 }}
+      />
+      <MaterialCommunityIcons
+        name="cash-multiple"
+        size={17}
+        color={CONSEQUENCE_ICON_COLOR}
+        style={{ position: "absolute", bottom: 0, right: 0 }}
+      />
+    </View>
+  );
+}
 
 const BENTO_GRID_CELL = 18;
 
@@ -232,14 +268,12 @@ function FatalitiesBentoCard() {
   );
 }
 
-type ConsequenceIconName = ComponentProps<typeof Ionicons>["name"];
-
 type ConsequenceCardProps = {
   title: string;
   detail: string;
   backgroundColor: string;
   accessibilityLabel: string;
-  iconName: ConsequenceIconName;
+  watermark: ReactNode;
 };
 
 function ConsequenceCard({
@@ -247,7 +281,7 @@ function ConsequenceCard({
   detail,
   backgroundColor,
   accessibilityLabel,
-  iconName,
+  watermark,
 }: ConsequenceCardProps) {
   return (
     <View
@@ -276,11 +310,7 @@ function ConsequenceCard({
           opacity: CONSEQUENCE_ICON_OPACITY,
         }}
       >
-        <Ionicons
-          name={iconName}
-          size={CONSEQUENCE_ICON_SIZE}
-          color={CONSEQUENCE_ICON_COLOR}
-        />
+        {watermark}
       </View>
 
       <View style={{ flex: 1 }} />
@@ -324,21 +354,21 @@ function ConsequenceCardsRow() {
         detail="Pena de cárcel"
         backgroundColor="#C4CED6"
         accessibilityLabel="Prisión. Pena de cárcel."
-        iconName="scale-outline"
+        watermark={<ConsequenceMciIcon name="gavel" />}
       />
       <ConsequenceCard
         title="Multa"
         detail="S/ 5,500"
         backgroundColor="#9AAAB8"
         accessibilityLabel="Multa. Cinco mil quinientos soles."
-        iconName="receipt-outline"
+        watermark={<ReceiptWithCoinsWatermark />}
       />
       <ConsequenceCard
         title="Depósito"
         detail="Internamiento del vehículo"
         backgroundColor="#CFCAC0"
         accessibilityLabel="Depósito. Internamiento del vehículo."
-        iconName="car-outline"
+        watermark={<ConsequenceMciIcon name="tow-truck" />}
       />
     </View>
   );

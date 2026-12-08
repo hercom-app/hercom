@@ -87,6 +87,7 @@ import type * as support from "../support.js";
 import type * as tripSummary from "../tripSummary.js";
 import type * as users from "../users.js";
 import type * as verificape from "../verificape.js";
+import type * as walletMaintenance from "../walletMaintenance.js";
 import type * as walletTopUpOrders from "../walletTopUpOrders.js";
 import type * as walletTopUps from "../walletTopUps.js";
 
@@ -176,6 +177,7 @@ declare const fullApi: ApiFromModules<{
   tripSummary: typeof tripSummary;
   users: typeof users;
   verificape: typeof verificape;
+  walletMaintenance: typeof walletMaintenance;
   walletTopUpOrders: typeof walletTopUpOrders;
   walletTopUps: typeof walletTopUps;
 }>;

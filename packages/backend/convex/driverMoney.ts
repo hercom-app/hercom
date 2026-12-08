@@ -89,6 +89,15 @@ export const getMine = query({
       }))
       .sort((a, b) => b.createdAt - a.createdAt);
 
+    const commissionDebits = transactions
+      .filter((tx) => tx.type === "commission_debit" && tx.createdAt >= historyStart)
+      .map((tx) => ({
+        id: tx._id,
+        createdAt: tx.createdAt,
+        dayKey: limaDateKey(tx.createdAt),
+        amount: normalizeMoney(tx.amount),
+      }));
+
     const days = [];
     for (let offset = BAR_DAYS - 1; offset >= 0; offset -= 1) {
       const at = now - offset * DAY_MS;
@@ -127,6 +136,18 @@ export const getMine = query({
         amount: topUp.pricePen,
         offer: undefined,
         commission: undefined,
+        clientPays: undefined,
+      })),
+      ...commissionDebits.map((debit) => ({
+        id: debit.id as string,
+        kind: "commission" as const,
+        at: debit.createdAt,
+        dayKey: debit.dayKey,
+        title: "Comisión Hercom",
+        subtitle: "Descuento por viaje",
+        amount: debit.amount,
+        offer: undefined,
+        commission: debit.amount,
         clientPays: undefined,
       })),
     ]

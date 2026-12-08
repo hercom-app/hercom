@@ -1,6 +1,6 @@
 /** Debe coincidir con `walletTopUps` en Convex (validación servidor). */
 export const WALLET_TOP_UP_MIN_PEN = 10;
-export const WALLET_TOP_UP_MAX_PEN = 500;
+export const WALLET_TOP_UP_MAX_PEN = 100;
 
 /** Interpreta texto del chofer → soles (null si vacío o no numérico). */
 export function parseTopUpAmountPen(text: string): number | null {

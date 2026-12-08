@@ -25,8 +25,6 @@ type FulfillTopUpResult = {
   reason?: "not_found" | "not_pending";
 };
 
-const FULFILL_POLL_MS = [0, 1500, 3000, 5000, 8000, 12000] as const;
-
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -34,7 +32,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 export const WALLET_TOP_UP_MIN_PEN = 10;
-export const WALLET_TOP_UP_MAX_PEN = 500;
+export const WALLET_TOP_UP_MAX_PEN = 100;
 
 function normalizePen(amount: number): number {
   return Math.round(amount * 100) / 100;
@@ -123,9 +121,9 @@ export const fulfillTopUp = action({
     }
 
     let sawPending = false;
-    for (const waitMs of FULFILL_POLL_MS) {
-      if (waitMs > 0) {
-        await sleep(waitMs);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0) {
+        await sleep(1500);
       }
 
       const refreshed = await ctx.runQuery(internal.walletTopUpOrders.getOrderForDriver, {

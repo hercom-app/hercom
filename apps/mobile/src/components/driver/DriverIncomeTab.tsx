@@ -16,12 +16,13 @@ import { DriverWalletTopUpView } from "../wallet/DriverWalletTopUpView";
 import { WalletScreenTransition } from "../wallet/WalletScreenTransition";
 import { useAppTheme } from "../../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../../constants/theme";
+import { MercadoPagoMark } from "../wallet/MercadoPagoMark";
 
 export type WalletFlow = "balance" | "topup";
 
 type Money = FunctionReturnType<typeof api.driverMoney.getMine>;
 type MoneyDay = Money["days"][number];
-type MovementFilter = "todos" | "ingresos" | "recargas";
+type MovementFilter = "todos" | "ingresos" | "recargas" | "comisiones";
 
 type DriverIncomeTabProps = {
   walletFlow: WalletFlow;
@@ -122,36 +123,6 @@ export function DriverIncomeTab({
   );
 }
 
-function WalletLedgerRow({
-  label,
-  value,
-  valueColor,
-  bold = false,
-}: {
-  label: string;
-  value: string;
-  valueColor: string;
-  bold?: boolean;
-}) {
-  return (
-    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-      <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: valueColor, flex: 1 }}>
-        {label}
-      </Text>
-      <Text
-        style={{
-          fontFamily: bold ? POPPINS.bold : POPPINS.semibold,
-          fontSize: bold ? 18 : 15,
-          color: valueColor,
-          ...TABULAR,
-        }}
-      >
-        {value}
-      </Text>
-    </View>
-  );
-}
-
 function MoneySummary({
   money,
   onOpenDay,
@@ -170,7 +141,9 @@ function MoneySummary({
       ? true
       : filter === "ingresos"
         ? movement.kind === "trip"
-        : movement.kind === "top_up",
+        : filter === "recargas"
+          ? movement.kind === "top_up"
+          : movement.kind === "commission",
   );
 
   return (
@@ -231,31 +204,21 @@ function MoneySummary({
           padding: 16,
           borderRadius: UBER_RADIUS.card,
           backgroundColor: colors.surfaceSunken,
-          gap: 12,
         }}
       >
-        <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: colors.textStrong }}>
-          Billetera digital
+        <Text style={{ fontFamily: POPPINS.medium, fontSize: 15, color: colors.steel }}>
+          Saldo
         </Text>
-        <WalletLedgerRow
-          label="Recargas a Hercom"
-          value={`+${soles(money.totalTopUpsPen)}`}
-          valueColor={colors.textStrong}
-        />
-        <WalletLedgerRow
-          label="Comisiones Hercom"
-          value={`−${soles(money.totalCommissionsPen)}`}
-          valueColor={colors.steel}
-        />
-        <View style={{ height: 1, backgroundColor: borderSoft }} />
-        <WalletLedgerRow
-          label="Saldo disponible"
-          value={soles(money.balance)}
-          valueColor={colors.textStrong}
-          bold
-        />
-        <Text style={{ fontFamily: POPPINS.regular, fontSize: 12, color: colors.steel, lineHeight: 18 }}>
-          Pagas recargas a Hercom con Mercado Pago; del saldo se descuenta la comisión de cada viaje.
+        <Text
+          style={{
+            marginTop: 4,
+            fontFamily: POPPINS.bold,
+            fontSize: 34,
+            color: colors.textStrong,
+            ...TABULAR,
+          }}
+        >
+          {soles(money.balance)}
         </Text>
       </View>
 
@@ -267,36 +230,21 @@ function MoneySummary({
         style={{
           marginHorizontal: 16,
           marginTop: 12,
-          padding: 16,
+          paddingHorizontal: 16,
+          paddingVertical: 14,
           borderRadius: UBER_RADIUS.card,
           backgroundColor: colors.surfaceSunken,
           flexDirection: "row",
           alignItems: "center",
-          gap: 14,
+          gap: 12,
+          borderWidth: 1,
+          borderColor: borderSoft,
         }}
       >
-        <View
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            backgroundColor: HERCOM_COLORS.primary,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ fontFamily: POPPINS.bold, fontSize: 26, color: HERCOM_COLORS.white, marginTop: -2 }}>
-            +
-          </Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: POPPINS.semibold, fontSize: 18, color: colors.textStrong }}>
-            Recargar
-          </Text>
-          <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: colors.steel }}>
-            {`Saldo ${soles(money.balance)} · la comisión no puede dejarlo bajo S/-15`}
-          </Text>
-        </View>
+        <MercadoPagoMark height={26} />
+        <Text style={{ flex: 1, fontFamily: POPPINS.semibold, fontSize: 17, color: colors.textStrong }}>
+          Recargar
+        </Text>
         <DrawerIcon name="chevron" color={colors.textStrong} />
       </TouchableOpacity>
 
@@ -318,6 +266,7 @@ function MoneySummary({
             ["todos", "Todos"],
             ["ingresos", "Ingresos"],
             ["recargas", "Recargas"],
+            ["comisiones", "Comisiones"],
           ] as const
         ).map(([key, label]) => (
           <Chip key={key} label={label} selected={filter === key} onPress={() => setFilter(key)} />
@@ -597,7 +546,7 @@ function MovementRow({
   amount,
   onPress,
 }: {
-  kind: "trip" | "top_up";
+  kind: "trip" | "top_up" | "commission";
   title: string;
   subtitle: string;
   meta?: string;
@@ -605,7 +554,8 @@ function MovementRow({
   onPress?: () => void;
 }) {
   const { colors, border } = useAppTheme();
-  const isTrip = kind === "trip";
+  const isCredit = kind === "top_up" || kind === "trip";
+  const iconName = kind === "trip" ? "car" : kind === "top_up" ? "wallet" : "wallet";
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -631,7 +581,7 @@ function MovementRow({
           justifyContent: "center",
         }}
       >
-        <DrawerIcon name={isTrip ? "car" : "wallet"} color={colors.textStrong} size={20} />
+        <DrawerIcon name={iconName} color={colors.textStrong} size={20} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: colors.textStrong }}>
@@ -653,11 +603,11 @@ function MovementRow({
         style={{
           fontFamily: POPPINS.bold,
           fontSize: 16,
-          color: isTrip ? colors.success : colors.textStrong,
+          color: isCredit ? colors.success : colors.danger,
           ...TABULAR,
         }}
       >
-        {`${isTrip ? "+" : "−"}${soles(amount)}`}
+        {`${isCredit ? "+" : "−"}${soles(amount)}`}
       </Text>
     </TouchableOpacity>
   );

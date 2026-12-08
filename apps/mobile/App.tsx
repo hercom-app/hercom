@@ -1,12 +1,11 @@
 import "./global.css";
-import { useEffect } from "react";
-import { Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import {
   Authenticated,
-  AuthLoading,
   ConvexReactClient,
   Unauthenticated,
   useConvexAuth,
@@ -34,6 +33,8 @@ import { SignInScreen } from "./src/screens/SignInScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { HERCOM_COLORS, POPPINS, TYPE } from "./src/constants/theme";
 import { useEasUpdate } from "./src/hooks/useEasUpdate";
+import { useAppBrandSplashOverlay } from "./src/hooks/useAppBrandSplashOverlay";
+import { NativeBrandSplashPaintedContext } from "./src/lib/nativeBrandSplash";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -77,6 +78,7 @@ function applyTypeDefaults() {
 
 export default function App() {
   useEasUpdate();
+  const nativeSplashHidden = useRef(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -84,44 +86,55 @@ export default function App() {
     Inter_700Bold,
   });
 
+  const onBrandSplashPainted = useCallback(() => {
+    if (!fontsLoaded || nativeSplashHidden.current) {
+      return;
+    }
+    nativeSplashHidden.current = true;
+    void SplashScreen.hideAsync();
+  }, [fontsLoaded]);
+
   useEffect(() => {
     if (fontsLoaded) {
       applyTypeDefaults();
-      void SplashScreen.hideAsync();
     }
   }, [fontsLoaded]);
 
+  /** Mantiene el splash nativo hasta que Inter cargue y el JS pinte BrandSplash. */
   if (!fontsLoaded) {
-    return (
-      <View className="flex-1" style={{ backgroundColor: HERCOM_COLORS.primary }}>
-        <StatusBar style="light" />
-      </View>
-    );
+    return null;
   }
 
   return (
     <AppErrorBoundary>
       <ThemeProvider>
-        <ThemedApp />
+        <ThemedApp onBrandSplashPainted={onBrandSplashPainted} />
       </ThemeProvider>
     </AppErrorBoundary>
   );
 }
 
-function ThemedApp() {
+function ThemedApp({
+  onBrandSplashPainted,
+}: {
+  onBrandSplashPainted: () => void;
+}) {
   return (
-    <ConvexAuthProvider client={convex} storage={secureStorage}>
-      <SafeAreaProvider>
-        <AppErrorBridge />
-        <AuthChrome />
-      </SafeAreaProvider>
-    </ConvexAuthProvider>
+    <NativeBrandSplashPaintedContext.Provider value={onBrandSplashPainted}>
+      <ConvexAuthProvider client={convex} storage={secureStorage}>
+        <SafeAreaProvider>
+          <AppErrorBridge />
+          <AuthChrome />
+        </SafeAreaProvider>
+      </ConvexAuthProvider>
+    </NativeBrandSplashPaintedContext.Provider>
   );
 }
 
 function AuthChrome() {
   const { scheme, colors } = useAppTheme();
   const { isAuthenticated } = useConvexAuth();
+  const showBrandSplashOverlay = useAppBrandSplashOverlay();
   const onBrandSplash = !isAuthenticated;
   const chrome = onBrandSplash ? HERCOM_COLORS.primary : colors.base;
 
@@ -133,9 +146,6 @@ function AuthChrome() {
     >
       <LiveShareLinkListener />
       <WalletCheckoutReturnListener />
-      <AuthLoading>
-        <BrandSplash />
-      </AuthLoading>
       <Unauthenticated>
         <SignInScreen />
       </Unauthenticated>
@@ -149,9 +159,22 @@ function AuthChrome() {
           </PendingRegistrationSubmit>
         </AuthSessionGuard>
       </Authenticated>
+      {showBrandSplashOverlay ? (
+        <View style={splashOverlayStyle.overlay} pointerEvents="auto">
+          <BrandSplash />
+        </View>
+      ) : null}
       <StatusBar
         style={onBrandSplash || scheme === "dark" ? "light" : "dark"}
       />
     </SafeAreaView>
   );
 }
+
+const splashOverlayStyle = StyleSheet.create({
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 100,
+    backgroundColor: HERCOM_COLORS.primary,
+  },
+});

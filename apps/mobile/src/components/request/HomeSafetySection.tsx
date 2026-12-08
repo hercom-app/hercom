@@ -58,7 +58,7 @@ function WarningTriangleIcon({
 const CONSEQUENCE_ICON_COLOR = "#0F172A";
 const CONSEQUENCE_ICON_SIZE = 32;
 const CONSEQUENCE_ICON_OPACITY = 0.2;
-const CONSEQUENCE_CARD_MIN_HEIGHT = 122;
+const CONSEQUENCE_CARD_MIN_HEIGHT = 108;
 
 function ConsequenceMciIcon({
   name,
@@ -168,26 +168,30 @@ function FatalitiesBentoCard() {
         style={{
           alignSelf: "flex-start",
           flexDirection: "row",
-          alignItems: "center",
+          alignItems: "flex-start",
           gap: 6,
+          maxWidth: "100%",
           paddingHorizontal: 10,
-          paddingVertical: 5,
-          borderRadius: 999,
+          paddingVertical: 6,
+          borderRadius: 12,
           backgroundColor: "rgba(255, 255, 255, 0.08)",
           borderWidth: 1,
           borderColor: "rgba(255, 255, 255, 0.1)",
         }}
       >
-        <WarningTriangleIcon size={13} color="rgba(255, 255, 255, 0.72)" />
+        <View style={{ marginTop: 1 }}>
+          <WarningTriangleIcon size={13} color="rgba(255, 255, 255, 0.72)" />
+        </View>
         <Text
           style={{
+            flexShrink: 1,
             fontFamily: POPPINS.medium,
-            fontSize: 12,
-            lineHeight: 16,
+            fontSize: 11,
+            lineHeight: 15,
             color: "rgba(255, 255, 255, 0.82)",
           }}
         >
-          Víctimas fatales en Perú
+          Promedio de víctimas anuales por país
         </Text>
       </View>
 
@@ -260,7 +264,7 @@ function FatalitiesBentoCard() {
             textAlign: "center",
           }}
         >
-          8 muertes diarias en vías del país
+          8 muertes diarias
         </Text>
       </View>
       </View>
@@ -269,16 +273,49 @@ function FatalitiesBentoCard() {
 }
 
 type ConsequenceCardProps = {
-  title: string;
-  detail: string;
+  message: string;
   backgroundColor: string;
   accessibilityLabel: string;
   watermark: ReactNode;
 };
 
+type ConsequenceCardConfig = {
+  message: string;
+  backgroundColor: string;
+  accessibilityLabel: string;
+  watermarkName?: ComponentProps<typeof MaterialCommunityIcons>["name"];
+  watermarkCustom?: "receiptCoins";
+};
+
+const CONSEQUENCE_CARDS: ConsequenceCardConfig[] = [
+  {
+    message: "Retención de tu vehículo.",
+    backgroundColor: "#CFCAC0",
+    accessibilityLabel: "Retención de tu vehículo.",
+    watermarkName: "tow-truck",
+  },
+  {
+    message: "Suspensión de brevete.",
+    backgroundColor: "#C4CED6",
+    accessibilityLabel: "Suspensión de brevete.",
+    watermarkName: "card-account-details-outline",
+  },
+  {
+    message: "Multa hasta S/ 5,500",
+    backgroundColor: "#9AAAB8",
+    accessibilityLabel: "Multa hasta cinco mil quinientos soles.",
+    watermarkCustom: "receiptCoins",
+  },
+  {
+    message: "Cárcel por muchos años",
+    backgroundColor: "#B8B0A8",
+    accessibilityLabel: "Cárcel por muchos años.",
+    watermarkName: "gavel",
+  },
+];
+
 function ConsequenceCard({
-  title,
-  detail,
+  message,
   backgroundColor,
   accessibilityLabel,
   watermark,
@@ -295,81 +332,67 @@ function ConsequenceCard({
         backgroundColor,
         borderWidth: 1,
         borderColor: "rgba(15, 23, 42, 0.06)",
-        paddingHorizontal: 10,
-        paddingTop: 10,
-        paddingBottom: 12,
+        paddingHorizontal: 12,
+        paddingVertical: 12,
         overflow: "hidden",
       }}
     >
+      <Text
+        numberOfLines={3}
+        style={{
+          fontFamily: POPPINS.semibold,
+          fontSize: 13,
+          lineHeight: 18,
+          color: "#0F172A",
+          maxWidth: "78%",
+        }}
+      >
+        {message}
+      </Text>
+      <View style={{ flex: 1, minHeight: 8 }} />
       <View
         pointerEvents="none"
         style={{
-          position: "absolute",
-          top: 8,
-          right: 8,
+          alignSelf: "flex-end",
           opacity: CONSEQUENCE_ICON_OPACITY,
         }}
       >
         {watermark}
       </View>
-
-      <View style={{ flex: 1 }} />
-
-      <View style={{ justifyContent: "flex-end", minHeight: 56 }}>
-        <Text
-          numberOfLines={1}
-          style={{
-            height: 18,
-            fontFamily: POPPINS.semibold,
-            fontSize: 14,
-            lineHeight: 18,
-            color: "#0F172A",
-          }}
-        >
-          {title}
-        </Text>
-        <Text
-          numberOfLines={2}
-          style={{
-            marginTop: 4,
-            height: 34,
-            fontFamily: POPPINS.medium,
-            fontSize: 12,
-            lineHeight: 16,
-            color: "#334155",
-          }}
-        >
-          {detail}
-        </Text>
-      </View>
     </View>
   );
 }
 
-function ConsequenceCardsRow() {
+function consequenceWatermark(card: ConsequenceCardConfig): ReactNode {
+  if (card.watermarkCustom === "receiptCoins") {
+    return <ReceiptWithCoinsWatermark />;
+  }
+  if (card.watermarkName !== undefined) {
+    return <ConsequenceMciIcon name={card.watermarkName} />;
+  }
+  return null;
+}
+
+function ConsequenceCardsGrid() {
+  const rows = [CONSEQUENCE_CARDS.slice(0, 2), CONSEQUENCE_CARDS.slice(2, 4)];
   return (
-    <View style={{ flexDirection: "row", gap: 10, alignItems: "stretch" }}>
-      <ConsequenceCard
-        title="Prisión"
-        detail="Pena de cárcel"
-        backgroundColor="#C4CED6"
-        accessibilityLabel="Prisión. Pena de cárcel."
-        watermark={<ConsequenceMciIcon name="gavel" />}
-      />
-      <ConsequenceCard
-        title="Multa"
-        detail="S/ 5,500"
-        backgroundColor="#9AAAB8"
-        accessibilityLabel="Multa. Cinco mil quinientos soles."
-        watermark={<ReceiptWithCoinsWatermark />}
-      />
-      <ConsequenceCard
-        title="Depósito"
-        detail="Internamiento del vehículo"
-        backgroundColor="#CFCAC0"
-        accessibilityLabel="Depósito. Internamiento del vehículo."
-        watermark={<ConsequenceMciIcon name="tow-truck" />}
-      />
+    <View style={{ gap: 10 }}>
+      {rows.map((row) => (
+        <View
+          key={row.map((card) => card.message).join("-")}
+          style={{ flexDirection: "row", gap: 10, alignItems: "stretch" }}
+        >
+          {row.map((card) => (
+            <ConsequenceCard
+              key={card.message}
+              message={card.message}
+              backgroundColor={card.backgroundColor}
+              accessibilityLabel={card.accessibilityLabel}
+              watermark={consequenceWatermark(card)}
+            />
+          ))}
+        </View>
+      ))}
     </View>
   );
 }
@@ -497,7 +520,7 @@ export function HomeSafetySection({ commercialBaseUrl }: { commercialBaseUrl: st
           </Text>
 
           <FatalitiesBentoCard />
-          <ConsequenceCardsRow />
+          <ConsequenceCardsGrid />
           <InformMeButton commercialBaseUrl={commercialBaseUrl} />
         </View>
       </View>

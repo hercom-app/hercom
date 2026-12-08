@@ -1,28 +1,24 @@
-import { Text, View } from "react-native";
-import { WALLET_FONT, WALLET_TYPE, useWalletTheme } from "./walletUiTheme";
+import { Image, View } from "react-native";
 
-export function MercadoPagoMark({ size = 44 }: { size?: number }) {
-  const wallet = useWalletTheme();
+const logo = require("../../../assets/images/mercado-pago.png");
+
+/** Logo oficial Mercado Pago (soft-tech, sin caja MP). */
+export function MercadoPagoMark({ height = 28 }: { height?: number }) {
   return (
     <View
       style={{
-        width: size,
-        height: size,
-        borderRadius: size / 4,
-        backgroundColor: "#009EE3",
+        height,
+        aspectRatio: 2.75,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <Text
-        style={{
-          fontFamily: WALLET_FONT.bold,
-          fontSize: WALLET_TYPE.caption,
-          color: "#fff",
-        }}
-      >
-        MP
-      </Text>
+      <Image
+        source={logo}
+        resizeMode="contain"
+        style={{ width: "100%", height: "100%" }}
+        accessibilityLabel="Mercado Pago"
+      />
     </View>
   );
 }

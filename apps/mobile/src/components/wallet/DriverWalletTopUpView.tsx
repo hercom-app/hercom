@@ -13,16 +13,13 @@ import type { Id } from "@proyecto/backend/dataModel";
 import { api } from "@proyecto/backend";
 import * as WebBrowser from "expo-web-browser";
 import {
-  formatPenAmount,
   parseTopUpAmountPen,
   validateTopUpAmountPen,
   WALLET_TOP_UP_MAX_PEN,
   WALLET_TOP_UP_MIN_PEN,
 } from "../../lib/walletTopUpFees";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
-import {
-  setWalletCheckoutReturnHandler,
-} from "../../lib/walletCheckoutReturn";
+import { setWalletCheckoutReturnHandler } from "../../lib/walletCheckoutReturn";
 import { TABULAR, TYPE } from "../../constants/theme";
 import { MercadoPagoMark } from "./MercadoPagoMark";
 import { YangoWalletHeader } from "./YangoWalletHeader";
@@ -63,6 +60,8 @@ export function DriverWalletTopUpView({
   );
   const canPay = validationError === null && amountPen !== null;
 
+  const rangeHint = `Desde ${WALLET_TOP_UP_MIN_PEN} hasta ${WALLET_TOP_UP_MAX_PEN} PEN`;
+
   useEffect(() => {
     pendingOrderIdRef.current = pendingOrderId;
   }, [pendingOrderId]);
@@ -72,10 +71,8 @@ export function DriverWalletTopUpView({
       if (result.credited) {
         setPendingOrderId(null);
         Alert.alert(
-          "Recarga acreditada",
-          result.alreadyPaid === true
-            ? `Tu saldo es S/ ${result.balance?.toFixed(2) ?? "—"}.`
-            : `Se sumaron S/ ${chargedPen.toFixed(2)}. Saldo S/ ${result.balance?.toFixed(2) ?? "—"}.`,
+          "Listo",
+          `Saldo S/ ${result.balance?.toFixed(2) ?? "—"}.`,
         );
         onTopUpComplete?.();
         return;
@@ -84,15 +81,15 @@ export function DriverWalletTopUpView({
       if (result.paymentStatus === "pending") {
         Alert.alert(
           "Pago en proceso",
-          "Mercado Pago registró tu pago (Yape, transferencia u otro medio offline). El saldo se acreditará cuando MP lo apruebe. Puedes pulsar «Confirmar pago» en unos segundos.",
+          "Cuando Mercado Pago confirme, el saldo se actualizará.",
         );
         return;
       }
 
       Alert.alert(
-        "Confirma tu pago",
-        "Aún no vemos un pago aprobado. Si ya pagaste con tarjeta o dinero disponible, espera unos segundos y pulsa «Confirmar pago».",
-        [{ text: "Entendido", style: "default" }],
+        "Sin confirmación",
+        "Si ya pagaste, espera unos segundos y toca «Confirmar».",
+        [{ text: "OK", style: "default" }],
       );
     },
     [onTopUpComplete],
@@ -111,11 +108,8 @@ export function DriverWalletTopUpView({
       processFulfillResult(result, chargedPen);
     } catch (error) {
       Alert.alert(
-        "No pudimos confirmar",
-        convexErrorMessage(
-          error,
-          "Revisa tu conexión e inténtalo de nuevo en unos segundos.",
-        ),
+        "Error",
+        convexErrorMessage(error, "Revisa tu conexión e inténtalo de nuevo."),
       );
     } finally {
       syncInFlightRef.current = false;
@@ -159,11 +153,8 @@ export function DriverWalletTopUpView({
       }
     } catch (error) {
       Alert.alert(
-        "No se pudo abrir Mercado Pago",
-        convexErrorMessage(
-          error,
-          "Revisa que Convex tenga MERCADOPAGO_ACCESS_TOKEN configurado.",
-        ),
+        "No se abrió el pago",
+        convexErrorMessage(error, "Inténtalo de nuevo en unos segundos."),
       );
     } finally {
       setSubmitting(false);
@@ -172,105 +163,80 @@ export function DriverWalletTopUpView({
 
   return (
     <View style={{ flex: 1, backgroundColor: wallet.bg }}>
-      <YangoWalletHeader title="Recargar saldo" onBack={onBack} />
+      <YangoWalletHeader title="Recargar el saldo" onBack={onBack} />
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Text
+        <View
           style={{
             marginTop: 8,
-            fontFamily: WALLET_FONT.regular,
-            fontSize: WALLET_TYPE.caption,
-            color: wallet.textDim,
+            paddingBottom: 12,
+            borderBottomWidth: 1,
+            borderBottomColor: wallet.border,
           }}
         >
-          {`Indica el monto (S/ ${WALLET_TOP_UP_MIN_PEN} – S/ ${WALLET_TOP_UP_MAX_PEN}). Tras pagar en Mercado Pago, confirmamos y sumamos el saldo a tu billetera.`}
-        </Text>
-
-        <View
-          style={{
-            marginTop: 12,
-            paddingHorizontal: 12,
-            paddingVertical: 10,
-            borderRadius: 12,
-            backgroundColor: wallet.surface,
-            borderWidth: 1,
-            borderColor: wallet.border,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: WALLET_FONT.semibold,
-              fontSize: WALLET_TYPE.caption,
-              color: wallet.text,
-            }}
-          >
-            Prueba con gerencia
-          </Text>
-          <Text
-            style={{
-              marginTop: 4,
-              fontFamily: WALLET_FONT.regular,
-              fontSize: WALLET_TYPE.caption,
-              color: wallet.textDim,
-              lineHeight: 18,
-            }}
-          >
-            Tarjeta: elige «Dinero disponible» o tarjeta de prueba (titular APRO) para ver el saldo al instante. Yape/BCP: es normal que quede «en proceso»; el saldo sube cuando Mercado Pago aprueba.
-          </Text>
-        </View>
-
-        <View
-          style={{
-            marginTop: 20,
-            backgroundColor: wallet.surface,
-            borderRadius: 16,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderWidth: 1,
-            borderColor: validationError !== null && amountText.trim() !== "" ? "#E53935" : wallet.border,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: WALLET_FONT.regular,
-              fontSize: WALLET_TYPE.caption,
-              color: wallet.textDim,
-            }}
-          >
-            Monto a recargar
-          </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.bold,
-                fontSize: WALLET_TYPE.amountInput,
-                color: wallet.textDim,
-                marginRight: 6,
-              }}
-            >
-              S/
-            </Text>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TextInput
               value={amountText}
               onChangeText={setAmountText}
-              placeholder="0.00"
+              placeholder="0"
               placeholderTextColor={wallet.textDim}
               keyboardType="decimal-pad"
-              accessibilityLabel="Monto de recarga en soles"
+              accessibilityLabel="Monto en soles"
               style={{
                 flex: 1,
                 fontFamily: WALLET_FONT.bold,
                 fontSize: WALLET_TYPE.amountInput,
                 color: wallet.text,
-                paddingVertical: 8,
+                paddingVertical: 4,
+                minWidth: 0,
                 ...TABULAR,
               }}
             />
+            <Text
+              style={{
+                fontFamily: WALLET_FONT.semibold,
+                fontSize: WALLET_TYPE.body,
+                color: wallet.textDim,
+                marginLeft: 8,
+              }}
+            >
+              PEN
+            </Text>
+            {amountText.trim() !== "" ? (
+              <TouchableOpacity
+                onPress={() => setAmountText("")}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="Borrar monto"
+                style={{ marginLeft: 12, padding: 4 }}
+              >
+                <Text
+                  style={{
+                    fontFamily: WALLET_FONT.regular,
+                    fontSize: 22,
+                    color: wallet.textDim,
+                    lineHeight: 24,
+                  }}
+                >
+                  ×
+                </Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
+          <Text
+            style={{
+              marginTop: 6,
+              fontFamily: WALLET_FONT.regular,
+              fontSize: WALLET_TYPE.caption,
+              color: wallet.textDim,
+            }}
+          >
+            {rangeHint}
+          </Text>
           {validationError !== null && amountText.trim() !== "" ? (
             <Text
               style={{
@@ -287,92 +253,42 @@ export function DriverWalletTopUpView({
 
         <View
           style={{
-            marginTop: 12,
-            backgroundColor: wallet.surface,
-            borderRadius: 16,
-            padding: 16,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 14,
-          }}
-        >
-          <MercadoPagoMark />
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.semibold,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-              }}
-            >
-              Mercado Pago
-            </Text>
-            <Text
-              style={{
-                marginTop: 4,
-                fontFamily: WALLET_FONT.regular,
-                fontSize: WALLET_TYPE.caption,
-                color: wallet.textDim,
-              }}
-            >
-              Yape, tarjeta y otros medios en Perú
-            </Text>
-          </View>
-        </View>
-
-        <View
-          style={{
-            marginTop: 12,
+            marginTop: 16,
             backgroundColor: wallet.surface,
             borderRadius: 16,
             paddingHorizontal: 16,
-            paddingVertical: 4,
-            opacity: canPay ? 1 : 0.55,
+            paddingVertical: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            borderWidth: 1,
+            borderColor: wallet.border,
           }}
         >
-          <View
+          <MercadoPagoMark height={32} />
+          <Text
             style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              paddingVertical: 14,
+              flex: 1,
+              fontFamily: WALLET_FONT.semibold,
+              fontSize: WALLET_TYPE.body,
+              color: wallet.text,
             }}
           >
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.regular,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-              }}
-            >
-              Se acredita en billetera
-            </Text>
-            <Text
-              style={{
-                fontFamily: WALLET_FONT.semibold,
-                fontSize: WALLET_TYPE.body,
-                color: wallet.text,
-                ...TABULAR,
-              }}
-            >
-              {canPay ? formatPenAmount(amountPen) : "—"}
-            </Text>
-          </View>
+            Mercado Pago
+          </Text>
         </View>
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 16, paddingBottom: 24, gap: 10 }}>
+      <View style={{ paddingHorizontal: 20, paddingBottom: 24, gap: 8 }}>
         {pendingOrderId !== null && (
           <TouchableOpacity
             onPress={() => void handleConfirmPayment()}
             disabled={submitting}
-            activeOpacity={0.9}
+            activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel="Confirmar pago Mercado Pago"
+            accessibilityLabel="Confirmar pago"
             style={{
-              height: 48,
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: wallet.border,
+              height: 44,
               alignItems: "center",
               justifyContent: "center",
               opacity: submitting ? 0.85 : 1,
@@ -381,11 +297,11 @@ export function DriverWalletTopUpView({
             <Text
               style={{
                 fontFamily: WALLET_FONT.semibold,
-                fontSize: TYPE.button,
+                fontSize: WALLET_TYPE.caption,
                 color: wallet.text,
               }}
             >
-              Confirmar pago
+              Confirmar
             </Text>
           </TouchableOpacity>
         )}
@@ -394,14 +310,14 @@ export function DriverWalletTopUpView({
           disabled={submitting || !canPay}
           activeOpacity={0.9}
           accessibilityRole="button"
-          accessibilityLabel="Recargar con Mercado Pago"
+          accessibilityLabel="Recargar"
           style={{
-            height: 56,
+            height: 52,
             borderRadius: 14,
             backgroundColor: wallet.ctaBg,
             alignItems: "center",
             justifyContent: "center",
-            opacity: submitting || !canPay ? 0.55 : 1,
+            opacity: submitting || !canPay ? 0.5 : 1,
           }}
         >
           {submitting ? (
@@ -409,14 +325,12 @@ export function DriverWalletTopUpView({
           ) : (
             <Text
               style={{
-                fontFamily: WALLET_FONT.bold,
+                fontFamily: WALLET_FONT.semibold,
                 fontSize: TYPE.button,
                 color: wallet.ctaText,
               }}
             >
-              {canPay
-                ? `Pagar con Mercado Pago · S/ ${amountPen.toFixed(2)}`
-                : "Pagar con Mercado Pago"}
+              Recargar
             </Text>
           )}
         </TouchableOpacity>

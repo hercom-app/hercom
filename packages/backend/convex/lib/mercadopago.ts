@@ -33,6 +33,23 @@ export function newWalletTopUpExternalId(): string {
   return `hercom-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+const MP_FETCH_TIMEOUT_MS = 8000;
+
+async function mpFetch(url: string, init?: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MP_FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("Mercado Pago no respondió a tiempo. Inténtalo de nuevo.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Checkout Pro: preferencia de pago (redirección a Mercado Pago — Yape, tarjeta, etc.).
  */
@@ -67,7 +84,7 @@ export async function mpCreateCheckoutPreference(args: {
     body.payer = { email: args.customerEmail };
   }
 
-  const response = await fetch("https://api.mercadopago.com/checkout/preferences", {
+  const response = await mpFetch("https://api.mercadopago.com/checkout/preferences", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${mpAccessToken()}`,
@@ -96,7 +113,7 @@ export async function mpCreateCheckoutPreference(args: {
 }
 
 export async function mpGetPayment(paymentId: string): Promise<MpPayment> {
-  const response = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+  const response = await mpFetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
     headers: { Authorization: `Bearer ${mpAccessToken()}` },
   });
   const json = (await response.json()) as MpPayment & { message?: string };
@@ -114,7 +131,7 @@ async function mpSearchPaymentsByExternalReference(
   url.searchParams.set("sort", "date_created");
   url.searchParams.set("criteria", "desc");
 
-  const response = await fetch(url.toString(), {
+  const response = await mpFetch(url.toString(), {
     headers: { Authorization: `Bearer ${mpAccessToken()}` },
   });
   const json = (await response.json()) as {

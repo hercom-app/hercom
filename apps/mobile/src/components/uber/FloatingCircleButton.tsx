@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
 import { TouchableOpacity, type StyleProp, type ViewStyle } from "react-native";
+import { ELEVATION, HERCOM_COLORS } from "../../constants/theme";
 
-const FAB_SHADOW = {
-  shadowColor: "#0F172A",
-  shadowOpacity: 0.14,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 3 },
-  elevation: 5,
-} as const;
+/** Tamaño único de los controles sobre el mapa (menú, auxilio, volver). */
+export const MAP_CONTROL_SIZE = 48;
 
 type FloatingCircleButtonProps = {
   onPress: () => void;
@@ -17,17 +13,21 @@ type FloatingCircleButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** FAB circular blanco sobre el mapa (menú, volver, ubicación). */
+/**
+ * Control circular blanco sobre el mapa. El borde hairline + sombra `control`
+ * lo separan de calles y rótulos claros del mapa.
+ */
 export function FloatingCircleButton({
   onPress,
   children,
   accessibilityLabel,
-  size = 48,
+  size = MAP_CONTROL_SIZE,
   style,
 }: FloatingCircleButtonProps) {
   return (
     <TouchableOpacity
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       activeOpacity={0.85}
       style={[
@@ -35,11 +35,13 @@ export function FloatingCircleButton({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: HERCOM_COLORS.white,
+          borderWidth: 1,
+          borderColor: HERCOM_COLORS.border,
           alignItems: "center",
           justifyContent: "center",
         },
-        FAB_SHADOW,
+        ELEVATION.control,
         style,
       ]}
     >

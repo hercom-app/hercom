@@ -2,13 +2,19 @@ import {
   Image,
   type ImageSourcePropType,
   Linking,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
+import {
+  BLUE_ROLES,
+  ELEVATION,
+  HERCOM_COLORS,
+  ICON,
+  POPPINS,
+  RADIUS,
+} from "../../constants/theme";
 import { SERVICE_PHOTOS } from "../../constants/homeAssets";
 import { ArrowRightGlyph } from "./RouteIcons";
 
@@ -49,17 +55,6 @@ const HOME_SERVICES: HomeService[] = [
   },
 ];
 
-const CARD_SHADOW = Platform.select({
-  ios: {
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-  },
-  android: { elevation: 2 },
-  default: {},
-});
-
 function ServiceCard({
   service,
   onPress,
@@ -78,18 +73,19 @@ function ServiceCard({
     >
       <View
         style={{
-          borderRadius: 18,
+          borderRadius: RADIUS.card,
           backgroundColor: HERCOM_COLORS.white,
           borderWidth: 1,
           borderColor: HERCOM_COLORS.border,
-          ...CARD_SHADOW,
+          ...ELEVATION.card,
         }}
       >
         <View
           style={{
             height: SERVICE_PHOTO_HEIGHT,
-            borderTopLeftRadius: 17,
-            borderTopRightRadius: 17,
+            // Radio interior = exterior − borde, para que la foto no asome por la esquina.
+            borderTopLeftRadius: RADIUS.card - 1,
+            borderTopRightRadius: RADIUS.card - 1,
             overflow: "hidden",
             backgroundColor: HERCOM_COLORS.surfaceMuted,
           }}
@@ -128,12 +124,12 @@ function ServiceCard({
               width: 32,
               height: 32,
               borderRadius: 16,
-              backgroundColor: HERCOM_COLORS.primary,
+              backgroundColor: BLUE_ROLES.action,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ArrowRightGlyph size={16} color={HERCOM_COLORS.white} />
+            <ArrowRightGlyph size={ICON.size.sm} color={BLUE_ROLES.onAction} />
           </View>
         </View>
       </View>
@@ -167,11 +163,13 @@ export function HomeServicesRail({
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToInterval={SERVICE_CARD_WIDTH + 12}
-        style={{ marginHorizontal: -horizontalPadding }}
+        style={{ marginHorizontal: -horizontalPadding, marginBottom: -8 }}
         contentContainerStyle={{
           gap: 12,
           paddingHorizontal: horizontalPadding,
-          paddingBottom: 6,
+          // Aire para que la sombra de las tarjetas no se recorte en Android.
+          paddingTop: 4,
+          paddingBottom: 14,
         }}
       >
         {HOME_SERVICES.map((service) => (

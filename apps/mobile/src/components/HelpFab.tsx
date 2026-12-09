@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { HELP_CONTACTS } from "../constants/helpContacts";
 import { DrawerIcon } from "./DrawerIcons";
-import { HERCOM_COLORS, POPPINS } from "../constants/theme";
+import { HERCOM_COLORS, ICON, POPPINS } from "../constants/theme";
+import { FloatingCircleButton } from "./uber/FloatingCircleButton";
 import {
   fetchNearbyHealthCenters,
   formatDistanceKm,
@@ -140,23 +141,12 @@ export function HelpFab({ fallbackCenter }: HelpFabProps) {
 
   return (
     <>
-      <TouchableOpacity
+      <FloatingCircleButton
         onPress={() => setMenuOpen(true)}
         accessibilityLabel="Centro de seguridad"
-        activeOpacity={0.85}
-        className="h-14 w-14 items-center justify-center"
-        style={{
-          backgroundColor: "#FFFFFF",
-          borderRadius: 999,
-          shadowColor: "#0F172A",
-          shadowOpacity: 0.12,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 4,
-        }}
       >
-        <DrawerIcon name="shield" color={HERCOM_COLORS.text} size={26} />
-      </TouchableOpacity>
+        <DrawerIcon name="shield" color={HERCOM_COLORS.text} size={ICON.size.lg} />
+      </FloatingCircleButton>
 
       <Modal
         visible={menuOpen}

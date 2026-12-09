@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Marker } from "react-native-maps";
+import { BLUE_ROLES, HERCOM_COLORS } from "../../constants/theme";
 
 type UserLocationDotProps = {
   latitude: number;
@@ -32,9 +33,9 @@ export function UserLocationDot({ latitude, longitude }: UserLocationDotProps) {
           width: 18,
           height: 18,
           borderRadius: 9,
-          backgroundColor: "#1A73E8",
+          backgroundColor: BLUE_ROLES.action,
           borderWidth: 3,
-          borderColor: "#FFFFFF",
+          borderColor: HERCOM_COLORS.white,
         }}
       />
     </Marker>

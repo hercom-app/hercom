@@ -12,6 +12,7 @@ Documentos relacionados:
 | 1 | [docs/1 DICCIONARIO DATOS.md](1%20DICCIONARIO%20DATOS.md) | Tablas y campos |
 | 2 | [docs/2 INVENTARIO DE CODIGO.md](2%20INVENTARIO%20DE%20CODIGO.md) | Archivos y carpetas |
 | 3 | Este archivo | **Vistas** (UI visible) |
+| — | [docs/vistas/README.md](vistas/README.md) | **Planos UI** (elementos numerados por pantalla) |
 
 ---
 

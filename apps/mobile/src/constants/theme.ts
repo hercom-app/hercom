@@ -1,4 +1,4 @@
-import type { TextStyle } from "react-native";
+import { Platform, type TextStyle, type ViewStyle } from "react-native";
 
 /** Paleta institucional Hercom — sobria, pocos acentos funcionales. */
 export const HERCOM_COLORS = {
@@ -17,6 +17,10 @@ export const HERCOM_COLORS = {
   textSecondary: "#334155",
 
   border: "#E2E8F0",
+  /** Conectores y divisores que deben verse sobre blanco (riel recojo → destino). */
+  borderStrong: "#CBD5E1",
+  /** Iconos y marcadores neutros secundarios (punto de destino vacío). */
+  iconMuted: "#94A3B8",
 
   success: "#15803D",
   successSoft: "#DCFCE7",
@@ -28,6 +32,120 @@ export const HERCOM_COLORS = {
   offline: "#334155",
   modeSwitch: "#0B70FE",
   mapFallback: "#E8EEF5",
+} as const;
+
+/**
+ * Azules por rol. Cada uno tiene un solo trabajo; no se usan hex azules sueltos.
+ *
+ * - `action*`: todo lo que se toca o marca selección (CTA, flecha de destino,
+ *   botones de servicios, punto de recojo, punto GPS).
+ * - `contrast*`: superficie oscura NO interactiva para datos y bloques editoriales
+ *   (estadísticas). Nunca se usa para botones: si es oscuro, no se toca.
+ */
+export const BLUE_ROLES = {
+  action: HERCOM_COLORS.primary,
+  actionPressed: HERCOM_COLORS.primaryDark,
+  actionSoft: HERCOM_COLORS.primarySoft,
+  onAction: HERCOM_COLORS.white,
+
+  contrast: "#0F1E3A",
+  contrastRaised: "rgba(255, 255, 255, 0.06)",
+  contrastBorder: "rgba(255, 255, 255, 0.10)",
+  onContrast: HERCOM_COLORS.white,
+  /** ≥ 9:1 sobre `contrast`; etiquetas y textos de apoyo. */
+  onContrastMuted: "rgba(255, 255, 255, 0.72)",
+} as const;
+
+export type AlertLevel = "caution" | "warning" | "danger" | "critical";
+
+export type AlertTone = {
+  /** Fondo de la tarjeta (tinte 50). */
+  surface: string;
+  /** Borde hairline (tinte 200). */
+  border: string;
+  /** Texto principal (tono 900, ≥ 9:1 sobre `surface`). */
+  text: string;
+  /** Insignia del icono (tono 600–700, ≥ 3:1 con blanco). */
+  solid: string;
+  onSolid: string;
+};
+
+/**
+ * Escala de severidad: ámbar → naranja → rojo → carmesí.
+ * Ordenar siempre de menor a mayor gravedad para que el color lea como progresión.
+ */
+export const ALERT_SCALE: Record<AlertLevel, AlertTone> = {
+  caution: {
+    surface: "#FFFBEB",
+    border: "#FDE68A",
+    text: "#78350F",
+    solid: "#D97706",
+    onSolid: HERCOM_COLORS.white,
+  },
+  warning: {
+    surface: "#FFF7ED",
+    border: "#FED7AA",
+    text: "#7C2D12",
+    solid: "#EA580C",
+    onSolid: HERCOM_COLORS.white,
+  },
+  danger: {
+    surface: "#FEF2F2",
+    border: "#FECACA",
+    text: "#7F1D1D",
+    solid: "#DC2626",
+    onSolid: HERCOM_COLORS.white,
+  },
+  critical: {
+    surface: "#FFF1F2",
+    border: "#FECDD3",
+    text: "#881337",
+    solid: "#BE123C",
+    onSolid: HERCOM_COLORS.white,
+  },
+};
+
+/** Radios por tipo de superficie (escala AceBus: tarjetas grandes, controles medianos). */
+export const RADIUS = {
+  sheet: 28,
+  card: 20,
+  tile: 14,
+  control: 14,
+  pill: 999,
+} as const;
+
+/** Elevación suave; las tarjetas también llevan borde hairline `HERCOM_COLORS.border`. */
+export const ELEVATION: Record<"card" | "control", ViewStyle> = {
+  card: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: HERCOM_COLORS.text,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.08,
+      shadowRadius: 14,
+    },
+    android: { elevation: 3 },
+    default: {},
+  }),
+  /** Controles flotantes sobre el mapa: algo más marcado para separarse de calles y rótulos. */
+  control: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: HERCOM_COLORS.text,
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.16,
+      shadowRadius: 10,
+    },
+    android: { elevation: 6 },
+    default: {},
+  }),
+};
+
+/**
+ * Una sola familia de iconos: Lucide (`lucide-react-native`) vía `AppIcon`.
+ * El trazo es absoluto: mide `stroke` px a cualquier tamaño.
+ */
+export const ICON = {
+  stroke: 1.75,
+  size: { sm: 16, md: 20, lg: 24 },
 } as const;
 
 /**

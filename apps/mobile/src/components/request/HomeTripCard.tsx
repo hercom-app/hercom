@@ -1,5 +1,12 @@
-import { Platform, Text, TouchableOpacity, View } from "react-native";
-import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
+import { Text, TouchableOpacity, View } from "react-native";
+import {
+  BLUE_ROLES,
+  ELEVATION,
+  HERCOM_COLORS,
+  ICON,
+  POPPINS,
+  RADIUS,
+} from "../../constants/theme";
 import {
   ArrowRightGlyph,
   ChevronRightGlyph,
@@ -31,17 +38,6 @@ type HomeTripCardProps = {
   onMorePress: () => void;
 };
 
-const CARD_SHADOW = Platform.select({
-  ios: {
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-  },
-  android: { elevation: 3 },
-  default: {},
-});
-
 const SHORTCUT_HEIGHT = 44;
 const RAIL_WIDTH = 24;
 
@@ -52,9 +48,9 @@ const SHORTCUT_BOX = {
   justifyContent: "center" as const,
   gap: 5,
   paddingHorizontal: 8,
-  borderRadius: 14,
+  borderRadius: RADIUS.tile,
   borderWidth: 1,
-  borderColor: "#D0D6DE",
+  borderColor: HERCOM_COLORS.borderStrong,
   backgroundColor: HERCOM_COLORS.white,
 };
 
@@ -65,7 +61,7 @@ function OriginDot() {
         width: 22,
         height: 22,
         borderRadius: 11,
-        backgroundColor: HERCOM_COLORS.primary,
+        backgroundColor: BLUE_ROLES.action,
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -89,7 +85,7 @@ function DestinationDot() {
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: "#94A3B8",
+        backgroundColor: HERCOM_COLORS.iconMuted,
       }}
     />
   );
@@ -112,9 +108,9 @@ function ShortcutButton({ shortcut }: { shortcut: HomeShortcut }) {
     >
       <View style={SHORTCUT_BOX}>
         {shortcut.icon === "home" ? (
-          <HomeGlyph size={16} color={HERCOM_COLORS.primary} />
+          <HomeGlyph size={ICON.size.sm} color={BLUE_ROLES.action} />
         ) : (
-          <StarGlyph size={16} color={HERCOM_COLORS.primary} filled={shortcut.saved} />
+          <StarGlyph size={ICON.size.sm} color={BLUE_ROLES.action} filled={shortcut.saved} />
         )}
         <Text
           numberOfLines={1}
@@ -145,12 +141,12 @@ export function HomeTripCard({
   return (
     <View
       style={{
-        borderRadius: 20,
+        borderRadius: RADIUS.card,
         backgroundColor: HERCOM_COLORS.white,
         borderWidth: 1,
         borderColor: HERCOM_COLORS.border,
         padding: 14,
-        ...CARD_SHADOW,
+        ...ELEVATION.card,
       }}
     >
       {/* Fila de origen con bolita azul a la izquierda y conector vertical */}
@@ -169,7 +165,7 @@ export function HomeTripCard({
               flex: 1,
               width: 2,
               marginTop: 4,
-              backgroundColor: "#CBD5E1",
+              backgroundColor: HERCOM_COLORS.borderStrong,
             }}
           />
         </View>
@@ -234,7 +230,7 @@ export function HomeTripCard({
               top: 0,
               bottom: "50%",
               width: 2,
-              backgroundColor: "#CBD5E1",
+              backgroundColor: HERCOM_COLORS.borderStrong,
             }}
           />
           <DestinationDot />
@@ -256,11 +252,11 @@ export function HomeTripCard({
               paddingLeft: 14,
               paddingRight: 7,
               paddingVertical: 7,
-              borderRadius: 16,
-              backgroundColor: "#F1F5F9",
+              borderRadius: RADIUS.control,
+              backgroundColor: HERCOM_COLORS.surfaceMuted,
             }}
           >
-            <SearchGlyph size={20} color={HERCOM_COLORS.textMuted} />
+            <SearchGlyph size={ICON.size.md} color={HERCOM_COLORS.textMuted} />
             <Text
               numberOfLines={2}
               style={{
@@ -278,12 +274,12 @@ export function HomeTripCard({
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: HERCOM_COLORS.primary,
+                backgroundColor: BLUE_ROLES.action,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <ArrowRightGlyph size={20} color={HERCOM_COLORS.white} />
+              <ArrowRightGlyph size={ICON.size.md} color={BLUE_ROLES.onAction} />
             </View>
           </View>
         </TouchableOpacity>
@@ -303,7 +299,7 @@ export function HomeTripCard({
             style={{ width: 48 }}
           >
             <View style={SHORTCUT_BOX}>
-              <DotsGlyph size={20} color={HERCOM_COLORS.text} />
+              <DotsGlyph size={ICON.size.md} color={HERCOM_COLORS.text} />
             </View>
           </TouchableOpacity>
         </View>

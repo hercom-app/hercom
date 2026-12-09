@@ -113,9 +113,9 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 │  │                                   │  │
 │  │   E19  Cuidamos de ti y tu familia│  │
 │  │   ┌─────────────────────────────┐ │  │
-│  │   │ E20  foto                   │ │  │
-│  │   │      consecuencias          │ │  │
-│  │   │      [ Infórmame más ]      │ │  │
+│  │   │ E20  banner oscuro + cifras │ │  │
+│  │   │      4 tarjetas alerta 2×2  │ │  │
+│  │   │      [ Infórmame más → ]    │ │  │
 │  │   └─────────────────────────────┘ │  │
 │  ╰───────────────────────────────────╯  │
 └─────────────────────────────────────────┘

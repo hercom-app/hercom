@@ -4,7 +4,6 @@ import {
   Gavel,
   IdCard,
   ReceiptText,
-  ShieldCheck,
   Warehouse,
   type LucideIcon,
 } from "lucide-react-native";
@@ -52,7 +51,6 @@ function IconWell({
 
 type ConsequenceRowConfig = {
   title: string;
-  detail: string;
   accessibilityLabel: string;
   level: AlertLevel;
   icon: LucideIcon;
@@ -61,28 +59,24 @@ type ConsequenceRowConfig = {
 const CONSEQUENCE_ROWS: ConsequenceRowConfig[] = [
   {
     title: "Retención de tu vehículo",
-    detail: "El auto puede terminar en depósito",
-    accessibilityLabel: "Retención de tu vehículo. El auto puede terminar en depósito.",
+    accessibilityLabel: "Retención de tu vehículo.",
     level: "caution",
     icon: Warehouse,
   },
   {
     title: "Suspensión de brevete",
-    detail: "Pierdes la licencia por un tiempo",
-    accessibilityLabel: "Suspensión de brevete. Pierdes la licencia por un tiempo.",
+    accessibilityLabel: "Suspensión de brevete.",
     level: "warning",
     icon: IdCard,
   },
   {
     title: "Multa hasta S/ 5,500",
-    detail: "Sanción económica en vía pública",
     accessibilityLabel: "Multa hasta cinco mil quinientos soles.",
     level: "danger",
     icon: ReceiptText,
   },
   {
     title: "Cárcel por muchos años",
-    detail: "Delito contra la vida e integridad",
     accessibilityLabel: "Cárcel por muchos años.",
     level: "critical",
     icon: Gavel,
@@ -103,28 +97,18 @@ function ConsequenceRow({ row }: { row: ConsequenceRowConfig }) {
       }}
     >
       <IconWell icon={row.icon} accent={accent} />
-      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <Text
-          style={{
-            fontFamily: POPPINS.semibold,
-            fontSize: 14.5,
-            lineHeight: 19,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          {row.title}
-        </Text>
-        <Text
-          style={{
-            fontFamily: POPPINS.regular,
-            fontSize: 12.5,
-            lineHeight: 17,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          {row.detail}
-        </Text>
-      </View>
+      <Text
+        style={{
+          flex: 1,
+          minWidth: 0,
+          fontFamily: POPPINS.semibold,
+          fontSize: 14.5,
+          lineHeight: 19,
+          color: HERCOM_COLORS.text,
+        }}
+      >
+        {row.title}
+      </Text>
     </View>
   );
 }
@@ -165,54 +149,17 @@ function StatCell({ label, value }: { label: string; value: string }) {
 function SafetyIntroBlock() {
   return (
     <View style={{ gap: 12 }}>
-      <View
+      <Text
         style={{
-          alignSelf: "flex-start",
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 6,
-          paddingHorizontal: 11,
-          paddingVertical: 5,
-          borderRadius: RADIUS.pill,
-          backgroundColor: HERCOM_COLORS.primarySoft,
+          fontFamily: POPPINS.bold,
+          fontSize: 17,
+          lineHeight: 22,
+          letterSpacing: -0.17,
+          color: HERCOM_COLORS.text,
         }}
       >
-        <AppIcon icon={ShieldCheck} size={14} color={BLUE_ROLES.action} />
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 12,
-            lineHeight: 16,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          Seguridad Hercom
-        </Text>
-      </View>
-
-      <View style={{ gap: 4 }}>
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 17,
-            lineHeight: 22,
-            letterSpacing: -0.17,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          Tu seguridad es nuestra prioridad
-        </Text>
-        <Text
-          style={{
-            fontFamily: POPPINS.regular,
-            fontSize: 13.5,
-            lineHeight: 19,
-            color: HERCOM_COLORS.textMuted,
-          }}
-        >
-          Pide un chofer de reemplazo. Manejar ebrio no es una anécdota.
-        </Text>
-      </View>
+        Tu viaje seguro es nuestro prioridad
+      </Text>
 
       <View
         style={{
@@ -239,7 +186,7 @@ function SafetyIntroBlock() {
             textAlign: "center",
           }}
         >
-          Promedio nacional · 8 muertes diarias en carretera
+          8 muertes diarias
         </Text>
       </View>
     </View>
@@ -269,7 +216,7 @@ function ConsequenceList() {
           paddingBottom: 4,
         }}
       >
-        Consecuencias de manejar ebrio
+        Piensa antes de tomar el volante
       </Text>
       {CONSEQUENCE_ROWS.map((row, index) => (
         <View key={row.title}>

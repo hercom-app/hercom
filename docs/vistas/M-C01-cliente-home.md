@@ -113,7 +113,7 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 │  │                                   │  │
 │  │   E19  Cuidamos de ti y tu familia│  │
 │  │   ┌─────────────────────────────┐ │  │
-│  │   │ E20  pill + título + stats  │ │  │
+│  │   │ E20  título + stats + lista │ │  │
 │  │   │      lista 4 filas + CTA    │ │  │
 │  │   └─────────────────────────────┘ │  │
 │  ╰───────────────────────────────────╯  │
@@ -143,7 +143,7 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 | Abajo | Fondo hoja | `#FFFFFF` | [HomeScrollSheet.tsx](../../apps/mobile/src/components/request/HomeScrollSheet.tsx) |
 | Abajo | Caja destino | `#F1F5F9` | = [`surfaceMuted`](../../apps/mobile/src/constants/theme.ts) — [HomeTripCard.tsx](../../apps/mobile/src/components/request/HomeTripCard.tsx) |
 | Abajo (scroll) | Títulos | `#0F172A` | [`HERCOM_COLORS.text`](../../apps/mobile/src/constants/theme.ts) |
-| Abajo (scroll) | Intro seguridad + cifras en caja gris | `primarySoft` / `surfaceMuted` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
+| Abajo (scroll) | Título + cifras en caja gris | `surfaceMuted` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 | Abajo (scroll) | Lista de 4 consecuencias (filas) | acento solo en borde del icono | [`ALERT_SCALE.*.solid`](../../apps/mobile/src/constants/theme.ts) |
 | Abajo (scroll) | CTA «Infórmame más» | `#0B70FE` | [`BLUE_ROLES.action`](../../apps/mobile/src/constants/theme.ts) |
 

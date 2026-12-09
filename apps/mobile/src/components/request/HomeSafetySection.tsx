@@ -4,7 +4,7 @@ import {
   IdCard,
   ReceiptText,
   TriangleExclamationPoint,
-  Truck,
+  Warehouse,
   type LucideIcon,
 } from "lucide-react-native";
 import Svg, { Line } from "react-native-svg";
@@ -190,7 +190,7 @@ const CONSEQUENCE_CARDS: ConsequenceCardConfig[] = [
     message: "Retención de tu vehículo.",
     accessibilityLabel: "Retención de tu vehículo.",
     level: "caution",
-    icon: Truck,
+    icon: Warehouse,
   },
   {
     message: "Suspensión de brevete.",

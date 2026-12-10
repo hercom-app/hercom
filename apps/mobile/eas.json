@@ -11,7 +11,8 @@
       "env": {
         "EXPO_PUBLIC_CONVEX_URL": "https://lovable-kudu-343.convex.cloud",
         "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyBbjTrcUBbeNw84CP_0BDOWoTe99WiHJWQ",
-        "EXPO_PUBLIC_LIVE_SHARE_BASE_URL": "https://hercom.pe"
+        "EXPO_PUBLIC_LIVE_SHARE_BASE_URL": "https://hercom.pe",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5d41f0222488dcc45db2b08c85f908b8@o4507982228357120.ingest.us.sentry.io/4510508310462464"
       }
     },
     "preview": {
@@ -23,7 +24,8 @@
       "env": {
         "EXPO_PUBLIC_CONVEX_URL": "https://lovable-kudu-343.convex.cloud",
         "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyBbjTrcUBbeNw84CP_0BDOWoTe99WiHJWQ",
-        "EXPO_PUBLIC_LIVE_SHARE_BASE_URL": "https://hercom.pe"
+        "EXPO_PUBLIC_LIVE_SHARE_BASE_URL": "https://hercom.pe",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5d41f0222488dcc45db2b08c85f908b8@o4507982228357120.ingest.us.sentry.io/4510508310462464"
       }
     },
     "production": {
@@ -35,7 +37,8 @@
       "env": {
         "EXPO_PUBLIC_CONVEX_URL": "https://lovable-kudu-343.convex.cloud",
         "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyBbjTrcUBbeNw84CP_0BDOWoTe99WiHJWQ",
-        "EXPO_PUBLIC_LIVE_SHARE_BASE_URL": "https://hercom.pe"
+        "EXPO_PUBLIC_LIVE_SHARE_BASE_URL": "https://hercom.pe",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://5d41f0222488dcc45db2b08c85f908b8@o4507982228357120.ingest.us.sentry.io/4510508310462464"
       }
     },
     "production-apk": {

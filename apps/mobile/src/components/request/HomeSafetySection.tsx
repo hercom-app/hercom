@@ -1,12 +1,4 @@
-import {
-  Linking,
-  Pressable,
-  Share,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Gavel,
@@ -188,68 +180,40 @@ function GlassActionBar({
   );
 }
 
-function CardShareIcon({
-  light,
-  onPress,
-  accessibilityLabel,
-}: {
-  light: boolean;
-  onPress: () => void;
-  accessibilityLabel: string;
-}) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      style={styles.cardShareButton}
-    >
-      <Ionicons
-        name="share-outline"
-        size={18}
-        color={light ? "rgba(255, 255, 255, 0.78)" : "rgba(55, 65, 81, 0.55)"}
-      />
-    </TouchableOpacity>
-  );
-}
-
 function ConsequenceGlassCard({
   card,
   index,
-  onShare,
 }: {
   card: ConsequenceCardConfig;
   index: number;
-  onShare: () => void;
 }) {
   const gradId = `consequence-${index}`;
   return (
     <View
       accessible
       accessibilityLabel={card.accessibilityLabel}
-      style={[styles.glassConsequenceCard, { borderLeftColor: CONSEQUENCE_STRIPE }]}
+      style={[
+        styles.glassConsequenceCard,
+        { borderLeftColor: CONSEQUENCE_STRIPE },
+      ]}
     >
       <GlassConsequenceBackground id={gradId} />
       <View style={styles.glassConsequenceBody}>
-        <View style={styles.glassConsequenceTop}>
-          <View style={styles.glassConsequenceIcon}>
-            <AppIcon icon={card.icon} size={ICON.size.sm} color="#374151" />
-          </View>
-          <CardShareIcon
-            light={false}
-            onPress={onShare}
-            accessibilityLabel={`Compartir: ${card.title}`}
-          />
+        <View style={styles.glassConsequenceIcon}>
+          <AppIcon icon={card.icon} size={ICON.size.sm} color="#374151" />
         </View>
-        <Text style={styles.glassConsequenceTitle} numberOfLines={3}>
+        <Text style={styles.glassConsequenceTitle} numberOfLines={4}>
           {card.title}
         </Text>
       </View>
     </View>
   );
 }
+
+const CONSEQUENCE_GRID_ROWS = [
+  CONSEQUENCE_CARDS.slice(0, 2),
+  CONSEQUENCE_CARDS.slice(2, 4),
+];
 
 /**
  * Sección de seguridad vial en el home del cliente (M-C01.E19–E20).
@@ -267,13 +231,6 @@ export function HomeSafetySection({
     void Linking.openURL(campaignUrl);
   }
 
-  function shareCampaign() {
-    void Share.share({
-      message: `Cuidamos de ti y de tu familia. En Perú se registran 8 muertes diarias en accidentes de tránsito. Pide un chofer de reemplazo con Hercom: ${campaignUrl}`,
-      url: campaignUrl,
-    });
-  }
-
   return (
     <View
       style={[
@@ -284,40 +241,22 @@ export function HomeSafetySection({
         },
       ]}
     >
-      <View style={styles.headerRow}>
-        <Text style={styles.headerTitle} numberOfLines={2}>
-          Cuidamos de ti y de tu familia
-        </Text>
-        <TouchableOpacity
-          onPress={shareCampaign}
-          activeOpacity={0.75}
-          accessibilityRole="button"
-          accessibilityLabel="Compartir campaña de seguridad Hercom"
-          style={styles.headerShareButton}
-        >
-          <Ionicons name="share-outline" size={20} color="#111111" />
-        </TouchableOpacity>
-      </View>
+      <Text style={styles.headerTitle} numberOfLines={2}>
+        Cuidamos de ti y de tu familia
+      </Text>
 
       {/* Tarjeta roja — primero */}
       <View style={[styles.bentoCard, styles.darkCardBorder]}>
         <DarkCrimsonCardBackground />
         <View style={styles.cardBody}>
-          <View style={styles.redTopRow}>
-            <Text
-              style={styles.redGiantNumber}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              8
-            </Text>
-            <CardShareIcon
-              light
-              onPress={shareCampaign}
-              accessibilityLabel="Compartir alerta de seguridad vial"
-            />
-          </View>
+          <Text
+            style={styles.redGiantNumber}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            8
+          </Text>
 
           <View style={styles.redTextBlock}>
             <Text style={styles.redTitle}>muertes diarias</Text>
@@ -337,18 +276,9 @@ export function HomeSafetySection({
       <View style={[styles.bentoCard, styles.darkCardBorder]}>
         <DeepBlueCardBackground />
         <View style={styles.cardBody}>
-          <View style={styles.cardTopHeader}>
-            <View style={styles.cardTitleColumn}>
-              <Text style={styles.blueCardTitle} numberOfLines={3}>
-                TU VIAJE SEGURO ES NUESTRA PRIORIDAD
-              </Text>
-            </View>
-            <CardShareIcon
-              light
-              onPress={shareCampaign}
-              accessibilityLabel="Compartir estadísticas de seguridad"
-            />
-          </View>
+          <Text style={styles.blueCardTitle} numberOfLines={3}>
+            TU VIAJE SEGURO ES NUESTRA PRIORIDAD
+          </Text>
 
           <View style={styles.twoColRow}>
             <View style={styles.metricCol}>
@@ -384,19 +314,21 @@ export function HomeSafetySection({
         </View>
       </View>
 
-      <Text style={styles.consequencesSectionLabel}>
-        Piensa antes de tomar el volante
-      </Text>
-
-      {/* 4 consecuencias — glass celeste */}
-      <View style={styles.consequenceStack}>
-        {CONSEQUENCE_CARDS.map((card, index) => (
-          <ConsequenceGlassCard
-            key={card.title}
-            card={card}
-            index={index}
-            onShare={shareCampaign}
-          />
+      <View style={styles.consequenceGrid}>
+        {CONSEQUENCE_GRID_ROWS.map((row) => (
+          <View
+            key={row.map((card) => card.title).join("-")}
+            style={styles.consequenceGridRow}
+          >
+            {row.map((card) => (
+              <View key={card.title} style={styles.consequenceGridCell}>
+                <ConsequenceGlassCard
+                  card={card}
+                  index={CONSEQUENCE_CARDS.indexOf(card)}
+                />
+              </View>
+            ))}
+          </View>
         ))}
       </View>
     </View>
@@ -412,34 +344,12 @@ const styles = StyleSheet.create({
     borderTopColor: "#E8E8EE",
     gap: 14,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
   headerTitle: {
-    flex: 1,
     fontFamily: POPPINS.bold,
     fontSize: 24,
     lineHeight: 30,
     letterSpacing: -0.5,
     color: "#111111",
-  },
-  headerShareButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000000",
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
   },
   bentoCard: {
     borderRadius: 24,
@@ -458,22 +368,6 @@ const styles = StyleSheet.create({
   cardBody: {
     padding: 18,
     gap: 16,
-  },
-  cardTopHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  cardTitleColumn: {
-    flex: 1,
-    minWidth: 0,
-  },
-  cardShareButton: {
-    width: 30,
-    height: 30,
-    alignItems: "center",
-    justifyContent: "center",
   },
   blueCardTitle: {
     fontFamily: POPPINS.bold,
@@ -529,11 +423,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: "#FFFFFF",
   },
-  redTopRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-  },
   redGiantNumber: {
     fontFamily: POPPINS.bold,
     fontSize: 44,
@@ -558,10 +447,21 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: "rgba(255, 255, 255, 0.62)",
   },
-  consequenceStack: {
-    gap: 12,
+  consequenceGrid: {
+    gap: 10,
+  },
+  consequenceGridRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 10,
+  },
+  consequenceGridCell: {
+    flex: 1,
+    minWidth: 0,
   },
   glassConsequenceCard: {
+    flex: 1,
+    minHeight: 128,
     borderRadius: 22,
     overflow: "hidden",
     borderWidth: 1,
@@ -575,19 +475,15 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   glassConsequenceBody: {
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-    gap: 4,
-  },
-  glassConsequenceTop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    marginBottom: 6,
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 8,
+    justifyContent: "flex-start",
   },
   glassConsequenceIcon: {
-    width: 34,
-    height: 34,
+    width: 32,
+    height: 32,
     borderRadius: 10,
     backgroundColor: "rgba(255, 255, 255, 0.72)",
     borderWidth: 1,
@@ -595,19 +491,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  consequencesSectionLabel: {
-    fontFamily: POPPINS.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: "#6B7280",
-    marginTop: 2,
-    marginBottom: -4,
-  },
   glassConsequenceTitle: {
     fontFamily: POPPINS.semibold,
-    fontSize: 26,
-    lineHeight: 32,
-    letterSpacing: -0.5,
+    fontSize: 14,
+    lineHeight: 19,
+    letterSpacing: -0.2,
     color: "#111827",
   },
 });

@@ -1,9 +1,14 @@
 import { Alert } from "react-native";
 import { useAppMode } from "../contexts/AppModeContext";
+import { AccountSecondaryButton } from "./client/ClientAccountUi";
 import { UiButton } from "./ui";
 
 /** Cambio a modo conductor, fuera del menú principal. */
-export function DriverModeButton() {
+export function DriverModeButton({
+  appearance = "default",
+}: {
+  appearance?: "default" | "account";
+} = {}) {
   const {
     mode,
     setMode,
@@ -42,10 +47,16 @@ export function DriverModeButton() {
     await setMode("client");
   }
 
-  return (
-    <UiButton
-      label={mode === "client" ? "Modo conductor" : "Modo cliente"}
-      onPress={() => void handleModeSwitch()}
-    />
-  );
+  const label = mode === "client" ? "Modo conductor" : "Modo cliente";
+
+  if (appearance === "account") {
+    return (
+      <AccountSecondaryButton
+        label={label}
+        onPress={() => void handleModeSwitch()}
+      />
+    );
+  }
+
+  return <UiButton label={label} onPress={() => void handleModeSwitch()} />;
 }

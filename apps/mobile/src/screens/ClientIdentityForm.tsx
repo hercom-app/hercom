@@ -1,30 +1,24 @@
 import { useEffect, useState } from "react";
-import {
-  Image,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccountScreenShell } from "../components/AccountScreenShell";
-import { DriverModeButton } from "../components/DriverModeButton";
 import {
-  TacticalButton,
-  TacticalLabel,
-  TacticalPanel,
-} from "../components/tactical";
+  AccountField,
+  AccountHeroCard,
+  AccountPrimaryButton,
+  AccountScrollBody,
+  AccountSectionCard,
+  AccountSelfieCapture,
+  AccountTextInput,
+  formatClientDisplayName,
+} from "../components/client/ClientAccountUi";
+import { DriverModeButton } from "../components/DriverModeButton";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
-import {
-  MONO,
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
-} from "../constants/theme";
+import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 
 type ClientIdentityFormProps = {
   onOpenMenu: () => void;
@@ -34,8 +28,9 @@ type ClientIdentityFormProps = {
 /** DNI, nombres y selfie declarados por el cliente. */
 export function ClientIdentityForm({
   onOpenMenu,
-  title = "Identidad",
+  title = "Mi información",
 }: ClientIdentityFormProps) {
+  const insets = useSafeAreaInsets();
   const me = useQuery(api.users.getMe);
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
   const submitIdentity = useMutation(api.users.submitIdentity);
@@ -100,7 +95,11 @@ export function ClientIdentityForm({
       setFormError("El DNI debe tener exactamente 8 dígitos.");
       return;
     }
-    if (firstName.trim() === "" || firstLastName.trim() === "" || secondLastName.trim() === "") {
+    if (
+      firstName.trim() === "" ||
+      firstLastName.trim() === "" ||
+      secondLastName.trim() === ""
+    ) {
       setFormError("Ingresa tus nombres y apellidos.");
       return;
     }
@@ -140,221 +139,125 @@ export function ClientIdentityForm({
   }
 
   const dniTaken = dniCheck?.registered === true && dniCheck.isMine !== true;
+  const previewSelfie = selfieUri ?? me?.selfieUrl ?? null;
 
-  const hasSelfie =
-    selfieUri !== null ||
-    (me?.selfieUrl !== null && me?.selfieUrl !== undefined);
+  const displayName =
+    me === undefined || me === null
+      ? title
+      : formatClientDisplayName({
+          firstName: firstName || me.firstName,
+          firstLastName: firstLastName || me.firstLastName,
+          secondLastName: secondLastName || me.secondLastName,
+          fallback: me.email ?? undefined,
+        });
 
   return (
     <AccountScreenShell
-      variant="tactical"
+      variant="passenger"
       title={title}
       onOpenMenu={onOpenMenu}
+      subtitle="Completa tus datos para pedir viajes"
     >
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <TacticalPanel corners>
-          {(me?.email?.trim() ?? "") !== "" ? (
-            <View className="mb-4">
-              <TacticalLabel tone="accent">Correo</TacticalLabel>
-              <View
-                className="mt-2 px-3.5 py-3"
-                style={{
-                  backgroundColor: TACTICAL_COLORS.surfaceSunken,
-                  borderRadius: TACTICAL_RADIUS.sharp,
-                  borderWidth: 1,
-                  borderColor: TACTICAL_BORDER,
-                }}
+        <AccountScrollBody bottomInset={insets.bottom}>
+          <AccountHeroCard
+            displayName={displayName}
+            email={me?.email ?? undefined}
+            selfieUri={previewSelfie}
+            verified={false}
+          />
+
+          <AccountSectionCard>
+            <View style={{ paddingVertical: 16, gap: 4 }}>
+              {(me?.email?.trim() ?? "") !== "" ? (
+                <AccountField label="Correo">
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.medium,
+                      fontSize: 15,
+                      color: HERCOM_COLORS.text,
+                    }}
+                  >
+                    {me?.email}
+                  </Text>
+                </AccountField>
+              ) : null}
+
+              <AccountField
+                label="DNI"
+                error={dniTaken ? "Este DNI ya está registrado." : null}
               >
+                <AccountTextInput
+                  value={dni}
+                  onChangeText={(value) => setDni(value.replace(/\D/g, "").slice(0, 8))}
+                  placeholder="00000000"
+                  keyboardType="number-pad"
+                  maxLength={8}
+                />
+              </AccountField>
+
+              <AccountField label="Nombres">
+                <AccountTextInput
+                  value={firstName}
+                  onChangeText={setFirstName}
+                  placeholder="Como figura en tu DNI"
+                  autoCapitalize="words"
+                />
+              </AccountField>
+
+              <AccountField label="Apellido paterno">
+                <AccountTextInput
+                  value={firstLastName}
+                  onChangeText={setFirstLastName}
+                  placeholder="Apellido paterno"
+                  autoCapitalize="words"
+                />
+              </AccountField>
+
+              <AccountField label="Apellido materno">
+                <AccountTextInput
+                  value={secondLastName}
+                  onChangeText={setSecondLastName}
+                  placeholder="Apellido materno"
+                  autoCapitalize="words"
+                />
+              </AccountField>
+
+              <AccountField label="Selfie">
+                <AccountSelfieCapture
+                  imageUri={previewSelfie}
+                  onPress={() => void handleTakeSelfie()}
+                />
+              </AccountField>
+
+              {formError !== null ? (
                 <Text
                   style={{
-                    fontFamily: MONO.medium,
-                    fontSize: 15,
-                    color: TACTICAL_COLORS.textStrong,
+                    fontFamily: POPPINS.medium,
+                    fontSize: 13,
+                    color: HERCOM_COLORS.danger,
+                    marginBottom: 8,
                   }}
                 >
-                  {me?.email}
+                  {formError}
                 </Text>
-              </View>
+              ) : null}
+
+              <AccountPrimaryButton
+                label="Guardar y continuar"
+                onPress={() => void handleSubmit()}
+                loading={submitting}
+                disabled={submitting}
+              />
             </View>
-          ) : null}
-          <TacticalLabel tone="accent">DNI</TacticalLabel>
-          <TextInput
-            value={dni}
-            onChangeText={(value) => setDni(value.replace(/\D/g, "").slice(0, 8))}
-            placeholder="00000000"
-            placeholderTextColor="rgba(91, 132, 177, 0.6)"
-            keyboardType="number-pad"
-            className="mb-4 mt-2"
-            style={{
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-              borderRadius: TACTICAL_RADIUS.sharp,
-              borderWidth: 1,
-              borderColor: TACTICAL_BORDER,
-              paddingHorizontal: 14,
-              paddingVertical: 13,
-              fontFamily: MONO.medium,
-              fontSize: 18,
-              letterSpacing: 1,
-              color: TACTICAL_COLORS.textStrong,
-            }}
-          />
-          {dniTaken && (
-            <Text
-              className="mb-3 text-xs"
-              style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.danger }}
-            >
-              DNI YA REGISTRADO EN EL SISTEMA
-            </Text>
-          )}
+          </AccountSectionCard>
 
-          <TacticalLabel tone="accent">Nombres</TacticalLabel>
-          <TextInput
-            value={firstName}
-            onChangeText={setFirstName}
-            placeholder="Como figura en tu DNI"
-            placeholderTextColor="rgba(91, 132, 177, 0.6)"
-            className="mb-3 mt-2"
-            style={{
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-              borderRadius: TACTICAL_RADIUS.sharp,
-              borderWidth: 1,
-              borderColor: TACTICAL_BORDER,
-              paddingHorizontal: 14,
-              paddingVertical: 13,
-              fontFamily: MONO.medium,
-              fontSize: 16,
-              color: TACTICAL_COLORS.textStrong,
-            }}
-          />
-          <TacticalLabel tone="accent">Apellido paterno</TacticalLabel>
-          <TextInput
-            value={firstLastName}
-            onChangeText={setFirstLastName}
-            placeholder="Apellido paterno"
-            placeholderTextColor="rgba(91, 132, 177, 0.6)"
-            className="mb-3 mt-2"
-            style={{
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-              borderRadius: TACTICAL_RADIUS.sharp,
-              borderWidth: 1,
-              borderColor: TACTICAL_BORDER,
-              paddingHorizontal: 14,
-              paddingVertical: 13,
-              fontFamily: MONO.medium,
-              fontSize: 16,
-              color: TACTICAL_COLORS.textStrong,
-            }}
-          />
-          <TacticalLabel tone="accent">Apellido materno</TacticalLabel>
-          <TextInput
-            value={secondLastName}
-            onChangeText={setSecondLastName}
-            placeholder="Apellido materno"
-            placeholderTextColor="rgba(91, 132, 177, 0.6)"
-            className="mb-4 mt-2"
-            style={{
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-              borderRadius: TACTICAL_RADIUS.sharp,
-              borderWidth: 1,
-              borderColor: TACTICAL_BORDER,
-              paddingHorizontal: 14,
-              paddingVertical: 13,
-              fontFamily: MONO.medium,
-              fontSize: 16,
-              color: TACTICAL_COLORS.textStrong,
-            }}
-          />
-
-          <TacticalLabel tone="accent" className="mb-3">
-            Selfie
-          </TacticalLabel>
-          <TouchableOpacity
-            onPress={() => void handleTakeSelfie()}
-            activeOpacity={0.8}
-            className="mb-5 items-center"
-            accessibilityLabel={hasSelfie ? "Volver a tomar selfie" : "Tomar selfie"}
-          >
-            {hasSelfie ? (
-              <View
-                className="overflow-hidden"
-                style={{
-                  borderRadius: TACTICAL_RADIUS.sharp,
-                  borderWidth: 1,
-                  borderColor: TACTICAL_COLORS.accent,
-                }}
-              >
-                <Image
-                  source={{ uri: selfieUri ?? me?.selfieUrl ?? "" }}
-                  style={{ width: 168, height: 224 }}
-                />
-                <View
-                  className="absolute inset-x-0 bottom-0 px-3 py-2"
-                  style={{ backgroundColor: "rgba(17, 22, 34, 0.82)" }}
-                >
-                  <TacticalLabel tone="accent" className="text-center">
-                    Tocar para recapturar
-                  </TacticalLabel>
-                </View>
-              </View>
-            ) : (
-              <View
-                className="items-center justify-center px-6"
-                style={{
-                  width: 168,
-                  height: 224,
-                  backgroundColor: TACTICAL_COLORS.surfaceSunken,
-                  borderRadius: TACTICAL_RADIUS.sharp,
-                  borderWidth: 1,
-                  borderColor: TACTICAL_BORDER,
-                }}
-              >
-                <View
-                  className="mb-3 h-12 w-12 items-center justify-center"
-                  style={{
-                    borderWidth: 1,
-                    borderColor: TACTICAL_COLORS.steel,
-                    borderRadius: TACTICAL_RADIUS.sharp,
-                  }}
-                >
-                  <View
-                    className="h-5 w-7"
-                    style={{
-                      borderWidth: 2,
-                      borderColor: TACTICAL_COLORS.accent,
-                      borderRadius: TACTICAL_RADIUS.sharp,
-                    }}
-                  />
-                </View>
-                <TacticalLabel tone="text" className="text-center">
-                  Capturar
-                </TacticalLabel>
-              </View>
-            )}
-          </TouchableOpacity>
-
-          {formError !== null && (
-            <Text
-              className="mb-3 text-xs"
-              style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.danger }}
-            >
-              {formError}
-            </Text>
-          )}
-
-          <TacticalButton
-            label="Guardar y continuar"
-            onPress={() => void handleSubmit()}
-            loading={submitting}
-            disabled={submitting}
-          />
-          <View className="mt-3">
-            <DriverModeButton />
-          </View>
-        </TacticalPanel>
+          <DriverModeButton appearance="account" />
+        </AccountScrollBody>
       </ScrollView>
     </AccountScreenShell>
   );

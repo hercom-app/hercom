@@ -13,6 +13,8 @@ type UberScreenHeaderProps = {
   trailing?: ReactNode;
   /** En pantallas secundarias sobre canvas blanco. */
   variant?: "map" | "stack";
+  backgroundColor?: string;
+  titleFontSize?: number;
 };
 
 /** Cabecera limpia — FAB menú + título (estilo Uber / app transporte). */
@@ -22,6 +24,8 @@ export function UberScreenHeader({
   onOpenMenu,
   trailing,
   variant = "stack",
+  backgroundColor,
+  titleFontSize,
 }: UberScreenHeaderProps) {
   const insets = useSafeAreaInsets();
   const { colors, border } = useAppTheme();
@@ -33,7 +37,9 @@ export function UberScreenHeader({
         paddingTop: isMap ? 0 : insets.top + 4,
         paddingBottom: 12,
         paddingHorizontal: 16,
-        backgroundColor: isMap ? "transparent" : colors.headerBg,
+        backgroundColor: isMap
+          ? "transparent"
+          : (backgroundColor ?? colors.headerBg),
         borderBottomWidth: isMap ? 0 : 1,
         borderBottomColor: border,
       }}
@@ -47,7 +53,7 @@ export function UberScreenHeader({
             numberOfLines={1}
             style={{
               fontFamily: POPPINS.bold,
-              fontSize: TYPE.title,
+              fontSize: titleFontSize ?? TYPE.title,
               color: colors.headerText,
             }}
           >

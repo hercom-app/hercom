@@ -13,6 +13,7 @@ Catálogo **visual** (planos + elementos numerados) para un solo sistema de dise
 | Plano | ID | Enlace |
 | --- | --- | --- |
 | Cliente home (mapa + hoja) | M-C01 | [M-C01-cliente-home.md](M-C01-cliente-home.md) |
+| Cliente Mi información | M-C06 | [M-C06-cliente-mi-informacion.md](M-C06-cliente-mi-informacion.md) |
 
 Convención de IDs en chat: **`M-C01.E06`** = auxilio/escudo en el home cliente.
 

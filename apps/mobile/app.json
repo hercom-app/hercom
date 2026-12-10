@@ -110,7 +110,6 @@
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
-          "organization": "hercom-app",
           "project": "hercom-app"
         }
       ]

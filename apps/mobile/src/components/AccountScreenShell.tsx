@@ -9,7 +9,7 @@ type AccountScreenShellProps = {
   subtitle?: string;
   onOpenMenu?: () => void;
   children: ReactNode;
-  /** `passenger` = canvas AceBus (Mi Información). `tactical` = legado. */
+  /** `passenger` = canvas Mobility/Figma (Mi Información). `tactical` = legado. */
   variant?: "light" | "tactical" | "passenger";
 };
 
@@ -38,12 +38,8 @@ export function AccountScreenShell({
         {...(passenger
           ? {
               backgroundColor: CLIENT_ACCOUNT_CANVAS,
-              titleFontSize: 26,
-            }
-          : {})}
-        {...(passenger && subtitle === undefined
-          ? {
-              subtitle: "Tu cuenta de pasajero",
+              titleFontSize: 28,
+              divider: false,
             }
           : {})}
       />

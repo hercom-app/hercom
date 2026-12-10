@@ -8,30 +8,50 @@ export const HERCOM_COLORS = {
   primarySoft: "#E8F2FF",
 
   white: "#FFFFFF",
-  canvas: "#F4F6F8",
+  /** Mismo canvas que Figma Mobility (`MOBILITY.canvas`). */
+  canvas: "#F5F5F2",
   surface: "#FFFFFF",
-  surfaceMuted: "#F1F5F9",
+  surfaceMuted: "#F2F2EF",
 
-  text: "#0F172A",
-  textMuted: "#64748B",
-  textSecondary: "#334155",
+  text: "#0B0B0C",
+  textMuted: "#5E6066",
+  textSecondary: "#3A3C40",
 
-  border: "#E2E8F0",
+  border: "#E6E6E1",
   /** Conectores y divisores que deben verse sobre blanco (riel recojo → destino). */
   borderStrong: "#CBD5E1",
   /** Iconos y marcadores neutros secundarios (punto de destino vacío). */
   iconMuted: "#94A3B8",
 
   success: "#15803D",
-  successSoft: "#DCFCE7",
+  successSoft: "#E7F6EC",
   warning: "#B45309",
   warningSoft: "#FEF3C7",
-  danger: "#DC2626",
+  danger: "#C2272D",
   dangerSoft: "#FEE2E2",
 
   offline: "#334155",
   modeSwitch: "#0B70FE",
   mapFallback: "#E8EEF5",
+} as const;
+
+/**
+ * Tokens del Figma mobility-ai-passengers (pasajero).
+ * Spec: docs/mobility-design-system.md — sistema único de la app.
+ */
+export const MOBILITY = {
+  canvas: "#F5F5F2",
+  ink: "#0B0B0C",
+  muted: "#5E6066",
+  border: "#E6E6E1",
+  well: "#F2F2EF",
+  surface: "#FFFFFF",
+  accent: "#CBFD3D",
+  accentInk: "#0B0B0C",
+  success: "#15803D",
+  successSoft: "#E7F6EC",
+  danger: "#C2272D",
+  navBar: "#0B0B0C",
 } as const;
 
 /**
@@ -105,7 +125,7 @@ export const ALERT_SCALE: Record<AlertLevel, AlertTone> = {
   },
 };
 
-/** Radios por tipo de superficie (escala AceBus: tarjetas grandes, controles medianos). */
+/** Radios por tipo de superficie (alineado a Figma Mobility: tarjetas 20, controles 14–16). */
 export const RADIUS = {
   sheet: 28,
   card: 20,
@@ -223,21 +243,21 @@ export type ThemeColors = {
   dataBandLabel: string;
 };
 
-/** Claro — blanco + acentos Hercom (estilo app de transporte). */
+/** Claro — canvas Mobility + superficies blancas + CTA azul Hercom. */
 export const LIGHT_COLORS: ThemeColors = {
-  base: "#FFFFFF",
-  baseElevated: "#FFFFFF",
+  base: HERCOM_COLORS.canvas,
+  baseElevated: HERCOM_COLORS.surface,
   surface: HERCOM_COLORS.surface,
   surfaceSunken: HERCOM_COLORS.surfaceMuted,
   accent: HERCOM_COLORS.primary,
   accentDim: HERCOM_COLORS.primaryDark,
-  steel: "#64748B",
+  steel: HERCOM_COLORS.textMuted,
   text: HERCOM_COLORS.textSecondary,
   textStrong: HERCOM_COLORS.text,
   success: HERCOM_COLORS.success,
   warning: HERCOM_COLORS.warning,
   danger: HERCOM_COLORS.danger,
-  headerBg: "#FFFFFF",
+  headerBg: HERCOM_COLORS.canvas,
   headerText: HERCOM_COLORS.text,
   headerMuted: HERCOM_COLORS.textMuted,
   onAccent: HERCOM_COLORS.text,

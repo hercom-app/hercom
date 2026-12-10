@@ -1,0 +1,14 @@
+---
+description: Sistema de diseño único — Figma mobility-ai-passangers
+globs: apps/mobile/**/*.{tsx,ts}
+alwaysApply: false
+---
+
+# Mobility design system
+
+La app mobile usa un solo sistema visual: [docs/mobility-design-system.md](../../docs/mobility-design-system.md).
+
+1. Fuente de verdad: Figma `mCHsNmfe5dLTEwci8pP4oM` — [mobility-ai-passangers](https://www.figma.com/design/mCHsNmfe5dLTEwci8pP4oM/mobility-ai-passangers?node-id=0-1).
+2. Antes de rediseñar una pantalla: Figma MCP `create_session` → `get_design_context` del frame más cercano (cuenta: Profile `5:22039`).
+3. Canvas, texto, borde y wells: `MOBILITY` y `HERCOM_COLORS` (ya alineados). CTA de acción: `HERCOM_COLORS.primary`. Acento lima: `MOBILITY.accent`.
+4. Pantallas de cuenta: tarjeta blanca radio 20, borde `MOBILITY.border`, sección en 13 px muted, filas con icon well 40×40.

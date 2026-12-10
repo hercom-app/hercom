@@ -6,10 +6,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccountScreenShell } from "../components/AccountScreenShell";
 import {
   AccountHeroCard,
-  AccountLegalCard,
-  AccountRow,
+  AccountNavRow,
   AccountScrollBody,
   AccountSectionCard,
+  AccountSectionLabel,
   formatClientDisplayName,
 } from "../components/client/ClientAccountUi";
 import { DriverModeButton } from "../components/DriverModeButton";
@@ -22,7 +22,7 @@ type ClientSettingsScreenProps = {
   onOpenMenu: () => void;
 };
 
-/** Identidad declarada y correo — lectura, estilo cuenta pasajero (AceBus). */
+/** Identidad declarada y correo — lectura, estilo cuenta pasajero (Figma Mobility). */
 export function ClientSettingsScreen({ onOpenMenu }: ClientSettingsScreenProps) {
   const insets = useSafeAreaInsets();
   const me = useQuery(api.users.getMe);
@@ -71,22 +71,38 @@ export function ClientSettingsScreen({ onOpenMenu }: ClientSettingsScreenProps) 
               verified={me.identityComplete === true}
             />
 
+            <AccountSectionLabel>Identidad</AccountSectionLabel>
             <AccountSectionCard>
-              <AccountRow label="Correo" value={me.email ?? ""} />
-              <AccountRow label="DNI" value={me.dni ?? ""} />
-              <AccountRow label="Nombres" value={me.firstName ?? ""} />
-              <AccountRow label="Apellido paterno" value={me.firstLastName ?? ""} />
-              <AccountRow label="Apellido materno" value={me.secondLastName ?? ""} />
-              <AccountRow label="Teléfono" value={me.phone ?? ""} last />
+              <AccountNavRow icon="person-outline" title="Nombres" subtitle={me.firstName ?? ""} />
+              <AccountNavRow
+                icon="people-outline"
+                title="Apellidos"
+                subtitle={[me.firstLastName, me.secondLastName].filter(Boolean).join(" ")}
+              />
+              <AccountNavRow icon="card-outline" title="DNI" subtitle={me.dni ?? ""} />
+              <AccountNavRow icon="mail-outline" title="Correo" subtitle={me.email ?? ""} />
+              <AccountNavRow
+                icon="call-outline"
+                title="Teléfono"
+                subtitle={me.phone ?? ""}
+                last
+              />
             </AccountSectionCard>
 
-            <AccountLegalCard
-              items={[
-                { key: "terms", label: "Términos de uso" },
-                { key: "privacy", label: "Política de privacidad" },
-              ]}
-              onPressItem={(key) => setLegal(key as "terms" | "privacy")}
-            />
+            <AccountSectionLabel>App</AccountSectionLabel>
+            <AccountSectionCard>
+              <AccountNavRow
+                icon="document-text-outline"
+                title="Términos de uso"
+                onPress={() => setLegal("terms")}
+              />
+              <AccountNavRow
+                icon="shield-checkmark-outline"
+                title="Política de privacidad"
+                onPress={() => setLegal("privacy")}
+                last
+              />
+            </AccountSectionCard>
 
             <DriverModeButton appearance="account" />
           </AccountScrollBody>

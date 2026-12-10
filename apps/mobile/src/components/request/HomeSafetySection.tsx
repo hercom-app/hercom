@@ -14,7 +14,7 @@ import Svg, {
   Rect,
   Stop,
 } from "react-native-svg";
-import { ICON, POPPINS } from "../../constants/theme";
+import { ICON, MOBILITY, POPPINS } from "../../constants/theme";
 import { AppIcon } from "../icons/AppIcon";
 
 type ConsequenceItem = {
@@ -282,11 +282,11 @@ export function HomeSafetySection({
 
 const styles = StyleSheet.create({
   sectionCanvas: {
-    backgroundColor: "#F5F5F7",
+    backgroundColor: MOBILITY.canvas,
     paddingTop: 20,
     paddingBottom: 22,
     borderTopWidth: 1,
-    borderTopColor: "#E8E8EE",
+    borderTopColor: MOBILITY.border,
     gap: 14,
   },
   headerTitle: {
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     lineHeight: 30,
     letterSpacing: -0.5,
-    color: "#111111",
+    color: MOBILITY.ink,
   },
   bentoCard: {
     borderRadius: 24,

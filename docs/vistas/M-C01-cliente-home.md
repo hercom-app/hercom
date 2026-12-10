@@ -232,7 +232,7 @@ Mejoras posibles (futuro, sin cambiar el mapa): gesto en la **pastilla** (handle
 | Abajo | Fondo hoja | `#FFFFFF` | [HomeScrollSheet.tsx](../../apps/mobile/src/components/request/HomeScrollSheet.tsx) |
 | Abajo | Caja destino | `#F1F5F9` | = [`surfaceMuted`](../../apps/mobile/src/constants/theme.ts) — [HomeTripCard.tsx](../../apps/mobile/src/components/request/HomeTripCard.tsx) |
 | Abajo (scroll) | Títulos | `#0F172A` | [`HERCOM_COLORS.text`](../../apps/mobile/src/constants/theme.ts) |
-| Abajo (scroll) | Lienzo sección seguridad (E19–E20) | `#F5F5F7` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
+| Abajo (scroll) | Lienzo sección seguridad (E19–E20) | `MOBILITY.canvas` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 | Abajo (scroll) | Bento rojo + azul (consecuencias 2×2 dentro del azul) | `#070B14→#2563EB` · `#B91C1C→#1A0909` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 | Abajo (scroll) | Glass action bars («Infórmame más», campaña) | `rgba(255,255,255,0.08)` + borde `0.14` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 

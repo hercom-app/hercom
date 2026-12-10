@@ -11,6 +11,7 @@ import {
   AccountPrimaryButton,
   AccountScrollBody,
   AccountSectionCard,
+  AccountSectionLabel,
   AccountSelfieCapture,
   AccountTextInput,
   formatClientDisplayName,
@@ -169,6 +170,7 @@ export function ClientIdentityForm({
             selfieUri={previewSelfie}
           />
 
+          <AccountSectionLabel>Tus datos</AccountSectionLabel>
           <AccountSectionCard>
             <View style={{ paddingVertical: 16, gap: 4 }}>
               {(me?.email?.trim() ?? "") !== "" ? (

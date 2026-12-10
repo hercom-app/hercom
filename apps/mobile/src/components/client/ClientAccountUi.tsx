@@ -10,26 +10,9 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { ELEVATION, HERCOM_COLORS, POPPINS, RADIUS } from "../../constants/theme";
+import { ELEVATION, HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 
-export const CLIENT_ACCOUNT_CANVAS = "#F5F5F7";
-
-function GlassCardBackground() {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id="accountGlassBg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#FFFFFF" />
-            <Stop offset="100%" stopColor="#F8F8FC" />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#accountGlassBg)" />
-      </Svg>
-    </View>
-  );
-}
+export const CLIENT_ACCOUNT_CANVAS = MOBILITY.canvas;
 
 export function AccountScrollBody({
   children,
@@ -41,10 +24,10 @@ export function AccountScrollBody({
   return (
     <View
       style={{
-        paddingHorizontal: 16,
-        paddingTop: 8,
+        paddingHorizontal: 20,
+        paddingTop: 4,
         paddingBottom: (bottomInset ?? 0) + 28,
-        gap: 14,
+        gap: 8,
       }}
     >
       {children}
@@ -63,7 +46,13 @@ export function AccountHeroCard({
   selfieUri?: string | null;
   verified?: boolean;
 }) {
-  const initial = (displayName.trim()[0] ?? "H").toUpperCase();
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
   return (
     <View style={[styles.card, styles.heroCard]}>
       <View style={styles.heroRow}>
@@ -71,7 +60,7 @@ export function AccountHeroCard({
           <Image source={{ uri: selfieUri }} style={styles.heroAvatar} />
         ) : (
           <View style={[styles.heroAvatar, styles.heroAvatarPlaceholder]}>
-            <Text style={styles.heroInitial}>{initial}</Text>
+            <Text style={styles.heroInitial}>{initials !== "" ? initials : "H"}</Text>
           </View>
         )}
         <View style={styles.heroTextCol}>
@@ -100,8 +89,53 @@ export function AccountHeroCard({
   );
 }
 
+export function AccountSectionLabel({ children }: { children: string }) {
+  return <Text style={styles.sectionLabel}>{children}</Text>;
+}
+
 export function AccountSectionCard({ children }: { children: ReactNode }) {
   return <View style={[styles.card, styles.sectionCard]}>{children}</View>;
+}
+
+export function AccountNavRow({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  last = false,
+  accent = false,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle?: string;
+  onPress?: () => void;
+  last?: boolean;
+  accent?: boolean;
+}) {
+  const body = (
+    <View style={[styles.navRow, last ? null : styles.rowDivider]}>
+      <View style={[styles.iconWell, accent ? styles.iconWellAccent : null]}>
+        <Ionicons name={icon} size={19} color={MOBILITY.ink} />
+      </View>
+      <View style={styles.navText}>
+        <Text style={styles.navTitle}>{title}</Text>
+        {subtitle !== undefined && subtitle.trim() !== "" ? (
+          <Text style={styles.navSubtitle}>{subtitle}</Text>
+        ) : null}
+      </View>
+      {onPress !== undefined ? (
+        <Ionicons name="chevron-forward" size={18} color={MOBILITY.muted} />
+      ) : null}
+    </View>
+  );
+  if (onPress === undefined) {
+    return body;
+  }
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
+      {body}
+    </Pressable>
+  );
 }
 
 export function AccountRow({
@@ -136,9 +170,8 @@ export function AccountLegalCard({
   onPressItem: (key: string) => void;
 }) {
   return (
-    <View style={[styles.card, styles.legalCard, { overflow: "hidden" }]}>
-      <GlassCardBackground />
-      <View style={styles.legalInner}>
+    <View style={[styles.card, styles.sectionCard]}>
+      <View>
         {items.map((item, index) => (
           <Pressable
             key={item.key}
@@ -296,26 +329,24 @@ export function formatClientDisplayName(parts: {
 const styles = StyleSheet.create({
   card: {
     borderRadius: RADIUS.card,
-    backgroundColor: HERCOM_COLORS.white,
+    backgroundColor: MOBILITY.surface,
     borderWidth: 1,
-    borderColor: HERCOM_COLORS.border,
-    ...ELEVATION.card,
+    borderColor: MOBILITY.border,
   },
   heroCard: {
-    padding: 18,
+    padding: 16,
+    marginBottom: 8,
   },
   heroRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: 14,
   },
   heroAvatar: {
-    width: 88,
-    height: 110,
-    borderRadius: RADIUS.control,
-    backgroundColor: HERCOM_COLORS.surfaceMuted,
-    borderWidth: 1,
-    borderColor: HERCOM_COLORS.borderStrong,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: MOBILITY.accent,
   },
   heroAvatarPlaceholder: {
     alignItems: "center",
@@ -323,8 +354,8 @@ const styles = StyleSheet.create({
   },
   heroInitial: {
     fontFamily: POPPINS.bold,
-    fontSize: 28,
-    color: HERCOM_COLORS.textMuted,
+    fontSize: 21,
+    color: MOBILITY.accentInk,
   },
   heroTextCol: {
     flex: 1,
@@ -333,16 +364,16 @@ const styles = StyleSheet.create({
   },
   heroName: {
     fontFamily: POPPINS.bold,
-    fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.3,
-    color: HERCOM_COLORS.text,
+    fontSize: 18,
+    lineHeight: 23,
+    letterSpacing: -0.2,
+    color: MOBILITY.ink,
   },
   heroEmail: {
     fontFamily: POPPINS.regular,
-    fontSize: 14,
-    lineHeight: 19,
-    color: HERCOM_COLORS.textMuted,
+    fontSize: 13,
+    lineHeight: 17,
+    color: MOBILITY.muted,
   },
   verifiedChip: {
     alignSelf: "flex-start",
@@ -352,17 +383,60 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: RADIUS.pill,
-    backgroundColor: HERCOM_COLORS.successSoft,
+    backgroundColor: MOBILITY.successSoft,
   },
   verifiedChipText: {
     fontFamily: POPPINS.semibold,
     fontSize: 12,
     lineHeight: 16,
-    color: HERCOM_COLORS.success,
+    color: MOBILITY.success,
+  },
+  sectionLabel: {
+    marginTop: 12,
+    marginBottom: 8,
+    paddingHorizontal: 4,
+    fontFamily: POPPINS.semibold,
+    fontSize: 13,
+    lineHeight: 16,
+    color: MOBILITY.muted,
   },
   sectionCard: {
-    paddingHorizontal: 16,
-    paddingVertical: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 2,
+  },
+  navRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  iconWell: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: MOBILITY.well,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconWellAccent: {
+    backgroundColor: MOBILITY.accent,
+  },
+  navText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  navTitle: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 15,
+    lineHeight: 19,
+    color: MOBILITY.ink,
+  },
+  navSubtitle: {
+    fontFamily: POPPINS.regular,
+    fontSize: 13,
+    lineHeight: 17,
+    color: MOBILITY.muted,
   },
   row: {
     flexDirection: "row",
@@ -373,7 +447,7 @@ const styles = StyleSheet.create({
   },
   rowDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: HERCOM_COLORS.border,
+    borderBottomColor: MOBILITY.border,
   },
   rowLabel: {
     fontFamily: POPPINS.medium,

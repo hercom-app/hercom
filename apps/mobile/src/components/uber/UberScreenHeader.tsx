@@ -15,6 +15,8 @@ type UberScreenHeaderProps = {
   variant?: "map" | "stack";
   backgroundColor?: string;
   titleFontSize?: number;
+  /** Hairline bajo la cabecera. En cuenta Mobility va apagado. */
+  divider?: boolean;
 };
 
 /** Cabecera limpia — FAB menú + título (estilo Uber / app transporte). */
@@ -26,6 +28,7 @@ export function UberScreenHeader({
   variant = "stack",
   backgroundColor,
   titleFontSize,
+  divider = true,
 }: UberScreenHeaderProps) {
   const insets = useSafeAreaInsets();
   const { colors, border } = useAppTheme();
@@ -40,7 +43,7 @@ export function UberScreenHeader({
         backgroundColor: isMap
           ? "transparent"
           : (backgroundColor ?? colors.headerBg),
-        borderBottomWidth: isMap ? 0 : 1,
+        borderBottomWidth: isMap || !divider ? 0 : 1,
         borderBottomColor: border,
       }}
     >

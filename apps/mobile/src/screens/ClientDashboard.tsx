@@ -1526,16 +1526,6 @@ export function ClientDashboard({
         ? mapRegionForCenter({ lat: originLat, lng: originLng })
         : LIMA_REGION;
 
-  useEffect(() => {
-    if (userCoords === null || menuSection !== "ciudad") {
-      return;
-    }
-    homeMapRef.current?.animateToRegion(
-      mapRegionForCenter(userCoords),
-      400,
-    );
-  }, [userCoords, menuSection]);
-
   const resolvingMapPosition =
     locationPrompt === "checking" ||
     pickupResolving ||
@@ -2736,8 +2726,6 @@ export function ClientDashboard({
                 initialRegion={homeMapRegion}
                 showsUserLocation={false}
                 showsMyLocationButton={false}
-                loadingEnabled
-                loadingIndicatorColor={HERCOM_COLORS.primary}
                 mapPadding={{
                   top: insets.top + 56,
                   bottom: homePanelCollapsedHeight + 8,

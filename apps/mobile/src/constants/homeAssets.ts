@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from "react-native";
 
 /** Cambia en cada publicación EAS Update para confirmar en el dispositivo que llegó el bundle. */
-export const HOME_UI_REVISION = "38";
+export const HOME_UI_REVISION = "39";
 
 /** Tarjetas «Nuestros servicios» en el home del cliente (`HomeServicesRail`). */
 export const SERVICE_PHOTOS = {

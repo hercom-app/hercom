@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Marker } from "react-native-maps";
 import { BLUE_ROLES, HERCOM_COLORS } from "../../constants/theme";
+import { isValidMapCoordinate } from "../../lib/mapCoordinates";
 
 type UserLocationDotProps = {
   latitude: number;
@@ -19,6 +20,10 @@ export function UserLocationDot({ latitude, longitude }: UserLocationDotProps) {
     const timer = setTimeout(() => setTrack(false), 400);
     return () => clearTimeout(timer);
   }, []);
+
+  if (!isValidMapCoordinate(latitude, longitude)) {
+    return null;
+  }
 
   return (
     <Marker

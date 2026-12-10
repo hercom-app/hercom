@@ -81,10 +81,10 @@ import {
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
-  localHourOf,
   quoteServiceListPrice,
   type NightRateConfig,
 } from "@proyecto/backend/nightRate";
+import { isValidMapCoordinate, sanitizeCoords } from "../lib/mapCoordinates";
 import {
   addressDraftFromText,
   createEmptyAddressDraft,
@@ -148,6 +148,9 @@ function mapRegionForCenter(
   coords: { lat: number; lng: number },
   delta = HOME_MAP_DELTA,
 ): Region {
+  if (!isValidMapCoordinate(coords.lat, coords.lng)) {
+    return LIMA_REGION;
+  }
   return {
     latitude: coords.lat,
     longitude: coords.lng,
@@ -1396,27 +1399,50 @@ export function ClientDashboard({
     (notification) => notification.readAt === undefined,
   ).length;
   // La tarifa por hora depende de la hora de inicio del servicio (día o nocturna).
-  const rateQuote = quoteServiceListPrice(
-    rateConfig,
-    scheduledPickupAt,
-    serviceHours,
-  );
-  const effectiveHourlyRate = rateQuote.hourlyRate;
-  const isNightService = rateQuote.isNight;
-  const listPrice = rateQuote.listPrice;
+  let effectiveHourlyRate = hourlyRate;
+  let isNightService = false;
+  let listPrice = hourlyRate * serviceHours;
+  try {
+    const rateQuote = quoteServiceListPrice(
+      rateConfig,
+      scheduledPickupAt,
+      serviceHours,
+    );
+    effectiveHourlyRate = rateQuote.hourlyRate;
+    isNightService = rateQuote.isNight;
+    listPrice = rateQuote.listPrice;
+  } catch {
+    effectiveHourlyRate = hourlyRate;
+    isNightService = false;
+    listPrice = hourlyRate * serviceHours;
+  }
   const minServicePrice = minServiceHours * effectiveHourlyRate;
-  const pickupHour = localHourOf(scheduledPickupAt, rateConfig.timezone);
-  const nightEndHour = rateConfig.nightEndHour ?? 5;
-  const afterTenPm = pickupHour >= 22 || pickupHour < nightEndHour;
-  const nightRateHint =
-    afterTenPm &&
-    rateConfig.nightRateEnabled === true &&
-    rateConfig.nightHourlyRate !== undefined
-      ? {
-          night: true,
-          text: `Tarifa nocturna: ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
-        }
-      : null;
+  let nightRateHint: { night: true; text: string } | null = null;
+  try {
+    const timeZone = rateConfig.timezone;
+    const pickupHourLabel = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(scheduledPickupAt));
+    const pickupHour = Number.parseInt(pickupHourLabel, 10);
+    const nightEndHour = rateConfig.nightEndHour ?? 5;
+    const afterTenPm =
+      Number.isFinite(pickupHour) &&
+      (pickupHour >= 22 || pickupHour < nightEndHour);
+    if (
+      afterTenPm &&
+      rateConfig.nightRateEnabled === true &&
+      rateConfig.nightHourlyRate !== undefined
+    ) {
+      nightRateHint = {
+        night: true,
+        text: `Tarifa nocturna: ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
+      };
+    }
+  } catch {
+    nightRateHint = null;
+  }
   const addressRegion = {
     department,
     ...(province !== "" ? { province } : {}),
@@ -1579,13 +1605,17 @@ export function ClientDashboard({
   }
 
   function applyPickupCoordinates(coords: { lat: number; lng: number }) {
-    setUserCoords(coords);
+    const safe = sanitizeCoords(coords);
+    if (safe === null) {
+      return;
+    }
+    setUserCoords(safe);
     setShowsBlueDot(true);
     if (originValueRef.current.trim() !== "") {
       return;
     }
-    setOriginLat(coords.lat);
-    setOriginLng(coords.lng);
+    setOriginLat(safe.lat);
+    setOriginLng(safe.lng);
     setOriginPlaceId(null);
   }
 

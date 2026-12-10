@@ -53,7 +53,7 @@ const CLIENT_PRIMARY: MenuItem[] = [
 const CLIENT_ACCOUNT: MenuItem[] = [
   { key: "ayuda", label: "Ayuda", icon: "chat" },
   { key: "seguridad", label: "Seguridad", icon: "shield" },
-  { key: "configuracion", label: "Mi Información", icon: "gear" },
+  { key: "configuracion", label: "Configuración", icon: "gear" },
 ];
 
 function MenuRow({

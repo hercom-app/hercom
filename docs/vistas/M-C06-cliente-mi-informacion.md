@@ -2,11 +2,11 @@
 
 **Cuándo aplica:** `menuSection === "configuracion"` en [ClientDashboard.tsx](../../apps/mobile/src/screens/ClientDashboard.tsx).
 
-| Estado | Pantalla |
+| Vista | Archivo |
 | --- | --- |
-| Identidad incompleta | [ClientIdentityForm.tsx](../../apps/mobile/src/screens/ClientIdentityForm.tsx) |
-| Identidad completa | [ClientSettingsScreen.tsx](../../apps/mobile/src/screens/ClientSettingsScreen.tsx) |
+| Configuración (menú de cuenta) | [ClientSettingsScreen.tsx](../../apps/mobile/src/screens/ClientSettingsScreen.tsx) |
+| Mi información | misma pantalla, vista `profile` |
 
-**Sistema visual:** [mobility-design-system.md](../mobility-design-system.md), frame Profile `5:22039`. Héroe circular, secciones e icon wells. CTA «Guardar» `HERCOM_COLORS.primary`. Primitivos en [ClientAccountUi.tsx](../../apps/mobile/src/components/client/ClientAccountUi.tsx).
+**Sistema visual:** tema claro de estas dos vistas (canvas `#F7F8FA`, tarjetas blancas, acento `HERCOM_COLORS.primary`). La tarjeta de perfil abre Mi información. Volver en Configuración regresa a pedir servicio.
 
 **Identidad opcional para pedir:** `createService` no llama a `requireClientIdentity`; el home (`ClientDashboard`) no bloquea el flujo. Mi información sirve para declarar DNI/selfie, no es prerequisito obligatorio en app.

@@ -2048,7 +2048,10 @@ export function ClientDashboard({
   if (menuSection === "configuracion") {
     return (
       <View className="flex-1">
-        <ClientSettingsScreen onOpenMenu={() => setMenuOpen(true)} />
+        <ClientSettingsScreen
+          onBack={() => setMenuSection("ciudad")}
+          onOpenFaq={() => setMenuSection("ayuda")}
+        />
         {drawer}
       </View>
     );

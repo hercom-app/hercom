@@ -1,6 +1,7 @@
-import { Alert } from "react-native";
+import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useAppMode } from "../contexts/AppModeContext";
-import { AccountSecondaryButton } from "./client/ClientAccountUi";
+import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { UiButton } from "./ui";
 
 /** Cambio a modo conductor, fuera del menú principal. */
@@ -51,12 +52,36 @@ export function DriverModeButton({
 
   if (appearance === "account") {
     return (
-      <AccountSecondaryButton
-        label={label}
+      <Pressable
         onPress={() => void handleModeSwitch()}
-      />
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={accountStyles.button}
+      >
+        <Ionicons name="car-outline" size={18} color={HERCOM_COLORS.primary} />
+        <Text style={accountStyles.label}>{label}</Text>
+      </Pressable>
     );
   }
 
   return <UiButton label={label} onPress={() => void handleModeSwitch()} />;
 }
+
+const accountStyles = StyleSheet.create({
+  button: {
+    minHeight: 52,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  label: {
+    fontFamily: POPPINS.bold,
+    fontSize: 15,
+    color: HERCOM_COLORS.text,
+  },
+});

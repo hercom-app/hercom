@@ -4,6 +4,10 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import * as Device from "expo-device";
 import Constants, { ExecutionEnvironment } from "expo-constants";
+import {
+  isNotificationsPaused,
+  loadNotificationsPaused,
+} from "../lib/notificationsPause";
 
 /** Push remoto no está en Expo Go (SDK 53+). Hace falta development build. */
 const isExpoGo =
@@ -24,10 +28,10 @@ const Notifications = getNotifications();
 if (Notifications !== null) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: true,
+      shouldShowBanner: !isNotificationsPaused(),
+      shouldShowList: !isNotificationsPaused(),
+      shouldPlaySound: !isNotificationsPaused(),
+      shouldSetBadge: !isNotificationsPaused(),
     }),
   });
 }
@@ -99,6 +103,10 @@ export function NotificationBridge() {
   const primedRef = useRef(false);
 
   useEffect(() => {
+    void loadNotificationsPaused();
+  }, []);
+
+  useEffect(() => {
     if (Notifications === null) {
       return;
     }
@@ -138,7 +146,7 @@ export function NotificationBridge() {
         continue;
       }
       seenIdsRef.current.add(item._id);
-      if (item.readAt !== undefined) {
+      if (item.readAt !== undefined || isNotificationsPaused()) {
         continue;
       }
       void Notifications.scheduleNotificationAsync({

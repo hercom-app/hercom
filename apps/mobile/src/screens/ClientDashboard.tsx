@@ -1224,7 +1224,10 @@ export function ClientDashboard({
     nightHourlyRate: market?.nightHourlyRate,
     nightStartHour: market?.nightStartHour,
     nightEndHour: market?.nightEndHour,
-    timezone: market?.timezone ?? "America/Lima",
+    timezone:
+      market?.timezone !== undefined && market.timezone.trim() !== ""
+        ? market.timezone.trim()
+        : "America/Lima",
   };
   const countryCode = market?.countryCode ?? DEFAULT_COUNTRY_CODE;
 

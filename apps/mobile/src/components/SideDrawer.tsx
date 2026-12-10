@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "@proyecto/legal";
 import {
   Animated,
   Dimensions,
@@ -18,6 +19,7 @@ import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppMode } from "../contexts/AppModeContext";
 import { DrawerIcon } from "./DrawerIcons";
+import { LegalDocumentModal } from "./LegalDocumentModal";
 import { ClientSocialLinks } from "./ClientSocialLinks";
 import { UiBadge } from "./ui";
 import { useAppTheme } from "../contexts/ThemeContext";
@@ -95,6 +97,7 @@ export function SideDrawer({
   const slide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const supportUnread = useQuery(api.support.getMyUnreadCount) ?? 0;
   const me = useQuery(api.users.getMe);
+  const [legalDoc, setLegalDoc] = useState<"terms" | "privacy" | null>(null);
 
   const displayName =
     me !== undefined && me !== null
@@ -236,6 +239,20 @@ export function SideDrawer({
               </View>
             </View>
 
+            <View style={styles.card}>
+              <DrawerLine
+                icon="document-text-outline"
+                label="Términos de uso"
+                onPress={() => setLegalDoc("terms")}
+              />
+              <DrawerLine
+                icon="shield-outline"
+                label="Políticas de privacidad"
+                onPress={() => setLegalDoc("privacy")}
+                last
+              />
+            </View>
+
           </ScrollView>
 
           <View style={styles.footer}>
@@ -261,6 +278,18 @@ export function SideDrawer({
           accessibilityLabel="Cerrar menú"
         />
       </View>
+      <LegalDocumentModal
+        visible={legalDoc === "terms"}
+        document={TERMS_DOCUMENT}
+        title={TERMS_DOCUMENT.title}
+        onClose={() => setLegalDoc(null)}
+      />
+      <LegalDocumentModal
+        visible={legalDoc === "privacy"}
+        document={PRIVACY_DOCUMENT}
+        title={PRIVACY_DOCUMENT.title}
+        onClose={() => setLegalDoc(null)}
+      />
     </Modal>
   );
 }

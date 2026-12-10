@@ -21,6 +21,7 @@ import { formatClientDisplayName } from "../components/client/ClientAccountUi";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
+import { beginExternalAppHandoff } from "../lib/suppressResumeBrandSplash";
 
 const UI = {
   canvas: "#F7F8FA",
@@ -68,6 +69,7 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
   const [selfieMime, setSelfieMime] = useState("image/jpeg");
   const [hydrated, setHydrated] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const dniCheck = useQuery(
@@ -89,6 +91,46 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
     setHydrated(true);
   }, [hydrated, me]);
 
+  async function persistSelfie(uri: string, mimeType: string) {
+    if (me === undefined || me === null) {
+      return;
+    }
+    const dniValue =
+      dni.length === 8 ? dni : (me.dni?.trim() ?? "");
+    const namesOk =
+      firstName.trim() !== "" &&
+      firstLastName.trim() !== "" &&
+      secondLastName.trim() !== "";
+    if (dniValue.length !== 8 || !namesOk) {
+      return;
+    }
+    if (dniCheck?.registered === true && dniCheck.isMine !== true) {
+      return;
+    }
+    setUploadingPhoto(true);
+    try {
+      const selfieStorageId = await uploadToConvex(
+        () => generateUploadUrl({}),
+        uri,
+        mimeType,
+      );
+      await submitIdentity({
+        dni: dniValue,
+        firstName: firstName.trim(),
+        firstLastName: firstLastName.trim(),
+        secondLastName: secondLastName.trim(),
+        selfieStorageId,
+      });
+      setSelfieUri(null);
+    } catch (uploadError) {
+      setError(
+        convexErrorMessage(uploadError, "No se pudo guardar la foto. Toca Guardar cambios."),
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
+
   async function handleTakeSelfie() {
     setError(null);
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -96,17 +138,22 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
       setError("Necesitamos la cámara para la foto.");
       return;
     }
+    beginExternalAppHandoff();
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images"],
       cameraType: ImagePicker.CameraType.front,
       quality: 0.85,
       allowsEditing: false,
     });
+    beginExternalAppHandoff();
     if (result.canceled || result.assets[0] === undefined) {
       return;
     }
-    setSelfieUri(result.assets[0].uri);
-    setSelfieMime(result.assets[0].mimeType ?? "image/jpeg");
+    const uri = result.assets[0].uri;
+    const mime = result.assets[0].mimeType ?? "image/jpeg";
+    setSelfieUri(uri);
+    setSelfieMime(mime);
+    void persistSelfie(uri, mime);
   }
 
   async function handleSave() {
@@ -200,10 +247,15 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
               <Pressable
                 style={styles.cameraButton}
                 onPress={() => void handleTakeSelfie()}
+                disabled={uploadingPhoto || saving}
                 accessibilityRole="button"
                 accessibilityLabel="Cambiar foto"
               >
-                <Ionicons name="camera" size={16} color={HERCOM_COLORS.white} />
+                {uploadingPhoto ? (
+                  <ActivityIndicator color={HERCOM_COLORS.white} size="small" />
+                ) : (
+                  <Ionicons name="camera" size={16} color={HERCOM_COLORS.white} />
+                )}
               </Pressable>
             </View>
 

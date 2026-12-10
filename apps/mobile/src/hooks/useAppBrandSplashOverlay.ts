@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import { useConvexAuth } from "convex/react";
+import { shouldSuppressResumeBrandSplash } from "../lib/suppressResumeBrandSplash";
 
 /** Breve splash de marca al volver del segundo plano (no hay splash nativo otra vez). */
 const RESUME_SPLASH_MS = 550;
@@ -24,6 +25,9 @@ export function useAppBrandSplashOverlay(): boolean {
       const previous = appStateRef.current;
       appStateRef.current = next;
       if (previous.match(/inactive|background/) && next === "active") {
+        if (shouldSuppressResumeBrandSplash()) {
+          return;
+        }
         if (resumeTimerRef.current !== null) {
           clearTimeout(resumeTimerRef.current);
         }

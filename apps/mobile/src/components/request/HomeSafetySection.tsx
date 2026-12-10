@@ -14,10 +14,8 @@ import Svg, {
   Rect,
   Stop,
 } from "react-native-svg";
-import { ALERT_SCALE, ICON, POPPINS } from "../../constants/theme";
+import { ICON, POPPINS } from "../../constants/theme";
 import { AppIcon } from "../icons/AppIcon";
-
-const CONSEQUENCE_STRIPE = ALERT_SCALE.danger.solid;
 
 type ConsequenceItem = {
   title: string;
@@ -261,9 +259,6 @@ export function HomeSafetySection({
           </View>
 
           <View style={styles.blueConsequencesBlock}>
-            <Text style={styles.blueConsequencesHeading}>
-              Piensa antes de tomar el volante
-            </Text>
             {CONSEQUENCE_GRID_ROWS.map((row) => (
               <View
                 key={row.map((item) => item.title).join("-")}
@@ -354,12 +349,6 @@ const styles = StyleSheet.create({
   blueConsequencesBlock: {
     gap: 8,
   },
-  blueConsequencesHeading: {
-    fontFamily: POPPINS.semibold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: "rgba(255, 255, 255, 0.72)",
-  },
   blueConsequenceRow: {
     flexDirection: "row",
     alignItems: "stretch",
@@ -379,8 +368,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.08)",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.14)",
-    borderLeftWidth: 3,
-    borderLeftColor: CONSEQUENCE_STRIPE,
   },
   blueConsequenceIcon: {
     width: 28,

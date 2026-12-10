@@ -105,7 +105,13 @@
         }
       ],
       "expo-font",
-      "expo-updates"
+      "expo-updates",
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/"
+        }
+      ]
     ],
     "runtimeVersion": {
       "policy": "appVersion"

@@ -35,6 +35,7 @@ import { HERCOM_COLORS, POPPINS, TYPE } from "./src/constants/theme";
 import { useEasUpdate } from "./src/hooks/useEasUpdate";
 import { useAppBrandSplashOverlay } from "./src/hooks/useAppBrandSplashOverlay";
 import { NativeBrandSplashPaintedContext } from "./src/lib/nativeBrandSplash";
+import * as Sentry from "@sentry/react-native";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -76,7 +77,7 @@ function applyTypeDefaults() {
   };
 }
 
-export default function App() {
+function App() {
   useEasUpdate();
   const nativeSplashHidden = useRef(false);
   const [fontsLoaded] = useFonts({
@@ -170,6 +171,8 @@ function AuthChrome() {
     </SafeAreaView>
   );
 }
+
+export default Sentry.wrap(App);
 
 const splashOverlayStyle = StyleSheet.create({
   overlay: {

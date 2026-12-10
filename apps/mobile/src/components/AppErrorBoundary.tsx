@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { View } from "react-native";
+import * as Sentry from "@sentry/react-native";
 import { reportAppError } from "../lib/appErrorReporter";
 import {
   TacticalButton,
@@ -37,6 +38,7 @@ export class AppErrorBoundary extends Component<
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("AppErrorBoundary", error, errorInfo.componentStack);
+    Sentry.captureException(error);
     void reportAppError({
       kind: "boundary",
       message: error.message || "Error de pantalla",

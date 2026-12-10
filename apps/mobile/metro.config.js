@@ -1,4 +1,5 @@
 const { getDefaultConfig } = require("expo/metro-config");
+const { withSentryConfig } = require("@sentry/react-native/metro");
 const { withNativeWind } = require("nativewind/metro");
 const path = require("path");
 
@@ -30,4 +31,6 @@ config.resolver.extraNodeModules = {
   "@expo-google-fonts/inter": resolvePackage("@expo-google-fonts/inter"),
 };
 
-module.exports = withNativeWind(config, { input: "./global.css" });
+module.exports = withSentryConfig(
+  withNativeWind(config, { input: "./global.css" }),
+);

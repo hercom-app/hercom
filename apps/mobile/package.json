@@ -20,6 +20,7 @@
     "@proyecto/backend": "workspace:*",
     "@proyecto/brand": "workspace:*",
     "@proyecto/legal": "workspace:*",
+    "@sentry/react-native": "~7.11.0",
     "convex": "^1.23.0",
     "expo": "~57.0.22",
     "expo-constants": "~57.0.18",

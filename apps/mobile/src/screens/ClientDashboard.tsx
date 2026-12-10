@@ -81,10 +81,10 @@ import {
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
+  formatHourLabel,
   quoteServiceListPrice,
   type NightRateConfig,
 } from "@proyecto/backend/nightRate";
-import { isValidMapCoordinate, sanitizeCoords } from "../lib/mapCoordinates";
 import {
   addressDraftFromText,
   createEmptyAddressDraft,
@@ -148,9 +148,6 @@ function mapRegionForCenter(
   coords: { lat: number; lng: number },
   delta = HOME_MAP_DELTA,
 ): Region {
-  if (!isValidMapCoordinate(coords.lat, coords.lng)) {
-    return LIMA_REGION;
-  }
   return {
     latitude: coords.lat,
     longitude: coords.lng,
@@ -1227,10 +1224,7 @@ export function ClientDashboard({
     nightHourlyRate: market?.nightHourlyRate,
     nightStartHour: market?.nightStartHour,
     nightEndHour: market?.nightEndHour,
-    timezone:
-      market?.timezone !== undefined && market.timezone.trim() !== ""
-        ? market.timezone.trim()
-        : "America/Lima",
+    timezone: market?.timezone ?? "America/Lima",
   };
   const countryCode = market?.countryCode ?? DEFAULT_COUNTRY_CODE;
 
@@ -1399,50 +1393,25 @@ export function ClientDashboard({
     (notification) => notification.readAt === undefined,
   ).length;
   // La tarifa por hora depende de la hora de inicio del servicio (día o nocturna).
-  let effectiveHourlyRate = hourlyRate;
-  let isNightService = false;
-  let listPrice = hourlyRate * serviceHours;
-  try {
-    const rateQuote = quoteServiceListPrice(
-      rateConfig,
-      scheduledPickupAt,
-      serviceHours,
-    );
-    effectiveHourlyRate = rateQuote.hourlyRate;
-    isNightService = rateQuote.isNight;
-    listPrice = rateQuote.listPrice;
-  } catch {
-    effectiveHourlyRate = hourlyRate;
-    isNightService = false;
-    listPrice = hourlyRate * serviceHours;
-  }
+  const rateQuote = quoteServiceListPrice(
+    rateConfig,
+    scheduledPickupAt,
+    serviceHours,
+  );
+  const effectiveHourlyRate = rateQuote.hourlyRate;
+  const isNightService = rateQuote.isNight;
+  const listPrice = rateQuote.listPrice;
   const minServicePrice = minServiceHours * effectiveHourlyRate;
-  let nightRateHint: { night: true; text: string } | null = null;
-  try {
-    const timeZone = rateConfig.timezone;
-    const pickupHourLabel = new Intl.DateTimeFormat("en-GB", {
-      timeZone,
-      hour: "2-digit",
-      hourCycle: "h23",
-    }).format(new Date(scheduledPickupAt));
-    const pickupHour = Number.parseInt(pickupHourLabel, 10);
-    const nightEndHour = rateConfig.nightEndHour ?? 5;
-    const afterTenPm =
-      Number.isFinite(pickupHour) &&
-      (pickupHour >= 22 || pickupHour < nightEndHour);
-    if (
-      afterTenPm &&
-      rateConfig.nightRateEnabled === true &&
-      rateConfig.nightHourlyRate !== undefined
-    ) {
-      nightRateHint = {
-        night: true,
-        text: `Tarifa nocturna: ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
-      };
-    }
-  } catch {
-    nightRateHint = null;
-  }
+  const nightRateHint =
+    rateConfig.nightRateEnabled === true &&
+    rateConfig.nightHourlyRate !== undefined
+      ? {
+          night: isNightService,
+          text: isNightService
+            ? `Tarifa nocturna: ${currencySymbol}${effectiveHourlyRate}/h`
+            : `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
+        }
+      : null;
   const addressRegion = {
     department,
     ...(province !== "" ? { province } : {}),
@@ -1486,14 +1455,13 @@ export function ClientDashboard({
   const screenHeight = Dimensions.get("screen").height;
   /**
    * Sin teclado: ~52% pantalla.
-   * Con teclado en iOS: un solo offset (padding). En Android el modo es `pan`:
-   * si además restamos el teclado, el sheet sale de pantalla y queda el mapa gris.
+   * Con teclado: llena el hueco encima del teclado; el padre usa
+   * paddingBottom = keyboardHeight (un solo offset, sin doble salto).
    */
-  const keyboardLift = Platform.OS === "ios" ? keyboardHeight : 0;
   const addressSheetHeight =
-    keyboardLift > 0
+    keyboardHeight > 0
       ? Math.round(
-          Math.max(280, screenHeight - keyboardLift - insets.top - 24),
+          Math.max(280, screenHeight - keyboardHeight - insets.top - 24),
         )
       : Math.round(
           Math.min(screenHeight * 0.82, screenHeight - insets.top - 64),
@@ -1525,6 +1493,16 @@ export function ClientDashboard({
       : originLat !== null && originLng !== null
         ? mapRegionForCenter({ lat: originLat, lng: originLng })
         : LIMA_REGION;
+
+  useEffect(() => {
+    if (userCoords === null || menuSection !== "ciudad") {
+      return;
+    }
+    homeMapRef.current?.animateToRegion(
+      mapRegionForCenter(userCoords),
+      400,
+    );
+  }, [userCoords, menuSection]);
 
   const resolvingMapPosition =
     locationPrompt === "checking" ||
@@ -1595,17 +1573,13 @@ export function ClientDashboard({
   }
 
   function applyPickupCoordinates(coords: { lat: number; lng: number }) {
-    const safe = sanitizeCoords(coords);
-    if (safe === null) {
-      return;
-    }
-    setUserCoords(safe);
+    setUserCoords(coords);
     setShowsBlueDot(true);
     if (originValueRef.current.trim() !== "") {
       return;
     }
-    setOriginLat(safe.lat);
-    setOriginLng(safe.lng);
+    setOriginLat(coords.lat);
+    setOriginLng(coords.lng);
     setOriginPlaceId(null);
   }
 
@@ -2410,7 +2384,7 @@ export function ClientDashboard({
     const addressSearchSheet = (
       <View
         className="flex-1 justify-end"
-        style={{ paddingBottom: keyboardLift }}
+        style={{ paddingBottom: keyboardHeight }}
       >
         <UberBottomSheet height={addressSheetHeight}>
           <View className="flex-row items-center px-2 pb-2">
@@ -2726,6 +2700,8 @@ export function ClientDashboard({
                 initialRegion={homeMapRegion}
                 showsUserLocation={false}
                 showsMyLocationButton={false}
+                loadingEnabled
+                loadingIndicatorColor={HERCOM_COLORS.primary}
                 mapPadding={{
                   top: insets.top + 56,
                   bottom: homePanelCollapsedHeight + 8,
@@ -2870,6 +2846,9 @@ export function ClientDashboard({
             mapType="standard"
             showsUserLocation={false}
             showsMyLocationButton={false}
+            loadingEnabled
+            loadingIndicatorColor={HERCOM_COLORS.primary}
+            loadingBackgroundColor={HERCOM_COLORS.mapFallback}
             mapPadding={{
               top: insets.top + 56,
               right: 16,

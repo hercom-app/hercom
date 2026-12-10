@@ -131,13 +131,7 @@ export function SideDrawer({
     onClose();
   }
 
-  function openLegal(doc: "terms" | "privacy") {
-    setLegalDoc(doc);
-    onClose();
-  }
-
   return (
-    <>
     <Modal
       visible={visible}
       transparent
@@ -249,12 +243,12 @@ export function SideDrawer({
               <DrawerLine
                 icon="document-text-outline"
                 label="Términos de uso"
-                onPress={() => openLegal("terms")}
+                onPress={() => setLegalDoc("terms")}
               />
               <DrawerLine
                 icon="shield-outline"
                 label="Políticas de privacidad"
-                onPress={() => openLegal("privacy")}
+                onPress={() => setLegalDoc("privacy")}
                 last
               />
             </View>
@@ -284,24 +278,19 @@ export function SideDrawer({
           accessibilityLabel="Cerrar menú"
         />
       </View>
-    </Modal>
-    {legalDoc === "terms" ? (
       <LegalDocumentModal
-        visible
+        visible={legalDoc === "terms"}
         document={TERMS_DOCUMENT}
         title={TERMS_DOCUMENT.title}
         onClose={() => setLegalDoc(null)}
       />
-    ) : null}
-    {legalDoc === "privacy" ? (
       <LegalDocumentModal
-        visible
+        visible={legalDoc === "privacy"}
         document={PRIVACY_DOCUMENT}
         title={PRIVACY_DOCUMENT.title}
         onClose={() => setLegalDoc(null)}
       />
-    ) : null}
-    </>
+    </Modal>
   );
 }
 

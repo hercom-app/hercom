@@ -28,18 +28,13 @@ export type ServiceRateQuote = {
 
 /** Hora local (0-23) de un instante en la zona horaria dada. */
 export function localHourOf(timestamp: number, timezone: string): number {
-  const timeZone = timezone.trim() !== "" ? timezone.trim() : "America/Lima";
-  try {
-    const label = new Intl.DateTimeFormat("en-GB", {
-      timeZone,
-      hour: "2-digit",
-      hourCycle: "h23",
-    }).format(new Date(timestamp));
-    const hour = Number.parseInt(label, 10);
-    return Number.isFinite(hour) ? hour % 24 : 0;
-  } catch {
-    return new Date(timestamp).getHours() % 24;
-  }
+  const label = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(timestamp));
+  const hour = Number.parseInt(label, 10);
+  return Number.isFinite(hour) ? hour % 24 : 0;
 }
 
 /**

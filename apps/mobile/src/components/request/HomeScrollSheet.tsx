@@ -1,7 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import {
   Animated,
-  Platform,
   ScrollView,
   View,
   useWindowDimensions,
@@ -36,8 +35,6 @@ export function HomeScrollSheet({
   const fullHeight = Math.max(collapsedHeight, screenHeight - expandedTop);
   const travel = fullHeight - collapsedHeight;
   const range = Math.max(travel, 1);
-  /** En Android, native driver + mapa debajo puede cerrar la app al animar el panel. */
-  const useNativeDriver = Platform.OS !== "android";
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const scrollRef = useRef<ScrollView>(null);
@@ -93,7 +90,7 @@ export function HomeScrollSheet({
         }}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver },
+          { useNativeDriver: true },
         )}
         scrollEventThrottle={16}
         onScrollEndDrag={handleEndDrag}

@@ -270,34 +270,22 @@ export function ServiceSchedulePicker({
               color: HERCOM_COLORS.primary,
             }}
           >
-            Reserva tu servicio con anticipación. Hercom estará listo para
-            llevarte de nuevo a casa.
+            Aseguramos que el chofer pueda llegar en una hora dependiendo de la
+            disponibilidad.
           </Text>
         </View>
 
         {rateHint !== null && (
-          <View
+          <Text
             style={{
               marginTop: 8,
-              backgroundColor: "#FEF2F2",
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: "#FECACA",
-              paddingHorizontal: 12,
-              paddingVertical: 10,
+              fontFamily: POPPINS.semibold,
+              fontSize: 12,
+              color: rateHint.night ? HERCOM_COLORS.primary : HERCOM_COLORS.textMuted,
             }}
           >
-            <Text
-              style={{
-                fontFamily: POPPINS.semibold,
-                fontSize: 13,
-                lineHeight: 18,
-                color: "#DC2626",
-              }}
-            >
-              {rateHint.text}
-            </Text>
-          </View>
+            {rateHint.text}
+          </Text>
         )}
       </View>
 

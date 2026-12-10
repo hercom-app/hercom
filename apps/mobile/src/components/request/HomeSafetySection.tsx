@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Linking,
   Pressable,
@@ -23,97 +22,40 @@ import Svg, {
   Rect,
   Stop,
 } from "react-native-svg";
-import {
-  ALERT_SCALE,
-  HERCOM_COLORS,
-  ICON,
-  POPPINS,
-  type AlertLevel,
-} from "../../constants/theme";
+import { ALERT_SCALE, ICON, POPPINS } from "../../constants/theme";
 import { AppIcon } from "../icons/AppIcon";
 
-type PeriodFilter = "all" | "2026" | "2025";
+/** Misma raya de alerta en las 4 tarjetas de consecuencias. */
+const CONSEQUENCE_STRIPE = ALERT_SCALE.danger.solid;
 
-type ConsequenceRowConfig = {
+type ConsequenceCardConfig = {
   title: string;
   accessibilityLabel: string;
-  level: AlertLevel;
   icon: LucideIcon;
 };
 
-const PERIOD_TABS: { key: PeriodFilter; label: string }[] = [
-  { key: "all", label: "General" },
-  { key: "2026", label: "2026" },
-  { key: "2025", label: "2025" },
-];
-
-const CONSEQUENCE_ROWS: ConsequenceRowConfig[] = [
+const CONSEQUENCE_CARDS: ConsequenceCardConfig[] = [
   {
     title: "Retención de tu vehículo",
     accessibilityLabel: "Retención de tu vehículo.",
-    level: "caution",
     icon: Warehouse,
   },
   {
     title: "Suspensión de brevete",
     accessibilityLabel: "Suspensión de brevete.",
-    level: "warning",
     icon: IdCard,
   },
   {
     title: "Multa hasta S/ 5,500",
     accessibilityLabel: "Multa hasta cinco mil quinientos soles.",
-    level: "danger",
     icon: ReceiptText,
   },
   {
     title: "Cárcel por muchos años",
     accessibilityLabel: "Cárcel por muchos años.",
-    level: "critical",
     icon: Gavel,
   },
 ];
-
-const HERO_METRICS: Record<
-  PeriodFilter,
-  {
-    leftLabel: string;
-    leftValue: string;
-    leftSub: string;
-    rightLabel: string;
-    rightValue: string;
-    rightSub: string;
-    periodTag: string;
-  }
-> = {
-  all: {
-    leftLabel: "FALLECIDOS 2025",
-    leftValue: "2,979",
-    leftSub: "Cifra anual Perú",
-    rightLabel: "FALLECIDOS 2026",
-    rightValue: "2,664",
-    rightSub: "Acumulado del año",
-    periodTag: "HERCOM · PERÚ · SEGURIDAD VIAL",
-  },
-  "2026": {
-    leftLabel: "FALLECIDOS 2026",
-    leftValue: "2,664",
-    leftSub: "Víctimas en carretera",
-    rightLabel: "PROMEDIO DIARIO",
-    rightValue: "8 / día",
-    rightSub: "Vidas perdidas cada día",
-    periodTag: "REPORTE 2026 · PERÚ · SEGURIDAD VIAL",
-  },
-  "2025": {
-    leftLabel: "FALLECIDOS 2025",
-    leftValue: "2,979",
-    leftSub: "Total anual registrado",
-    rightLabel: "PROMEDIO DIARIO",
-    rightValue: "8 / día",
-    rightSub: "Vidas perdidas cada día",
-    periodTag: "REPORTE 2025 · PERÚ · SEGURIDAD VIAL",
-  },
-};
 
 function DeepBlueCardBackground() {
   return (
@@ -178,23 +120,35 @@ function DarkCrimsonCardBackground() {
   );
 }
 
-function SoftLavenderCardBackground() {
+function GlassConsequenceBackground({ id }: { id: string }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%" preserveAspectRatio="none">
         <Defs>
           <LinearGradient
-            id="flightyLavenderBg"
+            id={`${id}GlassBg`}
             x1="0%"
             y1="0%"
-            x2="100%"
+            x2="88%"
             y2="100%"
           >
-            <Stop offset="0%" stopColor="#ECECF7" />
-            <Stop offset="100%" stopColor="#F5F5FC" />
+            <Stop offset="0%" stopColor="#E8EAF4" />
+            <Stop offset="48%" stopColor="#ECECF7" />
+            <Stop offset="100%" stopColor="#F4F5FB" />
           </LinearGradient>
+          <RadialGradient
+            id={`${id}GlassSheen`}
+            cx="92%"
+            cy="8%"
+            rx="55%"
+            ry="45%"
+          >
+            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.55} />
+            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
+          </RadialGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#flightyLavenderBg)" />
+        <Rect width="100%" height="100%" fill={`url(#${id}GlassBg)`} />
+        <Rect width="100%" height="100%" fill={`url(#${id}GlassSheen)`} />
       </Svg>
     </View>
   );
@@ -255,38 +209,50 @@ function CardShareIcon({
       <Ionicons
         name="share-outline"
         size={18}
-        color={light ? "rgba(255, 255, 255, 0.78)" : "rgba(17, 24, 39, 0.6)"}
+        color={light ? "rgba(255, 255, 255, 0.78)" : "rgba(55, 65, 81, 0.55)"}
       />
     </TouchableOpacity>
   );
 }
 
-function ConsequenceRow({ row }: { row: ConsequenceRowConfig }) {
-  const accent = ALERT_SCALE[row.level].solid;
+function ConsequenceGlassCard({
+  card,
+  index,
+  onShare,
+}: {
+  card: ConsequenceCardConfig;
+  index: number;
+  onShare: () => void;
+}) {
+  const gradId = `consequence-${index}`;
   return (
     <View
       accessible
-      accessibilityLabel={row.accessibilityLabel}
-      style={styles.consequenceRow}
+      accessibilityLabel={card.accessibilityLabel}
+      style={[styles.glassConsequenceCard, { borderLeftColor: CONSEQUENCE_STRIPE }]}
     >
-      <View
-        style={[
-          styles.consequenceIconWell,
-          { borderLeftColor: accent },
-        ]}
-      >
-        <AppIcon icon={row.icon} size={ICON.size.sm} color="#111827" />
+      <GlassConsequenceBackground id={gradId} />
+      <View style={styles.glassConsequenceBody}>
+        <View style={styles.glassConsequenceTop}>
+          <View style={styles.glassConsequenceIcon}>
+            <AppIcon icon={card.icon} size={ICON.size.sm} color="#374151" />
+          </View>
+          <CardShareIcon
+            light={false}
+            onPress={onShare}
+            accessibilityLabel={`Compartir: ${card.title}`}
+          />
+        </View>
+        <Text style={styles.glassConsequenceTitle} numberOfLines={3}>
+          {card.title}
+        </Text>
       </View>
-      <Text style={styles.consequenceTitle} numberOfLines={2}>
-        {row.title}
-      </Text>
     </View>
   );
 }
 
 /**
  * Sección de seguridad vial en el home del cliente (M-C01.E19–E20).
- * Estética Bento tipo Flighty Passport con degradados nativos en react-native-svg.
  */
 export function HomeSafetySection({
   commercialBaseUrl,
@@ -295,9 +261,7 @@ export function HomeSafetySection({
   commercialBaseUrl: string;
   horizontalPadding?: number;
 }) {
-  const [period, setPeriod] = useState<PeriodFilter>("all");
   const campaignUrl = `${commercialBaseUrl}/cuidando-vidas`;
-  const metrics = HERO_METRICS[period];
 
   function openCampaign() {
     void Linking.openURL(campaignUrl);
@@ -305,7 +269,7 @@ export function HomeSafetySection({
 
   function shareCampaign() {
     void Share.share({
-      message: `Tu viaje seguro es nuestra prioridad. En Perú se registran 8 muertes diarias en accidentes de tránsito. Pide un chofer de reemplazo con Hercom: ${campaignUrl}`,
+      message: `Cuidamos de ti y de tu familia. En Perú se registran 8 muertes diarias en accidentes de tránsito. Pide un chofer de reemplazo con Hercom: ${campaignUrl}`,
       url: campaignUrl,
     });
   }
@@ -320,10 +284,9 @@ export function HomeSafetySection({
         },
       ]}
     >
-      {/* Cabecera superior */}
       <View style={styles.headerRow}>
         <Text style={styles.headerTitle} numberOfLines={2}>
-          Cuidamos de ti y tu familia
+          Cuidamos de ti y de tu familia
         </Text>
         <TouchableOpacity
           onPress={shareCampaign}
@@ -336,136 +299,7 @@ export function HomeSafetySection({
         </TouchableOpacity>
       </View>
 
-      {/* Tabs / Pills de filtro */}
-      <View style={styles.tabsRow}>
-        {PERIOD_TABS.map((tab) => {
-          const active = tab.key === period;
-          return (
-            <Pressable
-              key={tab.key}
-              onPress={() => setPeriod(tab.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={[styles.tabPill, active ? styles.tabPillActive : null]}
-            >
-              <Text
-                style={[
-                  styles.tabPillText,
-                  active ? styles.tabPillTextActive : null,
-                ]}
-              >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Tarjeta 1 — Azul profundo (Flighty Passport hero) */}
-      <View style={[styles.bentoCard, styles.darkCardBorder]}>
-        <DeepBlueCardBackground />
-        <View style={styles.cardBody}>
-          <View style={styles.cardTopHeader}>
-            <View style={styles.cardTitleColumn}>
-              <Text style={styles.blueCardTitle} numberOfLines={2}>
-                TU VIAJE SEGURO ES NUESTRA PRIORIDAD
-              </Text>
-              <Text style={styles.blueCardMicro} numberOfLines={1}>
-                {metrics.periodTag}
-              </Text>
-            </View>
-            <CardShareIcon
-              light
-              onPress={shareCampaign}
-              accessibilityLabel="Compartir estadísticas de seguridad"
-            />
-          </View>
-
-          {/* Fila superior de 2 columnas */}
-          <View style={styles.twoColRow}>
-            <View style={styles.metricCol}>
-              <Text style={styles.darkMetricLabel} numberOfLines={1}>
-                {metrics.leftLabel}
-              </Text>
-              <Text
-                style={styles.darkMetricBig}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-              >
-                {metrics.leftValue}
-              </Text>
-              <Text style={styles.darkMetricSub} numberOfLines={1}>
-                {metrics.leftSub}
-              </Text>
-            </View>
-
-            <View style={styles.metricCol}>
-              <Text style={styles.darkMetricLabel} numberOfLines={1}>
-                {metrics.rightLabel}
-              </Text>
-              <Text
-                style={styles.darkMetricBig}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-              >
-                {metrics.rightValue}
-              </Text>
-              <Text style={styles.darkMetricSub} numberOfLines={1}>
-                {metrics.rightSub}
-              </Text>
-            </View>
-          </View>
-
-          {/* Fila inferior de 3 columnas */}
-          <View style={styles.threeColRow}>
-            <View style={styles.compactCol}>
-              <Text style={styles.darkMetricLabel} numberOfLines={1}>
-                PROMEDIO
-              </Text>
-              <Text
-                style={styles.darkMetricCompact}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
-              >
-                8 / día
-              </Text>
-            </View>
-            <View style={styles.compactCol}>
-              <Text style={styles.darkMetricLabel} numberOfLines={1}>
-                MULTA MÁX.
-              </Text>
-              <Text
-                style={styles.darkMetricCompact}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
-              >
-                S/ 5,500
-              </Text>
-            </View>
-            <View style={styles.compactCol}>
-              <Text style={styles.darkMetricLabel} numberOfLines={1}>
-                CHOFERES
-              </Text>
-              <Text
-                style={styles.darkMetricCompact}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
-              >
-                24/7
-              </Text>
-            </View>
-          </View>
-
-          <GlassActionBar label="Infórmame más" onPress={openCampaign} />
-        </View>
-      </View>
-
-      {/* Tarjeta 2 — Rojo carmesí oscuro */}
+      {/* Tarjeta roja — primero */}
       <View style={[styles.bentoCard, styles.darkCardBorder]}>
         <DarkCrimsonCardBackground />
         <View style={styles.cardBody}>
@@ -488,7 +322,7 @@ export function HomeSafetySection({
           <View style={styles.redTextBlock}>
             <Text style={styles.redTitle}>muertes diarias</Text>
             <Text style={styles.redSubtitle}>
-              Piensa antes de tomar el volante · Tu familia te espera en casa
+              Piensa antes de tomar el volante
             </Text>
           </View>
 
@@ -499,45 +333,71 @@ export function HomeSafetySection({
         </View>
       </View>
 
-      {/* Tarjeta 3 — Clara lavanda/gris suave (consecuencias) */}
-      <View style={[styles.bentoCard, styles.lightCardBorder]}>
-        <SoftLavenderCardBackground />
+      {/* Tarjeta azul */}
+      <View style={[styles.bentoCard, styles.darkCardBorder]}>
+        <DeepBlueCardBackground />
         <View style={styles.cardBody}>
           <View style={styles.cardTopHeader}>
             <View style={styles.cardTitleColumn}>
-              <Text style={styles.lavenderLabel} numberOfLines={1}>
-                Piensa antes de tomar el volante
-              </Text>
-              <Text
-                style={styles.lavenderHero}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.78}
-              >
-                Hasta S/ 5,500
-              </Text>
-              <Text style={styles.lavenderSub} numberOfLines={2}>
-                4 consecuencias de manejar bajo los efectos del alcohol
+              <Text style={styles.blueCardTitle} numberOfLines={3}>
+                TU VIAJE SEGURO ES NUESTRA PRIORIDAD
               </Text>
             </View>
             <CardShareIcon
-              light={false}
+              light
               onPress={shareCampaign}
-              accessibilityLabel="Compartir consecuencias legales"
+              accessibilityLabel="Compartir estadísticas de seguridad"
             />
           </View>
 
-          <View style={styles.consequenceList}>
-            {CONSEQUENCE_ROWS.map((row, index) => (
-              <View key={row.title}>
-                <ConsequenceRow row={row} />
-                {index < CONSEQUENCE_ROWS.length - 1 ? (
-                  <View style={styles.lavenderDivider} />
-                ) : null}
-              </View>
-            ))}
+          <View style={styles.twoColRow}>
+            <View style={styles.metricCol}>
+              <Text style={styles.darkMetricLabel} numberOfLines={1}>
+                FALLECIDOS 2025
+              </Text>
+              <Text
+                style={styles.darkMetricBig}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                2,979
+              </Text>
+            </View>
+
+            <View style={styles.metricCol}>
+              <Text style={styles.darkMetricLabel} numberOfLines={1}>
+                FALLECIDOS 2026
+              </Text>
+              <Text
+                style={styles.darkMetricBig}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                2,664
+              </Text>
+            </View>
           </View>
+
+          <GlassActionBar label="Infórmame más" onPress={openCampaign} />
         </View>
+      </View>
+
+      <Text style={styles.consequencesSectionLabel}>
+        Piensa antes de tomar el volante
+      </Text>
+
+      {/* 4 consecuencias — glass celeste */}
+      <View style={styles.consequenceStack}>
+        {CONSEQUENCE_CARDS.map((card, index) => (
+          <ConsequenceGlassCard
+            key={card.title}
+            card={card}
+            index={index}
+            onShare={shareCampaign}
+          />
+        ))}
       </View>
     </View>
   );
@@ -581,34 +441,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  tabsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  tabPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: "transparent",
-  },
-  tabPillActive: {
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  tabPillText: {
-    fontFamily: POPPINS.semibold,
-    fontSize: 13,
-    lineHeight: 17,
-    color: "#6B7280",
-  },
-  tabPillTextActive: {
-    color: "#111111",
-  },
   bentoCard: {
     borderRadius: 24,
     overflow: "hidden",
@@ -623,15 +455,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 5,
   },
-  lightCardBorder: {
-    borderColor: "#E5E7EB",
-    backgroundColor: "#EFEFF8",
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
   cardBody: {
     padding: 18,
     gap: 16,
@@ -645,7 +468,6 @@ const styles = StyleSheet.create({
   cardTitleColumn: {
     flex: 1,
     minWidth: 0,
-    gap: 3,
   },
   cardShareButton: {
     width: 30,
@@ -660,13 +482,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     color: "#FFFFFF",
   },
-  blueCardMicro: {
-    fontFamily: POPPINS.medium,
-    fontSize: 10,
-    lineHeight: 14,
-    letterSpacing: 0.9,
-    color: "rgba(255, 255, 255, 0.6)",
-  },
   twoColRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -675,7 +490,7 @@ const styles = StyleSheet.create({
   metricCol: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
   },
   darkMetricLabel: {
     fontFamily: POPPINS.semibold,
@@ -689,31 +504,6 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 38,
     letterSpacing: -0.8,
-    color: "#FFFFFF",
-    fontVariant: ["tabular-nums"],
-  },
-  darkMetricSub: {
-    fontFamily: POPPINS.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: "rgba(255, 255, 255, 0.6)",
-  },
-  threeColRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-    paddingTop: 2,
-  },
-  compactCol: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  darkMetricCompact: {
-    fontFamily: POPPINS.bold,
-    fontSize: 20,
-    lineHeight: 25,
-    letterSpacing: -0.3,
     color: "#FFFFFF",
     fontVariant: ["tabular-nums"],
   },
@@ -753,7 +543,7 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   redTextBlock: {
-    gap: 3,
+    gap: 4,
     marginTop: -6,
   },
   redTitle: {
@@ -768,59 +558,56 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: "rgba(255, 255, 255, 0.62)",
   },
-  lavenderLabel: {
-    fontFamily: POPPINS.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: "#4B5563",
-  },
-  lavenderHero: {
-    fontFamily: POPPINS.semibold,
-    fontSize: 30,
-    lineHeight: 36,
-    letterSpacing: -0.6,
-    color: "#111827",
-    fontVariant: ["tabular-nums"],
-  },
-  lavenderSub: {
-    fontFamily: POPPINS.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: "#6B7280",
-  },
-  consequenceList: {
-    backgroundColor: "rgba(255, 255, 255, 0.68)",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(17, 24, 39, 0.06)",
-    paddingHorizontal: 12,
-    paddingVertical: 2,
-  },
-  consequenceRow: {
-    flexDirection: "row",
-    alignItems: "center",
+  consequenceStack: {
     gap: 12,
-    paddingVertical: 11,
   },
-  consequenceIconWell: {
-    width: 36,
-    height: 36,
+  glassConsequenceCard: {
+    borderRadius: 22,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(209, 213, 219, 0.85)",
+    borderLeftWidth: 4,
+    backgroundColor: "#ECECF7",
+    shadowColor: "#94A3B8",
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  glassConsequenceBody: {
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    gap: 4,
+  },
+  glassConsequenceTop: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    marginBottom: 6,
+  },
+  glassConsequenceIcon: {
+    width: 34,
+    height: 34,
     borderRadius: 10,
-    backgroundColor: HERCOM_COLORS.white,
-    borderLeftWidth: 3,
+    backgroundColor: "rgba(255, 255, 255, 0.72)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.9)",
     alignItems: "center",
     justifyContent: "center",
   },
-  consequenceTitle: {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: POPPINS.semibold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: "#111827",
+  consequencesSectionLabel: {
+    fontFamily: POPPINS.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#6B7280",
+    marginTop: 2,
+    marginBottom: -4,
   },
-  lavenderDivider: {
-    height: 1,
-    backgroundColor: "rgba(17, 24, 39, 0.07)",
+  glassConsequenceTitle: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.5,
+    color: "#111827",
   },
 });

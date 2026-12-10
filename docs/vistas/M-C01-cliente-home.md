@@ -113,8 +113,7 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 │  │                                   │  │
 │  │   E19  Cuidamos de ti y tu familia│  │
 │  │   ┌─────────────────────────────┐ │  │
-│  │   │ E20  Bento Flighty Passport │ │  │
-│  │   │      azul · rojo · lavanda  │ │  │
+│  │   │ E20  rojo · azul · 4 glass  │ │  │
 │  │   └─────────────────────────────┘ │  │
 │  ╰───────────────────────────────────╯  │
 └─────────────────────────────────────────┘

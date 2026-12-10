@@ -156,7 +156,6 @@ export function ClientIdentityForm({
       variant="passenger"
       title={title}
       onOpenMenu={onOpenMenu}
-      subtitle="Completa tus datos para pedir viajes"
     >
       <ScrollView
         className="flex-1"
@@ -168,7 +167,6 @@ export function ClientIdentityForm({
             displayName={displayName}
             email={me?.email ?? undefined}
             selfieUri={previewSelfie}
-            verified={false}
           />
 
           <AccountSectionCard>

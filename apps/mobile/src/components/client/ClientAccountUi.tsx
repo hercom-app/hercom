@@ -75,7 +75,12 @@ export function AccountHeroCard({
           </View>
         )}
         <View style={styles.heroTextCol}>
-          <Text style={styles.heroName} numberOfLines={2}>
+          <Text
+            style={styles.heroName}
+            numberOfLines={4}
+            adjustsFontSizeToFit
+            minimumFontScale={0.82}
+          >
             {displayName.trim() !== "" ? displayName : "Tu perfil Hercom"}
           </Text>
           {email !== undefined && email.trim() !== "" ? (
@@ -88,11 +93,7 @@ export function AccountHeroCard({
               <Ionicons name="checkmark-circle" size={14} color={HERCOM_COLORS.success} />
               <Text style={styles.verifiedChipText}>Identidad verificada</Text>
             </View>
-          ) : (
-            <View style={styles.pendingChip}>
-              <Text style={styles.pendingChipText}>Completa tu identidad</Text>
-            </View>
-          )}
+          ) : null}
         </View>
       </View>
     </View>
@@ -115,7 +116,12 @@ export function AccountRow({
   return (
     <View style={[styles.row, last ? null : styles.rowDivider]}>
       <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue} numberOfLines={2}>
+      <Text
+        style={styles.rowValue}
+        numberOfLines={4}
+        adjustsFontSizeToFit
+        minimumFontScale={0.88}
+      >
         {value.trim() !== "" ? value : "—"}
       </Text>
     </View>
@@ -327,9 +333,9 @@ const styles = StyleSheet.create({
   },
   heroName: {
     fontFamily: POPPINS.bold,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.4,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.3,
     color: HERCOM_COLORS.text,
   },
   heroEmail: {
@@ -353,19 +359,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: HERCOM_COLORS.success,
-  },
-  pendingChip: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: RADIUS.pill,
-    backgroundColor: HERCOM_COLORS.surfaceMuted,
-  },
-  pendingChipText: {
-    fontFamily: POPPINS.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: HERCOM_COLORS.textMuted,
   },
   sectionCard: {
     paddingHorizontal: 16,
@@ -393,8 +386,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "right",
     fontFamily: POPPINS.semibold,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 19,
     color: HERCOM_COLORS.text,
   },
   legalCard: {
@@ -494,13 +487,13 @@ const styles = StyleSheet.create({
   primaryButton: {
     minHeight: 52,
     borderRadius: RADIUS.control,
-    backgroundColor: "#111827",
+    backgroundColor: HERCOM_COLORS.primary,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
   primaryButtonPressed: {
-    backgroundColor: "#0B1220",
+    backgroundColor: HERCOM_COLORS.primaryDark,
   },
   primaryButtonDisabled: {
     opacity: 0.5,

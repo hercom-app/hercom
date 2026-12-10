@@ -177,7 +177,7 @@ export function HelpFab({ fallbackCenter }: HelpFabProps) {
             <TacticalTitle size={22}>Centro de seguridad</TacticalTitle>
             <TacticalText size={15} className="mb-5 mt-2">
               Contacta a emergencias o encuentra atención médica cerca. Para
-              soporte de la app, usa Ayuda en el menú.
+              soporte de la app, usa Soporte en el menú.
             </TacticalText>
 
             <SecurityCenterActions

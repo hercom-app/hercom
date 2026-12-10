@@ -2008,8 +2008,8 @@ export function ClientDashboard({
       visible={menuOpen}
       onClose={() => setMenuOpen(false)}
       userName={userName}
+      userEmail={me?.email}
       avatarUrl={me?.selfieUrl}
-      unreadCount={unreadNotifications}
       activeItem={menuSection}
       onSelectItem={(key) => {
         setMenuSection(key);
@@ -2048,10 +2048,7 @@ export function ClientDashboard({
   if (menuSection === "configuracion") {
     return (
       <View className="flex-1">
-        <ClientSettingsScreen
-          onBack={() => setMenuSection("ciudad")}
-          onOpenFaq={() => setMenuSection("ayuda")}
-        />
+        <ClientSettingsScreen onBack={() => setMenuSection("ciudad")} />
         {drawer}
       </View>
     );

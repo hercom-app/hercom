@@ -6,120 +6,106 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppMode } from "../contexts/AppModeContext";
-import { DrawerIcon, type DrawerIconName } from "./DrawerIcons";
+import { DrawerIcon } from "./DrawerIcons";
 import { ClientSocialLinks } from "./ClientSocialLinks";
 import { ThemeToggle } from "./ThemeToggle";
-import { UiBadge, UiChip } from "./ui";
-import { useAppTheme } from "../contexts/ThemeContext";
-import {
-  POPPINS,
-  TACTICAL_RADIUS,
-  TYPE,
-} from "../constants/theme";
+import { UiBadge } from "./ui";
+import { HERCOM_COLORS, POPPINS } from "../constants/theme";
+import { formatClientDisplayName } from "./client/ClientAccountUi";
 
-const DRAWER_WIDTH = Math.min(Dimensions.get("window").width * 0.82, 340);
+const DRAWER_WIDTH = Math.min(Dimensions.get("window").width * 0.88, 360);
 
-type MenuItem = {
-  key: string;
-  label: string;
-  icon: DrawerIconName;
-};
+const UI = {
+  canvas: "#F7F8FA",
+  card: "#FFFFFF",
+  border: "#E5E7EB",
+  divider: "#F0F0F0",
+  text: "#111827",
+  muted: "#6B7280",
+  danger: "#DC2626",
+  dangerSoft: "#FEF2F2",
+  radius: 18,
+} as const;
 
 type SideDrawerProps = {
   visible: boolean;
   onClose: () => void;
   userName: string;
+  userEmail?: string | null;
   avatarUrl?: string | null;
-  unreadCount?: number;
   activeItem?: string;
   onSelectItem?: (key: string) => void;
 };
 
-const CLIENT_PRIMARY: MenuItem[] = [
-  { key: "ciudad", label: "Pedir un servicio", icon: "mapPin" },
-  { key: "historial", label: "Mis servicios", icon: "clock" },
-  { key: "notificaciones", label: "Notificaciones", icon: "bell" },
-];
-
-const CLIENT_ACCOUNT: MenuItem[] = [
-  { key: "ayuda", label: "Ayuda", icon: "chat" },
-  { key: "seguridad", label: "Seguridad", icon: "shield" },
-  { key: "configuracion", label: "Configuración", icon: "gear" },
-];
-
-function MenuRow({
-  item,
-  selected,
-  badge,
+function DrawerLine({
+  icon,
+  label,
   onPress,
+  last = false,
+  badge,
 }: {
-  item: MenuItem;
-  selected: boolean;
-  badge?: number;
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
   onPress: () => void;
+  last?: boolean;
+  badge?: number;
 }) {
-  const { colors, borderSoft } = useAppTheme();
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      className="mx-3 mb-1 flex-row items-center gap-3 px-3 py-3.5"
-      style={{
-        borderRadius: TACTICAL_RADIUS.panel,
-        backgroundColor: selected ? `${colors.accent}14` : "transparent",
-      }}
-    >
-      <View
-        className="h-10 w-10 items-center justify-center"
-        style={{
-          borderRadius: 999,
-          backgroundColor: selected
-            ? `${colors.accent}1F`
-            : colors.surfaceSunken,
-        }}
-      >
-        <DrawerIcon name={item.icon} selected={selected} />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+      <View style={[styles.line, last ? null : styles.lineDivider]}>
+        <Ionicons name={icon} size={20} color={UI.text} />
+        <Text style={styles.lineLabel}>{label}</Text>
+        {badge !== undefined && badge > 0 ? (
+          <UiBadge count={badge} />
+        ) : (
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        )}
       </View>
-      <Text
-        className="flex-1"
-        style={{
-          fontFamily: selected ? POPPINS.semibold : POPPINS.medium,
-          fontSize: TYPE.body,
-          color: selected ? colors.accent : colors.text,
-        }}
-      >
-        {item.label}
-      </Text>
-      <UiBadge count={badge ?? 0} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
-/** Menú lateral izquierdo con iconos de trazo gris y bloque de cuenta al final. */
+/** Menú lateral — tarjetas agrupadas (estilo configuración claro). */
 export function SideDrawer({
   visible,
   onClose,
   userName,
+  userEmail,
   avatarUrl,
-  unreadCount = 0,
   activeItem = "ciudad",
   onSelectItem,
 }: SideDrawerProps) {
   const insets = useSafeAreaInsets();
-  const { scheme, colors, border, borderSoft } = useAppTheme();
   const { signOut } = useAuthActions();
   const { mode } = useAppMode();
   const slide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const supportUnread = useQuery(api.support.getMyUnreadCount) ?? 0;
+  const me = useQuery(api.users.getMe);
+
+  const displayName =
+    me !== undefined && me !== null
+      ? formatClientDisplayName({
+          firstName: me.firstName,
+          firstLastName: me.firstLastName,
+          secondLastName: me.secondLastName,
+          fallback: userName || me.name || me.email || undefined,
+        })
+      : userName.trim() !== ""
+        ? userName
+        : "Tu nombre";
+
+  const subtitle = userEmail?.trim() ?? me?.email?.trim() ?? "";
+  const initial = (displayName.trim()[0] ?? "H").toUpperCase();
 
   useEffect(() => {
     if (visible) {
@@ -133,10 +119,6 @@ export function SideDrawer({
     }
   }, [slide, visible]);
 
-  // El chofer navega con DriverTabBar; este menú es solo del cliente.
-  const primary = CLIENT_PRIMARY;
-  const account = CLIENT_ACCOUNT;
-
   function handleSelect(key: string) {
     onSelectItem?.(key);
     onClose();
@@ -149,175 +131,250 @@ export function SideDrawer({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View className="flex-1 flex-row">
+      <View style={styles.overlayRow}>
         <Animated.View
-          className="h-full"
-          style={{
-            width: DRAWER_WIDTH,
-            transform: [{ translateX: slide }],
-            paddingTop: insets.top + 8,
-            paddingBottom: insets.bottom + 12,
-            backgroundColor: colors.base,
-            borderRightWidth: 1,
-            borderRightColor: border,
-          }}
+          style={[
+            styles.panel,
+            {
+              width: DRAWER_WIDTH,
+              transform: [{ translateX: slide }],
+              paddingTop: insets.top + 8,
+              paddingBottom: insets.bottom + 12,
+            },
+          ]}
         >
-          <View className="flex-1">
-            <View
-              className="mb-3 flex-row items-center gap-2 px-4 py-3"
-              style={{
-                backgroundColor: colors.headerBg,
-                borderBottomWidth: 1,
-                borderBottomColor:
-                  scheme === "light" ? borderSoft : "rgba(255,255,255,0.12)",
-              }}
+          <View style={styles.panelHeader}>
+            <Text style={styles.panelTitle}>Menú</Text>
+            <Pressable
+              onPress={onClose}
+              accessibilityLabel="Cerrar menú"
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              style={styles.closeBtn}
             >
-              <View className="flex-1 flex-row items-center gap-3 py-1">
-                {avatarUrl !== undefined &&
-                avatarUrl !== null &&
-                avatarUrl !== "" ? (
-                  <Image
-                    source={{ uri: avatarUrl }}
-                    style={{
-                      width: 52,
-                      height: 52,
-                      borderRadius: 999,
-                      borderWidth: 1,
-                      borderColor: colors.accent,
-                      backgroundColor: colors.surface,
-                    }}
-                  />
+              <DrawerIcon name="close" />
+            </Pressable>
+          </View>
+
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Pressable
+              style={styles.card}
+              onPress={() => handleSelect("configuracion")}
+              accessibilityRole="button"
+              accessibilityLabel="Mi información"
+            >
+              <View style={styles.profileRow}>
+                {avatarUrl !== undefined && avatarUrl !== null && avatarUrl !== "" ? (
+                  <Image source={{ uri: avatarUrl }} style={styles.menuAvatar} />
                 ) : (
-                  <View
-                    className="h-[52px] w-[52px] items-center justify-center"
-                    style={{
-                      borderRadius: 999,
-                      borderWidth: 1,
-                      borderColor: colors.accent,
-                      backgroundColor: `${colors.accent}1F`,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: POPPINS.bold,
-                        fontSize: TYPE.title,
-                        color: colors.accent,
-                      }}
-                    >
-                      {(userName.trim()[0] ?? "H").toUpperCase()}
-                    </Text>
+                  <View style={[styles.menuAvatar, styles.avatarFallback]}>
+                    <Text style={styles.avatarInitial}>{initial}</Text>
                   </View>
                 )}
-                <View className="min-w-0 flex-1">
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      fontFamily: POPPINS.semibold,
-                      fontSize: TYPE.bodyLg,
-                      color: colors.headerText,
-                    }}
-                  >
-                    {userName.trim() !== "" ? userName : "Usuario Hercom"}
+                <View style={styles.profileText}>
+                  <Text style={styles.profileName} numberOfLines={1}>
+                    {displayName}
                   </Text>
-                  <View className="mt-1.5 flex-row">
-                    <UiChip
-                      label={mode === "driver" ? "Chofer" : "Pasajero"}
-                      selected
-                    />
-                  </View>
+                  {subtitle !== "" ? (
+                    <Text style={styles.profileHandle} numberOfLines={1}>
+                      {subtitle}
+                    </Text>
+                  ) : null}
                 </View>
+                <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
               </View>
-              <TouchableOpacity
-                onPress={onClose}
-                accessibilityLabel="Cerrar menú"
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                className="h-10 w-10 items-center justify-center"
-                style={{
-                  borderRadius: 999,
-                  backgroundColor: colors.surfaceSunken,
-                }}
-              >
-                <DrawerIcon name="close" />
-              </TouchableOpacity>
+            </Pressable>
+
+            <View style={styles.card}>
+              <DrawerLine
+                icon="map-outline"
+                label="Pedir un servicio"
+                onPress={() => handleSelect("ciudad")}
+              />
+              <DrawerLine
+                icon="time-outline"
+                label="Mis servicios"
+                onPress={() => handleSelect("historial")}
+                last
+              />
             </View>
 
-            <ScrollView
-              className="flex-1"
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 16 }}
-            >
-              {primary.map((item) => (
-                <MenuRow
-                  key={item.key}
-                  item={item}
-                  selected={item.key === activeItem}
-                  badge={item.key === "notificaciones" ? unreadCount : undefined}
-                  onPress={() => handleSelect(item.key)}
-                />
-              ))}
+            <View style={styles.card}>
+              <DrawerLine
+                icon="chatbubble-ellipses-outline"
+                label="Soporte"
+                onPress={() => handleSelect("ayuda")}
+                badge={supportUnread > 0 ? supportUnread : undefined}
+              />
+              <DrawerLine
+                icon="shield-checkmark-outline"
+                label="Seguridad"
+                onPress={() => handleSelect("seguridad")}
+                last
+              />
+            </View>
 
-              {account.map((item) => (
-                <MenuRow
-                  key={item.key}
-                  item={item}
-                  selected={item.key === activeItem}
-                  badge={item.key === "ayuda" ? supportUnread : undefined}
-                  onPress={() => handleSelect(item.key)}
-                />
-              ))}
+          </ScrollView>
 
-              <TouchableOpacity
-                onPress={() => {
-                  onClose();
-                  void signOut();
-                }}
-                className="mx-3 mt-1 flex-row items-center gap-3 px-3 py-2.5"
-                style={{ borderRadius: TACTICAL_RADIUS.sharp }}
-              >
-                <View
-                  className="h-9 w-9 items-center justify-center"
-                  style={{
-                    borderRadius: TACTICAL_RADIUS.sharp,
-                    borderWidth: 1,
-                    borderColor: borderSoft,
-                    backgroundColor: colors.surfaceSunken,
-                  }}
-                >
-                  <DrawerIcon name="logout" />
-                </View>
-                <Text
-                  className="flex-1"
-                  style={{
-                    fontFamily: POPPINS.medium,
-                    fontSize: TYPE.body,
-                    color: colors.steel,
-                  }}
-                >
-                  Cerrar sesión
-                </Text>
-              </TouchableOpacity>
-            </ScrollView>
-
-            <View
-              className="px-4 pt-4"
-              style={{
-                borderTopWidth: 1,
-                borderTopColor: border,
-                backgroundColor: colors.baseElevated,
+          <View style={styles.footer}>
+            <Pressable
+              style={styles.logoutButton}
+              onPress={() => {
+                onClose();
+                void signOut();
               }}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar sesión"
             >
-              {mode !== "driver" ? <ClientSocialLinks /> : null}
-              <ThemeToggle />
-            </View>
+              <Ionicons name="log-out-outline" size={18} color={UI.danger} />
+              <Text style={styles.logoutText}>Cerrar sesión</Text>
+            </Pressable>
+            {mode !== "driver" ? <ClientSocialLinks /> : null}
+            <ThemeToggle />
           </View>
         </Animated.View>
 
         <Pressable
-          className="flex-1"
-          style={{ backgroundColor: "rgba(17, 22, 34, 0.72)" }}
+          style={styles.scrim}
           onPress={onClose}
+          accessibilityLabel="Cerrar menú"
         />
       </View>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  overlayRow: {
+    flex: 1,
+    flexDirection: "row",
+  },
+  panel: {
+    height: "100%",
+    backgroundColor: UI.canvas,
+    borderRightWidth: 1,
+    borderRightColor: UI.border,
+  },
+  flex: {
+    flex: 1,
+  },
+  panelHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+  },
+  panelTitle: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 20,
+    color: UI.text,
+  },
+  closeBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: UI.card,
+    borderWidth: 1,
+    borderColor: UI.border,
+  },
+  scrollContent: {
+    paddingHorizontal: 14,
+    gap: 12,
+    paddingBottom: 16,
+  },
+  card: {
+    backgroundColor: UI.card,
+    borderRadius: UI.radius,
+    borderWidth: 1,
+    borderColor: UI.border,
+    overflow: "hidden",
+  },
+  profileRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
+  menuAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#E5E7EB",
+  },
+  avatarFallback: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: HERCOM_COLORS.primarySoft,
+  },
+  avatarInitial: {
+    fontFamily: POPPINS.bold,
+    fontSize: 18,
+    color: HERCOM_COLORS.primary,
+  },
+  profileText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  profileName: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 16,
+    color: UI.text,
+  },
+  profileHandle: {
+    fontFamily: POPPINS.regular,
+    fontSize: 13,
+    color: UI.muted,
+  },
+  line: {
+    minHeight: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 16,
+  },
+  lineDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: UI.divider,
+  },
+  lineLabel: {
+    flex: 1,
+    fontFamily: POPPINS.medium,
+    fontSize: 15,
+    color: UI.text,
+  },
+  footer: {
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    gap: 12,
+    borderTopWidth: 1,
+    borderTopColor: UI.divider,
+  },
+  logoutButton: {
+    minHeight: 52,
+    borderRadius: 16,
+    backgroundColor: UI.dangerSoft,
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  logoutText: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 15,
+    color: UI.danger,
+  },
+  scrim: {
+    flex: 1,
+    backgroundColor: "rgba(17, 22, 34, 0.72)",
+  },
+});

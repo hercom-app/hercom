@@ -4,9 +4,9 @@
 
 | Vista | Archivo |
 | --- | --- |
-| Configuración (menú de cuenta) | [ClientSettingsScreen.tsx](../../apps/mobile/src/screens/ClientSettingsScreen.tsx) |
-| Mi información | misma pantalla, vista `profile` |
+| Mi información | [ClientSettingsScreen.tsx](../../apps/mobile/src/screens/ClientSettingsScreen.tsx) |
+| Menú lateral (tarjetas) | [SideDrawer.tsx](../../apps/mobile/src/components/SideDrawer.tsx) |
 
-**Sistema visual:** tema claro de estas dos vistas (canvas `#F7F8FA`, tarjetas blancas, acento `HERCOM_COLORS.primary`). La tarjeta de perfil abre Mi información. Volver en Configuración regresa a pedir servicio.
+**Navegación:** drawer → tarjeta de perfil → Mi información. Menú agrupa Pedir servicio / Mis servicios, Soporte / Seguridad. Campos: nombres, apellidos, correo (sin usuario).
 
 **Identidad opcional para pedir:** `createService` no llama a `requireClientIdentity`; el home (`ClientDashboard`) no bloquea el flujo. Mi información sirve para declarar DNI/selfie, no es prerequisito obligatorio en app.

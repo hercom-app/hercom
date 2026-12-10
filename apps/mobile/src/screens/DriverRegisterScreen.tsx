@@ -43,6 +43,7 @@ import {
 } from "../components/tactical";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppMode } from "../contexts/AppModeContext";
+import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import {
   MONO,
   TACTICAL_BORDER,
@@ -89,6 +90,7 @@ type LocalDoc = { uri: string; name: string; kind: "image" | "pdf" };
 
 type DriverRegisterScreenProps = {
   onBack: () => void;
+  onSelectMenuSection?: (section: string) => void;
   onError?: (message: string) => void;
   submitAsAuthenticated?: boolean;
   onSubmitSuccess?: () => void;
@@ -96,6 +98,7 @@ type DriverRegisterScreenProps = {
 
 export function DriverRegisterScreen({
   onBack,
+  onSelectMenuSection,
   onError,
   submitAsAuthenticated = false,
   onSubmitSuccess,
@@ -173,6 +176,27 @@ export function DriverRegisterScreen({
     (n) => n.readAt === undefined,
   ).length;
 
+  useAndroidBackHandler(() => {
+    if (menuOpen) {
+      setMenuOpen(false);
+      return true;
+    }
+    if (preview !== null) {
+      setPreview(null);
+      return true;
+    }
+    if (legalDoc !== null) {
+      setLegalDoc(null);
+      return true;
+    }
+    if (incompleteModalVisible) {
+      setIncompleteModalVisible(false);
+      return true;
+    }
+    onBack();
+    return true;
+  });
+
   const drawer = (
     <SideDrawer
       visible={menuOpen}
@@ -180,8 +204,14 @@ export function DriverRegisterScreen({
       userName={userName}
       avatarUrl={me?.selfieUrl}
       unreadCount={unreadNotifications}
-      onSelectItem={() => {
+      activeItem=""
+      onSelectItem={(key) => {
         setMenuOpen(false);
+        if (onSelectMenuSection !== undefined) {
+          onSelectMenuSection(key);
+        } else {
+          onBack();
+        }
       }}
     />
   );
@@ -938,9 +968,23 @@ export function DriverRegisterScreen({
     <TacticalScreen>
       <View
         style={{ paddingTop: insets.top + 8 }}
-        className="z-10 flex-row items-center px-4 pb-2"
+        className="z-10 flex-row items-center justify-between px-4 pb-2"
       >
         <HamburgerButton onPress={() => setMenuOpen(true)} variant="tactical" />
+        <TouchableOpacity
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Volver al modo pasajero"
+          className="px-3 py-2"
+          style={{
+            borderRadius: TACTICAL_RADIUS.panel,
+            borderWidth: 1,
+            borderColor: TACTICAL_BORDER,
+            backgroundColor: TACTICAL_COLORS.surface,
+          }}
+        >
+          <TacticalLabel tone="accent">Volver a pedir viaje</TacticalLabel>
+        </TouchableOpacity>
       </View>
 
       <ScrollView

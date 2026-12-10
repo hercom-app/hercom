@@ -113,8 +113,8 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 │  │                                   │  │
 │  │   E19  Cuidamos de ti y tu familia│  │
 │  │   ┌─────────────────────────────┐ │  │
-│  │   │ E20  título + stats + lista │ │  │
-│  │   │      lista 4 filas + CTA    │ │  │
+│  │   │ E20  Bento Flighty Passport │ │  │
+│  │   │      azul · rojo · lavanda  │ │  │
 │  │   └─────────────────────────────┘ │  │
 │  ╰───────────────────────────────────╯  │
 └─────────────────────────────────────────┘
@@ -132,6 +132,96 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 
 ---
 
+## Arquitectura React Native / Expo (cómo está armada M-C01)
+
+Esta sección es para hablar con propiedad: **no hay un “dashboard” que reemplace al mapa**. Hay **una sola pantalla** (`ClientDashboard`) con **varias capas hermanas** apiladas en el mismo contenedor. El mapa ocupa el fondo; la “hoja” del cliente es **otra capa encima**, anclada abajo.
+
+### 1. Árbol de vistas (qué es qué en RN)
+
+En React Native todo es un **árbol de `View`** (más hijos nativos). Reglas que aplican aquí:
+
+| Concepto | En M-C01 |
+| --- | --- |
+| **Orden de hermanos** | Los hijos que se dibujan **después** en el JSX quedan **encima** (mismo nivel, sin `zIndex`). |
+| **`position: 'absolute'`** | Sacan el nodo del flujo normal y lo posicionan respecto al padre. El mapa sigue existiendo debajo; no se “quita”. |
+| **`zIndex` / `z-10`, `z-20`** | Desempate explícito: hoja (`z-20`) por encima de barra superior (`z-10`). |
+| **`pointerEvents`** | Quién recibe el dedo. `box-none` = la capa no se come toques; solo sus hijos sí. `none` = transparente al tacto (el velo superior). |
+| **`flex: 1`** | El contenedor raíz de la pantalla llena el safe area; el `MapView` con `style={{ flex: 1 }}` llena ese hueco. |
+
+Orquestación en código: [ClientDashboard.tsx](../../apps/mobile/src/screens/ClientDashboard.tsx) (rama `flowStep === "compose"`) → [MapScreenLayout.tsx](../../apps/mobile/src/components/uber/MapScreenLayout.tsx) → [HomeRequestSheet.tsx](../../apps/mobile/src/components/request/HomeRequestSheet.tsx) → [HomeScrollSheet.tsx](../../apps/mobile/src/components/request/HomeScrollSheet.tsx).
+
+### 2. Las cuatro ranuras de `MapScreenLayout`
+
+`MapScreenLayout` es un **patrón Uber**: un contenedor `flex-1` con fondo `mapFallback` y cuatro props:
+
+```text
+┌─ View flex-1 (mapFallback) ─────────────────────────────┐
+│  [1] map          → MapView flex-1 (capa base, E01)       │
+│  [2] mapOverlay   → absolute inset-0, box-none (E02…)    │
+│  [3] topOverlay   → absolute top z-10 + TopScrim (E04–06) │
+│  [4] bottomSheet  → absolute bottom z-20, box-none (E07)   │
+└───────────────────────────────────────────────────────────┘
+```
+
+- **`map`**: [react-native-maps](https://github.com/react-native-maps/react-native-maps) `MapView`. En Android usa `PROVIDER_GOOGLE`. Es una **vista nativa** (no es HTML); Expo la enlaza vía el dev client / build nativo.
+- **`topOverlay`**: menú y auxilio; el **velo** (`TopScrim`) es SVG con `pointerEvents="none"` para legibilidad sin bloquear el mapa.
+- **`bottomSheet`**: nombre histórico; **no** usamos `@gorhom/bottom-sheet` en el home. Es `HomeRequestSheet` dentro de un `View` absoluto abajo.
+
+El `mapPadding` del `MapView` deja hueco arriba (barra) y abajo (`homePanelCollapsedHeight + 8`) para que el pin y la cámara no queden tapados por la hoja **colapsada**.
+
+### 3. Qué es “la hoja” en realidad (`HomeScrollSheet`)
+
+**E07 no es un segundo scroll independiente del mapa.** Es un truco en un solo `ScrollView`:
+
+1. Contenedor exterior: `Animated.View` blanco con altura `fullHeight` y `transform: translateY`.
+2. Dentro: `Animated.ScrollView` con contenido más alto que la pantalla.
+3. El mismo `scrollY` mueve **dos cosas a la vez** (interpolación):
+   - **Fase A** (primeros `travel` px de scroll): sube la hoja (menos `translateY` en el panel) — “saca” el dashboard sobre el mapa.
+   - **Fase B** (scroll por encima de `travel`): la hoja ya está fija arriba; solo se desplaza el **contenido** (servicios E17–E18, seguridad E19–E20).
+
+Parámetros (vienen del dashboard):
+
+| Prop | Origen aproximado | Significado |
+| --- | --- | --- |
+| `collapsedHeight` | ~50 % de alto de pantalla (380–480 px) | Cuánto se ve de la hoja al abrir. |
+| `expandedTop` | `insets.top + 64` | Distancia al borde superior cuando la hoja está “abierta”. |
+| `travel` | `fullHeight - collapsedHeight` | Píxeles de scroll de la fase A. |
+
+Implementación: [HomeScrollSheet.tsx](../../apps/mobile/src/components/request/HomeScrollSheet.tsx) (`sheetTranslate`, `contentTranslate`, `Animated.event` con `useNativeDriver: true`).
+
+En Expo/React Native, **`useNativeDriver: true`** anima `transform` en el hilo nativo (fluido); el offset del scroll sigue viniendo del `ScrollView` nativo.
+
+### 4. Un solo “dashboard” o varias capas
+
+Formulación correcta:
+
+- **Una ruta / pantalla:** `ClientDashboard` (estado `compose` + sección ciudad).
+- **Capa visual base:** mapa a pantalla completa.
+- **Capas UI encima:** controles superiores, overlays de carga, **hoja blanca** con el flujo “pedir viaje”.
+- **Contenido de la hoja:** card viaje + rails + seguridad; no es otra pantalla de navegación hasta que cambias `flowStep` (p. ej. confirmar tarifa M-C14) o abres modales (E21–E25).
+
+Los modales (`HomePlaceEditor`, drawer, `HelpFab`) son **árboles adicionales** montados por encima (portal / `Modal` / posición absoluta según componente), no parten el mapa.
+
+### 5. Gestos: por qué a veces “se traba” al volver a bajar
+
+Comportamiento actual (no es bug del mapa; es diseño del scroll en dos fases):
+
+| Situación | Qué siente el usuario | Qué hace el código |
+| --- | --- | --- |
+| Subiste la hoja y scrolleaste hasta seguridad | Quieres **bajar la hoja** para ver mapa | Primero hay que **subir el contenido** hasta el tope (offset ≤ `travel`). Mientras `scrollY > travel`, el panel **ya está expandido** y el gesto solo mueve texto/cards. |
+| Sueltas el dedo entre `0` y `travel` | A veces la hoja **sigue sola** lenta | `snapToEdge` en `onScrollEndDrag` / `onMomentumScrollEnd`: si el offset queda a medias, hace `scrollTo({ y: 0 \| travel, animated: true })` — expansión o colapso **animado**, no instantáneo. |
+| `bounces={false}` | No hay “goma” arriba/abajo | No puedes tirar de más para colapsar; dependes de bajar el offset del `ScrollView`. |
+
+Resumen para producto: **“Bajar el dashboard” = colapsar la hoja = llevar el scroll de vuelta al inicio de la fase A**, no basta con un gesto corto en la mitad del contenido de seguridad.
+
+Mejoras posibles (futuro, sin cambiar el mapa): gesto en la **pastilla** (handle) que colapse aunque el contenido esté abajo; `PanResponder` / Reanimated; o segunda acción “Ver mapa”. Eso sería cambio en `HomeScrollSheet`, no en `MapScreenLayout`.
+
+### 6. Expo en una frase
+
+**Expo** empaqueta el runtime y las APIs nativas (`expo-location`, fuentes, updates OTA); **React Native** compone la UI en JS y la sincroniza con vistas nativas (`MapView`, `ScrollView`). M-C01 es **JS + vistas nativas superpuestas**, no una WebView con el mapa de fondo.
+
+---
+
 ## Colores en esta pantalla (arriba vs abajo)
 
 | Zona | Uso | Hex | Token / archivo |
@@ -143,9 +233,9 @@ El mapa **E01** queda casi cubierto. El card **E08** se queda arriba; **abajo** 
 | Abajo | Fondo hoja | `#FFFFFF` | [HomeScrollSheet.tsx](../../apps/mobile/src/components/request/HomeScrollSheet.tsx) |
 | Abajo | Caja destino | `#F1F5F9` | = [`surfaceMuted`](../../apps/mobile/src/constants/theme.ts) — [HomeTripCard.tsx](../../apps/mobile/src/components/request/HomeTripCard.tsx) |
 | Abajo (scroll) | Títulos | `#0F172A` | [`HERCOM_COLORS.text`](../../apps/mobile/src/constants/theme.ts) |
-| Abajo (scroll) | Título + cifras en caja gris | `surfaceMuted` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
-| Abajo (scroll) | Lista de 4 consecuencias (filas) | acento solo en borde del icono | [`ALERT_SCALE.*.solid`](../../apps/mobile/src/constants/theme.ts) |
-| Abajo (scroll) | CTA «Infórmame más» | `#0B70FE` | [`BLUE_ROLES.action`](../../apps/mobile/src/constants/theme.ts) |
+| Abajo (scroll) | Lienzo sección seguridad (E19–E20) | `#F5F5F7` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
+| Abajo (scroll) | Bento 1 azul / Bento 2 carmesí / Bento 3 lavanda | `#070B14→#2563EB` · `#B91C1C→#1A0909` · `#ECECF7→#F5F5FC` | `react-native-svg` gradients en [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
+| Abajo (scroll) | Glass action bars («Infórmame más», campaña) | `rgba(255,255,255,0.08)` + borde `0.14` | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 
 ### Logo Hercom (raster vs UI)
 

@@ -1196,7 +1196,11 @@ function fitMapRegion(
 }
 
 /** Panel cliente: flujo Yango (motivos → mapa → horas/tarifa). */
-export function ClientDashboard() {
+export function ClientDashboard({
+  initialMenuSection = "ciudad",
+}: {
+  initialMenuSection?: string;
+} = {}) {
   const insets = useSafeAreaInsets();
   const { userName } = useAppMode();
   const me = useQuery(api.users.getMe);
@@ -1225,7 +1229,7 @@ export function ClientDashboard() {
   const countryCode = market?.countryCode ?? DEFAULT_COUNTRY_CODE;
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuSection, setMenuSection] = useState("ciudad");
+  const [menuSection, setMenuSection] = useState(initialMenuSection);
   const [flowStep, setFlowStep] = useState<"compose" | "confirm">(
     () => peekClientRequestDraft()?.flowStep ?? "compose",
   );

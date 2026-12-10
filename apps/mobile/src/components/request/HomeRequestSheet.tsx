@@ -199,7 +199,10 @@ export function HomeRequestSheet({
             horizontalPadding={HORIZONTAL_PADDING}
           />
 
-          <HomeSafetySection commercialBaseUrl={COMMERCIAL_BASE} />
+          <HomeSafetySection
+            commercialBaseUrl={COMMERCIAL_BASE}
+            horizontalPadding={HORIZONTAL_PADDING}
+          />
         </View>
       </HomeScrollSheet>
 

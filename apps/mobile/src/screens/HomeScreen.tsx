@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc } from "@proyecto/backend/dataModel";
@@ -21,6 +21,7 @@ export function HomeScreen() {
     driverCache.current = driverQuery;
   }
   const driver = driverQuery !== undefined ? driverQuery : driverCache.current;
+  const [clientInitialSection, setClientInitialSection] = useState("ciudad");
   const {
     mode,
     showDriverRegistration,
@@ -47,9 +48,19 @@ export function HomeScreen() {
   if (showDriverRegistration) {
     return (
       <DriverRegisterScreen
-        onBack={closeDriverRegistration}
+        onBack={() => {
+          setClientInitialSection("ciudad");
+          closeDriverRegistration();
+        }}
+        onSelectMenuSection={(section) => {
+          setClientInitialSection(section);
+          closeDriverRegistration();
+        }}
         submitAsAuthenticated
-        onSubmitSuccess={closeDriverRegistration}
+        onSubmitSuccess={() => {
+          setClientInitialSection("ciudad");
+          closeDriverRegistration();
+        }}
       />
     );
   }
@@ -60,7 +71,7 @@ export function HomeScreen() {
 
   return (
     <>
-      <ClientDashboard />
+      <ClientDashboard initialMenuSection={clientInitialSection} />
       <ClientPendingRating />
     </>
   );

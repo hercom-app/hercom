@@ -273,6 +273,11 @@ Habla en chat: **M-C01.E05** = botón menú, etc.
 | **E19** | Título seguridad | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 | **E20** | Card seguridad | [HomeSafetySection.tsx](../../apps/mobile/src/components/request/HomeSafetySection.tsx) |
 
+**Ajustes visuales vigentes (rev. 37):**
+- «Ver campaña Cuidando Vidas» abre el inicio de `hercom.pe`; «Infórmame más» conserva la página de campaña.
+- Chofer Premium usa la misma foto 4:3 del inicio comercial (chofer HERCOM + cliente), empaquetada localmente y sin recorte.
+- Atención médica abre un modal claro de centros cercanos; cada centro usa la acción directa **«Ir»** (la navegación externa queda como detalle de implementación).
+
 ### Overlays (no siempre visibles)
 
 | ID | Nombre | Enlace |

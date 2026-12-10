@@ -5,13 +5,15 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { HELP_CONTACTS } from "../constants/helpContacts";
 import { DrawerIcon } from "./DrawerIcons";
-import { HERCOM_COLORS, ICON, POPPINS } from "../constants/theme";
+import { HERCOM_COLORS, ICON, MOBILITY, POPPINS } from "../constants/theme";
 import { FloatingCircleButton } from "./uber/FloatingCircleButton";
 import {
   fetchNearbyHealthCenters,
@@ -29,7 +31,6 @@ import {
 } from "./tactical";
 import {
   MONO,
-  TACTICAL_BORDER,
   TACTICAL_BORDER_SOFT,
   TACTICAL_COLORS,
   TACTICAL_RADIUS,
@@ -43,10 +44,10 @@ type HelpFabProps = {
 const EMPTY_LISTS: NearbyHealthLists = { hospitals: [], clinics: [] };
 
 const ACTION_CARD = {
-  borderRadius: TACTICAL_RADIUS.panel,
-  backgroundColor: TACTICAL_COLORS.surface,
+  borderRadius: 18,
+  backgroundColor: MOBILITY.surface,
   borderWidth: 1,
-  borderColor: TACTICAL_BORDER_SOFT,
+  borderColor: MOBILITY.border,
 } as const;
 
 /** Las mismas acciones del escudo y de Seguridad en el menú. */
@@ -221,7 +222,7 @@ export function HelpFab({ fallbackCenter }: HelpFabProps) {
   );
 }
 
-/** Hospitales y clínicas cercanas; busca al abrirse y guía con Waze. */
+/** Hospitales y clínicas cercanas; busca al abrirse y permite iniciar la ruta. */
 export function NearbyHealthModal({
   visible,
   onClose,
@@ -313,9 +314,11 @@ export function NearbyHealthModal({
         <View
           className="max-h-[75%] px-5 pb-8 pt-3"
           style={{
-            backgroundColor: TACTICAL_COLORS.base,
+            backgroundColor: MOBILITY.canvas,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
+            borderWidth: 1,
+            borderColor: MOBILITY.border,
           }}
         >
           <View className="mb-3 flex-row items-center justify-between">
@@ -327,7 +330,7 @@ export function NearbyHealthModal({
 
           {healthLoading && (
             <View className="items-center py-10">
-              <ActivityIndicator color={TACTICAL_COLORS.danger} />
+              <ActivityIndicator color={HERCOM_COLORS.primary} />
               <TacticalText size={12} className="mt-3">
                 Buscando hospitales y clínicas…
               </TacticalText>
@@ -386,9 +389,10 @@ function PlaceSection({
       <View
         className="overflow-hidden"
         style={{
-          borderRadius: TACTICAL_RADIUS.panel,
+          borderRadius: 18,
           borderWidth: 1,
-          borderColor: TACTICAL_BORDER,
+          borderColor: MOBILITY.border,
+          backgroundColor: MOBILITY.surface,
         }}
       >
         <ScrollView
@@ -403,9 +407,9 @@ function PlaceSection({
               onPress={() => void onSelect(place)}
               className="mb-px px-4 py-3"
               style={{
-                backgroundColor: TACTICAL_COLORS.surface,
+                backgroundColor: MOBILITY.surface,
                 borderBottomWidth: 1,
-                borderBottomColor: TACTICAL_BORDER_SOFT,
+                borderBottomColor: MOBILITY.border,
               }}
             >
               <TacticalLabel tone="text">
@@ -425,9 +429,14 @@ function PlaceSection({
                 {place.openNow === false && (
                   <TacticalStatus label="Cerrado ahora" tone="warning" />
                 )}
-                <TacticalLabel tone="accent">
-                  Waze →
-                </TacticalLabel>
+                <View style={healthStyles.goBadge}>
+                  <Text style={healthStyles.goText}>Ir</Text>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={14}
+                    color={HERCOM_COLORS.white}
+                  />
+                </View>
               </View>
             </TouchableOpacity>
           ))}
@@ -438,8 +447,8 @@ function PlaceSection({
             className="items-center py-2.5"
             style={{
               borderTopWidth: 1,
-              borderTopColor: TACTICAL_BORDER_SOFT,
-              backgroundColor: TACTICAL_COLORS.baseElevated,
+              borderTopColor: MOBILITY.border,
+              backgroundColor: MOBILITY.well,
             }}
           >
             <View
@@ -456,3 +465,22 @@ function PlaceSection({
     </View>
   );
 }
+
+const healthStyles = StyleSheet.create({
+  goBadge: {
+    marginLeft: "auto",
+    minHeight: 30,
+    paddingHorizontal: 12,
+    borderRadius: 15,
+    backgroundColor: HERCOM_COLORS.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+  },
+  goText: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 13,
+    color: HERCOM_COLORS.white,
+  },
+});

@@ -2,7 +2,18 @@
 
 **Fuente única de verdad:** archivo Figma [mobility-ai-passangers](https://www.figma.com/design/mCHsNmfe5dLTEwci8pP4oM/mobility-ai-passangers?node-id=0-1) (`fileKey`: `mCHsNmfe5dLTEwci8pP4oM`).
 
-**Alcance:** toda la app mobile en tema claro. Canvas, bordes, texto, tarjetas y radios salen de aquí. El azul `#0B70FE` es solo el CTA de acción Hercom. El lima `#CBFD3D` es acento de producto (avatar, highlights), no un segundo sistema.
+**Alcance:** toda la app mobile. Canvas, bordes, texto, tarjetas, radios y comportamiento de navegación salen de aquí. El único acento interactivo del tema claro es el azul institucional `#0B70FE`.
+
+## Preferencia visual vigente de producto
+
+1. **Tema claro como experiencia por defecto:** canvas blanco suave/gris `#F7F8FA` o `MOBILITY.canvas`; superficies agrupadas blancas.
+2. **Tarjetas compactas y semánticas:** radio 16–20, borde sutil, divisores internos; evitar listas sueltas sobre el canvas.
+3. **Jerarquía sobria:** títulos centrados cuando son pantallas secundarias; texto `#111827`; secundarios `#6B7280`.
+4. **Azul institucional como único acento:** switches activos, cámara, CTA y links de acción. No usar verde neón/lima.
+5. **Contenido comercial auténtico:** reutilizar las fotografías y encuadres de `hercom.pe`; `resizeMode="cover"` y escala proporcional, sin reinterpretar la imagen.
+6. **Acciones con verbos directos:** «Ir», «Guardar cambios», «Pedir un servicio». No mostrar nombres de proveedores externos como CTA cuando la intención del usuario es la acción.
+7. **Menú lateral como centro de navegación:** perfil arriba; servicios agrupados; Soporte/Seguridad/Modo oscuro agrupados; cerrar sesión; **Síguenos siempre al final**.
+8. **Mi información directa:** no hay pantalla Configuración intermedia. La tarjeta de perfil abre nombres, apellido paterno, apellido materno y correo; no hay campo «Usuario».
 
 ---
 
@@ -32,9 +43,9 @@ Antes de maquetar o rediseñar una vista pasajero:
 1. **Canvas cálido, no blanco plano:** fondo `#F5F5F2` detrás de tarjetas; profundidad por **borde** `#E6E6E1` + blanco, no solo sombra gris genérica.
 2. **Una tarjeta = un grupo semántico** con radio **20 px**, padding **14–16 px**, divisores **1 px** `#E6E6E1` entre filas.
 3. **Jerarquía en tres niveles:** título de pantalla (28 px extrabold), etiqueta de sección (13 px bold muted), fila (título 14.5 px bold + subtítulo 12.5 px regular).
-4. **Iconografía en “well”:** cuadrado **40×40**, radio **12**, fondo `#F2F2EF`; fila destacada / IA puede usar well `#CBFD3D`.
-5. **Acento mobility:** lima `#CBFD3D` para avatar inicial, FAB asistente y highlights de producto IA — **no** confundir con el azul de marca en CTAs de acción Hercom (ver §4).
-6. **Nav inferior flotante:** barra `#0B0B0C`, radio **24**, sombra marcada; activo con punto lima (pasajero completo; en drawer Hercom solo tomar radios y contraste como referencia).
+4. **Iconografía en “well”:** cuadrado **40×40**, radio **12**, fondo `#F2F2EF`; estados activos y acciones usan azul Hercom.
+5. **Acento mobility:** azul `#0B70FE`. El verde lima del archivo Figma se reemplaza por azul institucional en producción.
+6. **Navegación lateral agrupada:** tarjetas blancas, divisores y una jerarquía clara de cuenta → servicios → soporte/seguridad.
 7. **Estados:** badge verificado fondo `#E7F6EC`, texto `#15803D`; destructivo (sign out) `#C2272D` sobre botón outline blanco.
 
 Evitar pantallas “planas”: si solo hay texto en filas sin icon well, título de sección o borde de tarjeta, **no** cumple este sistema.
@@ -53,8 +64,8 @@ Valores medidos en `Profile` y frames Passenger. En código: `MOBILITY` en `apps
 | `border` | `#E6E6E1` | Borde tarjeta y hairlines |
 | `well` | `#F2F2EF` | Fondo icono / botón edit secundario |
 | `surface` | `#FFFFFF` | Tarjetas y botones outline |
-| `accent` | `#CBFD3D` | Avatar, IA, filas destacadas |
-| `accentInk` | `#0B0B0C` | Texto sobre lima |
+| `accent` | `#0B70FE` | Switch activo, cámara, CTA, estado seleccionado |
+| `accentInk` | `#FFFFFF` | Texto/icono sobre azul |
 | `successSoft` | `#E7F6EC` | Chip verificado |
 | `success` | `#15803D` | Texto chip |
 | `danger` | `#C2272D` | Sign out |
@@ -84,8 +95,8 @@ Para paridad visual con nombres largos: permitir **2–4 líneas** en nombre y a
 
 | Figma (mobility) | Hercom producción | Regla |
 | --- | --- | --- |
-| Lima `#CBFD3D` | `MOBILITY.accent` | IA, avatar, énfasis no-CTA |
-| CTA primario en flujos Hercom | `HERCOM_COLORS.primary` `#0B70FE` | Guardar, continuar, pedir servicio |
+| Acento de la referencia | `MOBILITY.accent` / `HERCOM_COLORS.primary` | Siempre azul institucional en producción |
+| CTA primario | `HERCOM_COLORS.primary` `#0B70FE` | Guardar, continuar, pedir servicio, ir |
 | Canvas Figma | `MOBILITY.canvas` | Pantallas cuenta pasajero |
 | Canvas legado | `HERCOM_COLORS.canvas` | Mapa, chofer, táctico |
 
@@ -98,7 +109,7 @@ Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 ### 5.1 Héroe perfil
 
 - Tarjeta blanca, borde `MOBILITY.border`, radio 20.
-- Fila: avatar 60 (foto o iniciales sobre `MOBILITY.accent`), columna nombre + email + teléfono, botón edit 40 en `MOBILITY.well`.
+- Fila: avatar/foto, columna nombre + correo y chevron. La tarjeta completa abre Mi información.
 - Sin chip “completa identidad” salvo estado **verificado** explícito (chip verde Figma).
 
 ### 5.2 Sección + lista
@@ -115,7 +126,9 @@ Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 
 | Vista doc | Archivo | Frame Figma objetivo |
 | --- | --- | --- |
-| M-C06 Mi información | `ClientAccountUi.tsx`, `ClientIdentityForm.tsx` | `5:22039` (adaptar copy ES y campos DNI/selfie) |
+| Menú lateral | `SideDrawer.tsx` | Estructura Settings adaptada a tarjetas claras |
+| M-C06 Mi información | `ClientSettingsScreen.tsx` | Edit Profile adaptado: nombres, dos apellidos, correo |
+| Atención médica | `HelpFab.tsx` | Modal claro, centros en tarjetas y acción «Ir» |
 
 ---
 

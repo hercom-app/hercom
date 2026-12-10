@@ -19,7 +19,8 @@ import { SERVICE_PHOTOS } from "../../constants/homeAssets";
 import { ArrowRightGlyph } from "./RouteIcons";
 
 const SERVICE_CARD_WIDTH = 164;
-const SERVICE_PHOTO_HEIGHT = 112;
+/** 4:3 como el bloque comercial de hercom.pe; evita recortar chofer o cliente. */
+const SERVICE_PHOTO_HEIGHT = 123;
 
 type HomeService = {
   key: string;

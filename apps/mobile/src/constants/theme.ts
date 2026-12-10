@@ -46,8 +46,9 @@ export const MOBILITY = {
   border: "#E6E6E1",
   well: "#F2F2EF",
   surface: "#FFFFFF",
-  accent: "#CBFD3D",
-  accentInk: "#0B0B0C",
+  /** Único acento interactivo en tema claro: azul institucional Hercom. */
+  accent: HERCOM_COLORS.primary,
+  accentInk: HERCOM_COLORS.white,
   success: "#15803D",
   successSoft: "#E7F6EC",
   danger: "#C2272D",

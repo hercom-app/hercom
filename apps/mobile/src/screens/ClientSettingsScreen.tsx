@@ -82,8 +82,9 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
     setFirstName(me.firstName ?? "");
     setFirstLastName(me.firstLastName ?? "");
     setSecondLastName(me.secondLastName ?? "");
-    if (me.dni?.trim() !== "") {
-      setDni(me.dni.trim());
+    const savedDni = me.dni?.trim() ?? "";
+    if (savedDni !== "") {
+      setDni(savedDni);
     }
     setHydrated(true);
   }, [hydrated, me]);

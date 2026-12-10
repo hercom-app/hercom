@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from "react-native";
@@ -18,8 +19,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppMode } from "../contexts/AppModeContext";
 import { DrawerIcon } from "./DrawerIcons";
 import { ClientSocialLinks } from "./ClientSocialLinks";
-import { ThemeToggle } from "./ThemeToggle";
 import { UiBadge } from "./ui";
+import { useAppTheme } from "../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { formatClientDisplayName } from "./client/ClientAccountUi";
 
@@ -43,6 +44,8 @@ type SideDrawerProps = {
   userName: string;
   userEmail?: string | null;
   avatarUrl?: string | null;
+  /** Conservado para llamadas de pantallas legadas; el menú actual no muestra avisos. */
+  unreadCount?: number;
   activeItem?: string;
   onSelectItem?: (key: string) => void;
 };
@@ -88,6 +91,7 @@ export function SideDrawer({
   const insets = useSafeAreaInsets();
   const { signOut } = useAuthActions();
   const { mode } = useAppMode();
+  const { scheme, setScheme } = useAppTheme();
   const slide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const supportUnread = useQuery(api.support.getMyUnreadCount) ?? 0;
   const me = useQuery(api.users.getMe);
@@ -213,8 +217,23 @@ export function SideDrawer({
                 icon="shield-checkmark-outline"
                 label="Seguridad"
                 onPress={() => handleSelect("seguridad")}
-                last
               />
+              <View style={styles.line}>
+                <Ionicons name="moon-outline" size={20} color={UI.text} />
+                <Text style={styles.lineLabel}>Modo oscuro</Text>
+                <Switch
+                  value={scheme === "dark"}
+                  onValueChange={(enabled) =>
+                    void setScheme(enabled ? "dark" : "light")
+                  }
+                  trackColor={{
+                    false: "#D1D5DB",
+                    true: HERCOM_COLORS.primary,
+                  }}
+                  thumbColor={HERCOM_COLORS.white}
+                  ios_backgroundColor="#D1D5DB"
+                />
+              </View>
             </View>
 
           </ScrollView>
@@ -233,7 +252,6 @@ export function SideDrawer({
               <Text style={styles.logoutText}>Cerrar sesión</Text>
             </Pressable>
             {mode !== "driver" ? <ClientSocialLinks /> : null}
-            <ThemeToggle />
           </View>
         </Animated.View>
 

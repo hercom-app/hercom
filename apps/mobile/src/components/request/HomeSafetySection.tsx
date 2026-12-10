@@ -175,10 +175,12 @@ export function HomeSafetySection({
   commercialBaseUrl: string;
   horizontalPadding?: number;
 }) {
-  const campaignUrl = `${commercialBaseUrl}/cuidando-vidas`;
+  function openCommercialHome() {
+    void Linking.openURL(commercialBaseUrl);
+  }
 
   function openCampaign() {
-    void Linking.openURL(campaignUrl);
+    void Linking.openURL(`${commercialBaseUrl}/cuidando-vidas`);
   }
 
   return (
@@ -216,7 +218,7 @@ export function HomeSafetySection({
 
           <GlassActionBar
             label="Ver campaña Cuidando Vidas"
-            onPress={openCampaign}
+            onPress={openCommercialHome}
           />
         </View>
       </View>

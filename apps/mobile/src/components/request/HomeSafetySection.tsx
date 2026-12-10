@@ -17,16 +17,15 @@ import Svg, {
 import { ALERT_SCALE, ICON, POPPINS } from "../../constants/theme";
 import { AppIcon } from "../icons/AppIcon";
 
-/** Misma raya de alerta en las 4 tarjetas de consecuencias. */
 const CONSEQUENCE_STRIPE = ALERT_SCALE.danger.solid;
 
-type ConsequenceCardConfig = {
+type ConsequenceItem = {
   title: string;
   accessibilityLabel: string;
   icon: LucideIcon;
 };
 
-const CONSEQUENCE_CARDS: ConsequenceCardConfig[] = [
+const CONSEQUENCE_ITEMS: ConsequenceItem[] = [
   {
     title: "Retención de tu vehículo",
     accessibilityLabel: "Retención de tu vehículo.",
@@ -47,6 +46,11 @@ const CONSEQUENCE_CARDS: ConsequenceCardConfig[] = [
     accessibilityLabel: "Cárcel por muchos años.",
     icon: Gavel,
   },
+];
+
+const CONSEQUENCE_GRID_ROWS = [
+  CONSEQUENCE_ITEMS.slice(0, 2),
+  CONSEQUENCE_ITEMS.slice(2, 4),
 ];
 
 function DeepBlueCardBackground() {
@@ -112,40 +116,6 @@ function DarkCrimsonCardBackground() {
   );
 }
 
-function GlassConsequenceBackground({ id }: { id: string }) {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient
-            id={`${id}GlassBg`}
-            x1="0%"
-            y1="0%"
-            x2="88%"
-            y2="100%"
-          >
-            <Stop offset="0%" stopColor="#E8EAF4" />
-            <Stop offset="48%" stopColor="#ECECF7" />
-            <Stop offset="100%" stopColor="#F4F5FB" />
-          </LinearGradient>
-          <RadialGradient
-            id={`${id}GlassSheen`}
-            cx="92%"
-            cy="8%"
-            rx="55%"
-            ry="45%"
-          >
-            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.55} />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id}GlassBg)`} />
-        <Rect width="100%" height="100%" fill={`url(#${id}GlassSheen)`} />
-      </Svg>
-    </View>
-  );
-}
-
 function GlassActionBar({
   label,
   onPress,
@@ -180,40 +150,22 @@ function GlassActionBar({
   );
 }
 
-function ConsequenceGlassCard({
-  card,
-  index,
-}: {
-  card: ConsequenceCardConfig;
-  index: number;
-}) {
-  const gradId = `consequence-${index}`;
+function BlueConsequenceCell({ item }: { item: ConsequenceItem }) {
   return (
     <View
       accessible
-      accessibilityLabel={card.accessibilityLabel}
-      style={[
-        styles.glassConsequenceCard,
-        { borderLeftColor: CONSEQUENCE_STRIPE },
-      ]}
+      accessibilityLabel={item.accessibilityLabel}
+      style={styles.blueConsequenceCell}
     >
-      <GlassConsequenceBackground id={gradId} />
-      <View style={styles.glassConsequenceBody}>
-        <View style={styles.glassConsequenceIcon}>
-          <AppIcon icon={card.icon} size={ICON.size.sm} color="#374151" />
-        </View>
-        <Text style={styles.glassConsequenceTitle} numberOfLines={4}>
-          {card.title}
-        </Text>
+      <View style={styles.blueConsequenceIcon}>
+        <AppIcon icon={item.icon} size={ICON.size.sm} color="#FFFFFF" />
       </View>
+      <Text style={styles.blueConsequenceTitle} numberOfLines={3}>
+        {item.title}
+      </Text>
     </View>
   );
 }
-
-const CONSEQUENCE_GRID_ROWS = [
-  CONSEQUENCE_CARDS.slice(0, 2),
-  CONSEQUENCE_CARDS.slice(2, 4),
-];
 
 /**
  * Sección de seguridad vial en el home del cliente (M-C01.E19–E20).
@@ -245,7 +197,6 @@ export function HomeSafetySection({
         Cuidamos de ti y de tu familia
       </Text>
 
-      {/* Tarjeta roja — primero */}
       <View style={[styles.bentoCard, styles.darkCardBorder]}>
         <DarkCrimsonCardBackground />
         <View style={styles.cardBody}>
@@ -272,7 +223,6 @@ export function HomeSafetySection({
         </View>
       </View>
 
-      {/* Tarjeta azul */}
       <View style={[styles.bentoCard, styles.darkCardBorder]}>
         <DeepBlueCardBackground />
         <View style={styles.cardBody}>
@@ -310,26 +260,26 @@ export function HomeSafetySection({
             </View>
           </View>
 
-          <GlassActionBar label="Infórmame más" onPress={openCampaign} />
-        </View>
-      </View>
-
-      <View style={styles.consequenceGrid}>
-        {CONSEQUENCE_GRID_ROWS.map((row) => (
-          <View
-            key={row.map((card) => card.title).join("-")}
-            style={styles.consequenceGridRow}
-          >
-            {row.map((card) => (
-              <View key={card.title} style={styles.consequenceGridCell}>
-                <ConsequenceGlassCard
-                  card={card}
-                  index={CONSEQUENCE_CARDS.indexOf(card)}
-                />
+          <View style={styles.blueConsequencesBlock}>
+            <Text style={styles.blueConsequencesHeading}>
+              Piensa antes de tomar el volante
+            </Text>
+            {CONSEQUENCE_GRID_ROWS.map((row) => (
+              <View
+                key={row.map((item) => item.title).join("-")}
+                style={styles.blueConsequenceRow}
+              >
+                {row.map((item) => (
+                  <View key={item.title} style={styles.blueConsequenceCol}>
+                    <BlueConsequenceCell item={item} />
+                  </View>
+                ))}
               </View>
             ))}
           </View>
-        ))}
+
+          <GlassActionBar label="Infórmame más" onPress={openCampaign} />
+        </View>
       </View>
     </View>
   );
@@ -401,6 +351,51 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontVariant: ["tabular-nums"],
   },
+  blueConsequencesBlock: {
+    gap: 8,
+  },
+  blueConsequencesHeading: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: "rgba(255, 255, 255, 0.72)",
+  },
+  blueConsequenceRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 8,
+  },
+  blueConsequenceCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  blueConsequenceCell: {
+    flex: 1,
+    minHeight: 92,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    gap: 8,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.14)",
+    borderLeftWidth: 3,
+    borderLeftColor: CONSEQUENCE_STRIPE,
+  },
+  blueConsequenceIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  blueConsequenceTitle: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 12.5,
+    lineHeight: 17,
+    color: "#FFFFFF",
+  },
   glassActionBar: {
     borderRadius: 12,
     paddingHorizontal: 14,
@@ -446,56 +441,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     color: "rgba(255, 255, 255, 0.62)",
-  },
-  consequenceGrid: {
-    gap: 10,
-  },
-  consequenceGridRow: {
-    flexDirection: "row",
-    alignItems: "stretch",
-    gap: 10,
-  },
-  consequenceGridCell: {
-    flex: 1,
-    minWidth: 0,
-  },
-  glassConsequenceCard: {
-    flex: 1,
-    minHeight: 128,
-    borderRadius: 22,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(209, 213, 219, 0.85)",
-    borderLeftWidth: 4,
-    backgroundColor: "#ECECF7",
-    shadowColor: "#94A3B8",
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  glassConsequenceBody: {
-    flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    gap: 8,
-    justifyContent: "flex-start",
-  },
-  glassConsequenceIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: "rgba(255, 255, 255, 0.72)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.9)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  glassConsequenceTitle: {
-    fontFamily: POPPINS.semibold,
-    fontSize: 14,
-    lineHeight: 19,
-    letterSpacing: -0.2,
-    color: "#111827",
   },
 });

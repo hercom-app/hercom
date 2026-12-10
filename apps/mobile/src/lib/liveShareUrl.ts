@@ -1,11 +1,10 @@
+import { HERCOM_WEB_BASE_URL } from "../constants/hercomWeb";
+
 /**
  * URL pública para compartir un viaje en la web comercial.
  */
 export function buildLiveShareUrl(token: string): string {
-  const base =
-    process.env.EXPO_PUBLIC_LIVE_SHARE_BASE_URL?.replace(/\/$/, "") ??
-    "https://hercom-landing.vercel.app";
-  return `${base}/live/${token}`;
+  return `${HERCOM_WEB_BASE_URL}/live/${token}`;
 }
 
 export function buildLiveShareMessage(token: string): string {

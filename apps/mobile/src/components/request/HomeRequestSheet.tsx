@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { Id } from "@proyecto/backend/dataModel";
+import { HERCOM_WEB_BASE_URL } from "../../constants/hercomWeb";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import type { AddressRegionFilter } from "../../lib/googlePlaces";
 import type { RecentDestination } from "../../lib/recentDestinations";
@@ -19,9 +20,7 @@ export type { PlaceDraft } from "./HomePlaceModals";
 
 const HORIZONTAL_PADDING = 16;
 
-const COMMERCIAL_BASE =
-  process.env.EXPO_PUBLIC_LIVE_SHARE_BASE_URL?.replace(/\/$/, "") ??
-  "https://hercom-landing.vercel.app";
+const COMMERCIAL_BASE = HERCOM_WEB_BASE_URL;
 
 const FAVORITE_LABELS = ["Favorito 1", "Favorito 2"] as const;
 

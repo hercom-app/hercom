@@ -81,7 +81,7 @@ import {
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
-  formatHourLabel,
+  localHourOf,
   quoteServiceListPrice,
   type NightRateConfig,
 } from "@proyecto/backend/nightRate";
@@ -1402,14 +1402,16 @@ export function ClientDashboard({
   const isNightService = rateQuote.isNight;
   const listPrice = rateQuote.listPrice;
   const minServicePrice = minServiceHours * effectiveHourlyRate;
+  const pickupHour = localHourOf(scheduledPickupAt, rateConfig.timezone);
+  const nightEndHour = rateConfig.nightEndHour ?? 5;
+  const afterTenPm = pickupHour >= 22 || pickupHour < nightEndHour;
   const nightRateHint =
+    afterTenPm &&
     rateConfig.nightRateEnabled === true &&
     rateConfig.nightHourlyRate !== undefined
       ? {
-          night: isNightService,
-          text: isNightService
-            ? `Tarifa nocturna: ${currencySymbol}${effectiveHourlyRate}/h`
-            : `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
+          night: true,
+          text: `Tarifa nocturna: ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
         }
       : null;
   const addressRegion = {
@@ -1455,13 +1457,14 @@ export function ClientDashboard({
   const screenHeight = Dimensions.get("screen").height;
   /**
    * Sin teclado: ~52% pantalla.
-   * Con teclado: llena el hueco encima del teclado; el padre usa
-   * paddingBottom = keyboardHeight (un solo offset, sin doble salto).
+   * Con teclado en iOS: un solo offset (padding). En Android el modo es `pan`:
+   * si además restamos el teclado, el sheet sale de pantalla y queda el mapa gris.
    */
+  const keyboardLift = Platform.OS === "ios" ? keyboardHeight : 0;
   const addressSheetHeight =
-    keyboardHeight > 0
+    keyboardLift > 0
       ? Math.round(
-          Math.max(280, screenHeight - keyboardHeight - insets.top - 24),
+          Math.max(280, screenHeight - keyboardLift - insets.top - 24),
         )
       : Math.round(
           Math.min(screenHeight * 0.82, screenHeight - insets.top - 64),
@@ -2384,7 +2387,7 @@ export function ClientDashboard({
     const addressSearchSheet = (
       <View
         className="flex-1 justify-end"
-        style={{ paddingBottom: keyboardHeight }}
+        style={{ paddingBottom: keyboardLift }}
       >
         <UberBottomSheet height={addressSheetHeight}>
           <View className="flex-row items-center px-2 pb-2">
@@ -2846,9 +2849,6 @@ export function ClientDashboard({
             mapType="standard"
             showsUserLocation={false}
             showsMyLocationButton={false}
-            loadingEnabled
-            loadingIndicatorColor={HERCOM_COLORS.primary}
-            loadingBackgroundColor={HERCOM_COLORS.mapFallback}
             mapPadding={{
               top: insets.top + 56,
               right: 16,

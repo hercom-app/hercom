@@ -87,6 +87,8 @@ import {
 } from "@proyecto/backend/nightRate";
 import {
   addressDraftFromText,
+  addressDraftFromPinResult,
+  addressDraftFromPlace,
   createEmptyAddressDraft,
   toServiceLocation,
   type AddressDraft,
@@ -1838,12 +1840,7 @@ export function ClientDashboard({
         );
       });
     } else if (pinField === "destination") {
-      setDestination({
-        address: result.address,
-        lat: result.lat,
-        lng: result.lng,
-        placeId: null,
-      });
+      setDestination(addressDraftFromPinResult(result));
       if (department === "") {
         setDepartment(result.department);
       }
@@ -2485,12 +2482,9 @@ export function ClientDashboard({
                       );
                     }}
                     onPlaceSelected={(place) => {
-                      updateDestinationDraft(null, () => ({
-                        address: place.address,
-                        lat: place.lat,
-                        lng: place.lng,
-                        placeId: place.placeId,
-                      }));
+                      updateDestinationDraft(null, () =>
+                        addressDraftFromPlace(place),
+                      );
                       if (department === "") {
                         setDepartment(place.department ?? "");
                       }
@@ -2600,12 +2594,9 @@ export function ClientDashboard({
                           );
                         }}
                         onPlaceSelected={(place) => {
-                          updateDestinationDraft(index, () => ({
-                            address: place.address,
-                            lat: place.lat,
-                            lng: place.lng,
-                            placeId: place.placeId,
-                          }));
+                          updateDestinationDraft(index, () =>
+                            addressDraftFromPlace(place),
+                          );
                         }}
                         onPlaceCleared={() => {
                           updateDestinationDraft(index, (current) => ({

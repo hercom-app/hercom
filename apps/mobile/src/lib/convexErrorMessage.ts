@@ -1,4 +1,7 @@
+import { OUTSIDE_OPERATION_MESSAGE } from "@proyecto/backend/limaZones";
+
 const KNOWN_SERVER_MESSAGES = [
+  OUTSIDE_OPERATION_MESSAGE,
   "Este DNI ya está registrado",
   "Indica tus años de experiencia manejando",
   "DNI inválido",
@@ -110,6 +113,10 @@ export function convexErrorMessage(
 
   if (/driverApplications:submit/i.test(trimmed) && /Server Error/i.test(trimmed)) {
     return "El servidor rechazó la solicitud. Si el DNI ya lo usaste en otra cuenta, usa otro DNI o contacta a soporte.";
+  }
+
+  if (/services:createService/i.test(trimmed) && /Server Error/i.test(trimmed)) {
+    return `${OUTSIDE_OPERATION_MESSAGE} Si ya elegiste un destino en el mapa, actualiza la app y vuelve a seleccionarlo desde la lista.`;
   }
 
   return fallback;

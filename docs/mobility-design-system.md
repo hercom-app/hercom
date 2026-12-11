@@ -98,7 +98,8 @@ Para paridad visual con nombres largos: permitir **2–4 líneas** en nombre y a
 | Acento de la referencia | `MOBILITY.accent` / `HERCOM_COLORS.primary` | Siempre azul institucional en producción |
 | CTA primario | `HERCOM_COLORS.primary` `#0B70FE` | Guardar, continuar, pedir servicio, ir |
 | Canvas Figma | `MOBILITY.canvas` | Pantallas cuenta pasajero |
-| Canvas legado | `HERCOM_COLORS.canvas` | Mapa, chofer, táctico |
+| Canvas legado | `HERCOM_COLORS.canvas` | Mapa y operación chofer (servicio, lista, dinero) |
+| Cuenta chofer | `MOBILITY` vía `ClientAccountUi.tsx` | Perfil, mis datos, cobro — misma piel que pasajero |
 
 Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 
@@ -128,6 +129,7 @@ Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 | --- | --- | --- |
 | Menú lateral | `SideDrawer.tsx` | Estructura Settings adaptada a tarjetas claras |
 | M-C06 Mi información | `ClientSettingsScreen.tsx` | Edit Profile adaptado: nombres, dos apellidos, correo |
+| Chofer · Perfil / datos | `DriverProfileTab.tsx`, `DriverMyData.tsx` | Mismos primitivos en `ClientAccountUi.tsx` (`MOBILITY`) |
 | Atención médica | `HelpFab.tsx` | Modal claro, centros en tarjetas y acción «Ir» |
 
 ---

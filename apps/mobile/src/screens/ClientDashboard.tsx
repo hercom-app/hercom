@@ -36,7 +36,6 @@ import {
 } from "../components/FirstTripsFare";
 import { EditTripLocationsModal } from "../components/EditTripLocationsModal";
 import { TripChatSheet } from "../components/TripChatSheet";
-import { BrandSplash } from "../components/BrandSplash";
 import { HamburgerButton } from "../components/HamburgerButton";
 import { HelpFab } from "../components/HelpFab";
 import { RateServiceStars } from "../components/RateServiceStars";
@@ -1205,7 +1204,12 @@ export function ClientDashboard({
 } = {}) {
   const insets = useSafeAreaInsets();
   const { userName } = useAppMode();
-  const me = useQuery(api.users.getMe);
+  const meQuery = useQuery(api.users.getMe);
+  const meCache = useRef<typeof meQuery>(undefined);
+  if (meQuery !== undefined) {
+    meCache.current = meQuery;
+  }
+  const me = meQuery !== undefined ? meQuery : meCache.current;
   const services = useQuery(api.services.listForClient, {});
   const savedPlaces = useQuery(api.savedPlaces.listMine, {});
   const setSavedHome = useMutation(api.savedPlaces.setHome);
@@ -2142,7 +2146,14 @@ export function ClientDashboard({
   }
 
   if (me === undefined) {
-    return <BrandSplash />;
+    return (
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: HERCOM_COLORS.canvas }}
+      >
+        <ActivityIndicator color={HERCOM_COLORS.primary} />
+      </View>
+    );
   }
 
   // ——— Home: lista de viajes activos, luego el que elija ———

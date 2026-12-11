@@ -4,15 +4,197 @@ import {
   Image,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   type TextInputProps,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useAppTheme } from "../../contexts/ThemeContext";
 import { ELEVATION, HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 
+/** Canvas de pantallas cuenta — spec: docs/mobility-design-system.md (app completa). */
 export const CLIENT_ACCOUNT_CANVAS = MOBILITY.canvas;
+
+export function AccountScreenHeader({
+  title,
+  onBack,
+}: {
+  title: string;
+  onBack?: () => void;
+}) {
+  return (
+    <View style={styles.screenHeader}>
+      {onBack !== undefined ? (
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Volver"
+          style={styles.screenHeaderSide}
+        >
+          <Ionicons name="chevron-back" size={26} color={MOBILITY.ink} />
+        </Pressable>
+      ) : (
+        <View style={styles.screenHeaderSide} />
+      )}
+      <Text style={styles.screenHeaderTitle}>{title}</Text>
+      <View style={styles.screenHeaderSide} />
+    </View>
+  );
+}
+
+export function AccountStatusChip({
+  label,
+  tone,
+}: {
+  label: string;
+  tone: "success" | "warning" | "danger" | "idle";
+}) {
+  const palette =
+    tone === "success"
+      ? { bg: MOBILITY.successSoft, fg: MOBILITY.success }
+      : tone === "warning"
+        ? { bg: HERCOM_COLORS.warningSoft, fg: HERCOM_COLORS.warning }
+        : tone === "danger"
+          ? { bg: HERCOM_COLORS.dangerSoft, fg: MOBILITY.danger }
+          : { bg: MOBILITY.well, fg: MOBILITY.muted };
+  return (
+    <View style={[styles.statusChip, { backgroundColor: palette.bg }]}>
+      <Text style={[styles.statusChipText, { color: palette.fg }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function AccountCardIntro({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <View style={styles.cardIntro}>
+      <View style={styles.cardIntroText}>
+        <Text style={styles.cardIntroTitle}>{title}</Text>
+        {subtitle !== undefined && subtitle.trim() !== "" ? (
+          <Text style={styles.cardIntroSubtitle}>{subtitle}</Text>
+        ) : null}
+      </View>
+      {action}
+    </View>
+  );
+}
+
+export function AccountHelperText({ children }: { children: string }) {
+  return <Text style={styles.helperText}>{children}</Text>;
+}
+
+export function AccountPressableLink({
+  label,
+  onPress,
+  last = false,
+}: {
+  label: string;
+  onPress: () => void;
+  last?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.linkRow,
+        last ? null : styles.rowDivider,
+        pressed ? styles.linkRowPressed : null,
+      ]}
+    >
+      <Text style={styles.linkLabel}>{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={MOBILITY.muted} />
+    </Pressable>
+  );
+}
+
+export function AccountDocumentThumb({
+  label,
+  uri,
+  onPress,
+}: {
+  label: string;
+  uri: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={styles.docThumbWrap}
+    >
+      <Text style={styles.docThumbLabel}>{label}</Text>
+      <Image source={{ uri }} style={styles.docThumbImage} />
+    </Pressable>
+  );
+}
+
+export function AccountThemeSwitchRow({ last = false }: { last?: boolean }) {
+  const { scheme, setScheme } = useAppTheme();
+  return (
+    <View style={[styles.themeRow, last ? null : styles.rowDivider]}>
+      <View style={styles.iconWell}>
+        <Ionicons name="moon-outline" size={19} color={MOBILITY.ink} />
+      </View>
+      <Text style={styles.navTitle}>Modo oscuro</Text>
+      <Switch
+        value={scheme === "dark"}
+        onValueChange={(enabled) => void setScheme(enabled ? "dark" : "light")}
+        trackColor={{ false: "#D1D5DB", true: MOBILITY.accent }}
+        thumbColor={MOBILITY.accentInk}
+        ios_backgroundColor="#D1D5DB"
+      />
+    </View>
+  );
+}
+
+export function AccountSignOutButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Cerrar sesión"
+      style={({ pressed }) => [styles.signOutButton, pressed ? styles.signOutPressed : null]}
+    >
+      <Ionicons name="log-out-outline" size={18} color={MOBILITY.danger} />
+      <Text style={styles.signOutText}>Cerrar sesión</Text>
+    </Pressable>
+  );
+}
+
+export function AccountDangerNavRow({
+  title,
+  onPress,
+  last = false,
+}: {
+  title: string;
+  onPress: () => void;
+  last?: boolean;
+}) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
+      <View style={[styles.navRow, last ? null : styles.rowDivider]}>
+        <View style={styles.iconWell}>
+          <Ionicons name="log-out-outline" size={19} color={MOBILITY.danger} />
+        </View>
+        <View style={styles.navText}>
+          <Text style={[styles.navTitle, { color: MOBILITY.danger }]}>{title}</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
 
 export function AccountScrollBody({
   children,
@@ -40,11 +222,15 @@ export function AccountHeroCard({
   email,
   selfieUri,
   verified,
+  footer,
+  onPress,
 }: {
   displayName: string;
   email?: string;
   selfieUri?: string | null;
   verified?: boolean;
+  footer?: ReactNode;
+  onPress?: () => void;
 }) {
   const initials = displayName
     .trim()
@@ -53,9 +239,8 @@ export function AccountHeroCard({
     .map((part) => part[0] ?? "")
     .join("")
     .toUpperCase();
-  return (
-    <View style={[styles.card, styles.heroCard]}>
-      <View style={styles.heroRow}>
+  const body = (
+    <View style={styles.heroRow}>
         {selfieUri !== undefined && selfieUri !== null && selfieUri !== "" ? (
           <Image source={{ uri: selfieUri }} style={styles.heroAvatar} />
         ) : (
@@ -83,9 +268,25 @@ export function AccountHeroCard({
               <Text style={styles.verifiedChipText}>Identidad verificada</Text>
             </View>
           ) : null}
+          {footer}
         </View>
+        {onPress !== undefined ? (
+          <Ionicons name="chevron-forward" size={18} color={MOBILITY.muted} />
+        ) : null}
       </View>
-    </View>
+  );
+  if (onPress === undefined) {
+    return <View style={[styles.card, styles.heroCard]}>{body}</View>;
+  }
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Mi perfil"
+      style={[styles.card, styles.heroCard]}
+    >
+      {body}
+    </Pressable>
   );
 }
 
@@ -597,5 +798,127 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     color: HERCOM_COLORS.text,
+  },
+  screenHeader: {
+    height: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 8,
+  },
+  screenHeaderSide: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  screenHeaderTitle: {
+    flex: 1,
+    textAlign: "center",
+    fontFamily: POPPINS.semibold,
+    fontSize: 17,
+    color: MOBILITY.ink,
+  },
+  statusChip: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+  },
+  statusChipText: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  cardIntro: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 12,
+  },
+  cardIntroText: {
+    flex: 1,
+    gap: 4,
+  },
+  cardIntroTitle: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: MOBILITY.ink,
+  },
+  cardIntroSubtitle: {
+    fontFamily: POPPINS.regular,
+    fontSize: 13,
+    lineHeight: 17,
+    color: MOBILITY.muted,
+  },
+  helperText: {
+    fontFamily: POPPINS.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: MOBILITY.muted,
+    marginBottom: 10,
+  },
+  linkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 14,
+    gap: 8,
+  },
+  linkRowPressed: {
+    backgroundColor: "rgba(11, 11, 12, 0.04)",
+  },
+  linkLabel: {
+    flex: 1,
+    fontFamily: POPPINS.medium,
+    fontSize: 15,
+    lineHeight: 20,
+    color: MOBILITY.accent,
+  },
+  docThumbWrap: {
+    width: 112,
+    marginBottom: 8,
+  },
+  docThumbLabel: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: MOBILITY.muted,
+    marginBottom: 6,
+  },
+  docThumbImage: {
+    width: 112,
+    height: 148,
+    borderRadius: RADIUS.control,
+    backgroundColor: MOBILITY.well,
+    borderWidth: 1,
+    borderColor: MOBILITY.border,
+  },
+  themeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  signOutButton: {
+    marginTop: 8,
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: RADIUS.control,
+    backgroundColor: MOBILITY.surface,
+    borderWidth: 1,
+    borderColor: MOBILITY.border,
+  },
+  signOutPressed: {
+    backgroundColor: MOBILITY.well,
+  },
+  signOutText: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 15,
+    color: MOBILITY.danger,
   },
 });

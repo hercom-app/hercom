@@ -61,8 +61,15 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
   const me = liveReady ? meQuery : cacheRef.current?.me;
   const driver = liveReady ? driverQuery : cacheRef.current?.driver;
   const application = liveReady ? applicationQuery : cacheRef.current?.application;
+
+  useEffect(() => {
+    if (liveReady && cacheRef.current !== null) {
+      setBootstrapped(true);
+    }
+  }, [liveReady]);
   const [mode, setModeState] = useState<AppMode>("client");
   const [ready, setReady] = useState(false);
+  const [bootstrapped, setBootstrapped] = useState(false);
   const [showDriverRegistration, setShowDriverRegistration] = useState(false);
 
   const hasDriverProfile = driver != null;
@@ -148,7 +155,9 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  if (me == null || driver === undefined || application === undefined || !ready) {
+  const queriesPending =
+    me === undefined || driver === undefined || application === undefined;
+  if (!bootstrapped && (queriesPending || !ready)) {
     return <BrandSplash />;
   }
 

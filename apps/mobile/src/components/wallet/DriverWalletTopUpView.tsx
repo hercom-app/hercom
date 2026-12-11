@@ -19,6 +19,7 @@ import {
   WALLET_TOP_UP_MIN_PEN,
 } from "../../lib/walletTopUpFees";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
+import { beginExternalAppHandoff } from "../../lib/suppressResumeBrandSplash";
 import { setWalletCheckoutReturnHandler } from "../../lib/walletCheckoutReturn";
 import { TABULAR, TYPE } from "../../constants/theme";
 import { MercadoPagoMark } from "./MercadoPagoMark";
@@ -141,6 +142,7 @@ export function DriverWalletTopUpView({
       setPendingOrderId(session.orderDocId);
       pendingOrderIdRef.current = session.orderDocId;
 
+      beginExternalAppHandoff();
       await WebBrowser.openBrowserAsync(session.checkoutUrl, {
         presentationStyle: WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN,
       });

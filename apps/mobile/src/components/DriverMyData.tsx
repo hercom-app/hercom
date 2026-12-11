@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Pressable,
   ScrollView,
+  Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -12,21 +13,25 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import { uploadToConvex } from "../lib/driverRegistration";
+import { beginExternalAppHandoff } from "../lib/suppressResumeBrandSplash";
 import { DriverPayoutConfig } from "./DriverPayoutConfig";
 import {
   DocumentPreviewModal,
   type PreviewFile,
 } from "./DocumentPreviewModal";
 import {
-  TacticalButton,
-  TacticalLabel,
-  TacticalPanel,
-  TacticalStatus,
-  TacticalText,
-  TacticalTitle,
-  TacticalValue,
-} from "./tactical";
-import { TACTICAL_COLORS, TACTICAL_RADIUS } from "../constants/theme";
+  AccountCardIntro,
+  AccountDocumentThumb,
+  AccountHelperText,
+  AccountPressableLink,
+  AccountPrimaryButton,
+  AccountRow,
+  AccountScrollBody,
+  AccountSectionCard,
+  AccountSectionLabel,
+  AccountStatusChip,
+} from "./client/ClientAccountUi";
+import { HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../constants/theme";
 
 type DriverPayoutFields = {
   fullName?: string;
@@ -60,9 +65,7 @@ function formatBirthDate(isoDate: string | undefined): string {
   if (Number.isNaN(parsed.getTime())) {
     return isoDate;
   }
-  return new Intl.DateTimeFormat("es-PE", { dateStyle: "medium" }).format(
-    parsed,
-  );
+  return new Intl.DateTimeFormat("es-PE", { dateStyle: "medium" }).format(parsed);
 }
 
 function formatDateTime(timestamp: number): string {
@@ -100,12 +103,14 @@ function PublicCardEditor() {
       setError("Necesitamos la cámara para la selfie.");
       return;
     }
+    beginExternalAppHandoff();
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images"],
       quality: 0.7,
       allowsEditing: true,
       aspect: [3, 4],
     });
+    beginExternalAppHandoff();
     if (result.canceled || result.assets[0] === undefined) {
       return;
     }
@@ -145,100 +150,120 @@ function PublicCardEditor() {
   const previewUri = photoUri ?? card?.photoUrl ?? null;
 
   return (
-    <TacticalPanel corners className="mb-4">
-      <TacticalTitle size={16}>Así te ve el cliente</TacticalTitle>
-      <TacticalText size={12} className="mb-3 mt-1">
-        La selfie y este texto salen cuando el cliente recibe tu oferta.
-      </TacticalText>
-      <TouchableOpacity
-        onPress={() => void takePhoto()}
-        accessibilityLabel="Tomar selfie para las ofertas"
-        className="mb-3 items-center"
-      >
-        {previewUri !== null ? (
-          <Image
-            source={{ uri: previewUri }}
+    <AccountSectionCard>
+      <View style={{ paddingTop: 10, paddingBottom: 4 }}>
+        <AccountCardIntro
+          title="Así te ve el cliente"
+          subtitle="La selfie y este texto salen cuando el cliente recibe tu oferta."
+        />
+        <Pressable
+          onPress={() => void takePhoto()}
+          accessibilityRole="button"
+          accessibilityLabel="Tomar selfie para las ofertas"
+          style={{ alignSelf: "center", marginBottom: 14 }}
+        >
+          {previewUri !== null ? (
+            <Image
+              source={{ uri: previewUri }}
+              style={{
+                width: 120,
+                height: 160,
+                borderRadius: RADIUS.control,
+                backgroundColor: MOBILITY.well,
+                borderWidth: 1,
+                borderColor: MOBILITY.border,
+              }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 120,
+                height: 160,
+                borderRadius: RADIUS.control,
+                backgroundColor: MOBILITY.well,
+                borderWidth: 1,
+                borderColor: MOBILITY.border,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: MOBILITY.muted }}>
+                Tomar selfie
+              </Text>
+            </View>
+          )}
+        </Pressable>
+        <Text
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 13,
+            color: MOBILITY.muted,
+            marginBottom: 8,
+          }}
+        >
+          Acerca de mí
+        </Text>
+        <TextInput
+          value={aboutMe}
+          onChangeText={(value) => {
+            setAboutMe(value.slice(0, 280));
+            setSaved(false);
+          }}
+          multiline
+          placeholder="Cuéntale al cliente cómo trabajas"
+          placeholderTextColor={HERCOM_COLORS.iconMuted}
+          style={{
+            minHeight: 88,
+            textAlignVertical: "top",
+            backgroundColor: MOBILITY.well,
+            borderRadius: RADIUS.control,
+            borderWidth: 1,
+            borderColor: MOBILITY.border,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+            fontFamily: POPPINS.medium,
+            fontSize: 15,
+            color: MOBILITY.ink,
+          }}
+        />
+        {error !== null ? (
+          <Text
             style={{
-              width: 120,
-              height: 160,
-              borderRadius: TACTICAL_RADIUS.panel,
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-            }}
-          />
-        ) : (
-          <View
-            className="items-center justify-center"
-            style={{
-              width: 120,
-              height: 160,
-              borderRadius: TACTICAL_RADIUS.panel,
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-              borderWidth: 1,
-              borderColor: TACTICAL_COLORS.steel,
+              marginTop: 8,
+              fontFamily: POPPINS.medium,
+              fontSize: 12,
+              color: HERCOM_COLORS.danger,
             }}
           >
-            <TacticalLabel>Tomar selfie</TacticalLabel>
-          </View>
-        )}
-      </TouchableOpacity>
-      <TacticalLabel className="mb-1">Acerca de mí</TacticalLabel>
-      <TextInput
-        value={aboutMe}
-        onChangeText={(value) => {
-          setAboutMe(value.slice(0, 280));
-          setSaved(false);
-        }}
-        multiline
-        placeholder="Cuéntale al cliente cómo trabajas"
-        placeholderTextColor="rgba(91, 132, 177, 0.6)"
-        style={{
-          minHeight: 88,
-          textAlignVertical: "top",
-          backgroundColor: TACTICAL_COLORS.surfaceSunken,
-          borderRadius: TACTICAL_RADIUS.panel,
-          paddingHorizontal: 12,
-          paddingVertical: 10,
-          color: TACTICAL_COLORS.textStrong,
-        }}
-      />
-      {error !== null && (
-        <TacticalText size={12} className="mt-2">
-          {error}
-        </TacticalText>
-      )}
-      {saved && (
-        <TacticalText size={12} className="mt-2">
-          Guardado. El cliente lo verá en tu oferta.
-        </TacticalText>
-      )}
-      <View className="mt-3">
-        <TacticalButton
-          label="Guardar"
-          onPress={() => void save()}
-          loading={saving}
-          disabled={saving || card === undefined}
-        />
+            {error}
+          </Text>
+        ) : null}
+        {saved ? (
+          <Text
+            style={{
+              marginTop: 8,
+              fontFamily: POPPINS.medium,
+              fontSize: 12,
+              color: MOBILITY.success,
+            }}
+          >
+            Guardado. El cliente lo verá en tu oferta.
+          </Text>
+        ) : null}
+        <View style={{ marginTop: 14 }}>
+          <AccountPrimaryButton
+            label="Guardar"
+            onPress={() => void save()}
+            loading={saving}
+            disabled={saving || card === undefined}
+          />
+        </View>
       </View>
-    </TacticalPanel>
+    </AccountSectionCard>
   );
 }
 
-function InfoRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <View className="mb-3">
-      <TacticalLabel className="mb-1">{label}</TacticalLabel>
-      <TacticalValue size={14}>{value}</TacticalValue>
-    </View>
-  );
-}
-
-/** Expediente del chofer: solicitud, documentos subidos y datos de cobro. */
+/** Expediente del chofer — mismos datos; UI mobility (docs/mobility-design-system.md). */
 export function DriverMyData({
   driver,
   fallbackName = "",
@@ -251,8 +276,8 @@ export function DriverMyData({
 
   if (application === undefined) {
     return (
-      <View className="flex-1 items-center justify-center py-12">
-        <ActivityIndicator color={TACTICAL_COLORS.accent} />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 48 }}>
+        <ActivityIndicator color={HERCOM_COLORS.primary} />
       </View>
     );
   }
@@ -273,149 +298,155 @@ export function DriverMyData({
 
   return (
     <>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
-      >
-        <PublicCardEditor />
-        <TacticalPanel corners className="mb-4">
-          <View className="mb-4 flex-row flex-wrap items-start justify-between gap-3">
-            <View className="flex-1">
-              <TacticalTitle size={16}>Registro de chofer</TacticalTitle>
-              <TacticalText size={12} className="mt-1">
-                Datos y documentos que enviaste a Hercom.
-              </TacticalText>
-            </View>
-            {status !== null ? (
-              <TacticalStatus label={status.label} tone={status.tone} />
-            ) : (
-              <TacticalStatus label="Sin solicitud" tone="idle" />
-            )}
-          </View>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <AccountScrollBody>
+          <PublicCardEditor />
 
-          <InfoRow label="Correo" value={accountEmail} />
-
-          {application === null ? (
-            <TacticalText size={12}>
-              No hay una solicitud de registro asociada a esta cuenta.
-            </TacticalText>
-          ) : (
-            <>
-              <InfoRow label="Nombre declarado" value={display(application.fullName)} />
-              <InfoRow label="DNI" value={display(application.dni)} />
-              <InfoRow
-                label="Sexo"
-                value={SEX_LABELS[application.sex] ?? application.sex}
-              />
-              <InfoRow
-                label="Fecha de nacimiento"
-                value={formatBirthDate(application.birthDate)}
-              />
-              <InfoRow
-                label="N.° de brevete"
-                value={display(application.licenseNumber)}
-              />
-              <InfoRow
-                label="Categoría"
-                value={display(application.licenseCategory)}
-              />
-              <InfoRow
-                label="Formato de brevete"
-                value={
-                  application.licenseFormat === "digital" ? "Digital" : "Físico"
-                }
-              />
-              <InfoRow
-                label="Tipo de vehículo"
-                value={
-                  application.vehicleBodyType === "camioneta"
-                    ? "Camioneta"
-                    : application.vehicleBodyType === "auto"
-                      ? "Auto"
-                      : "—"
-                }
-              />
-              <InfoRow
-                label="Zona de operación"
-                value={display(
-                  [
-                    application.countryCode ?? "PE",
-                    application.department,
-                    application.province,
-                    application.district,
-                  ]
-                    .filter((part) => part !== undefined && part !== "")
-                    .join(" · "),
-                )}
-              />
-              <InfoRow
-                label="Enviado"
-                value={formatDateTime(application.submittedAt)}
-              />
-              {application.reviewedAt !== undefined ? (
-                <InfoRow
-                  label="Revisado"
-                  value={formatDateTime(application.reviewedAt)}
-                />
-              ) : null}
-              <InfoRow
-                label="Firma digital (datos personales)"
-                value={
-                  application.personalDataConsentAt !== undefined
-                    ? `Autorizada · ${formatDateTime(application.personalDataConsentAt)}`
-                    : "No registrada"
+          <AccountSectionLabel>Registro de chofer</AccountSectionLabel>
+          <AccountSectionCard>
+            <View style={{ paddingVertical: 4 }}>
+              <AccountCardIntro
+                title="Datos y documentos"
+                subtitle="Lo que enviaste a Hercom."
+                action={
+                  status !== null ? (
+                    <AccountStatusChip label={status.label} tone={status.tone} />
+                  ) : (
+                    <AccountStatusChip label="Sin solicitud" tone="idle" />
+                  )
                 }
               />
 
-              <TacticalLabel className="mb-2 mt-1">Fotos del brevete</TacticalLabel>
-              {(application.licensePhotoUrls ?? []).length === 0 ? (
-                <TacticalText size={12} className="mb-3">
-                  Sin fotos disponibles.
-                </TacticalText>
+              <AccountRow label="Correo" value={accountEmail} />
+
+              {application === null ? (
+                <AccountHelperText>
+                  No hay una solicitud de registro asociada a esta cuenta.
+                </AccountHelperText>
               ) : (
-                <View className="mb-3 flex-row flex-wrap gap-3">
-                  {(application.licensePhotoUrls ?? []).map((url, index) => {
-                    const label = photoLabels[index] ?? `Foto ${index + 1}`;
-                    return (
-                      <TouchableOpacity
-                        key={`${url}-${index}`}
-                        activeOpacity={0.85}
-                        onPress={() =>
-                          setPreview({ uri: url, name: label, kind: "image" })
-                        }
-                      >
-                        <TacticalLabel className="mb-1">{label}</TacticalLabel>
-                        <Image
-                          source={{ uri: url }}
-                          style={{
-                            width: 112,
-                            height: 148,
-                            borderRadius: TACTICAL_RADIUS.panel,
-                            backgroundColor: TACTICAL_COLORS.surfaceSunken,
-                          }}
-                        />
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                <>
+                  <AccountRow label="Nombre declarado" value={display(application.fullName)} />
+                  <AccountRow label="DNI" value={display(application.dni)} />
+                  <AccountRow
+                    label="Sexo"
+                    value={SEX_LABELS[application.sex] ?? application.sex}
+                  />
+                  <AccountRow
+                    label="Fecha de nacimiento"
+                    value={formatBirthDate(application.birthDate)}
+                  />
+                  <AccountRow label="N.° de brevete" value={display(application.licenseNumber)} />
+                  <AccountRow label="Categoría" value={display(application.licenseCategory)} />
+                  <AccountRow
+                    label="Formato de brevete"
+                    value={application.licenseFormat === "digital" ? "Digital" : "Físico"}
+                  />
+                  <AccountRow
+                    label="Tipo de vehículo"
+                    value={
+                      application.vehicleBodyType === "camioneta"
+                        ? "Camioneta"
+                        : application.vehicleBodyType === "auto"
+                          ? "Auto"
+                          : "—"
+                    }
+                  />
+                  <AccountRow
+                    label="Zona de operación"
+                    value={display(
+                      [
+                        application.countryCode ?? "PE",
+                        application.department,
+                        application.province,
+                        application.district,
+                      ]
+                        .filter((part) => part !== undefined && part !== "")
+                        .join(" · "),
+                    )}
+                  />
+                  <AccountRow label="Enviado" value={formatDateTime(application.submittedAt)} />
+                  {application.reviewedAt !== undefined ? (
+                    <AccountRow
+                      label="Revisado"
+                      value={formatDateTime(application.reviewedAt)}
+                    />
+                  ) : null}
+                  <AccountRow
+                    label="Firma digital (datos personales)"
+                    value={
+                      application.personalDataConsentAt !== undefined
+                        ? `Autorizada · ${formatDateTime(application.personalDataConsentAt)}`
+                        : "No registrada"
+                    }
+                    last={
+                      (application.licensePhotoUrls ?? []).length === 0 &&
+                      application.licensePdfUrl === null &&
+                      application.conductorRecordPdfUrl === null &&
+                      application.culPdfUrl === null
+                    }
+                  />
+
+                  <Text
+                    style={{
+                      marginTop: 12,
+                      marginBottom: 8,
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 13,
+                      color: MOBILITY.muted,
+                    }}
+                  >
+                    Fotos del brevete
+                  </Text>
+                  {(application.licensePhotoUrls ?? []).length === 0 ? (
+                    <AccountHelperText>Sin fotos disponibles.</AccountHelperText>
+                  ) : (
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 8 }}>
+                      {(application.licensePhotoUrls ?? []).map((url, index) => {
+                        const label = photoLabels[index] ?? `Foto ${index + 1}`;
+                        return (
+                          <AccountDocumentThumb
+                            key={`${url}-${index}`}
+                            label={label}
+                            uri={url}
+                            onPress={() =>
+                              setPreview({ uri: url, name: label, kind: "image" })
+                            }
+                          />
+                        );
+                      })}
+                    </View>
+                  )}
+
+                  <Text
+                    style={{
+                      marginTop: 8,
+                      marginBottom: 4,
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 13,
+                      color: MOBILITY.muted,
+                    }}
+                  >
+                    Documentos PDF
+                  </Text>
+                  <PdfDocuments
+                    licensePdfUrl={application.licensePdfUrl}
+                    conductorRecordPdfUrl={application.conductorRecordPdfUrl}
+                    culPdfUrl={application.culPdfUrl}
+                    onOpen={setPreview}
+                  />
+                </>
               )}
+            </View>
+          </AccountSectionCard>
 
-              <TacticalLabel className="mb-2 mt-2">Documentos PDF</TacticalLabel>
-              <PdfDocuments
-                licensePdfUrl={application.licensePdfUrl}
-                conductorRecordPdfUrl={application.conductorRecordPdfUrl}
-                culPdfUrl={application.culPdfUrl}
-                onOpen={setPreview}
-              />
-            </>
-          )}
-        </TacticalPanel>
-
-        <DriverPayoutConfig
-          driver={driver}
-          fallbackName={fallbackName}
-          identityLocked={identityLocked}
-        />
+          <View style={{ marginTop: 12 }}>
+            <DriverPayoutConfig
+              driver={driver}
+              fallbackName={fallbackName}
+              identityLocked={identityLocked}
+            />
+          </View>
+        </AccountScrollBody>
       </ScrollView>
 
       <DocumentPreviewModal file={preview} onClose={() => setPreview(null)} />
@@ -435,9 +466,9 @@ function PdfDocuments({
   onOpen: (file: PreviewFile) => void;
 }) {
   return (
-    <>
+  <View>
       {licensePdfUrl !== null ? (
-        <DocumentLink
+        <AccountPressableLink
           label="Brevete digital"
           onPress={() =>
             onOpen({ uri: licensePdfUrl, name: "Brevete digital", kind: "pdf" })
@@ -445,7 +476,7 @@ function PdfDocuments({
         />
       ) : null}
       {conductorRecordPdfUrl !== null ? (
-        <DocumentLink
+        <AccountPressableLink
           label="Récord de conductor"
           onPress={() =>
             onOpen({
@@ -456,42 +487,17 @@ function PdfDocuments({
           }
         />
       ) : (
-        <TacticalText size={12} className="mb-2">
-          Récord de conductor: no se subió PDF.
-        </TacticalText>
+        <AccountHelperText>Récord de conductor: no se subió PDF.</AccountHelperText>
       )}
       {culPdfUrl !== null ? (
-        <DocumentLink
+        <AccountPressableLink
           label="CUL"
           onPress={() => onOpen({ uri: culPdfUrl, name: "CUL", kind: "pdf" })}
+          last
         />
       ) : (
-        <TacticalText size={12}>CUL: no se subió PDF.</TacticalText>
+        <AccountHelperText>CUL: no se subió PDF.</AccountHelperText>
       )}
-    </>
-  );
-}
-
-function DocumentLink({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={onPress}
-      className="mb-2 px-4 py-3"
-      style={{
-        backgroundColor: TACTICAL_COLORS.dataBandBg,
-        borderRadius: TACTICAL_RADIUS.panel,
-      }}
-    >
-      <TacticalValue size={13} tone="accent">
-        {label}
-      </TacticalValue>
-    </TouchableOpacity>
+  </View>
   );
 }

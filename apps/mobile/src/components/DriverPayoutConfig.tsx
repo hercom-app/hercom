@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { useMutation } from "convex/react";
 import { api } from "@proyecto/backend";
-import { UiButton, UiCard, UiInput } from "./ui";
-import { TacticalLabel, TacticalText, TacticalTitle } from "./tactical";
-import { TACTICAL_COLORS } from "../constants/theme";
+import {
+  AccountCardIntro,
+  AccountField,
+  AccountPrimaryButton,
+  AccountSectionCard,
+  AccountTextInput,
+} from "./client/ClientAccountUi";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 type DriverPayoutFields = {
   fullName?: string;
@@ -19,39 +24,10 @@ type DriverPayoutFields = {
 type DriverPayoutConfigProps = {
   driver: DriverPayoutFields;
   fallbackName?: string;
-  /** Si vienen de la solicitud, nombres y DNI quedan fijos. */
   identityLocked?: { fullName: string; dni: string };
 };
 
-function Field({
-  label,
-  value,
-  onChangeText,
-  placeholder,
-  keyboardType = "default",
-}: {
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  placeholder: string;
-  keyboardType?: "default" | "number-pad" | "phone-pad";
-}) {
-  return (
-    <View className="mb-3">
-      <TacticalLabel className="mb-1.5">
-        {label}
-      </TacticalLabel>
-      <UiInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        keyboardType={keyboardType}
-      />
-    </View>
-  );
-}
-
-/** Formulario de datos de cobro del chofer (anticipo 25%). */
+/** Datos de cobro del chofer — formulario mobility (mismos campos que antes). */
 export function DriverPayoutConfig({
   driver,
   fallbackName = "",
@@ -117,89 +93,102 @@ export function DriverPayoutConfig({
   }
 
   return (
-    <UiCard className="mb-4">
-        <TacticalTitle size={16} className="mb-1">
-          Datos de cobro
-        </TacticalTitle>
-        <TacticalText size={12} className="mb-4">
-          El cliente verá estos datos para transferirte el 25% antes del viaje.
-          Yape o Plin es obligatorio para ofertar.
-        </TacticalText>
-
+    <AccountSectionCard>
+      <View style={{ paddingTop: 10, paddingBottom: 6 }}>
+        <AccountCardIntro
+          title="Datos de cobro"
+          subtitle="El cliente verá estos datos para transferirte el 25% antes del viaje. Yape o Plin es obligatorio para ofertar."
+        />
         {identityLocked === undefined ? (
           <>
-            <Field
-              label="Nombres"
-              value={fullName}
-              onChangeText={setFullName}
-              placeholder="Nombres y apellidos"
-            />
-            <Field
-              label="DNI"
-              value={dni}
-              onChangeText={setDni}
-              placeholder="8 dígitos"
-              keyboardType="number-pad"
-            />
+            <AccountField label="Nombres">
+              <AccountTextInput
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder="Nombres y apellidos"
+              />
+            </AccountField>
+            <AccountField label="DNI">
+              <AccountTextInput
+                value={dni}
+                onChangeText={setDni}
+                placeholder="8 dígitos"
+                keyboardType="number-pad"
+              />
+            </AccountField>
           </>
         ) : null}
-        <Field
-          label="Yape"
-          value={yape}
-          onChangeText={setYape}
-          placeholder="Celular o código Yape"
-          keyboardType="phone-pad"
-        />
-        <Field
-          label="Plin"
-          value={plin}
-          onChangeText={setPlin}
-          placeholder="Celular o código Plin"
-          keyboardType="phone-pad"
-        />
-        <Field
-          label="Cuenta de banco 1"
-          value={bankAccount1}
-          onChangeText={setBankAccount1}
-          placeholder="Banco · CCI o número"
-        />
-        <Field
-          label="Cuenta de banco 2"
-          value={bankAccount2}
-          onChangeText={setBankAccount2}
-          placeholder="Opcional"
-        />
-        <Field
-          label="Cuenta de banco 3"
-          value={bankAccount3}
-          onChangeText={setBankAccount3}
-          placeholder="Opcional"
-        />
+        <AccountField label="Yape">
+          <AccountTextInput
+            value={yape}
+            onChangeText={setYape}
+            placeholder="Celular o código Yape"
+            keyboardType="phone-pad"
+          />
+        </AccountField>
+        <AccountField label="Plin">
+          <AccountTextInput
+            value={plin}
+            onChangeText={setPlin}
+            placeholder="Celular o código Plin"
+            keyboardType="phone-pad"
+          />
+        </AccountField>
+        <AccountField label="Cuenta de banco 1">
+          <AccountTextInput
+            value={bankAccount1}
+            onChangeText={setBankAccount1}
+            placeholder="Banco · CCI o número"
+          />
+        </AccountField>
+        <AccountField label="Cuenta de banco 2">
+          <AccountTextInput
+            value={bankAccount2}
+            onChangeText={setBankAccount2}
+            placeholder="Opcional"
+          />
+        </AccountField>
+        <AccountField label="Cuenta de banco 3">
+          <AccountTextInput
+            value={bankAccount3}
+            onChangeText={setBankAccount3}
+            placeholder="Opcional"
+          />
+        </AccountField>
 
-        <UiButton
+        <AccountPrimaryButton
           label="Guardar"
           onPress={() => void handleSave()}
-          disabled={saving}
           loading={saving}
+          disabled={saving}
         />
-        {message !== null && (
-          <TacticalText
-            size={12}
-            className="mt-2 text-center"
-            style={{ color: TACTICAL_COLORS.success }}
+        {message !== null ? (
+          <Text
+            style={{
+              marginTop: 10,
+              textAlign: "center",
+              fontFamily: POPPINS.medium,
+              fontSize: 13,
+              color: MOBILITY.success,
+            }}
           >
             {message}
-          </TacticalText>
-        )}
-        {error !== null && (
-          <TacticalText
-            size={12}
-            className="mt-2 text-center"
-            style={{ color: TACTICAL_COLORS.danger }}
+          </Text>
+        ) : null}
+        {error !== null ? (
+          <Text
+            style={{
+              marginTop: 10,
+              textAlign: "center",
+              fontFamily: POPPINS.medium,
+              fontSize: 13,
+              color: HERCOM_COLORS.danger,
+            }}
           >
             {error}
-          </TacticalText>
-        )}
-      </UiCard>
+          </Text>
+        ) : null}
+      </View>
+    </AccountSectionCard>
   );
 }

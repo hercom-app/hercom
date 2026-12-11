@@ -19,13 +19,22 @@ export function useAppBrandSplashOverlay(): boolean {
   const [loginGate, setLoginGate] = useState(true);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hadSessionRef = useRef(false);
+  const isAuthenticatedRef = useRef(isAuthenticated);
+  if (isAuthenticated) {
+    hadSessionRef.current = true;
+  }
+  useEffect(() => {
+    isAuthenticatedRef.current = isAuthenticated;
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (next) => {
       const previous = appStateRef.current;
       appStateRef.current = next;
-      if (previous.match(/inactive|background/) && next === "active") {
-        if (shouldSuppressResumeBrandSplash()) {
+      // Solo al volver del segundo plano real (no modales / inactive del SO).
+      if (previous === "background" && next === "active") {
+        if (isAuthenticatedRef.current || shouldSuppressResumeBrandSplash()) {
           return;
         }
         if (resumeTimerRef.current !== null) {
@@ -59,5 +68,7 @@ export function useAppBrandSplashOverlay(): boolean {
     return () => clearTimeout(timer);
   }, [isAuthenticated, isLoading]);
 
-  return isLoading || isRefreshing || resumeSplash || loginGate;
+  const authBootSplash = isLoading || (isRefreshing && !hadSessionRef.current);
+  const loginTransitionSplash = loginGate && !isAuthenticated;
+  return authBootSplash || loginTransitionSplash || resumeSplash;
 }

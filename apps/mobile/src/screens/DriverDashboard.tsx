@@ -29,6 +29,7 @@ import { DriverSafetyCenterSheet } from "../components/driver/DriverSafetyCenter
 import { RateServiceStars } from "../components/RateServiceStars";
 import { TripSummaryModal } from "../components/TripSummaryModal";
 import { useAppTheme } from "../contexts/ThemeContext";
+import { hasDriverPayoutReady } from "../lib/driverPayoutReady";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import {
   TRIP_PAYMENT_OPTIONS,
@@ -213,6 +214,7 @@ export function DriverDashboard() {
     );
   }
 
+  const payoutReady = hasDriverPayoutReady(driver);
   const walletBalance = wallet?.balance ?? 0;
   const unreadNotifications = (notifications ?? []).filter(
     (notification) => notification.readAt === undefined,
@@ -248,6 +250,8 @@ export function DriverDashboard() {
           onOpenSafety={() => setSafetyOpen(true)}
           onGoToList={() => goToTab("lista")}
           onGoToEarnings={() => goToTab("ingresos")}
+          payoutReady={payoutReady}
+          onCompletePayoutData={goToPayout}
         />
       );
       break;
@@ -264,9 +268,7 @@ export function DriverDashboard() {
           walletBalance={walletBalance}
           onGoToTopUp={goToTopUp}
           onGoToPayout={goToPayout}
-          hasPayoutMethod={
-            (driver.yape?.trim() ?? "") !== "" || (driver.plin?.trim() ?? "") !== ""
-          }
+          hasPayoutMethod={payoutReady}
           onGoToService={() => goToTab("servicio")}
         />
       );
@@ -299,6 +301,7 @@ export function DriverDashboard() {
           driver={driver}
           userName={userName}
           avatarUrl={me?.selfieUrl}
+          payoutReady={payoutReady}
           section={profileSection}
           onSectionChange={setProfileSection}
         />

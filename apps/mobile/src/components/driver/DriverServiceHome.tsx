@@ -15,6 +15,7 @@ import { ServiceCard } from "../ServiceCard";
 import { MapScreenLayout } from "../uber/MapScreenLayout";
 import { UberBottomSheet } from "../uber/UberBottomSheet";
 import { formatWalletBalance } from "../../lib/driverWalletDisplay";
+import { DriverOrdersUnavailableBar } from "./DriverOrdersUnavailableBar";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../../constants/theme";
 
 type DriverStatus = "available" | "busy" | "offline";
@@ -35,6 +36,8 @@ type DriverServiceHomeProps = {
   onOpenSafety: () => void;
   onGoToList: () => void;
   onGoToEarnings: () => void;
+  payoutReady: boolean;
+  onCompletePayoutData: () => void;
 };
 
 function regionFor(center: { lat: number; lng: number }, radiusKm: number) {
@@ -129,6 +132,8 @@ export function DriverServiceHome({
   onOpenSafety,
   onGoToList,
   onGoToEarnings,
+  payoutReady,
+  onCompletePayoutData,
 }: DriverServiceHomeProps) {
   const mapRef = useRef<MapView>(null);
   const isAvailable = status === "available";
@@ -255,8 +260,16 @@ export function DriverServiceHome({
       </UberBottomSheet>
     );
 
+  const topBanner =
+    !payoutReady && activeService === undefined ? (
+      <View style={{ marginHorizontal: -16 }}>
+        <DriverOrdersUnavailableBar variant="map" onPress={onCompletePayoutData} />
+      </View>
+    ) : undefined;
+
   return (
     <MapScreenLayout
+      topOverlay={topBanner}
       map={
         <MapView
           ref={mapRef}

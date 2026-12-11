@@ -7,4 +7,4 @@ export function hasYapeOrPlin(driver: {
 }
 
 export const MISSING_PAYOUT_OFFER_MESSAGE =
-  "Registra Yape o Plin en tus datos de cobro antes de ofertar. El cliente los necesita para adelantarte el anticipo.";
+  "Pedidos no disponibles: complete datos (Yape o Plin en datos de cobro).";

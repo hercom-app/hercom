@@ -140,20 +140,34 @@ export function AccountDocumentThumb({
   );
 }
 
-export function AccountThemeSwitchRow({ last = false }: { last?: boolean }) {
+export function AccountThemeSwitchRow({
+  last = false,
+  switchEnabled = false,
+}: {
+  last?: boolean;
+  /** Tema claro fijo en producción hasta validar modo oscuro en chofer. */
+  switchEnabled?: boolean;
+}) {
   const { scheme, setScheme } = useAppTheme();
   return (
     <View style={[styles.themeRow, last ? null : styles.rowDivider]}>
       <View style={styles.iconWell}>
         <Ionicons name="moon-outline" size={19} color={MOBILITY.ink} />
       </View>
-      <Text style={styles.navTitle}>Modo oscuro</Text>
+      <Text style={styles.themeRowLabel}>Modo oscuro</Text>
       <Switch
         value={scheme === "dark"}
-        onValueChange={(enabled) => void setScheme(enabled ? "dark" : "light")}
+        disabled={!switchEnabled}
+        onValueChange={(enabled) => {
+          if (!switchEnabled) {
+            return;
+          }
+          void setScheme(enabled ? "dark" : "light");
+        }}
         trackColor={{ false: "#D1D5DB", true: MOBILITY.accent }}
         thumbColor={MOBILITY.accentInk}
         ios_backgroundColor="#D1D5DB"
+        style={styles.themeSwitch}
       />
     </View>
   );
@@ -335,6 +349,53 @@ export function AccountNavRow({
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
       {body}
+    </Pressable>
+  );
+}
+
+export function AccountLabeledStatusRow({
+  label,
+  chipLabel,
+  tone,
+  last = false,
+}: {
+  label: string;
+  chipLabel: string;
+  tone: "success" | "warning" | "danger" | "idle";
+  last?: boolean;
+}) {
+  return (
+    <View style={[styles.row, last ? null : styles.rowDivider]}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <AccountStatusChip label={chipLabel} tone={tone} />
+    </View>
+  );
+}
+
+export function AccountPreviewRow({
+  title,
+  onPress,
+  last = false,
+}: {
+  title: string;
+  onPress: () => void;
+  last?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Ver ${title}`}
+      style={({ pressed }) => [
+        styles.previewRow,
+        last ? null : styles.rowDivider,
+        pressed ? styles.linkRowPressed : null,
+      ]}
+    >
+      <Text style={styles.previewTitle}>{title}</Text>
+      <View style={styles.previewIconWell}>
+        <Ionicons name="eye-outline" size={18} color={MOBILITY.accent} />
+      </View>
     </Pressable>
   );
 }
@@ -901,17 +962,28 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
   },
+  themeRowLabel: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: POPPINS.semibold,
+    fontSize: 15,
+    lineHeight: 19,
+    color: MOBILITY.ink,
+  },
+  themeSwitch: {
+    marginLeft: "auto",
+  },
   signOutButton: {
-    marginTop: 8,
+    marginTop: 20,
     minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderRadius: RADIUS.control,
-    backgroundColor: MOBILITY.surface,
+    backgroundColor: HERCOM_COLORS.dangerSoft,
     borderWidth: 1,
-    borderColor: MOBILITY.border,
+    borderColor: "#FECACA",
   },
   signOutPressed: {
     backgroundColor: MOBILITY.well,
@@ -920,5 +992,27 @@ const styles = StyleSheet.create({
     fontFamily: POPPINS.semibold,
     fontSize: 15,
     color: MOBILITY.danger,
+  },
+  previewRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingVertical: 14,
+  },
+  previewTitle: {
+    flex: 1,
+    fontFamily: POPPINS.medium,
+    fontSize: 15,
+    lineHeight: 20,
+    color: MOBILITY.ink,
+  },
+  previewIconWell: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: MOBILITY.well,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

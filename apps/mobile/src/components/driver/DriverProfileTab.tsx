@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
@@ -8,7 +9,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DriverMyData } from "../DriverMyData";
 import { LegalDocumentModal } from "../LegalDocumentModal";
 import {
-  AccountHeroCard,
   AccountNavRow,
   AccountScrollBody,
   AccountScreenHeader,
@@ -19,8 +19,9 @@ import {
   CLIENT_ACCOUNT_CANVAS,
   formatClientDisplayName,
 } from "../client/ClientAccountUi";
+import { DriverOrdersUnavailableBar } from "./DriverOrdersUnavailableBar";
 import { useAppMode } from "../../contexts/AppModeContext";
-import { MOBILITY, POPPINS } from "../../constants/theme";
+import { MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 import {
   PRIVACY_DOCUMENT,
   TERMS_DOCUMENT,
@@ -31,30 +32,17 @@ type DriverProfileTabProps = {
   driver: Doc<"drivers">;
   userName: string;
   avatarUrl?: string | null;
+  payoutReady: boolean;
   section: "menu" | "datos";
   onSectionChange: (section: "menu" | "datos") => void;
 };
 
-function HeroMeta({ children }: { children: string }) {
-  return (
-    <Text
-      style={{
-        fontFamily: POPPINS.regular,
-        fontSize: 13,
-        lineHeight: 17,
-        color: MOBILITY.muted,
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
-
-/** Pestaña Perfil chofer — mismos patrones MOBILITY que cuenta pasajero (docs/mobility-design-system.md). */
+/** Pestaña Perfil chofer — héroe compacto + edición con lápiz (MOBILITY). */
 export function DriverProfileTab({
   driver,
   userName,
   avatarUrl,
+  payoutReady,
   section,
   onSectionChange,
 }: DriverProfileTabProps) {
@@ -63,6 +51,7 @@ export function DriverProfileTab({
   const { setMode } = useAppMode();
   const me = useQuery(api.users.getMe);
   const accountEmail = me?.email?.trim() ?? "";
+  const phone = me?.phone?.trim() ?? "";
   const [switching, setSwitching] = useState(false);
   const [legal, setLegal] = useState<LegalDocument | null>(null);
 
@@ -78,18 +67,27 @@ export function DriverProfileTab({
         ? userName
         : "Chofer Hercom";
 
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+
   if (section === "datos") {
     return (
       <View style={{ flex: 1, backgroundColor: CLIENT_ACCOUNT_CANVAS, paddingTop: insets.top }}>
         <AccountScreenHeader
-          title="Mis datos y documentos"
+          title="Mis datos"
           onBack={() => onSectionChange("menu")}
         />
-        <View style={{ flex: 1, paddingHorizontal: 4 }}>
+        <View style={{ flex: 1 }}>
           <DriverMyData
             driver={driver}
             fallbackName={displayName}
             email={accountEmail === "" ? null : accountEmail}
+            phone={phone === "" ? null : phone}
           />
         </View>
       </View>
@@ -104,32 +102,117 @@ export function DriverProfileTab({
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
         <AccountScrollBody bottomInset={0}>
-          <AccountHeroCard
-            displayName={displayName}
-            email={accountEmail === "" ? undefined : accountEmail}
-            selfieUri={avatarUrl}
-            footer={
-              <View style={{ gap: 4, marginTop: 2 }}>
-                <HeroMeta>
-                  {`${driver.rating.toFixed(1)} ★ · ${driver.totalTrips} ${
-                    driver.totalTrips === 1 ? "viaje" : "viajes"
-                  }`}
-                </HeroMeta>
-                <HeroMeta>
-                  {`${driver.vehicle.make} ${driver.vehicle.model} · ${driver.vehicle.plate}`}
-                </HeroMeta>
+          {!payoutReady ? (
+            <DriverOrdersUnavailableBar
+              variant="inline"
+              onPress={() => onSectionChange("datos")}
+            />
+          ) : null}
+
+          <View
+            style={{
+              borderRadius: RADIUS.card,
+              borderWidth: 1,
+              borderColor: MOBILITY.border,
+              backgroundColor: MOBILITY.surface,
+              padding: 16,
+              marginBottom: 8,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+                <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                  <Text
+                    style={{
+                      flex: 1,
+                      fontFamily: POPPINS.bold,
+                      fontSize: 18,
+                      lineHeight: 23,
+                      color: MOBILITY.ink,
+                    }}
+                    numberOfLines={3}
+                  >
+                    {displayName}
+                  </Text>
+                  <Pressable
+                    onPress={() => onSectionChange("datos")}
+                    accessibilityRole="button"
+                    accessibilityLabel="Editar mis datos"
+                    hitSlop={10}
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 12,
+                      backgroundColor: MOBILITY.well,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Ionicons name="pencil" size={17} color={MOBILITY.accent} />
+                  </Pressable>
+                </View>
+                {accountEmail !== "" ? (
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.regular,
+                      fontSize: 13,
+                      color: MOBILITY.muted,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {accountEmail}
+                  </Text>
+                ) : null}
+                {phone !== "" ? (
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.regular,
+                      fontSize: 13,
+                      color: MOBILITY.muted,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {phone}
+                  </Text>
+                ) : null}
               </View>
-            }
-          />
+              {avatarUrl !== undefined && avatarUrl !== null && avatarUrl !== "" ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: 30,
+                    backgroundColor: MOBILITY.well,
+                  }}
+                />
+              ) : (
+                <View
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: 30,
+                    backgroundColor: MOBILITY.accent,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.bold,
+                      fontSize: 21,
+                      color: MOBILITY.accentInk,
+                    }}
+                  >
+                    {initials !== "" ? initials : "H"}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </View>
 
           <AccountSectionLabel>Cuenta</AccountSectionLabel>
           <AccountSectionCard>
-            <AccountNavRow
-              icon="id-card-outline"
-              title="Mis datos y documentos"
-              subtitle="Registro, brevete y datos de cobro"
-              onPress={() => onSectionChange("datos")}
-            />
             <AccountNavRow
               icon="swap-horizontal-outline"
               title={switching ? "Cambiando…" : "Cambiar a modo cliente"}
@@ -154,9 +237,10 @@ export function DriverProfileTab({
               title="Política de privacidad"
               onPress={() => setLegal(PRIVACY_DOCUMENT)}
             />
-            <AccountThemeSwitchRow last />
+            <AccountThemeSwitchRow last switchEnabled={false} />
           </AccountSectionCard>
 
+          <AccountSectionLabel>Sesión</AccountSectionLabel>
           <AccountSignOutButton onPress={() => void signOut()} />
         </AccountScrollBody>
       </ScrollView>

@@ -129,7 +129,8 @@ Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 | --- | --- | --- |
 | Menú lateral | `SideDrawer.tsx` | Estructura Settings adaptada a tarjetas claras |
 | M-C06 Mi información | `ClientSettingsScreen.tsx` | Edit Profile adaptado: nombres, dos apellidos, correo |
-| Chofer · Perfil / datos | `DriverProfileTab.tsx`, `DriverMyData.tsx` | Mismos primitivos en `ClientAccountUi.tsx` (`MOBILITY`) |
+| Chofer · Perfil / datos | `DriverProfileTab.tsx`, `DriverMyData.tsx` | Héroe compacto (foto derecha, lápiz → edición); filas con ícono vista previa |
+| Chofer · Aviso cobro | `DriverOrdersUnavailableBar.tsx` | Mapa + perfil: «Pedidos no disponibles: complete datos» |
 | Atención médica | `HelpFab.tsx` | Modal claro, centros en tarjetas y acción «Ir» |
 
 ---

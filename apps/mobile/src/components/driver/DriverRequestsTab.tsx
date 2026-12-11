@@ -96,13 +96,6 @@ export function DriverRequestsTab({
   const [offerPrice, setOfferPrice] = useState(MIN_OFFER_PRICE);
   const [submitting, setSubmitting] = useState(false);
 
-  const canAfford =
-    openServices.length === 0
-      ? canAffordOffer(walletBalance, MIN_OFFER_PRICE)
-      : openServices.some((service) => {
-          const { floor } = offerBounds(service);
-          return canAffordOffer(walletBalance, floor, fareAt(service, floor).commission);
-        });
   const listHeight =
     height - insets.top - insets.bottom - TITLE_BLOCK_HEIGHT - TAB_BAR_HEIGHT - 16;
   const cardHeight = Math.min(
@@ -224,64 +217,6 @@ export function DriverRequestsTab({
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
       {title}
-
-      {!hasPayoutMethod && (
-        <TouchableOpacity
-          onPress={onGoToPayout}
-          activeOpacity={0.8}
-          style={{
-            marginHorizontal: 16,
-            marginBottom: 10,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderRadius: UBER_RADIUS.card,
-            backgroundColor: HERCOM_COLORS.warningSoft,
-            flexDirection: "row",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              flex: 1,
-              fontFamily: POPPINS.medium,
-              fontSize: 15,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            Registra Yape o Plin para poder ofertar. Sin eso el anticipo no tiene a dónde ir.
-          </Text>
-          <DrawerIcon name="chevron" color={HERCOM_COLORS.text} />
-        </TouchableOpacity>
-      )}
-
-      {!canAfford && (
-        <TouchableOpacity
-          onPress={onGoToTopUp}
-          activeOpacity={0.8}
-          style={{
-            marginHorizontal: 16,
-            marginBottom: 10,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderRadius: UBER_RADIUS.card,
-            backgroundColor: HERCOM_COLORS.warningSoft,
-            flexDirection: "row",
-            alignItems: "center",
-          }}
-        >
-          <Text
-            style={{
-              flex: 1,
-              fontFamily: POPPINS.medium,
-              fontSize: 15,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            Saldo insuficiente para la comisión. Recarga para ofertar.
-          </Text>
-          <DrawerIcon name="chevron" color={HERCOM_COLORS.text} />
-        </TouchableOpacity>
-      )}
 
       {locationError !== null ? (
         <EmptyState

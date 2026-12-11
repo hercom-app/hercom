@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -11,7 +9,7 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
-import type { Id } from "@proyecto/backend/dataModel";
+import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { uploadToConvex } from "../lib/driverRegistration";
 import { beginExternalAppHandoff } from "../lib/suppressResumeBrandSplash";
 import { DriverPayoutConfig } from "./DriverPayoutConfig";
@@ -21,15 +19,14 @@ import {
 } from "./DocumentPreviewModal";
 import {
   AccountCardIntro,
-  AccountDocumentThumb,
   AccountHelperText,
-  AccountPressableLink,
+  AccountLabeledStatusRow,
+  AccountPreviewRow,
   AccountPrimaryButton,
   AccountRow,
   AccountScrollBody,
   AccountSectionCard,
   AccountSectionLabel,
-  AccountStatusChip,
 } from "./client/ClientAccountUi";
 import { HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../constants/theme";
 
@@ -41,12 +38,14 @@ type DriverPayoutFields = {
   bankAccount1?: string;
   bankAccount2?: string;
   bankAccount3?: string;
+  phone?: string;
 };
 
 type DriverMyDataProps = {
   driver: DriverPayoutFields;
   fallbackName?: string;
   email?: string | null;
+  phone?: string | null;
 };
 
 const STATUS_COPY = {
@@ -80,7 +79,11 @@ function display(value: string | undefined | null): string {
   return trimmed === "" ? "—" : trimmed;
 }
 
-function PublicCardEditor() {
+function PublicCardEditor({
+  onPreview,
+}: {
+  onPreview: (file: PreviewFile) => void;
+}) {
   const card = useQuery(api.drivers.getMyPublicCard);
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
   const updateCard = useMutation(api.drivers.updateMyPublicCard);
@@ -96,6 +99,8 @@ function PublicCardEditor() {
       setAboutMe(card.aboutMe);
     }
   }, [card]);
+
+  const previewUri = photoUri ?? card?.photoUrl ?? null;
 
   async function takePhoto() {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -147,57 +152,30 @@ function PublicCardEditor() {
     }
   }
 
-  const previewUri = photoUri ?? card?.photoUrl ?? null;
-
   return (
     <AccountSectionCard>
       <View style={{ paddingTop: 10, paddingBottom: 4 }}>
-        <AccountCardIntro
-          title="Así te ve el cliente"
-          subtitle="La selfie y este texto salen cuando el cliente recibe tu oferta."
+        <AccountCardIntro title="Así te ve el cliente" />
+        <AccountPreviewRow
+          title="Selfie para ofertas"
+          onPress={() => {
+            if (previewUri !== null) {
+              onPreview({
+                uri: previewUri,
+                name: "Selfie para ofertas",
+                kind: "image",
+              });
+              return;
+            }
+            void takePhoto();
+          }}
         />
-        <Pressable
-          onPress={() => void takePhoto()}
-          accessibilityRole="button"
-          accessibilityLabel="Tomar selfie para las ofertas"
-          style={{ alignSelf: "center", marginBottom: 14 }}
-        >
-          {previewUri !== null ? (
-            <Image
-              source={{ uri: previewUri }}
-              style={{
-                width: 120,
-                height: 160,
-                borderRadius: RADIUS.control,
-                backgroundColor: MOBILITY.well,
-                borderWidth: 1,
-                borderColor: MOBILITY.border,
-              }}
-            />
-          ) : (
-            <View
-              style={{
-                width: 120,
-                height: 160,
-                borderRadius: RADIUS.control,
-                backgroundColor: MOBILITY.well,
-                borderWidth: 1,
-                borderColor: MOBILITY.border,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: MOBILITY.muted }}>
-                Tomar selfie
-              </Text>
-            </View>
-          )}
-        </Pressable>
         <Text
           style={{
             fontFamily: POPPINS.semibold,
             fontSize: 13,
             color: MOBILITY.muted,
+            marginTop: 8,
             marginBottom: 8,
           }}
         >
@@ -263,15 +241,17 @@ function PublicCardEditor() {
   );
 }
 
-/** Expediente del chofer — mismos datos; UI mobility (docs/mobility-design-system.md). */
+/** Expediente del chofer — vista edición MOBILITY. */
 export function DriverMyData({
   driver,
   fallbackName = "",
   email = null,
+  phone = null,
 }: DriverMyDataProps) {
   const application = useQuery(api.driverApplications.getMyApplication);
   const me = useQuery(api.users.getMe);
   const accountEmail = display(email ?? me?.email);
+  const accountPhone = display(phone ?? me?.phone);
   const [preview, setPreview] = useState<PreviewFile | null>(null);
 
   if (application === undefined) {
@@ -300,31 +280,38 @@ export function DriverMyData({
     <>
       <ScrollView showsVerticalScrollIndicator={false}>
         <AccountScrollBody>
-          <PublicCardEditor />
+          <PublicCardEditor onPreview={setPreview} />
 
           <AccountSectionLabel>Registro de chofer</AccountSectionLabel>
           <AccountSectionCard>
             <View style={{ paddingVertical: 4 }}>
-              <AccountCardIntro
-                title="Datos y documentos"
-                subtitle="Lo que enviaste a Hercom."
-                action={
-                  status !== null ? (
-                    <AccountStatusChip label={status.label} tone={status.tone} />
-                  ) : (
-                    <AccountStatusChip label="Sin solicitud" tone="idle" />
-                  )
-                }
-              />
-
-              <AccountRow label="Correo" value={accountEmail} />
-
               {application === null ? (
-                <AccountHelperText>
-                  No hay una solicitud de registro asociada a esta cuenta.
-                </AccountHelperText>
+                <>
+                  <AccountLabeledStatusRow
+                    label="Estado"
+                    chipLabel="Sin solicitud"
+                    tone="idle"
+                    last={accountEmail === "—" && accountPhone === "—"}
+                  />
+                  <AccountRow label="Correo" value={accountEmail} />
+                  <AccountRow label="Teléfono" value={accountPhone} last />
+                  <AccountHelperText>
+                    No hay una solicitud de registro asociada a esta cuenta.
+                  </AccountHelperText>
+                </>
               ) : (
                 <>
+                  <AccountLabeledStatusRow
+                    label="Estado"
+                    chipLabel={status?.label ?? "—"}
+                    tone={status?.tone ?? "idle"}
+                  />
+                  <AccountRow label="Correo" value={accountEmail} />
+                  <AccountRow
+                    label="Teléfono"
+                    value={accountPhone}
+                    last={false}
+                  />
                   <AccountRow label="Nombre declarado" value={display(application.fullName)} />
                   <AccountRow label="DNI" value={display(application.dni)} />
                   <AccountRow
@@ -378,62 +365,34 @@ export function DriverMyData({
                         ? `Autorizada · ${formatDateTime(application.personalDataConsentAt)}`
                         : "No registrada"
                     }
-                    last={
-                      (application.licensePhotoUrls ?? []).length === 0 &&
-                      application.licensePdfUrl === null &&
-                      application.conductorRecordPdfUrl === null &&
-                      application.culPdfUrl === null
-                    }
                   />
 
-                  <Text
-                    style={{
-                      marginTop: 12,
-                      marginBottom: 8,
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 13,
-                      color: MOBILITY.muted,
-                    }}
-                  >
-                    Fotos del brevete
-                  </Text>
-                  {(application.licensePhotoUrls ?? []).length === 0 ? (
-                    <AccountHelperText>Sin fotos disponibles.</AccountHelperText>
-                  ) : (
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 8 }}>
+                  {(application.licensePhotoUrls ?? []).length > 0 ? (
+                    <>
+                      <SectionDividerLabel>Fotos del brevete</SectionDividerLabel>
                       {(application.licensePhotoUrls ?? []).map((url, index) => {
                         const label = photoLabels[index] ?? `Foto ${index + 1}`;
+                        const isLastPhoto = index === (application.licensePhotoUrls ?? []).length - 1;
+                        const hasPdfs =
+                          application.licensePdfUrl !== null ||
+                          application.conductorRecordPdfUrl !== null ||
+                          application.culPdfUrl !== null;
                         return (
-                          <AccountDocumentThumb
+                          <AccountPreviewRow
                             key={`${url}-${index}`}
-                            label={label}
-                            uri={url}
+                            title={label}
                             onPress={() =>
                               setPreview({ uri: url, name: label, kind: "image" })
                             }
+                            last={isLastPhoto && !hasPdfs}
                           />
                         );
                       })}
-                    </View>
-                  )}
+                    </>
+                  ) : null}
 
-                  <Text
-                    style={{
-                      marginTop: 8,
-                      marginBottom: 4,
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 13,
-                      color: MOBILITY.muted,
-                    }}
-                  >
-                    Documentos PDF
-                  </Text>
-                  <PdfDocuments
-                    licensePdfUrl={application.licensePdfUrl}
-                    conductorRecordPdfUrl={application.conductorRecordPdfUrl}
-                    culPdfUrl={application.culPdfUrl}
-                    onOpen={setPreview}
-                  />
+                  <SectionDividerLabel>Documentos PDF</SectionDividerLabel>
+                  <PdfPreviewRows application={application} onOpen={setPreview} />
                 </>
               )}
             </View>
@@ -454,50 +413,69 @@ export function DriverMyData({
   );
 }
 
-function PdfDocuments({
-  licensePdfUrl,
-  conductorRecordPdfUrl,
-  culPdfUrl,
+function SectionDividerLabel({ children }: { children: string }) {
+  return (
+    <Text
+      style={{
+        marginTop: 12,
+        marginBottom: 4,
+        fontFamily: POPPINS.semibold,
+        fontSize: 13,
+        color: MOBILITY.muted,
+      }}
+    >
+      {children}
+    </Text>
+  );
+}
+
+function PdfPreviewRows({
+  application,
   onOpen,
 }: {
-  licensePdfUrl: string | null;
-  conductorRecordPdfUrl: string | null;
-  culPdfUrl: string | null;
+  application: Doc<"driverApplications">;
   onOpen: (file: PreviewFile) => void;
 }) {
+  const rows: { key: string; title: string; uri: string | null; fallback: string }[] = [
+    {
+      key: "license",
+      title: "Brevete digital",
+      uri: application.licensePdfUrl,
+      fallback: "Brevete digital no disponible",
+    },
+    {
+      key: "record",
+      title: "Récord de conductor",
+      uri: application.conductorRecordPdfUrl,
+      fallback: "Récord de conductor no disponible",
+    },
+    {
+      key: "cul",
+      title: "CUL",
+      uri: application.culPdfUrl,
+      fallback: "CUL no disponible",
+    },
+  ];
+
   return (
-  <View>
-      {licensePdfUrl !== null ? (
-        <AccountPressableLink
-          label="Brevete digital"
-          onPress={() =>
-            onOpen({ uri: licensePdfUrl, name: "Brevete digital", kind: "pdf" })
-          }
-        />
-      ) : null}
-      {conductorRecordPdfUrl !== null ? (
-        <AccountPressableLink
-          label="Récord de conductor"
-          onPress={() =>
-            onOpen({
-              uri: conductorRecordPdfUrl,
-              name: "Récord de conductor",
-              kind: "pdf",
-            })
-          }
-        />
-      ) : (
-        <AccountHelperText>Récord de conductor: no se subió PDF.</AccountHelperText>
+    <View>
+      {rows.map((row, index) =>
+        row.uri !== null ? (
+          <AccountPreviewRow
+            key={row.key}
+            title={row.title}
+            onPress={() => onOpen({ uri: row.uri!, name: row.title, kind: "pdf" })}
+            last={index === rows.length - 1}
+          />
+        ) : (
+          <AccountRow
+            key={row.key}
+            label={row.title}
+            value="No subido"
+            last={index === rows.length - 1}
+          />
+        ),
       )}
-      {culPdfUrl !== null ? (
-        <AccountPressableLink
-          label="CUL"
-          onPress={() => onOpen({ uri: culPdfUrl, name: "CUL", kind: "pdf" })}
-          last
-        />
-      ) : (
-        <AccountHelperText>CUL: no se subió PDF.</AccountHelperText>
-      )}
-  </View>
+    </View>
   );
 }

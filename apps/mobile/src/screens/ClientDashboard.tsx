@@ -2507,14 +2507,47 @@ export function ClientDashboard({
             borderTopColor: HERCOM_COLORS.border,
           }}
         >
-          <UiButton
-            label="Pedir otro servicio"
-            leading="plus"
+          <TouchableOpacity
             onPress={() => {
               setRequestingAnother(true);
               setFlowStep("compose");
             }}
-          />
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Pedir otro servicio"
+            style={{
+              height: 56,
+              borderRadius: 16,
+              backgroundColor: HERCOM_COLORS.primary,
+              opacity: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 16,
+            }}
+          >
+            <Text
+              style={{
+                marginRight: 8,
+                fontFamily: POPPINS.bold,
+                fontSize: 22,
+                lineHeight: 26,
+                color: HERCOM_COLORS.white,
+              }}
+            >
+              +
+            </Text>
+            <Text
+              style={{
+                fontFamily: POPPINS.bold,
+                fontSize: 17,
+                lineHeight: 22,
+                color: HERCOM_COLORS.white,
+              }}
+            >
+              Pedir otro servicio
+            </Text>
+          </TouchableOpacity>
         </View>
         {drawer}
       </View>

@@ -376,10 +376,12 @@ export function AccountPreviewRow({
   title,
   onPress,
   last = false,
+  icon = "book-outline",
 }: {
   title: string;
   onPress: () => void;
   last?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
 }) {
   return (
     <Pressable
@@ -387,14 +389,17 @@ export function AccountPreviewRow({
       accessibilityRole="button"
       accessibilityLabel={`Ver ${title}`}
       style={({ pressed }) => [
-        styles.previewRow,
-        last ? null : styles.rowDivider,
+        { alignSelf: "stretch", width: "100%" },
         pressed ? styles.linkRowPressed : null,
       ]}
     >
-      <Text style={styles.previewTitle}>{title}</Text>
-      <View style={styles.previewIconWell}>
-        <Ionicons name="eye-outline" size={18} color={MOBILITY.accent} />
+      <View style={[styles.previewRow, last ? null : styles.rowDivider]}>
+        <Text style={styles.previewTitle} numberOfLines={2}>
+          {title}
+        </Text>
+        <View style={styles.previewIcon}>
+          <Ionicons name={icon} size={19} color={MOBILITY.ink} />
+        </View>
       </View>
     </Pressable>
   );
@@ -974,7 +979,6 @@ const styles = StyleSheet.create({
     marginLeft: "auto",
   },
   signOutButton: {
-    marginTop: 20,
     minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
@@ -1001,13 +1005,16 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   previewTitle: {
-    flex: 1,
+    flexShrink: 1,
     fontFamily: POPPINS.medium,
-    fontSize: 15,
-    lineHeight: 20,
-    color: MOBILITY.ink,
+    fontSize: 14,
+    lineHeight: 19,
+    color: HERCOM_COLORS.textMuted,
   },
-  previewIconWell: {
+  previewIcon: {
+    marginLeft: "auto",
+    flexGrow: 0,
+    flexShrink: 0,
     width: 40,
     height: 40,
     borderRadius: 12,

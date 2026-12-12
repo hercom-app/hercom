@@ -17,6 +17,8 @@ type UberScreenHeaderProps = {
   titleFontSize?: number;
   /** Hairline bajo la cabecera. En cuenta Mobility va apagado. */
   divider?: boolean;
+  /** Si viene, reemplaza el margen del notch. */
+  topPadding?: number;
 };
 
 /** Cabecera limpia — FAB menú + título (estilo Uber / app transporte). */

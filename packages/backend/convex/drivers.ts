@@ -17,6 +17,10 @@ import {
 import { isValidGeoPoint } from "./lib/geoDistance";
 import { normalizePersonNamePart } from "./lib/personName";
 import { driverPhotoUrl } from "./lib/driverPublicPhoto";
+import {
+  canDriverTakeOrders,
+  MISSING_PAYOUT_OFFER_MESSAGE,
+} from "./lib/driverPayout";
 
 /**
  * Lista los choferes disponibles. Usado por el panel admin para asignar.
@@ -124,6 +128,9 @@ export const setStatus = mutation({
   handler: async (ctx, args) => {
     const { driver } = await requireDriver(ctx);
     if (args.status === "available") {
+      if (!canDriverTakeOrders(driver)) {
+        throw new Error(MISSING_PAYOUT_OFFER_MESSAGE);
+      }
       if (args.lat === undefined || args.lng === undefined) {
         throw new Error(
           "Comparte tu ubicación para activarte y ver solicitudes cercanas.",

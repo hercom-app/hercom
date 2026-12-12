@@ -8,6 +8,8 @@ import { MAP_CONTROL_SIZE } from "./FloatingCircleButton";
 type MapScreenLayoutProps = {
   map: ReactNode;
   topOverlay?: ReactNode;
+  /** Si viene, reemplaza el margen del notch (la franja roja ya lo ocupó). */
+  safeTop?: number;
   bottomSheet?: ReactNode;
   /** FABs flotantes sobre el mapa (HelpFab, recenter, etc.) */
   mapOverlay?: ReactNode;
@@ -44,9 +46,10 @@ export function MapScreenLayout({
   topOverlay,
   bottomSheet,
   mapOverlay,
+  safeTop,
 }: MapScreenLayoutProps) {
   const insets = useSafeAreaInsets();
-  const topInset = insets.top + 8;
+  const topInset = safeTop ?? insets.top + 8;
 
   return (
     <View className="flex-1" style={{ backgroundColor: HERCOM_COLORS.mapFallback }}>

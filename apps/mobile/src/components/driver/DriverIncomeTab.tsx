@@ -6,17 +6,18 @@ import {
   View,
 } from "react-native";
 import { useState } from "react";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
+import { Coins, Plus } from "lucide-react-native";
 import { DrawerIcon } from "../DrawerIcons";
+import { AppIcon } from "../icons/AppIcon";
 import { DriverWalletTopUpView } from "../wallet/DriverWalletTopUpView";
 import { WalletScreenTransition } from "../wallet/WalletScreenTransition";
 import { useAppTheme } from "../../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../../constants/theme";
-import { MercadoPagoMark } from "../wallet/MercadoPagoMark";
+import { useDriverTopInset } from "./DriverShellInset";
 
 export type WalletFlow = "balance" | "topup";
 
@@ -133,7 +134,7 @@ function MoneySummary({
   onRecargar: () => void;
 }) {
   const { colors, borderSoft } = useAppTheme();
-  const insets = useSafeAreaInsets();
+  const titleTop = useDriverTopInset(16);
   const [filter, setFilter] = useState<MovementFilter>("todos");
   const today = money.days[money.days.length - 1];
   const movements = money.movements.filter((movement) =>
@@ -241,11 +242,22 @@ function MoneySummary({
           borderColor: borderSoft,
         }}
       >
-        <MercadoPagoMark height={26} />
+        <View
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 12,
+            backgroundColor: colors.base,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <AppIcon icon={Coins} size={20} color={HERCOM_COLORS.primary} />
+        </View>
         <Text style={{ flex: 1, fontFamily: POPPINS.semibold, fontSize: 17, color: colors.textStrong }}>
           Recargar
         </Text>
-        <DrawerIcon name="chevron" color={colors.textStrong} />
+        <AppIcon icon={Plus} size={22} color={HERCOM_COLORS.primary} />
       </TouchableOpacity>
 
       <Text
@@ -521,14 +533,14 @@ function Chip({
         paddingHorizontal: 14,
         paddingVertical: 8,
         borderRadius: 999,
-        backgroundColor: selected ? colors.textStrong : colors.surfaceSunken,
+        backgroundColor: selected ? HERCOM_COLORS.primary : colors.surfaceSunken,
       }}
     >
       <Text
         style={{
           fontFamily: POPPINS.semibold,
           fontSize: 14,
-          color: selected ? colors.base : colors.textStrong,
+          color: selected ? HERCOM_COLORS.white : colors.text,
           ...TABULAR,
         }}
       >
@@ -555,7 +567,7 @@ function MovementRow({
 }) {
   const { colors, border } = useAppTheme();
   const isCredit = kind === "top_up" || kind === "trip";
-  const iconName = kind === "trip" ? "car" : kind === "top_up" ? "wallet" : "wallet";
+  const iconName = kind === "trip" ? "car" : "wallet";
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -581,7 +593,11 @@ function MovementRow({
           justifyContent: "center",
         }}
       >
-        <DrawerIcon name={iconName} color={colors.textStrong} size={20} />
+        {kind === "top_up" ? (
+          <AppIcon icon={Coins} size={20} color={HERCOM_COLORS.primary} />
+        ) : (
+          <DrawerIcon name={iconName} color={colors.textStrong} size={20} />
+        )}
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: colors.textStrong }}>

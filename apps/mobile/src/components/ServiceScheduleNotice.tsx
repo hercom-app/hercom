@@ -48,49 +48,93 @@ export function ServiceScheduleLine({
  * Aviso completo para el cliente y el chofer en el detalle del viaje.
  * Explica cuándo empieza el servicio y, si es de noche, que rige la tarifa nocturna.
  */
+function NightRateCopy({
+  hourlyRate,
+  rest,
+  color,
+}: {
+  hourlyRate: number | null | undefined;
+  rest: string;
+  color: string;
+}) {
+  const amount =
+    hourlyRate !== null && hourlyRate !== undefined ? `S/${hourlyRate}/h` : null;
+  return (
+    <Text
+      style={{
+        fontFamily: POPPINS.medium,
+        fontSize: 13,
+        lineHeight: 18,
+        color,
+      }}
+    >
+      {"Tarifa nocturna"}
+      {amount !== null ? (
+        <Text style={{ fontFamily: POPPINS.bold }}>{` ${amount}`}</Text>
+      ) : null}
+      {`: ${rest}`}
+    </Text>
+  );
+}
+
 export function ServiceScheduleNotice({
   scheduledPickupAt,
   nightRate = false,
   hourlyRate,
   audience,
-}: ScheduleFields & { audience: "client" | "driver" }) {
+  plain = false,
+}: ScheduleFields & { audience: "client" | "driver"; plain?: boolean }) {
   const { colors } = useAppTheme();
   const hasStart = scheduledPickupAt !== null && scheduledPickupAt !== undefined;
   if (!hasStart && !nightRate) {
     return null;
   }
-  const nightText =
+  const nightRest =
     audience === "client"
-      ? `${rateLabel(hourlyRate)}: el servicio empieza en horario nocturno y esa tarifa rige todo el tiempo contratado.`
-      : `${rateLabel(hourlyRate)}: el servicio empieza en horario nocturno. El monto ya incluye la tarifa nocturna.`;
+      ? "el servicio empieza en horario nocturno y esa tarifa rige todo el tiempo contratado."
+      : "el servicio empieza en horario nocturno. El monto ya incluye la tarifa nocturna.";
+  const ink = plain ? HERCOM_COLORS.textSecondary : HERCOM_COLORS.primary;
   return (
     <View
-      style={{
-        marginBottom: 12,
-        borderRadius: 14,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
-        gap: 4,
-        backgroundColor: colors.surfaceSunken,
-      }}
+      style={
+        plain
+          ? { gap: 4 }
+          : {
+              marginBottom: 12,
+              borderRadius: 14,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              gap: 4,
+              backgroundColor: colors.surfaceSunken,
+            }
+      }
     >
       {hasStart ? (
         <Text
-          style={{ fontFamily: POPPINS.semibold, fontSize: 14, color: colors.textStrong }}
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 14,
+            lineHeight: 20,
+            color: plain ? HERCOM_COLORS.text : colors.textStrong,
+          }}
         >
           {`Inicio del servicio: ${formatScheduledPickup(scheduledPickupAt)}`}
         </Text>
       ) : null}
       {nightRate ? (
-        <Text
-          style={{
-            fontFamily: POPPINS.medium,
-            fontSize: 13,
-            color: HERCOM_COLORS.primary,
-          }}
-        >
-          {nightText}
-        </Text>
+        plain ? (
+          <NightRateCopy hourlyRate={hourlyRate} rest={nightRest} color={ink} />
+        ) : (
+          <Text
+            style={{
+              fontFamily: POPPINS.medium,
+              fontSize: 13,
+              color: HERCOM_COLORS.primary,
+            }}
+          >
+            {`${rateLabel(hourlyRate)}: ${nightRest}`}
+          </Text>
+        )
       ) : null}
     </View>
   );

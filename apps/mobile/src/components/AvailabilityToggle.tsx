@@ -3,6 +3,7 @@ import { Alert, PanResponder, Text, View } from "react-native";
 import { useMutation } from "convex/react";
 import { api } from "@proyecto/backend";
 import { getDriverGpsForOffer } from "../hooks/useDriverOfferLocation";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { TacticalLabel, TacticalPanel, TacticalStatus } from "./tactical";
 import {
   HERCOM_COLORS,
@@ -37,12 +38,21 @@ const THUMB = TRACK_H - INSET * 2;
 export function AvailabilityToggle({
   status,
   variant = "panel",
+  connectBlocked = false,
+  onConnectBlocked,
 }: {
   status: DriverStatus;
   /** `pill`: solo el riel, botón grande al pie del mapa (pestaña Servicio). */
   variant?: "panel" | "pill";
+  /** Sin selfie y sin Yape o Plin no puede pasar a disponible. */
+  connectBlocked?: boolean;
+  onConnectBlocked?: () => void;
 }) {
   const setStatus = useMutation(api.drivers.setStatus);
+  const blockedRef = useRef(connectBlocked);
+  const onBlockedRef = useRef(onConnectBlocked);
+  blockedRef.current = connectBlocked;
+  onBlockedRef.current = onConnectBlocked;
   const [trackWidth, setTrackWidth] = useState(0);
   const [thumbX, setThumbX] = useState(0);
   const maxXRef = useRef(0);
@@ -66,6 +76,10 @@ export function AvailabilityToggle({
           const target: DriverStatus =
             current === "available" ? "offline" : "available";
           setThumbX(0);
+          if (target === "available" && blockedRef.current) {
+            onBlockedRef.current?.();
+            return;
+          }
           if (target === "available") {
             void (async () => {
               try {
@@ -77,10 +91,11 @@ export function AvailabilityToggle({
                 });
               } catch (error) {
                 Alert.alert(
-                  "Ubicación requerida",
-                  error instanceof Error
-                    ? error.message
-                    : "Activa el GPS para conectarte y ver solicitudes cercanas.",
+                  "No puedes conectarte",
+                  convexErrorMessage(
+                    error,
+                    "Activa el GPS y completa selfie y datos de cobro.",
+                  ),
                 );
               }
             })();

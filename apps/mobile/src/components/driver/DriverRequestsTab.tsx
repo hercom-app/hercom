@@ -27,6 +27,7 @@ import {
   isInsufficientBalanceError,
 } from "../../lib/convexErrorMessage";
 import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../../constants/theme";
+import { useDriverTopInset } from "./DriverShellInset";
 
 export type OpenOfferService = FunctionReturnType<
   typeof api.services.listOpenForOffers
@@ -90,6 +91,7 @@ export function DriverRequestsTab({
 }: DriverRequestsTabProps) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const titleTop = useDriverTopInset(16);
   const { height } = useWindowDimensions();
   const submitMyOffer = useMutation(api.serviceOffers.submitMyOffer);
   const [selected, setSelected] = useState<OpenOfferService | null>(null);
@@ -105,14 +107,7 @@ export function DriverRequestsTab({
 
   function openOffer(service: OpenOfferService) {
     if (!hasPayoutMethod) {
-      Alert.alert(
-        "Faltan datos de cobro",
-        "Registra Yape o Plin antes de ofertar. El cliente los usa para adelantarte el anticipo.",
-        [
-          { text: "Registrar", onPress: onGoToPayout },
-          { text: "Ahora no" },
-        ],
-      );
+      onGoToPayout();
       return;
     }
     const opening = fareAt(service, offerBounds(service).floor);
@@ -187,7 +182,7 @@ export function DriverRequestsTab({
     <Text
       style={{
         paddingHorizontal: 20,
-        paddingTop: insets.top + 16,
+        paddingTop: titleTop,
         paddingBottom: 12,
         fontFamily: POPPINS.bold,
         fontSize: 30,

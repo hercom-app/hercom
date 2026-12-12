@@ -52,6 +52,7 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
   });
   const service = useQuery(api.services.getById, { serviceId });
   const upsert = useMutation(api.serviceChecklists.upsertPickupChecklist);
+  const saveDraft = useMutation(api.serviceChecklists.savePickupDraft);
   const markChecklistStarted = useMutation(
     api.serviceChecklists.markChecklistStarted,
   );
@@ -74,6 +75,32 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
   const [error, setError] = useState<string | null>(null);
   const hasLoadedOnce = useRef(false);
   const markedChecklistStart = useRef(false);
+  const hydrated = useRef(false);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftRef = useRef({
+    hasPropertyCard,
+    hasSoat,
+    hasTechnicalInspection,
+    vehicleMake,
+    vehicleModel,
+    vehicleYear,
+    damageMarks,
+    damageNotes,
+    hasInsurance,
+    insuranceNotes,
+  });
+  draftRef.current = {
+    hasPropertyCard,
+    hasSoat,
+    hasTechnicalInspection,
+    vehicleMake,
+    vehicleModel,
+    vehicleYear,
+    damageMarks,
+    damageNotes,
+    hasInsurance,
+    insuranceNotes,
+  };
   if (checklist !== undefined) {
     hasLoadedOnce.current = true;
   }
@@ -110,7 +137,82 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
       };
     }
     setVehiclePhotos(nextPhotos);
+    hydrated.current = true;
   }, [checklist?._id]);
+
+  useEffect(() => {
+    if (checklist === null) {
+      hydrated.current = true;
+    }
+  }, [checklist]);
+
+  useEffect(() => {
+    return () => {
+      if (draftTimer.current !== null) {
+        clearTimeout(draftTimer.current);
+      }
+    };
+  }, []);
+
+  function draftPayload(
+    overrides?: Partial<typeof draftRef.current>,
+    photo?: { slot: VehiclePhotoSlot; storageId: Id<"_storage"> },
+  ) {
+    const current = { ...draftRef.current, ...overrides };
+    const yearNum = Number(current.vehicleYear);
+    return {
+      serviceId,
+      hasPropertyCard: current.hasPropertyCard,
+      hasSoat: current.hasSoat,
+      hasTechnicalInspection: current.hasTechnicalInspection,
+      hasVehicleDamage: current.damageMarks.length > 0,
+      damageMarks: current.damageMarks,
+      ...(current.damageNotes.trim() !== ""
+        ? { damageNotes: current.damageNotes.trim() }
+        : {}),
+      ...(current.vehicleMake.trim() !== ""
+        ? { vehicleMake: current.vehicleMake.trim() }
+        : {}),
+      ...(current.vehicleModel.trim() !== ""
+        ? { vehicleModel: current.vehicleModel.trim() }
+        : {}),
+      ...(Number.isFinite(yearNum) && yearNum > 1900
+        ? { vehicleYear: yearNum }
+        : {}),
+      hasInsurance: current.hasInsurance,
+      ...(current.hasInsurance && current.insuranceNotes.trim() !== ""
+        ? { insuranceNotes: current.insuranceNotes.trim() }
+        : {}),
+      ...(photo !== undefined ? { photo } : {}),
+    };
+  }
+
+  async function persistDraft(
+    overrides?: Partial<typeof draftRef.current>,
+    photo?: { slot: VehiclePhotoSlot; storageId: Id<"_storage"> },
+  ) {
+    if (!hydrated.current) {
+      return;
+    }
+    if (overrides !== undefined) {
+      draftRef.current = { ...draftRef.current, ...overrides };
+    }
+    try {
+      await saveDraft(draftPayload(overrides, photo));
+    } catch (draftError) {
+      setError(convexErrorMessage(draftError, "No se pudo guardar el avance."));
+    }
+  }
+
+  function queueDraft(overrides: Partial<typeof draftRef.current>) {
+    draftRef.current = { ...draftRef.current, ...overrides };
+    if (draftTimer.current !== null) {
+      clearTimeout(draftTimer.current);
+    }
+    draftTimer.current = setTimeout(() => {
+      void persistDraft();
+    }, 500);
+  }
 
   const docsDone = [hasPropertyCard, hasSoat, hasTechnicalInspection].filter(Boolean).length;
   const docsOk = docsDone === 3;
@@ -259,15 +361,31 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
             <CheckRow
               label="Tarjeta de propiedad"
               checked={hasPropertyCard}
-              onPress={() => setHasPropertyCard((v) => !v)}
+              onPress={() => {
+                const next = !hasPropertyCard;
+                setHasPropertyCard(next);
+                void persistDraft({ hasPropertyCard: next });
+              }}
             />
             <GroupDivider />
-            <CheckRow label="SOAT vigente" checked={hasSoat} onPress={() => setHasSoat((v) => !v)} />
+            <CheckRow
+              label="SOAT vigente"
+              checked={hasSoat}
+              onPress={() => {
+                const next = !hasSoat;
+                setHasSoat(next);
+                void persistDraft({ hasSoat: next });
+              }}
+            />
             <GroupDivider />
             <CheckRow
               label="Revisión técnica"
               checked={hasTechnicalInspection}
-              onPress={() => setHasTechnicalInspection((v) => !v)}
+              onPress={() => {
+                const next = !hasTechnicalInspection;
+                setHasTechnicalInspection(next);
+                void persistDraft({ hasTechnicalInspection: next });
+              }}
             />
           </SoftGroup>
         </Section>
@@ -281,6 +399,27 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
                 ...current,
                 [slot]: { local: photo },
               }));
+              void (async () => {
+                try {
+                  const storageId = await uploadToConvex(
+                    () => generateUploadUrl({}),
+                    photo.uri,
+                    photo.mimeType,
+                  );
+                  setVehiclePhotos((current) => ({
+                    ...current,
+                    [slot]: { local: photo, storageId },
+                  }));
+                  await persistDraft(undefined, { slot, storageId });
+                } catch (uploadError) {
+                  setError(
+                    convexErrorMessage(
+                      uploadError,
+                      "No se pudo guardar la foto. Sigue en esta pantalla y vuelve a intentarlo.",
+                    ),
+                  );
+                }
+              })();
             }}
             onError={setError}
           />
@@ -290,14 +429,20 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
           <View style={{ flexDirection: "row", gap: 10 }}>
             <FilledInput
               value={vehicleMake}
-              onChangeText={setVehicleMake}
+              onChangeText={(value) => {
+                setVehicleMake(value);
+                queueDraft({ vehicleMake: value });
+              }}
               placeholder="Marca"
               accessibilityLabel="Marca"
               style={{ flex: 1 }}
             />
             <FilledInput
               value={vehicleModel}
-              onChangeText={setVehicleModel}
+              onChangeText={(value) => {
+                setVehicleModel(value);
+                queueDraft({ vehicleModel: value });
+              }}
               placeholder="Modelo"
               accessibilityLabel="Modelo"
               style={{ flex: 1 }}
@@ -305,7 +450,11 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
           </View>
           <FilledInput
             value={vehicleYear}
-            onChangeText={(text) => setVehicleYear(text.replace(/\D/g, "").slice(0, 4))}
+            onChangeText={(text) => {
+              const value = text.replace(/\D/g, "").slice(0, 4);
+              setVehicleYear(value);
+              queueDraft({ vehicleYear: value });
+            }}
             placeholder="Año"
             accessibilityLabel="Año"
             keyboardType="number-pad"
@@ -314,13 +463,22 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
         </Section>
 
         <Section title="Abolladuras">
-          <CarDamageCanvas marks={damageMarks} onChange={setDamageMarks} />
+          <CarDamageCanvas
+            marks={damageMarks}
+            onChange={(marks) => {
+              setDamageMarks(marks);
+              queueDraft({ damageMarks: marks });
+            }}
+          />
         </Section>
 
         <Section title="Observaciones" optional={!hasMarks}>
           <FilledInput
             value={damageNotes}
-            onChangeText={setDamageNotes}
+            onChangeText={(value) => {
+              setDamageNotes(value);
+              queueDraft({ damageNotes: value });
+            }}
             placeholder={hasMarks ? "Describe las marcas que señalaste" : "Estado general del vehículo"}
             multiline
             textAlignVertical="top"
@@ -337,13 +495,20 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
             <CheckRow
               label="Tiene seguro vigente"
               checked={hasInsurance}
-              onPress={() => setHasInsurance((v) => !v)}
+              onPress={() => {
+                const next = !hasInsurance;
+                setHasInsurance(next);
+                void persistDraft({ hasInsurance: next });
+              }}
             />
           </SoftGroup>
           {hasInsurance && (
             <FilledInput
               value={insuranceNotes}
-              onChangeText={setInsuranceNotes}
+              onChangeText={(value) => {
+                setInsuranceNotes(value);
+                queueDraft({ insuranceNotes: value });
+              }}
               placeholder="Aseguradora o n.° de póliza"
               style={{ marginTop: 10 }}
             />

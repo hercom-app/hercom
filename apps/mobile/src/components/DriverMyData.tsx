@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
+  Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
@@ -79,10 +82,23 @@ function display(value: string | undefined | null): string {
   return trimmed === "" ? "—" : trimmed;
 }
 
+function initialsFrom(name: string): string {
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
+  return letters !== "" ? letters : "H";
+}
+
 function PublicCardEditor({
   onPreview,
+  displayName,
 }: {
   onPreview: (file: PreviewFile) => void;
+  displayName: string;
 }) {
   const card = useQuery(api.drivers.getMyPublicCard);
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
@@ -156,20 +172,87 @@ function PublicCardEditor({
     <AccountSectionCard>
       <View style={{ paddingTop: 10, paddingBottom: 4 }}>
         <AccountCardIntro title="Así te ve el cliente" />
-        <AccountPreviewRow
-          title="Selfie para ofertas"
+        <Pressable
           onPress={() => {
             if (previewUri !== null) {
-              onPreview({
-                uri: previewUri,
-                name: "Selfie para ofertas",
-                kind: "image",
-              });
+              onPreview({ uri: previewUri, name: "Selfie", kind: "image" });
               return;
             }
             void takePhoto();
           }}
-        />
+          accessibilityRole="button"
+          accessibilityLabel="Selfie"
+          style={{ alignItems: "center", paddingVertical: 8 }}
+        >
+          {previewUri !== null ? (
+            <Image
+              source={{ uri: previewUri }}
+              style={{
+                width: 132,
+                height: 132,
+                borderRadius: 66,
+                backgroundColor: MOBILITY.well,
+              }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 132,
+                height: 132,
+                borderRadius: 66,
+                backgroundColor: MOBILITY.accent,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.bold,
+                  fontSize: 40,
+                  color: MOBILITY.accentInk,
+                }}
+              >
+                {initialsFrom(displayName)}
+              </Text>
+            </View>
+          )}
+        </Pressable>
+        <Pressable
+          onPress={() => void takePhoto()}
+          accessibilityRole="button"
+          accessibilityLabel="Selfie"
+          style={{
+            width: "100%",
+            flexDirection: "row",
+            flexWrap: "nowrap",
+            alignItems: "center",
+            gap: 12,
+            paddingVertical: 12,
+          }}
+        >
+          <Text
+            style={{
+              flex: 1,
+              fontFamily: POPPINS.medium,
+              fontSize: 15,
+              color: MOBILITY.ink,
+            }}
+          >
+            Selfie
+          </Text>
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              backgroundColor: MOBILITY.well,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="person-outline" size={19} color={MOBILITY.ink} />
+          </View>
+        </Pressable>
         <Text
           style={{
             fontFamily: POPPINS.semibold,
@@ -280,7 +363,7 @@ export function DriverMyData({
     <>
       <ScrollView showsVerticalScrollIndicator={false}>
         <AccountScrollBody>
-          <PublicCardEditor onPreview={setPreview} />
+          <PublicCardEditor onPreview={setPreview} displayName={fallbackName} />
 
           <AccountSectionLabel>Registro de chofer</AccountSectionLabel>
           <AccountSectionCard>
@@ -381,6 +464,7 @@ export function DriverMyData({
                           <AccountPreviewRow
                             key={`${url}-${index}`}
                             title={label}
+                            icon={/selfie/i.test(label) ? "person-outline" : "image-outline"}
                             onPress={() =>
                               setPreview({ uri: url, name: label, kind: "image" })
                             }

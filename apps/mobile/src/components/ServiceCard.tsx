@@ -16,7 +16,7 @@ import {
   StatusPill,
 } from "./driver/driverUi";
 import { toPeopleAddress } from "../lib/googleGeocoding";
-import { hasReliableCoordinates, openWazeNavigation } from "../lib/wazeNavigation";
+import { openWazeNavigation } from "../lib/wazeNavigation";
 import { canShareLiveTrip } from "../lib/serviceStatus";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../constants/theme";
@@ -121,7 +121,7 @@ export const ServiceCard = memo(function ServiceCard({
       : service.status === "heading_to_pickup"
         ? "Confirma al llegar al punto de recojo."
         : service.status === "arrived_pickup"
-          ? "Completa los pasos para iniciar el viaje."
+          ? ""
           : isRunning
             ? `Parada ${currentStopIndex + 1} de ${totalStops}`
             : service.status === "arrived_destination"
@@ -204,7 +204,7 @@ export const ServiceCard = memo(function ServiceCard({
             </Text>
           )}
         </View>
-        {fare.discounted ? (
+        {service.status !== "arrived_pickup" && fare.discounted ? (
           <View style={{ alignItems: "flex-end", gap: 4 }}>
             <OfferCommission offer={fare.offer} commission={fare.commission} size={24} align="flex-end" />
             <DiscountTag rate={fare.discountRate} label={discountTitle(service)} align="flex-end" />
@@ -216,12 +216,14 @@ export const ServiceCard = memo(function ServiceCard({
         )}
       </View>
 
-      <ServiceScheduleNotice
-        audience="driver"
-        scheduledPickupAt={service.scheduledPickupAt}
-        nightRate={service.nightRateApplied === true}
-        hourlyRate={service.hourlyRateSnapshot}
-      />
+      {service.status !== "arrived_pickup" && (
+        <ServiceScheduleNotice
+          audience="driver"
+          scheduledPickupAt={service.scheduledPickupAt}
+          nightRate={service.nightRateApplied === true}
+          hourlyRate={service.hourlyRateSnapshot}
+        />
+      )}
 
       <PassengerBanner
         forSelf={service.forSelf}
@@ -422,13 +424,6 @@ export const ServiceCard = memo(function ServiceCard({
             loading={tripStarting}
             resetSignal={slideResetCounter}
           />
-          <Text
-            style={{ textAlign: "center", fontFamily: POPPINS.regular, fontSize: 13, color: colors.steel }}
-          >
-            {hasReliableCoordinates(firstNavigationStop)
-              ? "Al iniciar se abrirá Waze hacia el primer destino."
-              : "Al iniciar se abrirá Waze con la dirección escrita del destino."}
-          </Text>
         </View>
       )}
 
@@ -502,7 +497,7 @@ function RouteStops({
                   width: 12,
                   height: 12,
                   borderRadius: isOrigin ? 6 : 2,
-                  backgroundColor: isOrigin ? HERCOM_COLORS.primary : colors.textStrong,
+                  backgroundColor: isOrigin ? "#16A34A" : HERCOM_COLORS.primary,
                 }}
               />
               {!isLast && <View style={{ flex: 1, width: 2, marginVertical: 3, backgroundColor: border }} />}

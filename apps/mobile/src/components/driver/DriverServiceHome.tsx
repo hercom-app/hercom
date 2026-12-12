@@ -15,7 +15,7 @@ import { ServiceCard } from "../ServiceCard";
 import { MapScreenLayout } from "../uber/MapScreenLayout";
 import { UberBottomSheet } from "../uber/UberBottomSheet";
 import { formatWalletBalance } from "../../lib/driverWalletDisplay";
-import { DriverOrdersUnavailableBar } from "./DriverOrdersUnavailableBar";
+import { useDriverTopInset } from "./DriverShellInset";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../../constants/theme";
 
 type DriverStatus = "available" | "busy" | "offline";
@@ -36,8 +36,9 @@ type DriverServiceHomeProps = {
   onOpenSafety: () => void;
   onGoToList: () => void;
   onGoToEarnings: () => void;
-  payoutReady: boolean;
-  onCompletePayoutData: () => void;
+  /** Sin selfie y sin Yape o Plin el deslizador no conecta. */
+  connectBlocked: boolean;
+  onConnectBlocked: () => void;
 };
 
 function regionFor(center: { lat: number; lng: number }, radiusKm: number) {
@@ -132,10 +133,11 @@ export function DriverServiceHome({
   onOpenSafety,
   onGoToList,
   onGoToEarnings,
-  payoutReady,
-  onCompletePayoutData,
+  connectBlocked,
+  onConnectBlocked,
 }: DriverServiceHomeProps) {
   const mapRef = useRef<MapView>(null);
+  const safeTop = useDriverTopInset(8);
   const isAvailable = status === "available";
   const activeService = activeServices[0];
   const center = coords ?? LIMA;
@@ -255,21 +257,19 @@ export function DriverServiceHome({
             {isAvailable && <DrawerIcon name="chevron" color={HERCOM_COLORS.text} />}
           </TouchableOpacity>
 
-          <AvailabilityToggle status={status} variant="pill" />
+          <AvailabilityToggle
+            status={status}
+            variant="pill"
+            connectBlocked={connectBlocked}
+            onConnectBlocked={onConnectBlocked}
+          />
         </View>
       </UberBottomSheet>
     );
 
-  const topBanner =
-    !payoutReady && activeService === undefined ? (
-      <View style={{ marginHorizontal: -16 }}>
-        <DriverOrdersUnavailableBar variant="map" onPress={onCompletePayoutData} />
-      </View>
-    ) : undefined;
-
   return (
     <MapScreenLayout
-      topOverlay={topBanner}
+      safeTop={safeTop}
       map={
         <MapView
           ref={mapRef}

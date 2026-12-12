@@ -261,7 +261,7 @@ export const LIGHT_COLORS: ThemeColors = {
   headerBg: HERCOM_COLORS.canvas,
   headerText: HERCOM_COLORS.text,
   headerMuted: HERCOM_COLORS.textMuted,
-  onAccent: HERCOM_COLORS.text,
+  onAccent: HERCOM_COLORS.white,
   dataBandBg: HERCOM_COLORS.primarySoft,
   dataBandText: HERCOM_COLORS.text,
   dataBandLabel: HERCOM_COLORS.textSecondary,

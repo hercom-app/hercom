@@ -37,7 +37,7 @@ import { computeServiceEndsAt } from "./lib/commissionTiers";
 import { quoteServiceListPrice } from "./lib/nightRate";
 import { requireDriver, requireFullAdmin, requireStaff, requireUser } from "./lib/auth";
 import { assertOperationalLocation } from "./data/limaZones";
-import { hasYapeOrPlin } from "./lib/driverPayout";
+import { canDriverTakeOrders } from "./lib/driverPayout";
 import { resolveCommissionRate, resolveOfferLimits } from "./lib/offerLimits";
 import {
   canBrowseAllDriverRecords,

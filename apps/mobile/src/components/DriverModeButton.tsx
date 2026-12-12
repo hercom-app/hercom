@@ -18,10 +18,32 @@ export function DriverModeButton({
     openDriverRegistration,
   } = useAppMode();
 
+  function confirmClientToDriver() {
+    Alert.alert(
+      "Modo chofer",
+      "Está a punto de pasar a modo chofer ¿está seguro?",
+      [
+        { text: "No", style: "cancel" },
+        { text: "Sí", onPress: () => void setMode("driver") },
+      ],
+    );
+  }
+
+  function confirmDriverToClient() {
+    Alert.alert(
+      "Modo cliente",
+      "¿Seguro que desea solicitar un servicio?",
+      [
+        { text: "No", style: "cancel" },
+        { text: "Sí", onPress: () => void setMode("client") },
+      ],
+    );
+  }
+
   async function handleModeSwitch() {
     if (mode === "client") {
       if (canUseDriverMode) {
-        await setMode("driver");
+        confirmClientToDriver();
         return;
       }
       if (driverApplicationStatus === "pending") {
@@ -45,7 +67,7 @@ export function DriverModeButton({
       openDriverRegistration();
       return;
     }
-    await setMode("client");
+    confirmDriverToClient();
   }
 
   const label = mode === "client" ? "Modo conductor" : "Modo cliente";

@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -29,7 +30,10 @@ import { DriverSafetyCenterSheet } from "../components/driver/DriverSafetyCenter
 import { RateServiceStars } from "../components/RateServiceStars";
 import { TripSummaryModal } from "../components/TripSummaryModal";
 import { useAppTheme } from "../contexts/ThemeContext";
-import { hasDriverPayoutReady } from "../lib/driverPayoutReady";
+import { hasDriverOrdersReady } from "../lib/driverPayoutReady";
+import { DriverOrdersSheet } from "../components/driver/DriverOrdersSheet";
+import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUnavailableBar";
+import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import {
   TRIP_PAYMENT_OPTIONS,
@@ -38,6 +42,7 @@ import {
 
 export function DriverDashboard() {
   const { userName } = useAppMode();
+  const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const me = useQuery(api.users.getMe);
   const driver = useQuery(api.drivers.getMyDriverProfile);
@@ -49,6 +54,7 @@ export function DriverDashboard() {
   const [chatsSection, setChatsSection] = useState<ChatsSection>("viajes");
   const [profileSection, setProfileSection] = useState<"menu" | "datos">("menu");
   const [radiusOpen, setRadiusOpen] = useState(false);
+  const [ordersPrompt, setOrdersPrompt] = useState(false);
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [checklistServiceId, setChecklistServiceId] =
     useState<Id<"services"> | null>(null);
@@ -152,6 +158,10 @@ export function DriverDashboard() {
   }, []);
 
   const handleAndroidBack = useCallback(() => {
+    if (ordersPrompt) {
+      setOrdersPrompt(false);
+      return true;
+    }
     if (liveMapServiceId !== null) {
       setLiveMapServiceId(null);
       return true;
@@ -183,6 +193,7 @@ export function DriverDashboard() {
     tab,
     walletFlow,
     moneyDayKey,
+    ordersPrompt,
     profileSection,
     goToTab,
   ]);
@@ -214,7 +225,7 @@ export function DriverDashboard() {
     );
   }
 
-  const payoutReady = hasDriverPayoutReady(driver);
+  const payoutReady = hasDriverOrdersReady(driver);
   const walletBalance = wallet?.balance ?? 0;
   const unreadNotifications = (notifications ?? []).filter(
     (notification) => notification.readAt === undefined,
@@ -250,8 +261,8 @@ export function DriverDashboard() {
           onOpenSafety={() => setSafetyOpen(true)}
           onGoToList={() => goToTab("lista")}
           onGoToEarnings={() => goToTab("ingresos")}
-          payoutReady={payoutReady}
-          onCompletePayoutData={goToPayout}
+          connectBlocked={!payoutReady}
+          onConnectBlocked={() => setOrdersPrompt(true)}
         />
       );
       break;
@@ -301,9 +312,13 @@ export function DriverDashboard() {
           driver={driver}
           userName={userName}
           avatarUrl={me?.selfieUrl}
-          payoutReady={payoutReady}
           section={profileSection}
           onSectionChange={setProfileSection}
+          onOpenSupport={() => {
+            setChatsSection("soporte");
+            goToTab("chats");
+          }}
+          onOpenEmergency={() => setSafetyOpen(true)}
         />
       );
       break;
@@ -311,7 +326,16 @@ export function DriverDashboard() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.base }}>
-      <View className="flex-1">{content}</View>
+      {!payoutReady ? (
+        <View style={{ paddingTop: insets.top, backgroundColor: "#FFFFFF" }}>
+          <DriverOrdersUnavailableBar onPress={goToPayout} />
+        </View>
+      ) : null}
+      <DriverSafeTopProvider notchOwned={!payoutReady}>
+        <View className="flex-1" style={{ overflow: "hidden" }}>
+          {content}
+        </View>
+      </DriverSafeTopProvider>
 
       {!keyboardVisible && (
         <DriverTabBar
@@ -324,6 +348,14 @@ export function DriverDashboard() {
         />
       )}
 
+      <DriverOrdersSheet
+        visible={ordersPrompt}
+        onClose={() => setOrdersPrompt(false)}
+        onComplete={() => {
+          setOrdersPrompt(false);
+          goToPayout();
+        }}
+      />
       <DriverRadiusSheet visible={radiusOpen} onClose={() => setRadiusOpen(false)} />
       <DriverSafetyCenterSheet
         visible={safetyOpen}

@@ -1,25 +1,24 @@
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc } from "@proyecto/backend/dataModel";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DriverMyData } from "../DriverMyData";
 import { LegalDocumentModal } from "../LegalDocumentModal";
 import {
+  AccountDangerNavRow,
   AccountNavRow,
   AccountScrollBody,
   AccountScreenHeader,
   AccountSectionCard,
   AccountSectionLabel,
-  AccountSignOutButton,
   AccountThemeSwitchRow,
   CLIENT_ACCOUNT_CANVAS,
   formatClientDisplayName,
 } from "../client/ClientAccountUi";
-import { DriverOrdersUnavailableBar } from "./DriverOrdersUnavailableBar";
+import { useDriverTopInset } from "./DriverShellInset";
 import { useAppMode } from "../../contexts/AppModeContext";
 import { MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 import {
@@ -32,9 +31,10 @@ type DriverProfileTabProps = {
   driver: Doc<"drivers">;
   userName: string;
   avatarUrl?: string | null;
-  payoutReady: boolean;
   section: "menu" | "datos";
   onSectionChange: (section: "menu" | "datos") => void;
+  onOpenSupport: () => void;
+  onOpenEmergency: () => void;
 };
 
 /** Pestaña Perfil chofer — héroe compacto + edición con lápiz (MOBILITY). */
@@ -42,14 +42,23 @@ export function DriverProfileTab({
   driver,
   userName,
   avatarUrl,
-  payoutReady,
   section,
   onSectionChange,
+  onOpenSupport,
+  onOpenEmergency,
 }: DriverProfileTabProps) {
-  const insets = useSafeAreaInsets();
+  const topInset = useDriverTopInset();
   const { signOut } = useAuthActions();
   const { setMode } = useAppMode();
   const me = useQuery(api.users.getMe);
+  const [signingOut, setSigningOut] = useState(false);
+  const publicCard = useQuery(api.drivers.getMyPublicCard);
+  const menuPhoto =
+    publicCard?.photoUrl != null && publicCard.photoUrl !== ""
+      ? publicCard.photoUrl
+      : avatarUrl != null && avatarUrl !== ""
+        ? avatarUrl
+        : null;
   const accountEmail = me?.email?.trim() ?? "";
   const phone = me?.phone?.trim() ?? "";
   const [switching, setSwitching] = useState(false);
@@ -77,7 +86,7 @@ export function DriverProfileTab({
 
   if (section === "datos") {
     return (
-      <View style={{ flex: 1, backgroundColor: CLIENT_ACCOUNT_CANVAS, paddingTop: insets.top }}>
+      <View style={{ flex: 1, backgroundColor: CLIENT_ACCOUNT_CANVAS, paddingTop: topInset }}>
         <AccountScreenHeader
           title="Mis datos"
           onBack={() => onSectionChange("menu")}
@@ -94,21 +103,31 @@ export function DriverProfileTab({
     );
   }
 
+  async function handleSignOut() {
+    if (signingOut) {
+      return;
+    }
+    setSigningOut(true);
+    try {
+      await signOut();
+    } catch (error) {
+      setSigningOut(false);
+      Alert.alert(
+        "No se cerró la sesión",
+        error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      );
+    }
+  }
+
   return (
-    <View style={{ flex: 1, backgroundColor: CLIENT_ACCOUNT_CANVAS, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: CLIENT_ACCOUNT_CANVAS, paddingTop: topInset }}>
       <AccountScreenHeader title="Perfil" />
       <ScrollView
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: 16 }}
       >
         <AccountScrollBody bottomInset={0}>
-          {!payoutReady ? (
-            <DriverOrdersUnavailableBar
-              variant="inline"
-              onPress={() => onSectionChange("datos")}
-            />
-          ) : null}
-
           <View
             style={{
               borderRadius: RADIUS.card,
@@ -120,65 +139,9 @@ export function DriverProfileTab({
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-              <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-                <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontFamily: POPPINS.bold,
-                      fontSize: 18,
-                      lineHeight: 23,
-                      color: MOBILITY.ink,
-                    }}
-                    numberOfLines={3}
-                  >
-                    {displayName}
-                  </Text>
-                  <Pressable
-                    onPress={() => onSectionChange("datos")}
-                    accessibilityRole="button"
-                    accessibilityLabel="Editar mis datos"
-                    hitSlop={10}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 12,
-                      backgroundColor: MOBILITY.well,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Ionicons name="pencil" size={17} color={MOBILITY.accent} />
-                  </Pressable>
-                </View>
-                {accountEmail !== "" ? (
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.regular,
-                      fontSize: 13,
-                      color: MOBILITY.muted,
-                    }}
-                    numberOfLines={1}
-                  >
-                    {accountEmail}
-                  </Text>
-                ) : null}
-                {phone !== "" ? (
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.regular,
-                      fontSize: 13,
-                      color: MOBILITY.muted,
-                    }}
-                    numberOfLines={1}
-                  >
-                    {phone}
-                  </Text>
-                ) : null}
-              </View>
-              {avatarUrl !== undefined && avatarUrl !== null && avatarUrl !== "" ? (
+              {menuPhoto !== null ? (
                 <Image
-                  source={{ uri: avatarUrl }}
+                  source={{ uri: menuPhoto }}
                   style={{
                     width: 60,
                     height: 60,
@@ -208,19 +171,78 @@ export function DriverProfileTab({
                   </Text>
                 </View>
               )}
+              <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+                <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                  <Text
+                    style={{
+                      flex: 1,
+                      fontFamily: POPPINS.bold,
+                      fontSize: 18,
+                      lineHeight: 23,
+                      color: MOBILITY.ink,
+                    }}
+                    numberOfLines={3}
+                  >
+                    {displayName}
+                  </Text>
+                  <Pressable
+                    onPress={() => onSectionChange("datos")}
+                    accessibilityRole="button"
+                    accessibilityLabel="Editar mis datos"
+                    hitSlop={10}
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 12,
+                      backgroundColor: MOBILITY.well,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Ionicons name="pencil" size={17} color={MOBILITY.ink} />
+                  </Pressable>
+                </View>
+                {accountEmail !== "" ? (
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.regular,
+                      fontSize: 13,
+                      color: MOBILITY.muted,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {accountEmail}
+                  </Text>
+                ) : null}
+                {phone !== "" ? (
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.regular,
+                      fontSize: 13,
+                      color: MOBILITY.muted,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {phone}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           </View>
 
           <AccountSectionLabel>Cuenta</AccountSectionLabel>
           <AccountSectionCard>
             <AccountNavRow
-              icon="swap-horizontal-outline"
-              title={switching ? "Cambiando…" : "Cambiar a modo cliente"}
-              subtitle="Pide un chofer con tu misma cuenta"
-              onPress={() => {
-                setSwitching(true);
-                void setMode("client").finally(() => setSwitching(false));
-              }}
+              icon="chatbubble-ellipses-outline"
+              title="Soporte"
+              subtitle="Chat con Hercom"
+              onPress={onOpenSupport}
+            />
+            <AccountNavRow
+              icon="warning-outline"
+              title="Emergencia"
+              subtitle="Policía, bomberos y atención médica"
+              onPress={onOpenEmergency}
               last
             />
           </AccountSectionCard>
@@ -237,11 +259,34 @@ export function DriverProfileTab({
               title="Política de privacidad"
               onPress={() => setLegal(PRIVACY_DOCUMENT)}
             />
-            <AccountThemeSwitchRow last switchEnabled={false} />
+            <AccountThemeSwitchRow switchEnabled={false} />
+            <AccountNavRow
+              icon="swap-horizontal-outline"
+              title={switching ? "Cambiando…" : "Cambiar a modo cliente"}
+              subtitle="Pide un chofer con tu misma cuenta"
+              onPress={() => {
+                Alert.alert(
+                  "Modo cliente",
+                  "¿Seguro que desea solicitar un servicio?",
+                  [
+                    { text: "No", style: "cancel" },
+                    {
+                      text: "Sí",
+                      onPress: () => {
+                        setSwitching(true);
+                        void setMode("client").finally(() => setSwitching(false));
+                      },
+                    },
+                  ],
+                );
+              }}
+            />
+            <AccountDangerNavRow
+              title="Cerrar sesión"
+              onPress={() => void handleSignOut()}
+              last
+            />
           </AccountSectionCard>
-
-          <AccountSectionLabel>Sesión</AccountSectionLabel>
-          <AccountSignOutButton onPress={() => void signOut()} />
         </AccountScrollBody>
       </ScrollView>
       <LegalDocumentModal

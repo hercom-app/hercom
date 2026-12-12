@@ -213,6 +213,94 @@ export const upsertPickupChecklist = mutation({
 });
 
 /**
+ * Guarda el avance del checklist sin exigir las 6 fotos.
+ * Cada foto se incorpora por slot; el resto del formulario se actualiza junto.
+ */
+export const savePickupDraft = mutation({
+  args: {
+    serviceId: v.id("services"),
+    hasVehicleDamage: v.boolean(),
+    damageNotes: v.optional(v.string()),
+    damageMarks: v.optional(v.array(damageMarkValidator)),
+    hasPropertyCard: v.boolean(),
+    hasSoat: v.boolean(),
+    hasTechnicalInspection: v.boolean(),
+    vehicleMake: v.optional(v.string()),
+    vehicleModel: v.optional(v.string()),
+    vehicleYear: v.optional(v.number()),
+    hasInsurance: v.optional(v.boolean()),
+    insuranceNotes: v.optional(v.string()),
+    photo: v.optional(vehicleChecklistPhotoValidator),
+  },
+  handler: async (ctx, args) => {
+    const { driver } = await requireDriver(ctx);
+    const service = await ctx.db.get(args.serviceId);
+    if (service === null) {
+      throw new Error("Servicio no encontrado.");
+    }
+    if (service.driverId !== driver._id) {
+      throw new Error("No autorizado.");
+    }
+    if (service.status !== "arrived_pickup") {
+      throw new Error("El checklist solo se registra en estado arrived_pickup.");
+    }
+
+    const existing = await ctx.db
+      .query("serviceVehicleChecklists")
+      .withIndex("by_service", (q) => q.eq("serviceId", service._id))
+      .unique();
+
+    const photos = [...(existing?.vehiclePhotos ?? [])];
+    if (args.photo !== undefined) {
+      const index = photos.findIndex((photo) => photo.slot === args.photo!.slot);
+      if (index >= 0) {
+        if (photos[index]?.storageId !== args.photo.storageId) {
+          await ctx.storage.delete(photos[index]!.storageId);
+        }
+        photos[index] = args.photo;
+      } else {
+        photos.push(args.photo);
+      }
+    }
+
+    const marks = args.damageMarks ?? [];
+    const damageNotes = (args.damageNotes ?? "").trim();
+    const vehicleMake = args.vehicleMake?.trim();
+    const vehicleModel = args.vehicleModel?.trim();
+    const insuranceNotes = (args.insuranceNotes ?? "").trim();
+    const now = Date.now();
+    const payload = {
+      hasVehicleDamage: args.hasVehicleDamage || marks.length > 0,
+      ...(damageNotes ? { damageNotes } : {}),
+      ...(marks.length > 0 ? { damageMarks: marks } : {}),
+      hasPropertyCard: args.hasPropertyCard,
+      hasSoat: args.hasSoat,
+      hasTechnicalInspection: args.hasTechnicalInspection,
+      ...(vehicleMake ? { vehicleMake } : {}),
+      ...(vehicleModel ? { vehicleModel } : {}),
+      ...(args.vehicleYear !== undefined ? { vehicleYear: args.vehicleYear } : {}),
+      hasInsurance: args.hasInsurance ?? false,
+      ...(insuranceNotes ? { insuranceNotes } : {}),
+      vehiclePhotos: photos,
+      updatedAt: now,
+    };
+
+    if (existing !== null) {
+      await ctx.db.patch(existing._id, payload);
+      return existing._id;
+    }
+
+    return await ctx.db.insert("serviceVehicleChecklists", {
+      serviceId: service._id,
+      driverId: driver._id,
+      phase: "pickup",
+      ...payload,
+      checkedAt: now,
+    });
+  },
+});
+
+/**
  * Marca la primera vez que el chofer abre el checklist de recojo.
  * No se vuelve a escribir si ya hay marca.
  */

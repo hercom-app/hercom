@@ -263,7 +263,7 @@ export function LiveTripMapModal({
                   longitude: live.origin.lng,
                 }}
                 title="Recojo"
-                pinColor={HERCOM_COLORS.primary}
+                pinColor="#16A34A"
               />
               <Marker
                 coordinate={{
@@ -271,7 +271,7 @@ export function LiveTripMapModal({
                   longitude: live.destination.lng,
                 }}
                 title="Destino"
-                pinColor="#334155"
+                pinColor={HERCOM_COLORS.primary}
               />
               {trailCoords.length > 1 && (
                 <Polyline
@@ -288,7 +288,7 @@ export function LiveTripMapModal({
                   }}
                   title="Chofer"
                   description="Chofer en ruta"
-                  pinColor="#16A34A"
+                  pinColor={HERCOM_COLORS.text}
                 />
               )}
             </MapView>

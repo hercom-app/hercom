@@ -38,7 +38,7 @@ export function VehicleChecklistPhotos({ photos, onCaptured, onError }: Props) {
     }
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images"],
-      quality: 0.8,
+      quality: 0.4,
       allowsEditing: false,
     });
     if (result.canceled || result.assets[0] === undefined) {

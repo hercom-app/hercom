@@ -97,7 +97,7 @@ export function DriverPayoutConfig({
       <View style={{ paddingTop: 10, paddingBottom: 6 }}>
         <AccountCardIntro
           title="Datos de cobro"
-          subtitle="El cliente verá estos datos para transferirte el 25% antes del viaje. Yape o Plin es obligatorio para ofertar."
+          subtitle="Yape o Plin es obligatorio para recibir pedidos. El cliente lo usa para adelantarte el 25%."
         />
         {identityLocked === undefined ? (
           <>

@@ -11,6 +11,7 @@ import { SegmentedTabs } from "./SegmentedTabs";
 import { useAppTheme } from "../../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { toPeopleAddress } from "../../lib/googleGeocoding";
+import { useDriverTopInset } from "./DriverShellInset";
 
 export type ChatsSection = "viajes" | "soporte" | "notificaciones";
 

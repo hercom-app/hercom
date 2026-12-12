@@ -27,6 +27,33 @@ type ServiceSchedulePickerProps = {
   rateHint?: { text: string; night: boolean } | null;
 };
 
+function ScheduleNotice({ children }: { children: string }) {
+  return (
+    <View
+      style={{
+        marginTop: 10,
+        backgroundColor: HERCOM_COLORS.primarySoft,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: "#BFDBFE",
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: POPPINS.semibold,
+          fontSize: 13,
+          lineHeight: 18,
+          color: HERCOM_COLORS.primary,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+}
+
 function startOfLocalDay(timestamp: number): number {
   const date = new Date(timestamp);
   date.setHours(0, 0, 0, 0);
@@ -246,47 +273,12 @@ export function ServiceSchedulePicker({
           </Text>
         </Pressable>
 
-        <View
-          style={{
-            marginTop: 10,
-            backgroundColor: HERCOM_COLORS.primarySoft,
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: "#BFDBFE",
-            paddingHorizontal: 12,
-            paddingVertical: 10,
-            flexDirection: "row",
-            alignItems: "flex-start",
-            gap: 8,
-          }}
-        >
-          <Text style={{ fontSize: 16, lineHeight: 20 }}>🛡️</Text>
-          <Text
-            style={{
-              flex: 1,
-              fontFamily: POPPINS.semibold,
-              fontSize: 13,
-              lineHeight: 18,
-              color: HERCOM_COLORS.primary,
-            }}
-          >
-            Aseguramos que el chofer pueda llegar en una hora dependiendo de la
-            disponibilidad.
-          </Text>
-        </View>
+        <ScheduleNotice>
+          Reserva tu servicio con anticipación. Hercom estará listo para llevarte de
+          nuevo a casa.
+        </ScheduleNotice>
 
-        {rateHint !== null && (
-          <Text
-            style={{
-              marginTop: 8,
-              fontFamily: POPPINS.semibold,
-              fontSize: 12,
-              color: rateHint.night ? HERCOM_COLORS.primary : HERCOM_COLORS.textMuted,
-            }}
-          >
-            {rateHint.text}
-          </Text>
-        )}
+        {rateHint !== null ? <ScheduleNotice>{rateHint.text}</ScheduleNotice> : null}
       </View>
 
       <PickerModal

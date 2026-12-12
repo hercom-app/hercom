@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -272,6 +279,83 @@ function ClientRoutePoint({
   );
 }
 
+function ClientRouteTimeline({
+  points,
+}: {
+  points: { label: string; address: string; changed?: boolean }[];
+}) {
+  return (
+    <View>
+      {points.map((point, index) => {
+        const last = index === points.length - 1;
+        return (
+          <View key={point.label} style={{ flexDirection: "row", alignItems: "stretch" }}>
+            <View style={{ width: 16, alignItems: "center" }}>
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  marginTop: 6,
+                  borderRadius: 4,
+                  backgroundColor: index === 0 ? "#16A34A" : HERCOM_COLORS.primary,
+                }}
+              />
+              {last ? null : (
+                <View
+                  style={{
+                    width: 1,
+                    flex: 1,
+                    marginTop: 4,
+                    backgroundColor: HERCOM_COLORS.border,
+                  }}
+                />
+              )}
+            </View>
+            <View style={{ flex: 1, paddingLeft: 10, paddingBottom: last ? 0 : 14 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Text
+                  style={{
+                    fontFamily: POPPINS.medium,
+                    fontSize: 13,
+                    lineHeight: 18,
+                    color: HERCOM_COLORS.textMuted,
+                  }}
+                >
+                  {point.label}
+                </Text>
+                {point.changed === true ? (
+                  <View
+                    style={{
+                      borderRadius: 6,
+                      backgroundColor: HERCOM_COLORS.warningSoft,
+                      paddingHorizontal: 6,
+                      paddingVertical: 2,
+                    }}
+                  >
+                    <Text style={{ fontFamily: POPPINS.bold, fontSize: 11, color: "#92400E" }}>
+                      CAMBIADO
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 16,
+                  lineHeight: 22,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                {point.address}
+              </Text>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 function ClientServiceCard({
   service,
   embedInTripSheet = false,
@@ -395,7 +479,7 @@ function ClientServiceCard({
           <View
             style={{
               flexDirection: "row",
-              alignItems: "flex-start",
+              alignItems: "center",
               gap: 8,
               marginBottom: 12,
             }}
@@ -406,11 +490,29 @@ function ClientServiceCard({
                 minWidth: 0,
                 flexDirection: "row",
                 flexWrap: "wrap",
+                alignItems: "center",
                 gap: 8,
               }}
             >
-              <UiChip label={clientServiceStatusLabel(service)} />
-              {(service.serviceType ?? "app") === "app" && <UiChip label="App" />}
+              <View
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: 999,
+                  backgroundColor: HERCOM_COLORS.surfaceMuted,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 13,
+                    lineHeight: 18,
+                    color: HERCOM_COLORS.text,
+                  }}
+                >
+                  {clientServiceStatusLabel(service)}
+                </Text>
+              </View>
             </View>
             {agreedFare?.discounted === true ? (
               <View style={{ flexShrink: 0, maxWidth: "50%" }}>
@@ -420,31 +522,33 @@ function ClientServiceCard({
                   size={16}
                 />
               </View>
-            ) : (
-              <TacticalValue
-                size={16}
-                tone="accent"
-                style={{ flexShrink: 0, maxWidth: "46%", textAlign: "right" }}
+            ) : service.offeredPrice !== undefined ? (
+              <Text
+                style={{
+                  flexShrink: 0,
+                  maxWidth: "46%",
+                  textAlign: "right",
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 15,
+                  lineHeight: 20,
+                  color: HERCOM_COLORS.text,
+                }}
               >
-                {service.offeredPrice !== undefined
-                  ? `S/${agreedPrice.toFixed(2)}`
-                  : "Sin acordar"}
-              </TacticalValue>
-            )}
+                {`S/${agreedPrice.toFixed(2)}`}
+              </Text>
+            ) : null}
           </View>
           {(service.discountRate ?? 0) > 0 ? (
             <View className="mb-1">
               <DiscountTag rate={service.discountRate ?? 0} label={discountTitle(service)} />
             </View>
-          ) : (
+          ) : service.offeredPrice !== undefined ? (
             <TacticalText size={12} className="mb-1">
-              {service.offeredPrice !== undefined
-                ? `Tarifa acordada: S/${service.offeredPrice.toFixed(2)}`
-                : "Esperando acuerdo de tarifa"}
+              {`Tarifa acordada: S/${service.offeredPrice.toFixed(2)}`}
             </TacticalText>
-          )}
-          <View className="mb-1 flex-row items-center" style={{ gap: 8 }}>
-            {service.driverName !== undefined && (
+          ) : null}
+          {service.driverName !== undefined ? (
+            <View className="mb-1 flex-row items-center" style={{ gap: 8 }}>
               <TouchableOpacity
                 onPress={() => setPayoutOpen(true)}
                 accessibilityRole="button"
@@ -468,19 +572,17 @@ function ClientServiceCard({
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ fontFamily: POPPINS.bold, fontSize: 14, color: HERCOM_COLORS.primary }}>
+                    <Text style={{ fontFamily: POPPINS.bold, fontSize: 14, color: HERCOM_COLORS.text }}>
                       {service.driverName.charAt(0).toUpperCase()}
                     </Text>
                   </View>
                 )}
               </TouchableOpacity>
-            )}
-            <TacticalText size={12} tone="text">
-              {service.driverName !== undefined
-                ? `Chofer: ${service.driverName}`
-                : "Sin chofer asignado"}
-            </TacticalText>
-          </View>
+              <TacticalText size={12} tone="text">
+                {`Chofer: ${service.driverName}`}
+              </TacticalText>
+            </View>
+          ) : null}
         </>
       )}
       {service.promotionName !== undefined && (
@@ -488,34 +590,49 @@ function ClientServiceCard({
           {`Promo: ${service.promotionName}`}
         </TacticalLabel>
       )}
-      <View style={{ marginTop: embedInTripSheet ? 4 : 8 }}>
-        <ServiceScheduleNotice
-          audience="client"
-          scheduledPickupAt={service.scheduledPickupAt}
-          nightRate={service.nightRateApplied === true}
-          hourlyRate={service.hourlyRateSnapshot}
-        />
-      </View>
-      <View style={{ gap: 8, marginTop: embedInTripSheet ? 4 : 8 }}>
-        <ClientRoutePoint
-          color="#16A34A"
-          label="Recojo"
-          address={toPeopleAddress(service.origin.address)}
-          changed={service.originChangedAt !== undefined}
-        />
-        <ClientRoutePoint
-          color={HERCOM_COLORS.primary}
-          label="Destino"
-          address={formatServiceStopsLabel(
+      {service.scheduledPickupAt !== undefined ? (
+        <View
+          style={{
+            marginTop: embedInTripSheet ? 4 : 16,
+            ...(embedInTripSheet
+              ? {}
+              : {
+                  paddingTop: 16,
+                  borderTopWidth: 1,
+                  borderTopColor: HERCOM_COLORS.border,
+                }),
+          }}
+        >
+          <ServiceScheduleNotice
+            audience="client"
+            plain
+            scheduledPickupAt={service.scheduledPickupAt}
+            nightRate={false}
+          />
+        </View>
+      ) : null}
+      <View style={{ marginTop: 16 }}>
+        <ClientRouteTimeline
+          points={[
             {
-              ...service.destination,
-              address: toPeopleAddress(service.destination.address),
+              label: "Recojo",
+              address: toPeopleAddress(service.origin.address),
+              changed: service.originChangedAt !== undefined,
             },
-            service.extraDestinations?.map((stop) => ({
-              ...stop,
-              address: toPeopleAddress(stop.address),
-            })),
-          )}
+            {
+              label: "Destino",
+              address: formatServiceStopsLabel(
+                {
+                  ...service.destination,
+                  address: toPeopleAddress(service.destination.address),
+                },
+                service.extraDestinations?.map((stop) => ({
+                  ...stop,
+                  address: toPeopleAddress(stop.address),
+                })),
+              ),
+            },
+          ]}
         />
       </View>
       {service.passengerName !== undefined && service.passengerName.trim() !== "" && (
@@ -844,21 +961,53 @@ function ClientServiceCard({
         )}
       {service.status === "pending" && (
         <View
-          className="mt-3 p-3"
           style={{
-            backgroundColor: TACTICAL_COLORS.surfaceSunken,
-            borderRadius: TACTICAL_RADIUS.sharp,
+            marginTop: 16,
+            paddingTop: 16,
+            borderTopWidth: 1,
+            borderTopColor: HERCOM_COLORS.border,
           }}
         >
-          <TacticalLabel className="mb-2">
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: 15,
+              lineHeight: 20,
+              color: HERCOM_COLORS.text,
+            }}
+          >
             Ofertas de choferes
-          </TacticalLabel>
+          </Text>
           {offers === undefined ? (
-            <TacticalText size={12}>Cargando ofertas...</TacticalText>
+            <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <ActivityIndicator size="small" color={HERCOM_COLORS.textMuted} />
+              <Text
+                style={{
+                  flex: 1,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: HERCOM_COLORS.textMuted,
+                }}
+              >
+                Cargando ofertas...
+              </Text>
+            </View>
           ) : offers.length === 0 ? (
-            <TacticalText size={12}>
-              Aún no hay ofertas para este servicio.
-            </TacticalText>
+            <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <ActivityIndicator size="small" color={HERCOM_COLORS.textMuted} />
+              <Text
+                style={{
+                  flex: 1,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: HERCOM_COLORS.textMuted,
+                }}
+              >
+                Aún no hay ofertas para este servicio.
+              </Text>
+            </View>
           ) : (
             offers
               .filter((offer) => offer.status === "pending")
@@ -883,12 +1032,10 @@ function ClientServiceCard({
                       driverBankAccount3: offer.driverBankAccount3,
                     });
                   }}
-                  className="mb-2 p-3"
                   style={{
-                    backgroundColor: TACTICAL_COLORS.surface,
-                    borderRadius: TACTICAL_RADIUS.sharp,
-                    borderWidth: 1,
-                    borderColor: TACTICAL_BORDER,
+                    paddingVertical: 12,
+                    borderBottomWidth: 1,
+                    borderBottomColor: HERCOM_COLORS.border,
                   }}
                 >
                   <View className="flex-row items-center" style={{ gap: 10 }}>
@@ -934,7 +1081,7 @@ function ClientServiceCard({
                             style={{
                               fontFamily: POPPINS.bold,
                               fontSize: 18,
-                              color: HERCOM_COLORS.primary,
+                              color: HERCOM_COLORS.text,
                             }}
                           >
                             {offer.driverName.charAt(0).toUpperCase()}
@@ -966,13 +1113,29 @@ function ClientServiceCard({
                       />
                     </View>
                   ) : (
-                    <TacticalValue size={18} tone="accent" className="mt-1">
+                    <Text
+                      style={{
+                        marginTop: 4,
+                        fontFamily: POPPINS.semibold,
+                        fontSize: 16,
+                        lineHeight: 22,
+                        color: HERCOM_COLORS.text,
+                      }}
+                    >
                       {`S/${offer.offeredPrice.toFixed(2)}`}
-                    </TacticalValue>
+                    </Text>
                   )}
-                  <TacticalLabel tone="accent" className="mt-1">
+                  <Text
+                    style={{
+                      marginTop: 4,
+                      fontFamily: POPPINS.medium,
+                      fontSize: 13,
+                      lineHeight: 18,
+                      color: HERCOM_COLORS.textSecondary,
+                    }}
+                  >
                     Ver chofer
-                  </TacticalLabel>
+                  </Text>
                 </TouchableOpacity>
               ))
           )}
@@ -1083,19 +1246,20 @@ function ClientServiceCard({
         <TouchableOpacity
           onPress={() => void handleCancel()}
           disabled={cancelling}
-          className="mt-3 py-3 disabled:opacity-60"
+          accessibilityRole="button"
           style={{
-            borderRadius: TACTICAL_RADIUS.sharp,
-            borderWidth: 1,
-            borderColor: TACTICAL_COLORS.danger,
+            marginTop: 8,
+            paddingVertical: 12,
+            alignItems: "center",
+            opacity: cancelling ? 0.6 : 1,
           }}
         >
           <Text
-            className="text-center"
             style={{
-              fontFamily: MONO.bold,
-              fontSize: 15,
-              color: TACTICAL_COLORS.danger,
+              fontFamily: POPPINS.semibold,
+              fontSize: 14,
+              lineHeight: 20,
+              color: HERCOM_COLORS.danger,
             }}
           >
             {cancelling
@@ -1177,8 +1341,39 @@ function ClientServiceCard({
     return <View>{content}</View>;
   }
 
-  return <UiCard className="mb-3">{content}</UiCard>;
+  return (
+    <UiCard
+      className="mb-3"
+      style={{
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: HERCOM_COLORS.border,
+      }}
+    >
+      {content}
+    </UiCard>
+  );
 }
+
+/**
+ * `mapPadding` en el primer frame llama a GoogleMap.setPadding con el mapa
+ * todavía nulo y Android cierra la app. Se aplica recién en onMapReady.
+ */
+const SafePaddedMap = forwardRef<MapView, ComponentProps<typeof MapView>>(
+  function SafePaddedMap({ mapPadding, onMapReady, ...props }, ref) {
+  const [ready, setReady] = useState(false);
+  return (
+    <MapView
+      {...props}
+      ref={ref}
+      onMapReady={() => {
+        setReady(true);
+        onMapReady?.();
+      }}
+      {...(ready && mapPadding != null ? { mapPadding } : {})}
+    />
+  );
+});
 
 function fitMapRegion(
   origin: { lat: number; lng: number },
@@ -1288,6 +1483,9 @@ export function ClientDashboard({
     useState<Id<"services"> | null>(null);
   const [requestingAnother, setRequestingAnother] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [requestClock, setRequestClock] = useState(0);
+  const requestStartedAtRef = useRef<number | null>(null);
+  const requestPromptOpenRef = useRef(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [pickupResolving, setPickupResolving] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -1739,6 +1937,59 @@ export function ClientDashboard({
     setPinField(field);
   }
 
+  const requestInProgress =
+    menuSection === "ciudad" &&
+    !submitting &&
+    (flowStep === "confirm" || addressSearchField !== null || pinField !== null);
+
+  useEffect(() => {
+    if (!requestInProgress) {
+      requestStartedAtRef.current = null;
+      return;
+    }
+    if (requestStartedAtRef.current === null) {
+      requestStartedAtRef.current = Date.now();
+    }
+    const remaining = Math.max(
+      0,
+      5 * 60 * 1000 - (Date.now() - requestStartedAtRef.current),
+    );
+    const timer = setTimeout(() => {
+      if (requestPromptOpenRef.current) {
+        return;
+      }
+      requestPromptOpenRef.current = true;
+      const keepGoing = () => {
+        requestPromptOpenRef.current = false;
+        requestStartedAtRef.current = Date.now();
+        setRequestClock((value) => value + 1);
+      };
+      Alert.alert(
+        "Solicitud de servicio",
+        "Aún no culminas tu solicitud de servicio, ¿deseas continuar?",
+        [
+          {
+            text: "No",
+            style: "cancel",
+            onPress: () => {
+              requestPromptOpenRef.current = false;
+              requestStartedAtRef.current = null;
+              setAddressSearchField(null);
+              setPinField(null);
+              setEditingFromConfirm(false);
+              setKeyboardHeight(0);
+              setRequestingAnother(false);
+              resetComposeForm();
+            },
+          },
+          { text: "Continuar", onPress: keepGoing },
+        ],
+        { cancelable: true, onDismiss: keepGoing },
+      );
+    }, remaining);
+    return () => clearTimeout(timer);
+  }, [requestInProgress, requestClock]);
+
   const handleAndroidBack = useCallback(() => {
     if (menuOpen) {
       setMenuOpen(false);
@@ -2179,17 +2430,6 @@ export function ClientDashboard({
           }}
           showsVerticalScrollIndicator={false}
         >
-          <Text
-            style={{
-              fontFamily: POPPINS.regular,
-              fontSize: 14,
-              lineHeight: 20,
-              color: TACTICAL_COLORS.steel,
-              marginBottom: 12,
-            }}
-          >
-            Elige un viaje para verlo. Puedes tener varios a la vez si alguno es para otra persona.
-          </Text>
           {activeClientServices.map((service) => (
             <TouchableOpacity
               key={service._id}
@@ -2300,10 +2540,6 @@ export function ClientDashboard({
                   ←
                 </Text>
               </FloatingCircleButton>
-              <HamburgerButton
-                onPress={() => setMenuOpen(true)}
-                variant="light"
-              />
               <View className="flex-1" />
               <HelpFab
                 fallbackCenter={
@@ -2695,7 +2931,7 @@ export function ClientDashboard({
         ) : (
           <MapScreenLayout
             map={
-              <MapView
+              <SafePaddedMap
                 ref={homeMapRef}
                 style={{ flex: 1 }}
                 provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
@@ -2714,7 +2950,7 @@ export function ClientDashboard({
                 {showsBlueDot && userCoords !== null && (
                   <UserLocationDot latitude={userCoords.lat} longitude={userCoords.lng} />
                 )}
-              </MapView>
+              </SafePaddedMap>
             }
             mapOverlay={
               <MapPositionLoadingOverlay visible={showMapLoadingOverlay} />
@@ -2841,7 +3077,7 @@ export function ClientDashboard({
     <View className="flex-1">
       <MapScreenLayout
         map={
-          <MapView
+          <SafePaddedMap
             style={{ flex: 1 }}
             provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
             initialRegion={confirmMapRegion}
@@ -2862,7 +3098,7 @@ export function ClientDashboard({
               <Marker
                 coordinate={{ latitude: originLat, longitude: originLng }}
                 title="Recojo"
-                pinColor={HERCOM_COLORS.primary}
+                pinColor="#16A34A"
                 tracksViewChanges={false}
               />
             )}
@@ -2873,10 +3109,11 @@ export function ClientDashboard({
                   longitude: destination.lng,
                 }}
                 title="Destino"
+                pinColor={HERCOM_COLORS.primary}
                 tracksViewChanges={false}
               />
             )}
-          </MapView>
+          </SafePaddedMap>
         }
         topOverlay={
           <View className="flex-row items-center gap-3">
@@ -3234,16 +3471,12 @@ export function ClientDashboard({
             value={notes}
             onChangeText={setNotes}
             placeholder="Notas (opcional)"
-            multiline
             containerClassName="mb-3"
+            style={{ height: 48, paddingVertical: 12 }}
           />
 
           <UiButton
-            label={`Solicitar servicio · ${currencySymbol}${(
-              promoPreview !== undefined && promoPreview !== null
-                ? promoPreview.basePrice
-                : listPrice
-            ).toFixed(0)}`}
+            label="Solicitar servicio"
             onPress={() => void handleSubmit()}
             disabled={submitting}
             loading={submitting}

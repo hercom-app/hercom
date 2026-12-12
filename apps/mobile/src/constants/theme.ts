@@ -5,13 +5,15 @@ export const HERCOM_COLORS = {
   /** Azul institucional — acento de marca en CTAs y estados activos. */
   primary: "#0B70FE",
   primaryDark: "#0959CC",
-  primarySoft: "#E8F2FF",
+  /** Tinte de marca: badges, códigos, avatares y estados activos. */
+  primarySoft: "#EEF4FE",
 
   white: "#FFFFFF",
-  /** Mismo canvas que Figma Mobility (`MOBILITY.canvas`). */
-  canvas: "#F5F5F2",
+  /** Lienzo de pantallas con tarjetas y menú. Mismo valor que `MOBILITY.canvas`. */
+  canvas: "#F4F6F9",
   surface: "#FFFFFF",
-  surfaceMuted: "#F2F2EF",
+  /** Mismo lienzo: pozos de ícono sobre tarjeta blanca, sin un gris extra. */
+  surfaceMuted: "#F4F6F9",
 
   text: "#0B0B0C",
   textMuted: "#5E6066",
@@ -36,15 +38,15 @@ export const HERCOM_COLORS = {
 } as const;
 
 /**
- * Tokens del Figma mobility-ai-passengers (pasajero).
- * Spec: docs/mobility-design-system.md — sistema único de la app.
+ * Tokens Mobility. Junto con `HERCOM_COLORS` y `docs/mobility-design-system.md`
+ * son la única fuente de verdad visual de la app.
  */
 export const MOBILITY = {
-  canvas: "#F5F5F2",
+  canvas: "#F4F6F9",
   ink: "#0B0B0C",
   muted: "#5E6066",
   border: "#E6E6E1",
-  well: "#F2F2EF",
+  well: "#F4F6F9",
   surface: "#FFFFFF",
   /** Único acento interactivo en tema claro: azul institucional Hercom. */
   accent: HERCOM_COLORS.primary,
@@ -53,6 +55,12 @@ export const MOBILITY = {
   successSoft: "#E7F6EC",
   danger: "#C2272D",
   navBar: "#0B0B0C",
+  radius: {
+    card: 20,
+    control: 16,
+    well: 12,
+    avatar: 30,
+  },
 } as const;
 
 /**
@@ -126,7 +134,7 @@ export const ALERT_SCALE: Record<AlertLevel, AlertTone> = {
   },
 };
 
-/** Radios por tipo de superficie (alineado a Figma Mobility: tarjetas 20, controles 14–16). */
+/** Radios de mapa y hojas. Las tarjetas Mobility usan `MOBILITY.radius` (20 / 16 / 12). */
 export const RADIUS = {
   sheet: 28,
   card: 20,

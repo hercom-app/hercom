@@ -127,7 +127,7 @@ import { ServiceScheduleNotice } from "../components/ServiceScheduleNotice";
 import { canClientExtendTrip } from "../lib/tripExtension";
 import { formatServiceStopsLabel } from "../lib/wazeNavigation";
 import { useAppMode } from "../contexts/AppModeContext";
-import { HERCOM_COLORS, TACTICAL_BORDER, TACTICAL_COLORS, TACTICAL_RADIUS, MONO, POPPINS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, TACTICAL_BORDER, TACTICAL_COLORS, TACTICAL_RADIUS, MONO, POPPINS } from "../constants/theme";
 import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { TRIP_PAYMENT_LABELS, type TripPaymentMethod } from "../lib/tripPaymentMethods";
@@ -253,12 +253,12 @@ function ClientRoutePoint({
             <View
               style={{
                 borderRadius: 6,
-                backgroundColor: "#FEF3C7",
+                backgroundColor: HERCOM_COLORS.warningSoft,
                 paddingHorizontal: 6,
                 paddingVertical: 2,
               }}
             >
-              <Text style={{ fontFamily: POPPINS.bold, fontSize: 11, color: "#92400E" }}>
+              <Text style={{ fontFamily: POPPINS.bold, fontSize: 11, color: HERCOM_COLORS.warning }}>
                 CAMBIADO
               </Text>
             </View>
@@ -2419,14 +2419,14 @@ export function ClientDashboard({
     selectedActiveService === undefined
   ) {
     return (
-      <View className="flex-1" style={{ backgroundColor: TACTICAL_COLORS.base }}>
+      <View className="flex-1" style={{ backgroundColor: HERCOM_COLORS.canvas }}>
         <UberScreenHeader title="Tus viajes" onOpenMenu={() => setMenuOpen(true)} />
         <ScrollView
           className="flex-1"
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: 16,
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: 16,
           }}
           showsVerticalScrollIndicator={false}
         >
@@ -2436,20 +2436,30 @@ export function ClientDashboard({
               activeOpacity={0.75}
               onPress={() => setSelectedActiveServiceId(service._id)}
               style={{
-                backgroundColor: TACTICAL_COLORS.surface,
-                borderRadius: TACTICAL_RADIUS.sharp,
+                backgroundColor: HERCOM_COLORS.surface,
+                borderRadius: MOBILITY.radius.card,
                 borderWidth: 1,
-                borderColor: TACTICAL_BORDER,
+                borderColor: HERCOM_COLORS.border,
                 padding: 14,
                 marginBottom: 10,
               }}
             >
-              <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: TACTICAL_COLORS.accent }}>
-                {clientServiceStatusLabel(service)}
-              </Text>
+              <View
+                style={{
+                  alignSelf: "flex-start",
+                  backgroundColor: HERCOM_COLORS.primarySoft,
+                  borderRadius: 999,
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                }}
+              >
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: HERCOM_COLORS.primary }}>
+                  {clientServiceStatusLabel(service)}
+                </Text>
+              </View>
               <View style={{ gap: 8, marginTop: 8 }}>
                 <ClientRoutePoint
-                  color="#16A34A"
+                  color={HERCOM_COLORS.success}
                   label="Recojo"
                   address={toPeopleAddress(service.origin.address)}
                   changed={service.originChangedAt !== undefined}
@@ -2485,16 +2495,25 @@ export function ClientDashboard({
               )}
             </TouchableOpacity>
           ))}
-          <View className="mt-2">
-            <UiButton
-              label="Pedir otro servicio"
-              onPress={() => {
-                setRequestingAnother(true);
-                setFlowStep("compose");
-              }}
-            />
-          </View>
         </ScrollView>
+        <View
+          style={{
+            paddingHorizontal: 16,
+            paddingTop: 12,
+            paddingBottom: insets.bottom + 12,
+            backgroundColor: HERCOM_COLORS.canvas,
+            borderTopWidth: 1,
+            borderTopColor: HERCOM_COLORS.border,
+          }}
+        >
+          <UiButton
+            label="Pedir otro servicio"
+            onPress={() => {
+              setRequestingAnother(true);
+              setFlowStep("compose");
+            }}
+          />
+        </View>
         {drawer}
       </View>
     );

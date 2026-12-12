@@ -1,14 +1,24 @@
 # Mobility design system
 
-**Fuente única de verdad:** archivo Figma [mobility-ai-passangers](https://www.figma.com/design/mCHsNmfe5dLTEwci8pP4oM/mobility-ai-passangers?node-id=0-1) (`fileKey`: `mCHsNmfe5dLTEwci8pP4oM`).
+**Fuente de verdad:** `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`, y este documento. Mandan sobre cualquier referencia externa heredada.
 
-**Alcance:** toda la app mobile. Canvas, bordes, texto, tarjetas, radios y comportamiento de navegación salen de aquí. El único acento interactivo del tema claro es el azul institucional `#0B70FE`.
+**Alcance:** toda la app mobile. Lienzo, superficies, bordes, texto, tarjetas, radios y navegación salen de aquí. El único acento interactivo del tema claro es el azul institucional `#0B70FE`.
+
+## Jerarquía de superficies
+
+Tres niveles. No se introducen otros grises de fondo.
+
+| Nivel | Token | Hex | Uso |
+| --- | --- | --- | --- |
+| Lienzo | `HERCOM_COLORS.canvas`, `MOBILITY.canvas`, `MOBILITY.well`, `HERCOM_COLORS.surfaceMuted` | `#F4F6F9` | Pantallas con tarjetas y menú lateral. Pozo de ícono sobre tarjeta blanca. |
+| Superficie elevada | `HERCOM_COLORS.surface`, `MOBILITY.surface` | `#FFFFFF` | Tarjetas, modales y bottom sheets. |
+| Tinte de marca | `HERCOM_COLORS.primarySoft`, `BLUE_ROLES.actionSoft` | `#EEF4FE` | Badges, códigos, avatares y estados activos. |
 
 ## Preferencia visual vigente de producto
 
-1. **Tema claro como experiencia por defecto:** canvas blanco suave/gris `#F7F8FA` o `MOBILITY.canvas`; superficies agrupadas blancas.
-2. **Tarjetas compactas y semánticas:** radio 16–20, borde sutil, divisores internos; evitar listas sueltas sobre el canvas.
-3. **Jerarquía sobria:** títulos centrados cuando son pantallas secundarias; texto `#111827`; secundarios `#6B7280`.
+1. **Tema claro como experiencia por defecto:** lienzo `#F4F6F9`; tarjetas y hojas en blanco.
+2. **Tarjetas compactas y semánticas:** radio de tarjeta `MOBILITY.radius.card` (20), borde `#E6E6E1`, divisores internos. Control 16, pozo de ícono 12. Evitar listas sueltas sobre el lienzo.
+3. **Jerarquía sobria:** títulos centrados cuando son pantallas secundarias; texto `#0B0B0C`; secundarios `#5E6066`.
 4. **Azul institucional como único acento:** switches activos, cámara, CTA y links de acción. No usar verde neón/lima.
 5. **Contenido comercial auténtico:** reutilizar las fotografías y encuadres de `hercom.pe`; `resizeMode="cover"` y escala proporcional, sin reinterpretar la imagen.
 6. **Acciones con verbos directos:** «Ir», «Guardar cambios», «Pedir un servicio». No mostrar nombres de proveedores externos como CTA cuando la intención del usuario es la acción.
@@ -17,34 +27,13 @@
 
 ---
 
-## 1. Flujo para agentes y diseño (Figma MCP)
+## 1. Principios
 
-Antes de maquetar o rediseñar una vista pasajero:
-
-1. `create_session` con `fileKey` `mCHsNmfe5dLTEwci8pP4oM` y descripción corta de la tarea.
-2. Localizar el frame en la página **Passenger** (`0:1`) o la sección **Account** (p. ej. `Profile` → node `5:22039`).
-3. `get_design_context` + screenshot del **mismo** `nodeId` (skill `figma-design-to-code`).
-4. `search_design_system` solo con componentes/estilos ya identificados en el frame (batch de `queries`).
-5. Implementar en React Native adaptando layout (no copiar Tailwind del MCP literalmente).
-
-**Nodos de referencia (inventario vivo en Figma):**
-
-| Pantalla / patrón | Node ID | Notas |
-| --- | --- | --- |
-| Profile (cuenta) | `5:22039` | Héroe avatar + filas con icon well + secciones Account / Travel / App |
-| Account (sección) | `5:22841` | Variantes del flujo cuenta |
-| Verify identity (copy) | `5:21248` | Tono helper, no bloquea pedir viaje |
-| Passenger canvas | `0:1` | Flujos ride / city / chauffeur |
-
----
-
-## 2. Principios (extraídos del Figma)
-
-1. **Canvas cálido, no blanco plano:** fondo `#F5F5F2` detrás de tarjetas; profundidad por **borde** `#E6E6E1` + blanco, no solo sombra gris genérica.
+1. **Lienzo helado, tarjeta blanca:** fondo `#F4F6F9` detrás de tarjetas; profundidad por **borde** `#E6E6E1` + blanco, no por un segundo gris.
 2. **Una tarjeta = un grupo semántico** con radio **20 px**, padding **14–16 px**, divisores **1 px** `#E6E6E1` entre filas.
-3. **Jerarquía en tres niveles:** título de pantalla (28 px extrabold), etiqueta de sección (13 px bold muted), fila (título 14.5 px bold + subtítulo 12.5 px regular).
-4. **Iconografía en “well”:** cuadrado **40×40**, radio **12**, fondo `#F2F2EF`; estados activos y acciones usan azul Hercom.
-5. **Acento mobility:** azul `#0B70FE`. El verde lima del archivo Figma se reemplaza por azul institucional en producción.
+3. **Jerarquía en tres niveles de texto:** título de pantalla (28 px extrabold), etiqueta de sección (13 px bold muted), fila (título 14.5 px bold + subtítulo 12.5 px regular).
+4. **Iconografía en “well”:** cuadrado **40×40**, radio **12**, fondo `#F4F6F9`. Badges y estados activos usan el tinte `#EEF4FE`; la acción usa azul Hercom.
+5. **Acento mobility:** azul `#0B70FE`. No usar verde lima.
 6. **Navegación lateral agrupada:** tarjetas blancas, divisores y una jerarquía clara de cuenta → servicios → soporte/seguridad.
 7. **Estados:** badge verificado fondo `#E7F6EC`, texto `#15803D`; destructivo (sign out) `#C2272D` sobre botón outline blanco.
 
@@ -52,24 +41,24 @@ Evitar pantallas “planas”: si solo hay texto en filas sin icon well, título
 
 ---
 
-## 3. Tokens Mobility (Figma → código)
+## 2. Tokens Mobility
 
-Valores medidos en `Profile` y frames Passenger. En código: `MOBILITY` en `apps/mobile/src/constants/theme.ts`.
+En código: `MOBILITY` en `apps/mobile/src/constants/theme.ts`.
 
 | Token | Hex / valor | Uso |
 | --- | --- | --- |
-| `canvas` | `#F5F5F2` | Fondo de pantalla cuenta / formularios |
+| `canvas` | `#F4F6F9` | Lienzo de pantallas con tarjetas y menú |
 | `ink` | `#0B0B0C` | Títulos, valores primarios |
 | `muted` | `#5E6066` | Subtítulos, sección, helper |
-| `border` | `#E6E6E1` | Borde tarjeta y hairlines |
-| `well` | `#F2F2EF` | Fondo icono / botón edit secundario |
-| `surface` | `#FFFFFF` | Tarjetas y botones outline |
+| `border` | `#E6E6E1` | Borde de tarjeta y hairlines. El riel de ruta usa `HERCOM_COLORS.borderStrong` (`#CBD5E1`), no este borde |
+| `well` | `#F4F6F9` | Fondo del icono; mismo lienzo, no un gris aparte |
+| `surface` | `#FFFFFF` | Tarjetas, modales y bottom sheets |
 | `accent` | `#0B70FE` | Switch activo, cámara, CTA, estado seleccionado |
 | `accentInk` | `#FFFFFF` | Texto/icono sobre azul |
 | `successSoft` | `#E7F6EC` | Chip verificado |
 | `success` | `#15803D` | Texto chip |
 | `danger` | `#C2272D` | Sign out |
-| `radius.card` | `20` | Contenedores |
+| `radius.card` | `20` | Tarjetas |
 | `radius.well` | `12` | Icon tile |
 | `radius.control` | `16` | Botones secundarios |
 | `radius.avatar` | `30` | Avatar 60 px |
@@ -77,11 +66,11 @@ Valores medidos en `Profile` y frames Passenger. En código: `MOBILITY` en `apps
 | `space.section` | `20` | Entre bloques |
 | `space.row` | `12` | Padding vertical fila |
 
-### Tipografía (Figma)
+### Tipografía
 
-Familia en archivo: **Plus Jakarta Sans**. En app hoy: **Poppins** (`POPPINS` en `theme.ts`). Mapear pesos:
+En la app: **Poppins** (`POPPINS` en `theme.ts`).
 
-| Figma | RN |
+| Peso | RN |
 | --- | --- |
 | ExtraBold 28 / 18 | `POPPINS.bold` + tamaño objetivo |
 | Bold 14.5 / 13 | `POPPINS.semibold` |
@@ -91,60 +80,68 @@ Para paridad visual con nombres largos: permitir **2–4 líneas** en nombre y a
 
 ---
 
-## 4. Traducción Hercom (solo donde el producto lo exige)
+## 3. Dónde aplica cada token
 
-| Figma (mobility) | Hercom producción | Regla |
+| Token | Uso | Regla |
 | --- | --- | --- |
-| Acento de la referencia | `MOBILITY.accent` / `HERCOM_COLORS.primary` | Siempre azul institucional en producción |
-| CTA primario | `HERCOM_COLORS.primary` `#0B70FE` | Guardar, continuar, pedir servicio, ir |
-| Canvas Figma | `MOBILITY.canvas` | Pantallas cuenta pasajero |
-| Canvas legado | `HERCOM_COLORS.canvas` | Mapa y operación chofer (servicio, lista, dinero) |
-| Cuenta chofer | `MOBILITY` vía `ClientAccountUi.tsx` | Perfil, mis datos, cobro — misma piel que pasajero |
+| `MOBILITY.accent` / `HERCOM_COLORS.primary` | Acento | Siempre azul institucional |
+| `HERCOM_COLORS.primary` `#0B70FE` | CTA primario | Guardar, continuar, pedir servicio, ir |
+| `MOBILITY.canvas` / `HERCOM_COLORS.canvas` | Lienzo | Pantallas con tarjetas, cuenta y menú. Un solo valor: `#F4F6F9` |
+| `HERCOM_COLORS.mapFallback` | Mapa | Relleno del mapa mientras carga. No es un segundo lienzo de interfaz |
+| `MOBILITY` vía `ClientAccountUi.tsx` | Cuenta chofer | Perfil, mis datos, cobro — misma piel que pasajero |
 
 Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 
 ---
 
-## 5. Patrones de componente (implementación RN)
+## 4. Patrones de componente (implementación RN)
 
-### 5.1 Héroe perfil
+### 4.1 Héroe perfil
 
 - Tarjeta blanca, borde `MOBILITY.border`, radio 20.
 - Fila: avatar/foto, columna nombre + correo y chevron. La tarjeta completa abre Mi información.
-- Sin chip “completa identidad” salvo estado **verificado** explícito (chip verde Figma).
+- Sin chip “completa identidad” salvo estado **verificado** explícito (chip verde).
 
-### 5.2 Sección + lista
+### 4.2 Sección + lista
 
 - Label sección: 13 bold, `MOBILITY.muted`, padding horizontal 4, top 20.
 - Tarjeta lista: filas con gap 12, icon well 40, chevron 18, divisor interno.
 
-### 5.3 CTA
+### 4.3 CTA
 
-- Primario Hercom: altura ≥ 52, `HERCOM_COLORS.primary`, texto blanco.
-- Secundario / sign out: estilo Figma (outline blanco + texto danger).
+- Primario Hercom: altura ≥ 52, `HERCOM_COLORS.primary` `#0B70FE`, texto blanco.
+- Secundario / sign out: outline blanco + texto danger.
 
-### 5.4 Vista → código (Hercom hoy)
+### 4.4 Vista → código (Hercom hoy)
 
-| Vista doc | Archivo | Frame Figma objetivo |
+| Vista | Archivo | Notas |
 | --- | --- | --- |
-| Menú lateral | `SideDrawer.tsx` | Estructura Settings adaptada a tarjetas claras |
-| M-C06 Mi información | `ClientSettingsScreen.tsx` | Edit Profile adaptado: nombres, dos apellidos, correo |
+| Menú lateral | `SideDrawer.tsx` | Tarjetas claras |
+| M-C06 Mi información | `ClientSettingsScreen.tsx` | Nombres, dos apellidos, correo |
 | Chofer · Perfil / datos | `DriverProfileTab.tsx`, `DriverMyData.tsx` | Héroe compacto (foto derecha, lápiz → edición); filas con ícono vista previa |
 | Chofer · Aviso cobro | `DriverOrdersUnavailableBar.tsx` | Mapa + perfil: «Pedidos no disponibles: complete datos» |
 | Atención médica | `HelpFab.tsx` | Modal claro, centros en tarjetas y acción «Ir» |
 
+### 4.5 Tus viajes
+
+Pantalla de lista cuando el cliente tiene más de un servicio activo (`ClientDashboard.tsx`).
+
+- Lienzo `HERCOM_COLORS.canvas`. Cada viaje es tarjeta blanca, radio `MOBILITY.radius.card`, borde `HERCOM_COLORS.border`.
+- El estado va en píldora: fondo `HERCOM_COLORS.primarySoft`, texto `HERCOM_COLORS.primary`.
+- La ruta usa `ClientRoutePoint`. Recojo: `HERCOM_COLORS.success`. Destino: `HERCOM_COLORS.primary`. Sin hex sueltos.
+- «Pedir otro servicio» queda fijo al pie, fuera del scroll, con `paddingBottom` del área segura (`insets.bottom + 12`). La lista scrollea encima y el último viaje se lee entero.
+
 ---
 
-## 6. Checklist antes de merge UI pasajero
+## 5. Checklist antes de merge UI pasajero
 
-- [ ] ¿`get_design_context` del node acordado en Figma?
 - [ ] ¿Canvas `MOBILITY.canvas` y bordes `MOBILITY.border`?
-- [ ] ¿Filas con icon well donde el Figma los tiene?
-- [ ] ¿La pantalla usa `MOBILITY` / `HERCOM_COLORS` alineados, sin paleta paralela?
-- [ ] ¿CTA acción con `HERCOM_COLORS.primary`?
+- [ ] ¿Filas con icon well de 40 px donde hay ícono de navegación?
+- [ ] ¿La pantalla usa `MOBILITY` / `HERCOM_COLORS`, sin paleta paralela?
+- [ ] ¿CTA de acción con `HERCOM_COLORS.primary`?
 
 ---
 
-## 7. Mantenimiento
+## 6. Mantenimiento
 
-Al cambiar tokens o componentes en Figma, actualizar esta tabla §3 y `MOBILITY` en `theme.ts`. Subir captura o enlace `node-id` en la ficha de vista bajo `docs/vistas/`.
+Al cambiar tokens, actualizar la tabla de la sección 2 y `MOBILITY` en `theme.ts`.

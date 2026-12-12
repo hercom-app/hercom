@@ -1,17 +1,25 @@
 ---
-description: Sistema de diseño único — Figma mobility-ai-passangers
+description: Sistema de diseño Mobility de la app mobile
 globs: apps/mobile/**/*.{tsx,ts}
 alwaysApply: false
 ---
 
 # Mobility design system
 
-La app mobile usa un solo sistema visual: [docs/mobility-design-system.md](../../docs/mobility-design-system.md).
+La app mobile usa un solo sistema visual. Mandan `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`, y [docs/mobility-design-system.md](../../docs/mobility-design-system.md). Esas dos fuentes ganan sobre cualquier referencia externa heredada.
 
-1. Fuente de verdad: Figma `mCHsNmfe5dLTEwci8pP4oM` — [mobility-ai-passangers](https://www.figma.com/design/mCHsNmfe5dLTEwci8pP4oM/mobility-ai-passangers?node-id=0-1).
-2. Antes de rediseñar una pantalla: Figma MCP `create_session` → `get_design_context` del frame más cercano (cuenta: Profile `5:22039`).
-3. Tema claro por defecto. Canvas, texto, borde y wells: `MOBILITY` y `HERCOM_COLORS`. El único acento interactivo es `HERCOM_COLORS.primary`; no usar lima.
-4. Agrupar navegación y datos en tarjetas blancas radio 16–20, borde sutil y divisores internos.
-5. Drawer: perfil arriba; servicios; Soporte/Seguridad/Modo oscuro; cierre de sesión; Síguenos al final.
-6. Mi información abre directo y muestra nombres, apellido paterno, apellido materno y correo; no «Usuario».
-7. Acciones externas describen la intención («Ir»), no el proveedor («Waze»).
+Superficies, solo tres:
+
+1. Lienzo `#F4F6F9` (`canvas`, `well`, `surfaceMuted`): pantallas con tarjetas y menú.
+2. Superficie elevada `#FFFFFF` (`surface`): tarjetas, modales y bottom sheets.
+3. Tinte de marca `#EEF4FE` (`primarySoft`): badges, códigos, avatares y estados activos.
+
+Reglas:
+
+1. Tema claro por defecto. El único acento interactivo es `HERCOM_COLORS.primary`; no usar lima.
+2. Tarjeta radio 20, control 16, pozo de ícono 12. Borde de tarjeta `#E6E6E1`.
+3. CTA primario: `#0B70FE`, texto blanco, altura mínima 52.
+4. Drawer: perfil arriba; servicios; Soporte/Seguridad/Modo oscuro; cierre de sesión; Síguenos al final.
+5. Mi información abre directo y muestra nombres, apellido paterno, apellido materno y correo; no «Usuario».
+6. Acciones externas describen la intención («Ir»), no el proveedor («Waze»).
+7. Tus viajes: estado en píldora suave, ruta con los tokens de recojo y destino, y «Pedir otro servicio» fijo al pie respetando el área segura.

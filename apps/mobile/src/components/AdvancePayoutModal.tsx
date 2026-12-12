@@ -1,7 +1,7 @@
+import type { ReactNode } from "react";
 import { Image, Modal, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TacticalEmpty, TacticalLabel } from "./tactical";
-import { HERCOM_COLORS, MONO, POPPINS, TACTICAL_COLORS, TACTICAL_RADIUS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 export type DriverProfileDetails = {
   fullName: string;
@@ -21,30 +21,18 @@ type AdvancePayoutModalProps = {
   payout: DriverProfileDetails | null;
 };
 
-function Row({ label, value }: { label: string; value: string }) {
-  const empty = value === "";
+function ProfileCard({ children }: { children: ReactNode }) {
   return (
     <View
-      className="mb-2.5 px-4 py-3"
       style={{
-        backgroundColor: TACTICAL_COLORS.surfaceSunken,
-        borderRadius: TACTICAL_RADIUS.sharp,
-        borderLeftWidth: 2,
-        borderLeftColor: empty ? TACTICAL_COLORS.steel : TACTICAL_COLORS.accent,
+        backgroundColor: HERCOM_COLORS.surface,
+        borderRadius: MOBILITY.radius.card,
+        borderWidth: 1,
+        borderColor: HERCOM_COLORS.border,
+        padding: 16,
       }}
     >
-      <TacticalLabel>{label}</TacticalLabel>
-      <Text
-        selectable
-        className="mt-1"
-        style={{
-          fontFamily: MONO.bold,
-          fontSize: 18,
-          color: empty ? TACTICAL_COLORS.steel : TACTICAL_COLORS.textStrong,
-        }}
-      >
-        {empty ? "—" : value}
-      </Text>
+      {children}
     </View>
   );
 }
@@ -58,6 +46,8 @@ export function AdvancePayoutModal({
   const topInset = Math.max(insets.top, Platform.OS === "android" ? 36 : 12);
   const photoUrl = payout?.photoUrl?.trim() ?? "";
   const aboutMe = payout?.aboutMe?.trim() ?? "";
+  const dni = payout?.dni?.trim() ?? "";
+  const initial = payout?.fullName?.trim().charAt(0).toUpperCase() || "C";
 
   return (
     <Modal
@@ -66,116 +56,166 @@ export function AdvancePayoutModal({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: topInset }}>
+      <View style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas, paddingTop: topInset }}>
         <View
           style={{
+            minHeight: 52,
             flexDirection: "row",
             alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: 16,
-            paddingBottom: 12,
-            borderBottomWidth: 1,
-            borderBottomColor: HERCOM_COLORS.border,
+            paddingHorizontal: 20,
+            paddingBottom: 8,
           }}
         >
-          <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: HERCOM_COLORS.text }}>
-            Datos para transferir
+          <Text
+            style={{
+              flex: 1,
+              fontFamily: POPPINS.bold,
+              fontSize: 20,
+              lineHeight: 26,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            Chofer
           </Text>
           <TouchableOpacity
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel="Cerrar"
-            hitSlop={12}
-            className="px-2 py-1"
+            hitSlop={8}
+            style={{
+              minHeight: 44,
+              paddingHorizontal: 4,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <TacticalLabel tone="accent" size={10}>
+            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.primary }}>
               Cerrar
-            </TacticalLabel>
+            </Text>
           </TouchableOpacity>
         </View>
         <ScrollView
-          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}
-          showsVerticalScrollIndicator
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingTop: 8,
+            paddingBottom: insets.bottom + 24,
+            gap: 12,
+          }}
+          showsVerticalScrollIndicator={false}
         >
           {payout === null ? (
-            <TacticalEmpty
-              title="Sin datos de cobro"
-              subtitle="El chofer aún no cargó sus datos de cobro."
-            />
+            <ProfileCard>
+              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.text }}>
+                Perfil no disponible
+              </Text>
+              <Text
+                style={{
+                  marginTop: 4,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 14,
+                  lineHeight: 20,
+                  color: HERCOM_COLORS.textMuted,
+                }}
+              >
+                Todavía no hay datos de este chofer.
+              </Text>
+            </ProfileCard>
           ) : (
-            <View>
-              <View style={{ alignItems: "center", marginBottom: 16 }}>
-                {photoUrl !== "" ? (
-                  <Image
-                    source={{ uri: photoUrl }}
-                    accessibilityLabel={`Foto de ${payout.fullName}`}
+            <>
+              <ProfileCard>
+                <View style={{ alignItems: "center" }}>
+                  {photoUrl !== "" ? (
+                    <Image
+                      source={{ uri: photoUrl }}
+                      accessibilityLabel={`Foto de ${payout.fullName}`}
+                      style={{
+                        width: 96,
+                        height: 96,
+                        borderRadius: 48,
+                        backgroundColor: HERCOM_COLORS.primarySoft,
+                      }}
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        width: 96,
+                        height: 96,
+                        borderRadius: 48,
+                        backgroundColor: HERCOM_COLORS.primarySoft,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ fontFamily: POPPINS.bold, fontSize: 32, color: HERCOM_COLORS.primary }}>
+                        {initial}
+                      </Text>
+                    </View>
+                  )}
+                  <Text
                     style={{
-                      width: 112,
-                      height: 112,
-                      borderRadius: 56,
-                      backgroundColor: HERCOM_COLORS.surfaceMuted,
-                    }}
-                  />
-                ) : (
-                  <View
-                    style={{
-                      width: 112,
-                      height: 112,
-                      borderRadius: 56,
-                      backgroundColor: HERCOM_COLORS.surfaceMuted,
-                      alignItems: "center",
-                      justifyContent: "center",
+                      marginTop: 12,
+                      fontFamily: POPPINS.bold,
+                      fontSize: 22,
+                      lineHeight: 28,
+                      color: HERCOM_COLORS.text,
+                      textAlign: "center",
                     }}
                   >
-                    <Text style={{ fontFamily: POPPINS.bold, fontSize: 36, color: HERCOM_COLORS.primary }}>
-                      {payout.fullName.charAt(0).toUpperCase()}
+                    {payout.fullName}
+                  </Text>
+                  <View
+                    style={{
+                      marginTop: 8,
+                      backgroundColor: HERCOM_COLORS.primarySoft,
+                      borderRadius: 999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 4,
+                    }}
+                  >
+                    <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: HERCOM_COLORS.primary }}>
+                      Chofer verificado
                     </Text>
                   </View>
-                )}
-                <Text
-                  style={{
-                    marginTop: 12,
-                    fontFamily: POPPINS.bold,
-                    fontSize: 20,
-                    color: HERCOM_COLORS.text,
-                    textAlign: "center",
-                  }}
-                >
-                  {payout.fullName}
-                </Text>
-                <Text
-                  style={{
-                    marginTop: 6,
-                    fontFamily: POPPINS.regular,
-                    fontSize: 15,
-                    lineHeight: 22,
-                    color: aboutMe === "" ? HERCOM_COLORS.textMuted : HERCOM_COLORS.text,
-                    textAlign: "center",
-                  }}
-                >
-                  {aboutMe === "" ? "Este chofer aún no escribió una presentación." : aboutMe}
-                </Text>
-              </View>
-
-              <TacticalLabel tone="accent" className="mb-2">
-                Titular
-              </TacticalLabel>
-              <Row label="Nombres" value={payout.fullName} />
-              <Row label="DNI" value={payout.dni} />
-
-              <TacticalLabel tone="accent" className="mb-2 mt-2">
-                Billeteras
-              </TacticalLabel>
-              <Row label="Yape" value={payout.yape} />
-              <Row label="Plin" value={payout.plin} />
-
-              <TacticalLabel tone="accent" className="mb-2 mt-2">
-                Cuentas bancarias
-              </TacticalLabel>
-              <Row label="Cuenta banco 1" value={payout.bankAccount1} />
-              <Row label="Cuenta banco 2" value={payout.bankAccount2} />
-              <Row label="Cuenta banco 3" value={payout.bankAccount3} />
-            </View>
+                </View>
+              </ProfileCard>
+              {aboutMe !== "" ? (
+                <ProfileCard>
+                  <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
+                    Presentación
+                  </Text>
+                  <Text
+                    style={{
+                      marginTop: 6,
+                      fontFamily: POPPINS.regular,
+                      fontSize: 16,
+                      lineHeight: 22,
+                      color: HERCOM_COLORS.text,
+                    }}
+                  >
+                    {aboutMe}
+                  </Text>
+                </ProfileCard>
+              ) : null}
+              {dni !== "" ? (
+                <ProfileCard>
+                  <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
+                    DNI
+                  </Text>
+                  <Text
+                    selectable
+                    style={{
+                      marginTop: 6,
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 16,
+                      lineHeight: 22,
+                      color: HERCOM_COLORS.text,
+                    }}
+                  >
+                    {dni}
+                  </Text>
+                </ProfileCard>
+              ) : null}
+            </>
           )}
         </ScrollView>
       </View>

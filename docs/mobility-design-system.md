@@ -138,7 +138,7 @@ Pantalla de lista cuando el cliente tiene más de un servicio activo (`ClientDas
 
 ### 4.6 Hoja del viaje en curso
 
-Bottom sheet blanco (`surface`) sobre el mapa. Ejemplos: «Llegó al recojo», «En camino al recojo», «Viaje en curso». Archivos: `ClientActiveTripSheet` y el contenido de `ClientServiceCard` cuando va embebido.
+Bottom sheet blanco (`surface`) sobre el mapa. Ejemplos: «Llegó el servicio», «En camino al recojo», «Viaje en curso». Archivos: `ClientActiveTripSheet` y el contenido de `ClientServiceCard` cuando va embebido.
 
 Lo crítico cabe en el primer vistazo. No se esconde detrás de un scroll largo.
 

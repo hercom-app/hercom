@@ -14,7 +14,7 @@ const ETA_BY_STATUS: Partial<Record<Doc<"services">["status"], string>> = {
   pending: "Buscando chofer",
   assigned: "Chofer asignado",
   heading_to_pickup: "En camino al recojo",
-  arrived_pickup: "Llegó al recojo",
+  arrived_pickup: "Llegó el servicio",
   in_progress: "Viaje en curso",
   en_route: "En ruta",
   arrived_destination: "Llegó al destino",

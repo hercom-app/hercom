@@ -222,29 +222,46 @@ function clientServiceStatusLabel(
   return STATUS_LABELS[service.status];
 }
 
+const ROUTE_RAIL = 16;
+
 function ClientRoutePoint({
   color,
   label,
   address,
   changed = false,
+  connected = false,
 }: {
   color: string;
   label: string;
   address: string;
   changed?: boolean;
+  /** Dibuja el conector hacia el siguiente punto, en el mismo eje del riel. */
+  connected?: boolean;
 }) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 10 }}>
-      <View
-        style={{
-          width: 10,
-          height: 10,
-          borderRadius: 5,
-          marginTop: 5,
-          backgroundColor: color,
-        }}
-      />
-      <View style={{ flex: 1 }}>
+    <View style={{ flexDirection: "row", alignItems: "stretch" }}>
+      <View style={{ width: ROUTE_RAIL, alignItems: "center" }}>
+        <View
+          style={{
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            marginTop: 4,
+            backgroundColor: color,
+          }}
+        />
+        {connected ? (
+          <View
+            style={{
+              width: 1,
+              flex: 1,
+              marginTop: 4,
+              backgroundColor: HERCOM_COLORS.border,
+            }}
+          />
+        ) : null}
+      </View>
+      <View style={{ flex: 1, paddingLeft: 10, paddingBottom: connected ? 12 : 0 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
             {label}
@@ -286,72 +303,16 @@ function ClientRouteTimeline({
 }) {
   return (
     <View>
-      {points.map((point, index) => {
-        const last = index === points.length - 1;
-        return (
-          <View key={point.label} style={{ flexDirection: "row", alignItems: "stretch" }}>
-            <View style={{ width: 16, alignItems: "center" }}>
-              <View
-                style={{
-                  width: 8,
-                  height: 8,
-                  marginTop: 6,
-                  borderRadius: 4,
-                  backgroundColor: index === 0 ? "#16A34A" : HERCOM_COLORS.primary,
-                }}
-              />
-              {last ? null : (
-                <View
-                  style={{
-                    width: 1,
-                    flex: 1,
-                    marginTop: 4,
-                    backgroundColor: HERCOM_COLORS.border,
-                  }}
-                />
-              )}
-            </View>
-            <View style={{ flex: 1, paddingLeft: 10, paddingBottom: last ? 0 : 14 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Text
-                  style={{
-                    fontFamily: POPPINS.medium,
-                    fontSize: 13,
-                    lineHeight: 18,
-                    color: HERCOM_COLORS.textMuted,
-                  }}
-                >
-                  {point.label}
-                </Text>
-                {point.changed === true ? (
-                  <View
-                    style={{
-                      borderRadius: 6,
-                      backgroundColor: HERCOM_COLORS.warningSoft,
-                      paddingHorizontal: 6,
-                      paddingVertical: 2,
-                    }}
-                  >
-                    <Text style={{ fontFamily: POPPINS.bold, fontSize: 11, color: "#92400E" }}>
-                      CAMBIADO
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text
-                style={{
-                  fontFamily: POPPINS.semibold,
-                  fontSize: 16,
-                  lineHeight: 22,
-                  color: HERCOM_COLORS.text,
-                }}
-              >
-                {point.address}
-              </Text>
-            </View>
-          </View>
-        );
-      })}
+      {points.map((point, index) => (
+        <ClientRoutePoint
+          key={`${point.label}-${index}`}
+          color={index === 0 ? HERCOM_COLORS.success : HERCOM_COLORS.primary}
+          label={point.label}
+          address={point.address}
+          changed={point.changed === true}
+          connected={index < points.length - 1}
+        />
+      ))}
     </View>
   );
 }
@@ -585,22 +546,18 @@ function ClientServiceCard({
           ) : null}
         </>
       )}
-      {service.promotionName !== undefined && (
+      {!embedInTripSheet && service.promotionName !== undefined && (
         <TacticalLabel className="mb-1">
           {`Promo: ${service.promotionName}`}
         </TacticalLabel>
       )}
-      {service.scheduledPickupAt !== undefined ? (
+      {!embedInTripSheet && service.scheduledPickupAt !== undefined ? (
         <View
           style={{
-            marginTop: embedInTripSheet ? 4 : 16,
-            ...(embedInTripSheet
-              ? {}
-              : {
-                  paddingTop: 16,
-                  borderTopWidth: 1,
-                  borderTopColor: HERCOM_COLORS.border,
-                }),
+            marginTop: 16,
+            paddingTop: 16,
+            borderTopWidth: 1,
+            borderTopColor: HERCOM_COLORS.border,
           }}
         >
           <ServiceScheduleNotice
@@ -611,7 +568,7 @@ function ClientServiceCard({
           />
         </View>
       ) : null}
-      <View style={{ marginTop: 16 }}>
+      <View style={{ marginTop: embedInTripSheet ? 8 : 16 }}>
         <ClientRouteTimeline
           points={[
             {
@@ -635,6 +592,46 @@ function ClientServiceCard({
           ]}
         />
       </View>
+      {embedInTripSheet && canChat ? (
+        <TouchableOpacity
+          onPress={() => setChatOpen(true)}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir chat del viaje"
+          style={{
+            marginTop: 8,
+            minHeight: 44,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: HERCOM_COLORS.border,
+            backgroundColor: HERCOM_COLORS.surface,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+          }}
+        >
+          <DrawerIcon name="chat" color={HERCOM_COLORS.primary} size={18} />
+          <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
+            Chat
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+      {embedInTripSheet && service.promotionName !== undefined && (
+        <TacticalLabel className="mt-3">
+          {`Promo: ${service.promotionName}`}
+        </TacticalLabel>
+      )}
+      {embedInTripSheet && service.scheduledPickupAt !== undefined ? (
+        <View style={{ marginTop: 12 }}>
+          <ServiceScheduleNotice
+            audience="client"
+            plain
+            scheduledPickupAt={service.scheduledPickupAt}
+            nightRate={false}
+          />
+        </View>
+      ) : null}
       {service.passengerName !== undefined && service.passengerName.trim() !== "" && (
         <TacticalText size={13} className="mt-2">
           {service.forSelf === false
@@ -644,14 +641,17 @@ function ClientServiceCard({
             : `Viaja ${service.passengerName}`}
         </TacticalText>
       )}
-      {(canShareTrip || canEditRoute || canChat || (service.status === "assigned" && service.offeredPrice !== undefined)) && (
+      {(canShareTrip ||
+        canEditRoute ||
+        (canChat && !embedInTripSheet) ||
+        (service.status === "assigned" && service.offeredPrice !== undefined)) && (
         <View
           style={{
             flexDirection: "row",
             flexWrap: "wrap",
             justifyContent: "center",
             gap: 8,
-            marginTop: 16,
+            marginTop: embedInTripSheet ? 12 : 16,
             marginBottom: 4,
           }}
         >
@@ -665,7 +665,7 @@ function ClientServiceCard({
               }}
             />
           )}
-          {canChat && (
+          {canChat && !embedInTripSheet && (
             <RoundAction
               icon="chat"
               label="Chat"
@@ -2463,6 +2463,7 @@ export function ClientDashboard({
                   label="Recojo"
                   address={toPeopleAddress(service.origin.address)}
                   changed={service.originChangedAt !== undefined}
+                  connected
                 />
                 <ClientRoutePoint
                   color={HERCOM_COLORS.primary}
@@ -2508,6 +2509,7 @@ export function ClientDashboard({
         >
           <UiButton
             label="Pedir otro servicio"
+            leading="plus"
             onPress={() => {
               setRequestingAnother(true);
               setFlowStep("compose");

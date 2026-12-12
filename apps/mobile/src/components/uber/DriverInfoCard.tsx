@@ -11,6 +11,8 @@ type DriverInfoCardProps = {
   verified?: boolean;
   onPressAvatar?: () => void;
   style?: StyleProp<ViewStyle>;
+  /** Menos aire vertical cuando va dentro de la hoja del viaje. */
+  compact?: boolean;
 };
 
 /** Tarjeta chofer + vehículo — placa grande, badge verificado. */
@@ -23,11 +25,12 @@ export function DriverInfoCard({
   avatarUrl,
   verified = true,
   onPressAvatar,
+  compact = false,
   style,
 }: DriverInfoCardProps) {
   return (
     <View
-      className="mx-4 mb-3 px-4 py-4"
+      className={compact ? "mb-2 px-0 py-2" : "mx-4 mb-3 px-4 py-4"}
       style={[{ borderTopWidth: 1, borderTopColor: HERCOM_COLORS.border }, style]}
     >
       <View className="flex-row items-start justify-between gap-3">
@@ -56,7 +59,7 @@ export function DriverInfoCard({
               {vehicleLabel}
             </Text>
           )}
-          <View className="mt-3 flex-row flex-wrap items-center gap-2">
+          <View className={`${compact ? "mt-1" : "mt-3"} flex-row flex-wrap items-center gap-2`}>
             <Text
               style={{
                 fontFamily: POPPINS.semibold,

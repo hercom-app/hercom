@@ -9,7 +9,7 @@ type TripEtaHeaderProps = {
 /** “Encuentro en **6 min**” — centrado sobre el sheet. */
 export function TripEtaHeader({ label, highlight }: TripEtaHeaderProps) {
   return (
-    <View className="items-center px-4 pb-3 pt-1">
+    <View className="items-center px-4 pb-2 pt-1">
       <Text
         style={{
           fontFamily: label !== "" ? POPPINS.regular : POPPINS.bold,

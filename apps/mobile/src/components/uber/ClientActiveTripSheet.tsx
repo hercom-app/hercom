@@ -56,16 +56,23 @@ export function ClientActiveTripSheet({
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
       >
-        {showPin && <TripSecurityPin pin={service.securityCode!} inset={false} />}
+        {showPin && (
+          <TripSecurityPin
+            pin={service.securityCode!}
+            inset={false}
+            style={{ marginBottom: 8, paddingVertical: 8 }}
+          />
+        )}
         {showDriver && (
           <DriverInfoCard
             driverName={service.driverName!}
             avatarUrl={driverProfile?.photoUrl ?? service.driverPhotoUrl}
             onPressAvatar={() => setProfileOpen(true)}
             verified
-            style={{ marginHorizontal: 0 }}
+            compact
+            style={{ marginHorizontal: 0, marginBottom: 8 }}
           />
         )}
         {children}

@@ -18,8 +18,10 @@ Reglas:
 
 1. Tema claro por defecto. El único acento interactivo es `HERCOM_COLORS.primary`; no usar lima.
 2. Tarjeta radio 20, control 16, pozo de ícono 12. Borde de tarjeta `#E6E6E1`.
-3. CTA primario: `#0B70FE`, texto blanco, altura mínima 52.
+3. CTA primario: `#0B70FE`, texto blanco, altura mínima 52. Puede llevar un ícono blanco de la acción (`+` o flecha). Al presionar: opacidad ~0.85 y una compresión a 0.98 o el tono `primaryDark`, más sombra suave. No es un bloque plano.
 4. Drawer: perfil arriba; servicios; Soporte/Seguridad/Modo oscuro; cierre de sesión; Síguenos al final.
 5. Mi información abre directo y muestra nombres, apellido paterno, apellido materno y correo; no «Usuario».
 6. Acciones externas describen la intención («Ir»), no el proveedor («Waze»).
-7. Tus viajes: estado en píldora suave, ruta con los tokens de recojo y destino, y «Pedir otro servicio» fijo al pie respetando el área segura.
+7. Tus viajes: estado en píldora suave, ruta con los tokens de recojo y destino, y «Pedir otro servicio» fijo al pie respetando el área segura, con el CTA de la regla 3 y un `+`.
+8. Hoja del viaje en curso: en el primer vistazo van el estado, el código, el chofer, la ruta y **Chat**. Chat no queda bajo el scroll. Espaciado vertical corto, 8–12 px.
+9. `ClientRoutePoint`: riel de ancho fijo, punto centrado (verde recojo, azul destino), conector en el eje del riel, y etiqueta + dirección con el mismo borde izquierdo en cada fila.

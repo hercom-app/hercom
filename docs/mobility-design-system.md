@@ -109,8 +109,13 @@ Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 
 ### 4.3 CTA
 
-- Primario Hercom: altura ≥ 52, `HERCOM_COLORS.primary` `#0B70FE`, texto blanco.
-- Secundario / sign out: outline blanco + texto danger.
+El primario no es un bloque estático. Sigue siendo una sola pieza azul, con respuesta al toque.
+
+- Altura ≥ 52, fondo `HERCOM_COLORS.primary` `#0B70FE`, texto `HERCOM_COLORS.white`.
+- El texto puede ir con un ícono de la misma acción, en blanco y a la izquierda: `+` en «Pedir otro servicio», flecha en «Ir» o continuar. El ícono no cambia de color ni compite con la etiqueta.
+- Al presionar: `activeOpacity` cerca de `0.85` y, en `pressIn`, una compresión leve (escala `0.98`) o el tono `HERCOM_COLORS.primaryDark` `#0959CC`. Una sola de las dos respuestas de tono; no las dos a la vez si el resultado se ve oscuro y encogido.
+- Sombra suave, la de `ELEVATION.card`: el botón se separa del lienzo sin parecer un bloque pesado. Sin sombra negra fuerte ni un segundo color de marca.
+- Secundario / sign out: outline blanco + texto danger. Sin ícono de acción primaria ni la sombra del CTA azul.
 
 ### 4.4 Vista → código (Hercom hoy)
 
@@ -128,8 +133,32 @@ Pantalla de lista cuando el cliente tiene más de un servicio activo (`ClientDas
 
 - Lienzo `HERCOM_COLORS.canvas`. Cada viaje es tarjeta blanca, radio `MOBILITY.radius.card`, borde `HERCOM_COLORS.border`.
 - El estado va en píldora: fondo `HERCOM_COLORS.primarySoft`, texto `HERCOM_COLORS.primary`.
-- La ruta usa `ClientRoutePoint`. Recojo: `HERCOM_COLORS.success`. Destino: `HERCOM_COLORS.primary`. Sin hex sueltos.
-- «Pedir otro servicio» queda fijo al pie, fuera del scroll, con `paddingBottom` del área segura (`insets.bottom + 12`). La lista scrollea encima y el último viaje se lee entero.
+- La ruta usa `ClientRoutePoint` (sección 4.7). Recojo: `HERCOM_COLORS.success`. Destino: `HERCOM_COLORS.primary`. Sin hex sueltos.
+- «Pedir otro servicio» queda fijo al pie, fuera del scroll, con `paddingBottom` del área segura (`insets.bottom + 12`). Sigue el CTA de la sección 4.3, con ícono `+`. La lista scrollea encima y el último viaje se lee entero.
+
+### 4.6 Hoja del viaje en curso
+
+Bottom sheet blanco (`surface`) sobre el mapa. Ejemplos: «Llegó al recojo», «En camino al recojo», «Viaje en curso». Archivos: `ClientActiveTripSheet` y el contenido de `ClientServiceCard` cuando va embebido.
+
+Lo crítico cabe en el primer vistazo. No se esconde detrás de un scroll largo.
+
+1. Título de estado (la frase del momento).
+2. Código del viaje, si existe, en tinte `#EEF4FE`.
+3. Chofer (nombre y foto), compacto.
+4. Ruta con `ClientRoutePoint`.
+5. **Chat** como acceso rápido en esa misma franja, no al final de ofertas, horarios o notas.
+
+Espaciado vertical corto entre esos bloques (8–12 px). El scroll, si hace falta, empieza después de Chat. Chat no es un ícono perdido entre acciones secundarias: es la comunicación del viaje y se ve sin rebuscar.
+
+### 4.7 `ClientRoutePoint`
+
+Recojo y destino comparten el mismo eje. El marcador, el conector y el texto no se corren de una fila a la otra.
+
+- Riel de ancho fijo, igual en todas las filas. El punto va centrado en ese riel.
+- Recojo: punto `HERCOM_COLORS.success`. Destino: punto `HERCOM_COLORS.primary`. Sin hex sueltos.
+- El conector sale del centro del riel y usa `HERCOM_COLORS.border`. No es un borde de tarjeta.
+- La etiqueta y la dirección viven en la columna de texto, con el mismo borde izquierdo en cada fila. El punto se alinea con la primera línea de la etiqueta, no con el centro de toda la dirección.
+- Un `marginTop` distinto por fila, o un ancho de riel que cambia si hay badge «CAMBIADO», desplaza el eje y no cumple esta regla.
 
 ---
 
@@ -138,7 +167,9 @@ Pantalla de lista cuando el cliente tiene más de un servicio activo (`ClientDas
 - [ ] ¿Canvas `MOBILITY.canvas` y bordes `MOBILITY.border`?
 - [ ] ¿Filas con icon well de 40 px donde hay ícono de navegación?
 - [ ] ¿La pantalla usa `MOBILITY` / `HERCOM_COLORS`, sin paleta paralela?
-- [ ] ¿CTA de acción con `HERCOM_COLORS.primary`?
+- [ ] ¿CTA de acción con `HERCOM_COLORS.primary`, ícono blanco si lleva acción, presión visible y sombra suave?
+- [ ] En la hoja del viaje, ¿código, chofer, ruta y Chat se ven sin scroll?
+- [ ] ¿`ClientRoutePoint` mantiene el mismo eje en recojo y destino?
 
 ---
 

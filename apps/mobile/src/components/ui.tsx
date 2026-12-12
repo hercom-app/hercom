@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   ActivityIndicator,
+  Pressable,
   Text,
   TextInput,
   TouchableOpacity,
@@ -11,6 +12,7 @@ import {
 } from "react-native";
 import { useAppTheme } from "../contexts/ThemeContext";
 import {
+  ELEVATION,
   POPPINS,
   TACTICAL_BORDER,
   TACTICAL_COLORS,
@@ -69,6 +71,8 @@ type UiButtonProps = {
   loading?: boolean;
   variant?: "primary" | "secondary" | "ghost";
   size?: "lg" | "md";
+  /** Ícono blanco a la izquierda del texto. Solo en el CTA primario. */
+  leading?: "plus" | "arrow";
 };
 
 export function UiButton({
@@ -78,6 +82,7 @@ export function UiButton({
   loading = false,
   variant = "primary",
   size = "lg",
+  leading,
 }: UiButtonProps) {
   const { colors, border } = useAppTheme();
   const isPrimary = variant === "primary";
@@ -88,37 +93,61 @@ export function UiButton({
       : "transparent";
   const borderColor = isPrimary ? colors.accent : border;
   const labelColor = isPrimary ? colors.onAccent : colors.accent;
-  const height = size === "lg" ? "h-[56px]" : "h-[50px]";
+  const minHeight = size === "lg" ? 56 : 52;
+  const pressed = !disabled && !loading;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.82}
-      className={`${height} items-center justify-center px-4 ${
-        disabled || loading ? "opacity-45" : ""
-      }`}
-      style={{
-        backgroundColor: background,
-        borderRadius: isPrimary ? UBER_RADIUS.button : TACTICAL_RADIUS.panel,
-        borderWidth: isPrimary ? 0 : 1,
-        borderColor,
-      }}
+      accessibilityRole="button"
+      style={({ pressed: isPressed }) => [
+        {
+          minHeight,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          paddingHorizontal: 16,
+          backgroundColor: background,
+          borderRadius: isPrimary ? UBER_RADIUS.button : TACTICAL_RADIUS.panel,
+          borderWidth: isPrimary ? 0 : 1,
+          borderColor,
+          opacity: disabled || loading ? 0.45 : isPrimary && isPressed ? 0.85 : 1,
+          transform:
+            isPrimary && pressed && isPressed ? [{ scale: 0.98 }] : undefined,
+        },
+        isPrimary ? ELEVATION.card : null,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={labelColor} />
       ) : (
-        <Text
-          style={{
-            fontFamily: POPPINS.bold,
-            fontSize: size === "lg" ? TYPE.button : TYPE.bodyLg,
-            color: labelColor,
-          }}
-        >
-          {label}
-        </Text>
+        <>
+          {isPrimary && leading !== undefined ? (
+            <Text
+              style={{
+                marginRight: 8,
+                fontFamily: POPPINS.bold,
+                fontSize: 20,
+                lineHeight: 24,
+                color: labelColor,
+              }}
+            >
+              {leading === "plus" ? "+" : "→"}
+            </Text>
+          ) : null}
+          <Text
+            style={{
+              fontFamily: POPPINS.bold,
+              fontSize: size === "lg" ? TYPE.button : TYPE.bodyLg,
+              color: labelColor,
+            }}
+          >
+            {label}
+          </Text>
+        </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

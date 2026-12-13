@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { ModeSwitchConfirmSheet } from "../ModeSwitchConfirmSheet";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc } from "@proyecto/backend/dataModel";
 import { DriverMyData } from "../DriverMyData";
@@ -22,6 +22,9 @@ import {
 import { useDriverTopInset } from "./DriverShellInset";
 import { useAppMode } from "../../contexts/AppModeContext";
 import { MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
+import { uploadToConvex } from "../../lib/driverRegistration";
+import { convexErrorMessage } from "../../lib/convexErrorMessage";
+import { promptProfilePhoto } from "../../lib/pickProfilePhoto";
 import {
   PRIVACY_DOCUMENT,
   TERMS_DOCUMENT,
@@ -54,6 +57,9 @@ export function DriverProfileTab({
   const me = useQuery(api.users.getMe);
   const [signingOut, setSigningOut] = useState(false);
   const publicCard = useQuery(api.drivers.getMyPublicCard);
+  const generateUploadUrl = useMutation(api.users.generateUploadUrl);
+  const updateCard = useMutation(api.drivers.updateMyPublicCard);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const menuPhoto =
     publicCard?.photoUrl != null && publicCard.photoUrl !== ""
       ? publicCard.photoUrl
@@ -85,6 +91,35 @@ export function DriverProfileTab({
     .map((part) => part[0] ?? "")
     .join("")
     .toUpperCase();
+
+  async function chooseMenuPhoto() {
+    if (uploadingPhoto || publicCard === undefined) {
+      return;
+    }
+    try {
+      const picked = await promptProfilePhoto();
+      if (picked === null) {
+        return;
+      }
+      setUploadingPhoto(true);
+      const publicPhotoStorageId = await uploadToConvex(
+        generateUploadUrl,
+        picked.uri,
+        picked.mimeType,
+      );
+      await updateCard({
+        aboutMe: publicCard?.aboutMe ?? "",
+        publicPhotoStorageId,
+      });
+    } catch (error) {
+      Alert.alert(
+        "No se pudo subir la foto",
+        convexErrorMessage(error, "Inténtalo de nuevo."),
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   if (section === "datos") {
     return (
@@ -141,38 +176,68 @@ export function DriverProfileTab({
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-              {menuPhoto !== null ? (
-                <Image
-                  source={{ uri: menuPhoto }}
-                  style={{
-                    width: 60,
-                    height: 60,
-                    borderRadius: 30,
-                    backgroundColor: MOBILITY.well,
-                  }}
-                />
-              ) : (
+              <Pressable
+                onPress={() => void chooseMenuPhoto()}
+                disabled={uploadingPhoto}
+                accessibilityRole="button"
+                accessibilityLabel="Subir foto desde la cámara o la galería"
+                style={{ width: 60, height: 60 }}
+              >
+                {menuPhoto !== null ? (
+                  <Image
+                    source={{ uri: menuPhoto }}
+                    style={{
+                      width: 60,
+                      height: 60,
+                      borderRadius: 30,
+                      backgroundColor: MOBILITY.well,
+                    }}
+                  />
+                ) : (
+                  <View
+                    style={{
+                      width: 60,
+                      height: 60,
+                      borderRadius: 30,
+                      backgroundColor: MOBILITY.accent,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: POPPINS.bold,
+                        fontSize: 21,
+                        color: MOBILITY.accentInk,
+                      }}
+                    >
+                      {initials !== "" ? initials : "H"}
+                    </Text>
+                  </View>
+                )}
                 <View
+                  pointerEvents="none"
                   style={{
-                    width: 60,
-                    height: 60,
-                    borderRadius: 30,
-                    backgroundColor: MOBILITY.accent,
+                    position: "absolute",
+                    right: -2,
+                    bottom: -2,
+                    width: 26,
+                    height: 26,
+                    borderRadius: 13,
+                    backgroundColor: MOBILITY.surface,
+                    borderWidth: 1,
+                    borderColor: MOBILITY.border,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.bold,
-                      fontSize: 21,
-                      color: MOBILITY.accentInk,
-                    }}
-                  >
-                    {initials !== "" ? initials : "H"}
-                  </Text>
+                  {uploadingPhoto ? (
+                    <ActivityIndicator size="small" color={MOBILITY.ink} />
+                  ) : (
+                    <Ionicons name="camera" size={14} color={MOBILITY.ink} />
+                  )}
                 </View>
-              )}
+              </Pressable>
               <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
                 <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
                   <Text

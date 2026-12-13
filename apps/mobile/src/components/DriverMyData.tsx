@@ -9,12 +9,11 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { uploadToConvex } from "../lib/driverRegistration";
-import { beginExternalAppHandoff } from "../lib/suppressResumeBrandSplash";
+import { promptProfilePhoto } from "../lib/pickProfilePhoto";
 import { DriverPayoutConfig } from "./DriverPayoutConfig";
 import {
   DocumentPreviewModal,
@@ -118,26 +117,38 @@ function PublicCardEditor({
 
   const previewUri = photoUri ?? card?.photoUrl ?? null;
 
-  async function takePhoto() {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setError("Necesitamos la cámara para la selfie.");
+  async function choosePhoto() {
+    if (saving || card === undefined) {
       return;
     }
-    beginExternalAppHandoff();
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["images"],
-      quality: 0.7,
-      allowsEditing: true,
-      aspect: [3, 4],
-    });
-    beginExternalAppHandoff();
-    if (result.canceled || result.assets[0] === undefined) {
-      return;
+    setError(null);
+    try {
+      const picked = await promptProfilePhoto();
+      if (picked === null) {
+        return;
+      }
+      setPhotoUri(picked.uri);
+      setPhotoMime(picked.mimeType);
+      setSaving(true);
+      setSaved(false);
+      const publicPhotoStorageId = await uploadToConvex(
+        generateUploadUrl,
+        picked.uri,
+        picked.mimeType,
+      );
+      await updateCard({
+        aboutMe,
+        publicPhotoStorageId,
+      });
+      setPhotoUri(null);
+      setSaved(true);
+    } catch (pickError) {
+      setError(
+        pickError instanceof Error ? pickError.message : "No se pudo abrir la foto.",
+      );
+    } finally {
+      setSaving(false);
     }
-    setPhotoUri(result.assets[0].uri);
-    setPhotoMime(result.assets[0].mimeType ?? "image/jpeg");
-    setSaved(false);
   }
 
   async function save() {
@@ -172,53 +183,83 @@ function PublicCardEditor({
     <AccountSectionCard>
       <View style={{ paddingTop: 10, paddingBottom: 4 }}>
         <AccountCardIntro title="Así te ve el cliente" />
-        <Pressable
-          onPress={() => {
-            if (previewUri !== null) {
-              onPreview({ uri: previewUri, name: "Selfie", kind: "image" });
-              return;
-            }
-            void takePhoto();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Selfie"
-          style={{ alignItems: "center", paddingVertical: 8 }}
-        >
-          {previewUri !== null ? (
-            <Image
-              source={{ uri: previewUri }}
-              style={{
-                width: 132,
-                height: 132,
-                borderRadius: 66,
-                backgroundColor: MOBILITY.well,
+        <View style={{ alignItems: "center", paddingVertical: 8 }}>
+          <View style={{ width: 132, height: 132 }}>
+            <Pressable
+              onPress={() => {
+                if (previewUri !== null) {
+                  onPreview({ uri: previewUri, name: "Selfie", kind: "image" });
+                  return;
+                }
+                void choosePhoto();
               }}
-            />
-          ) : (
-            <View
+              accessibilityRole="button"
+              accessibilityLabel={previewUri !== null ? "Ver selfie" : "Subir foto"}
+              style={{ width: 132, height: 132 }}
+            >
+              {previewUri !== null ? (
+                <Image
+                  source={{ uri: previewUri }}
+                  style={{
+                    width: 132,
+                    height: 132,
+                    borderRadius: 66,
+                    backgroundColor: MOBILITY.well,
+                  }}
+                />
+              ) : (
+                <View
+                  style={{
+                    width: 132,
+                    height: 132,
+                    borderRadius: 66,
+                    backgroundColor: MOBILITY.accent,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.bold,
+                      fontSize: 40,
+                      color: MOBILITY.accentInk,
+                    }}
+                  >
+                    {initialsFrom(displayName)}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+            <Pressable
+              onPress={() => void choosePhoto()}
+              disabled={saving}
+              accessibilityRole="button"
+              accessibilityLabel="Subir foto desde la cámara o la galería"
+              hitSlop={8}
               style={{
-                width: 132,
-                height: 132,
-                borderRadius: 66,
-                backgroundColor: MOBILITY.accent,
+                position: "absolute",
+                right: -2,
+                bottom: -2,
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: MOBILITY.surface,
+                borderWidth: 1,
+                borderColor: MOBILITY.border,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text
-                style={{
-                  fontFamily: POPPINS.bold,
-                  fontSize: 40,
-                  color: MOBILITY.accentInk,
-                }}
-              >
-                {initialsFrom(displayName)}
-              </Text>
-            </View>
-          )}
-        </Pressable>
+              {saving ? (
+                <ActivityIndicator size="small" color={MOBILITY.ink} />
+              ) : (
+                <Ionicons name="camera" size={18} color={MOBILITY.ink} />
+              )}
+            </Pressable>
+          </View>
+        </View>
         <Pressable
-          onPress={() => void takePhoto()}
+          onPress={() => void choosePhoto()}
           accessibilityRole="button"
           accessibilityLabel="Selfie"
           style={{

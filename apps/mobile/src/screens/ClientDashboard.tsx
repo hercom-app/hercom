@@ -1680,8 +1680,8 @@ export function ClientDashboard({
       ? {
           night: isNightService,
           text: isNightService
-            ? `Tarifa nocturna: ${currencySymbol}${effectiveHourlyRate}/h`
-            : `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}${rateConfig.nightHourlyRate}/h`,
+            ? `Tarifa nocturna; ${currencySymbol}.${effectiveHourlyRate} x h`
+            : `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}.${rateConfig.nightHourlyRate} x h`,
         }
       : null;
   const addressRegion = {
@@ -2204,13 +2204,7 @@ export function ClientDashboard({
   function goToConfirmStep() {
     setError(null);
     setMessage(null);
-    setAddressSearchField(null);
-    setKeyboardHeight(0);
 
-    const goConfirm = () => setFlowStep("confirm");
-
-    // Esperar a que el teclado baje: si montamos confirm con el teclado abierto,
-    // el sheet queda “subido” (pan/resize a medias).
     const hideEvent =
       Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
     let done = false;
@@ -2218,11 +2212,12 @@ export function ClientDashboard({
       if (done) return;
       done = true;
       hideSub.remove();
-      goConfirm();
+      setKeyboardHeight(0);
+      setAddressSearchField(null);
+      setFlowStep("confirm");
     };
     const hideSub = Keyboard.addListener(hideEvent, finish);
     Keyboard.dismiss();
-    // Si no había teclado, keyboardDidHide no dispara.
     setTimeout(finish, Platform.OS === "ios" ? 320 : 180);
   }
 
@@ -3355,24 +3350,10 @@ export function ClientDashboard({
               fontFamily: POPPINS.semibold,
               fontSize: 16,
               color: HERCOM_COLORS.text,
-              marginBottom: 4,
-            }}
-          >
-            ¿Cuánto tiempo necesitas?
-          </Text>
-          <Text
-            style={{
-              fontFamily: POPPINS.regular,
-              fontSize: 13,
-              lineHeight: 18,
-              color: HERCOM_COLORS.textMuted,
               marginBottom: 12,
             }}
           >
-            Tarifa {isNightService ? "nocturna " : ""}
-            {currencySymbol}
-            {effectiveHourlyRate}/h · mínimo {minServiceHours}h = {currencySymbol}
-            {minServicePrice}
+            ¿Cuánto tiempo necesitas?
           </Text>
 
           <ScrollView

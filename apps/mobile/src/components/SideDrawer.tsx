@@ -203,7 +203,7 @@ export function SideDrawer({
               />
               <DrawerLine
                 icon="time-outline"
-                label="Mis servicios"
+                label="Historial de servicios"
                 onPress={() => handleSelect("historial")}
                 last
               />

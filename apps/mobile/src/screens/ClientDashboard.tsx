@@ -2377,8 +2377,11 @@ export function ClientDashboard({
       <View className="flex-1" style={{ backgroundColor: TACTICAL_COLORS.base }}>
         <UberScreenHeader
           title={
-            menuSection === "notificaciones" ? "Notificaciones" : "Mis servicios"
+            menuSection === "notificaciones"
+              ? "Notificaciones"
+              : "Historial de servicios"
           }
+          titleFontSize={menuSection === "historial" ? 22 : undefined}
           onOpenMenu={() => setMenuOpen(true)}
         />
 
@@ -2436,10 +2439,26 @@ export function ClientDashboard({
           ) : services === undefined ? (
             <ActivityIndicator color={TACTICAL_COLORS.accent} />
           ) : activeClientServices.length === 0 && pastClientServices.length === 0 ? (
-            <UiEmpty
-              title="Aún no tienes servicios"
-              subtitle="Cuando pidas un viaje, el activo y los anteriores quedan en esta lista."
-            />
+            <View style={{ alignItems: "center", paddingTop: 24, paddingHorizontal: 12 }}>
+              <Image
+                source={require("../../assets/images/historial-vacio.jpg")}
+                accessibilityLabel="Sin servicios en el historial"
+                resizeMode="contain"
+                style={{ width: 280, height: 300 }}
+              />
+              <Text
+                style={{
+                  marginTop: 8,
+                  textAlign: "center",
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 16,
+                  lineHeight: 22,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                Aún no tienes servicios en tu historial
+              </Text>
+            </View>
           ) : (
             <>
               {activeClientServices.length > 0 && (

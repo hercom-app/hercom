@@ -1724,18 +1724,18 @@ export function ClientDashboard({
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const screenHeight = Dimensions.get("screen").height;
   /**
-   * Sin teclado: ~52% pantalla.
-   * Con teclado: llena el hueco encima del teclado; el padre usa
-   * paddingBottom = keyboardHeight (un solo offset, sin doble salto).
+   * Sin teclado: media pantalla, para que el mapa siga visible y la hoja se pueda leer.
+   * Con teclado: el padre sube con paddingBottom; la hoja no vuelve a restar el teclado.
    */
-  const addressSheetHeight =
+  const spaceAboveKeyboard = Math.max(
+    280,
+    screenHeight - keyboardHeight - insets.top - 16,
+  );
+  const addressSheetHeight = Math.round(
     keyboardHeight > 0
-      ? Math.round(
-          Math.max(280, screenHeight - keyboardHeight - insets.top - 24),
-        )
-      : Math.round(
-          Math.min(screenHeight * 0.82, screenHeight - insets.top - 64),
-        );
+      ? Math.min(screenHeight * 0.48, spaceAboveKeyboard)
+      : Math.min(screenHeight * 0.52, screenHeight - insets.top - 64),
+  );
   /** Preview: altura fija razonable (mapa visible arriba). */
   const confirmSheetHeight = Math.round(
     Math.min(680, Math.max(480, screenHeight * 0.66)),
@@ -3098,16 +3098,37 @@ export function ClientDashboard({
                   </View>
                 ))}
 
-                {canContinue && (
-                  <View className="mt-2">
-                    <UiButton
-                      label="Continuar"
-                      onPress={handleContinueToConfirm}
-                      disabled={submitting}
-                    />
-                  </View>
-                )}
           </ScrollView>
+          {canContinue ? (
+            <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                disabled={submitting}
+                onPress={handleContinueToConfirm}
+                accessibilityRole="button"
+                accessibilityLabel="Continuar"
+                style={{
+                  height: 52,
+                  borderRadius: MOBILITY.radius.control,
+                  backgroundColor: HERCOM_COLORS.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: 16,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.bold,
+                    fontSize: 17,
+                    lineHeight: 22,
+                    color: HERCOM_COLORS.white,
+                  }}
+                >
+                  Continuar
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
         </UberBottomSheet>
       </View>
     );

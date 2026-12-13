@@ -373,9 +373,10 @@ export const ServiceCard = memo(function ServiceCard({
                 <Text
                   style={{
                     textAlign: "center",
-                    fontFamily: POPPINS.medium,
-                    fontSize: 13,
-                    color: colors.steel,
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 16,
+                    lineHeight: 22,
+                    color: colors.textStrong,
                   }}
                 >
                   Escríbelo aquí
@@ -602,12 +603,12 @@ function CodeInput({ value, onChange }: { value: string; onChange: (value: strin
               key={index}
               style={{
                 flex: 1,
-                maxWidth: 60,
-                height: 60,
+                maxWidth: 64,
+                height: 64,
                 borderRadius: 14,
-                backgroundColor: colors.base,
+                backgroundColor: colors.surface,
                 borderWidth: 2,
-                borderColor: isCursor ? HERCOM_COLORS.primary : "transparent",
+                borderColor: isCursor ? HERCOM_COLORS.primary : HERCOM_COLORS.borderStrong,
                 alignItems: "center",
                 justifyContent: "center",
               }}

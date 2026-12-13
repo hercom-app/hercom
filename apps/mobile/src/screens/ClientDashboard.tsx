@@ -9,8 +9,10 @@ import {
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   AppState,
   Dimensions,
+  Easing,
   Image,
   Keyboard,
   Platform,
@@ -1724,8 +1726,8 @@ export function ClientDashboard({
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const screenHeight = Dimensions.get("screen").height;
   /**
-   * Sin teclado: media pantalla, para que el mapa siga visible y la hoja se pueda leer.
-   * Con teclado: el padre sube con paddingBottom; la hoja no vuelve a restar el teclado.
+   * Sin teclado: deja mapa arriba y sitio para las sugerencias.
+   * Con teclado: el padre sube con paddingBottom; la hoja ocupa lo que queda arriba.
    */
   const spaceAboveKeyboard = Math.max(
     280,
@@ -1733,9 +1735,33 @@ export function ClientDashboard({
   );
   const addressSheetHeight = Math.round(
     keyboardHeight > 0
-      ? Math.min(screenHeight * 0.48, spaceAboveKeyboard)
-      : Math.min(screenHeight * 0.52, screenHeight - insets.top - 64),
+      ? spaceAboveKeyboard
+      : Math.min(screenHeight * 0.72, screenHeight - insets.top - 48),
   );
+  const routeSheetRise = useRef(new Animated.Value(screenHeight)).current;
+  const routeSheetWasOpen = useRef(false);
+  if (addressSearchActive && !routeSheetWasOpen.current) {
+    routeSheetRise.setValue(screenHeight);
+  }
+  routeSheetWasOpen.current = addressSearchActive;
+  const routeScrimOpacity = routeSheetRise.interpolate({
+    inputRange: [0, Math.max(screenHeight, 1)],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
+  useEffect(() => {
+    if (!addressSearchActive) {
+      return;
+    }
+    const rise = Animated.timing(routeSheetRise, {
+      toValue: 0,
+      duration: 360,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    rise.start();
+    return () => rise.stop();
+  }, [addressSearchActive, routeSheetRise]);
   /** Preview: altura fija razonable (mapa visible arriba). */
   const confirmSheetHeight = Math.round(
     Math.min(680, Math.max(480, screenHeight * 0.66)),
@@ -2173,28 +2199,6 @@ export function ClientDashboard({
       }
     }
     setPinField(null);
-    if (pinField === "home") {
-      return;
-    }
-    const originReady =
-      pinField === "origin"
-        ? result.address.trim() !== "" && result.department.trim() !== ""
-        : origin.trim() !== "" &&
-          originLat !== null &&
-          originLng !== null &&
-          (department.trim() !== "" || result.department.trim() !== "");
-    const destinationReady =
-      pinField === "destination"
-        ? result.address.trim() !== ""
-        : destination.address.trim() !== "" &&
-          destination.lat !== null &&
-          destination.lng !== null;
-    if (editingFromConfirm || (originReady && destinationReady)) {
-      setEditingFromConfirm(false);
-      setAddressSearchField(null);
-      setError(null);
-      setFlowStep("confirm");
-    }
   }
 
   function goToConfirmStep() {
@@ -2829,10 +2833,21 @@ export function ClientDashboard({
   // ——— Paso 1: mapa + sheet solicitud ———
   if (flowStep === "compose") {
     const addressSearchSheet = (
-      <View
-        className="flex-1 justify-end"
-        style={{ paddingBottom: keyboardHeight }}
-      >
+      <View className="flex-1" style={{ paddingBottom: keyboardHeight }}>
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: "rgba(11, 11, 12, 0.45)",
+            opacity: routeScrimOpacity,
+          }}
+        />
+        <View className="flex-1 justify-end">
+        <Animated.View style={{ transform: [{ translateY: routeSheetRise }] }}>
         <UberBottomSheet height={addressSheetHeight}>
           <View className="flex-row items-center px-2 pb-2">
             <View style={{ width: 44 }} />
@@ -2893,7 +2908,6 @@ export function ClientDashboard({
                       }
                       if (editingFromConfirm) {
                         setEditingFromConfirm(false);
-                        goToConfirmStep();
                       }
                     }}
                     onPlaceCleared={() => {
@@ -2945,26 +2959,9 @@ export function ClientDashboard({
                         setDistrict(place.district);
                       }
                     }}
-                    onPlaceResolved={(place) => {
+                    onPlaceResolved={() => {
                       setRouteAutofocus(false);
-                      const originReady =
-                        originLat !== null &&
-                        originLng !== null &&
-                        department.trim() !== "";
-                      const destinationReady =
-                        place.address.trim() !== "" &&
-                        Number.isFinite(place.lat) &&
-                        Number.isFinite(place.lng);
-                      if (!originReady) {
-                        setError(
-                          "Espera a que cargue tu punto de recojo (De) y vuelve a elegir el destino.",
-                        );
-                        return;
-                      }
-                      if (originReady && destinationReady) {
-                        setEditingFromConfirm(false);
-                        goToConfirmStep();
-                      }
+                      setError(null);
                     }}
                     onPlaceCleared={() => {
                       updateDestinationDraft(null, (current) => ({
@@ -3000,104 +2997,6 @@ export function ClientDashboard({
                   />
                 </View>
 
-                <ServiceSchedulePicker
-                  value={scheduledPickupAt}
-                  onChange={(next) =>
-                    setScheduledPickupAt(clampScheduledPickupAt(next))
-                  }
-                  disabled={submitting}
-                  rateHint={nightRateHint}
-                />
-
-                <TouchableOpacity
-                  onPress={() =>
-                    setExtraDestinations((previous) => [
-                      ...previous,
-                      createEmptyAddressDraft(),
-                    ])
-                  }
-                  disabled={submitting}
-                  className="mb-3 py-1"
-                >
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 14,
-                      color: HERCOM_COLORS.primary,
-                    }}
-                  >
-                    + Agregar parada
-                  </Text>
-                </TouchableOpacity>
-
-                {extraDestinations.map((stop, index) => (
-                  <View
-                    key={`extra-search-${index}`}
-                    className="mb-3 flex-row items-start gap-2"
-                  >
-                    <View className="flex-1">
-                      <AddressAutocomplete
-                        value={stop.address}
-                        onChangeText={(value) => {
-                          updateDestinationDraft(index, () =>
-                            addressDraftFromText(value),
-                          );
-                        }}
-                        onPlaceSelected={(place) => {
-                          updateDestinationDraft(index, () =>
-                            addressDraftFromPlace(place),
-                          );
-                        }}
-                        onPlaceCleared={() => {
-                          updateDestinationDraft(index, (current) => ({
-                            ...current,
-                            lat: null,
-                            lng: null,
-                            placeId: null,
-                          }));
-                        }}
-                        expandedList
-                        keepActiveOnBlur
-                        autoFocus={addressSearchField === index}
-                        placeholder={`Parada ${index + 2} (opcional)`}
-                        region={addressRegion}
-                        gpsCenter={gpsBias}
-                        disabled={submitting}
-                        selectedPlaceId={stop.placeId}
-                      />
-                    </View>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setExtraDestinations((previous) =>
-                          previous.filter(
-                            (_, itemIndex) => itemIndex !== index,
-                          ),
-                        );
-                        if (addressSearchField === index) {
-                          setAddressSearchField("destination");
-                        }
-                      }}
-                      className="h-12 w-12 items-center justify-center"
-                      style={{
-                        backgroundColor: TACTICAL_COLORS.surfaceSunken,
-                        borderRadius: TACTICAL_RADIUS.sharp,
-                        borderWidth: 1,
-                        borderColor: TACTICAL_BORDER,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: MONO.bold,
-                          fontSize: 14,
-                          color: TACTICAL_COLORS.steel,
-                        }}
-                      >
-                        ✕
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-
           </ScrollView>
           {canContinue ? (
             <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
@@ -3130,6 +3029,8 @@ export function ClientDashboard({
             </View>
           ) : null}
         </UberBottomSheet>
+        </Animated.View>
+        </View>
       </View>
     );
 
@@ -3266,15 +3167,8 @@ export function ClientDashboard({
                       placeId: null,
                     });
                     setError(null);
-                    if (
-                      origin.trim() !== "" &&
-                      originLat !== null &&
-                      originLng !== null
-                    ) {
-                      setFlowStep("confirm");
-                      return;
-                    }
-                    openAddressSearch("destination");
+                    setRouteAutofocus(false);
+                    setAddressSearchField("destination");
                   }}
                 />
             }
@@ -3447,82 +3341,14 @@ export function ClientDashboard({
             </TouchableOpacity>
           </View>
 
-          <Text
-            style={{
-              fontFamily: POPPINS.medium,
-              fontSize: 13,
-              color: HERCOM_COLORS.textMuted,
-              marginBottom: 16,
-            }}
-          >
-            {`Servicio programado: ${formatScheduledPickup(scheduledPickupAt)}`}
-          </Text>
-
-          <Text
-            style={{
-              fontFamily: POPPINS.semibold,
-              fontSize: 16,
-              color: HERCOM_COLORS.text,
-              marginBottom: 8,
-            }}
-          >
-            ¿Para quién es el servicio?
-          </Text>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: forSelf ? 16 : 12 }}>
-            {(
-              [
-                { value: true, label: "Para mí" },
-                { value: false, label: "Otra persona" },
-              ] as const
-            ).map((option) => {
-              const selected = forSelf === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.label}
-                  onPress={() => setForSelf(option.value)}
-                  style={{
-                    flex: 1,
-                    borderRadius: 16,
-                    paddingVertical: 12,
-                    backgroundColor: selected ? HERCOM_COLORS.primary : "#F3F4F6",
-                  }}
-                >
-                  <Text
-                    style={{
-                      textAlign: "center",
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 15,
-                      color: selected ? HERCOM_COLORS.white : HERCOM_COLORS.text,
-                    }}
-                  >
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-          {!forSelf && (
-            <>
-          <TacticalInput
-            label="Nombre"
-            value={passengerName}
-            onChangeText={setPassengerName}
-            placeholder="Nombre de la persona"
-            autoCapitalize="words"
-            containerClassName="mb-3"
-            style={confirmFieldStyle}
+          <ServiceSchedulePicker
+            value={scheduledPickupAt}
+            onChange={(next) =>
+              setScheduledPickupAt(clampScheduledPickupAt(next))
+            }
+            disabled={submitting}
+            rateHint={nightRateHint}
           />
-          <TacticalInput
-            label="Teléfono"
-            value={passengerPhone}
-            onChangeText={setPassengerPhone}
-            placeholder="Teléfono"
-            keyboardType="phone-pad"
-            containerClassName="mb-3"
-            style={confirmFieldStyle}
-          />
-            </>
-          )}
 
           <Text
             style={{
@@ -3597,6 +3423,72 @@ export function ClientDashboard({
               );
             })}
           </ScrollView>
+
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: 16,
+              color: HERCOM_COLORS.text,
+              marginBottom: 8,
+            }}
+          >
+            ¿Para quién es el servicio?
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: forSelf ? 16 : 12 }}>
+            {(
+              [
+                { value: true, label: "Para mí" },
+                { value: false, label: "Otra persona" },
+              ] as const
+            ).map((option) => {
+              const selected = forSelf === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.label}
+                  onPress={() => setForSelf(option.value)}
+                  style={{
+                    flex: 1,
+                    borderRadius: 16,
+                    paddingVertical: 12,
+                    backgroundColor: selected ? HERCOM_COLORS.primary : "#F3F4F6",
+                  }}
+                >
+                  <Text
+                    style={{
+                      textAlign: "center",
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 15,
+                      color: selected ? HERCOM_COLORS.white : HERCOM_COLORS.text,
+                    }}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {!forSelf && (
+            <>
+          <TacticalInput
+            label="Nombre"
+            value={passengerName}
+            onChangeText={setPassengerName}
+            placeholder="Nombre de la persona"
+            autoCapitalize="words"
+            containerClassName="mb-3"
+            style={confirmFieldStyle}
+          />
+          <TacticalInput
+            label="Teléfono"
+            value={passengerPhone}
+            onChangeText={setPassengerPhone}
+            placeholder="Teléfono"
+            keyboardType="phone-pad"
+            containerClassName="mb-3"
+            style={confirmFieldStyle}
+          />
+            </>
+          )}
 
           <View
             style={{
@@ -3684,7 +3576,7 @@ export function ClientDashboard({
                 disabled={submitting}
                 onPress={() => void handleSubmit()}
                 accessibilityRole="button"
-                accessibilityLabel="Solicitar servicio"
+                accessibilityLabel="Buscar choferes"
                 style={{
                   height: 56,
                   borderRadius: 16,
@@ -3706,7 +3598,7 @@ export function ClientDashboard({
                       color: HERCOM_COLORS.white,
                     }}
                   >
-                    Solicitar servicio
+                    Buscar choferes
                   </Text>
                 )}
               </TouchableOpacity>

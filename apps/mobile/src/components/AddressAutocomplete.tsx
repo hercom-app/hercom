@@ -29,6 +29,7 @@ import {
   type PlaceSuggestion,
   type SelectedPlace,
 } from "../lib/googlePlaces";
+import { dropAdminCodeSegments } from "../lib/googleGeocoding";
 import { TacticalLabel, TacticalText } from "./tactical";
 import {
   HERCOM_COLORS,
@@ -237,7 +238,13 @@ export function AddressAutocomplete({
     if (!autoFocus || disabled) {
       return;
     }
-    setSearchActive(true);
+    if (value.trim() === "") {
+      setSearchActive(true);
+    } else {
+      suppressSearchRef.current = true;
+      setSearchActive(false);
+      setSuggestions([]);
+    }
     const timer = setTimeout(() => {
       inputRef.current?.focus();
     }, 80);
@@ -453,9 +460,10 @@ export function AddressAutocomplete({
     onFocus: () => {
       clearBlurTimeout();
       routeChrome?.onActivate?.();
-      if (selectedPlaceId !== null) {
+      if (selectedPlaceId !== null || value.trim() !== "") {
         suppressSearchRef.current = true;
         setSearchActive(false);
+        setSuggestions([]);
         return;
       }
       suppressSearchRef.current = false;
@@ -764,7 +772,8 @@ export function AddressAutocomplete({
                         text={suggestion.mainText}
                         ranges={highlightRanges}
                       />
-                      {suggestion.secondaryText !== undefined && (
+                      {suggestion.secondaryText !== undefined &&
+                      dropAdminCodeSegments(suggestion.secondaryText) !== "" ? (
                         <Text
                           numberOfLines={2}
                           style={{
@@ -777,9 +786,9 @@ export function AddressAutocomplete({
                               : TACTICAL_COLORS.text,
                           }}
                         >
-                          {suggestion.secondaryText}
+                          {dropAdminCodeSegments(suggestion.secondaryText)}
                         </Text>
-                      )}
+                      ) : null}
                     </View>
                     {routeSuggestions && (
                       <View

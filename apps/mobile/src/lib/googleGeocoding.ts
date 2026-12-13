@@ -49,7 +49,28 @@ export function toPeopleAddress(formatted: string): string {
     .replace(/\s{2,}/g, " ")
     .replace(/^[\s,]+|[\s,]+$/g, "")
     .trim();
+  text = dropAdminCodeSegments(text);
   return text.length >= 3 ? text : formatted.trim();
+}
+
+/** Quita «, 15» o «, LIM»: código de provincia pegado a la dirección. */
+export function dropAdminCodeSegments(text: string): string {
+  const parts = text
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => {
+      if (part === "") {
+        return false;
+      }
+      if (/^\d{1,6}$/.test(part)) {
+        return false;
+      }
+      if (/^[A-Z]{2,3}$/.test(part)) {
+        return false;
+      }
+      return true;
+    });
+  return parts.join(", ");
 }
 
 function addressFromComponents(components: GoogleAddressComponent[]): string {

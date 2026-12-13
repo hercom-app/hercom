@@ -1,4 +1,5 @@
 const ONE_HOUR_MS = 60 * 60 * 1000;
+const FIVE_MIN_MS = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ADVANCE_DAYS = 3;
 
@@ -50,4 +51,33 @@ export function clampScheduledPickupAt(candidate: number): number {
 export function selectableServiceDays(): number[] {
   const today = startOfLocalDay(Date.now());
   return Array.from({ length: MAX_ADVANCE_DAYS + 1 }, (_, index) => today + index * DAY_MS);
+}
+
+/** Primera hora que se puede elegir: dentro de 1 h, en una marca de 5 minutos. */
+export function firstPickupSlotAt(now = Date.now()): number {
+  const earliest = now + ONE_HOUR_MS;
+  const date = new Date(earliest);
+  date.setSeconds(0, 0);
+  if (date.getTime() < earliest) {
+    date.setMinutes(date.getMinutes() + 1);
+  }
+  const remainder = date.getMinutes() % 5;
+  if (remainder !== 0) {
+    date.setMinutes(date.getMinutes() + (5 - remainder));
+  }
+  return date.getTime();
+}
+
+/** Horas de un día ya elegido, cada 5 minutos. Hoy empieza dentro de 1 h. */
+export function pickupSlotsForDay(dayStart: number, now = Date.now()): number[] {
+  const earliest = firstPickupSlotAt(now);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setHours(23, 55, 0, 0);
+  const end = Math.min(dayEnd.getTime(), maximumScheduledPickupAt());
+  const start = Math.max(dayStart, earliest);
+  const slots: number[] = [];
+  for (let cursor = start; cursor <= end; cursor += FIVE_MIN_MS) {
+    slots.push(cursor);
+  }
+  return slots;
 }

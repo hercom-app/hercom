@@ -85,7 +85,6 @@ import { UserLocationDot } from "../components/request/UserLocationDot";
 import { CloseGlyph } from "../components/request/RouteIcons";
 import {
   clampScheduledPickupAt,
-  defaultScheduledPickupAt,
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
@@ -1527,25 +1526,32 @@ export function ClientDashboard({
   const [extraDestinations, setExtraDestinations] = useState<AddressDraft[]>(
     () => peekClientRequestDraft()?.extraDestinations ?? [],
   );
-  const [serviceHours, setServiceHours] = useState<number>(
-    () => peekClientRequestDraft()?.serviceHours ?? DEFAULT_MIN_SERVICE_HOURS,
-  );
+  const [serviceHours, setServiceHours] = useState<number | null>(() => {
+    const draft = peekClientRequestDraft();
+    return draft?.choiceVersion === 2 ? draft.serviceHours : null;
+  });
   const [department, setDepartment] = useState(() => peekClientRequestDraft()?.department ?? "");
   const [province, setProvince] = useState(() => peekClientRequestDraft()?.province ?? "");
   const [district, setDistrict] = useState(() => peekClientRequestDraft()?.district ?? "");
   const [notes, setNotes] = useState(() => peekClientRequestDraft()?.notes ?? "");
-  const [forSelf, setForSelf] = useState(() => peekClientRequestDraft()?.forSelf ?? true);
+  const [forSelf, setForSelf] = useState<boolean | null>(() => {
+    const draft = peekClientRequestDraft();
+    return draft?.choiceVersion === 2 ? draft.forSelf : null;
+  });
   const [passengerName, setPassengerName] = useState(
     () => peekClientRequestDraft()?.passengerName ?? "",
   );
   const [passengerPhone, setPassengerPhone] = useState(
     () => peekClientRequestDraft()?.passengerPhone ?? "",
   );
-  const [scheduledPickupAt, setScheduledPickupAt] = useState(() =>
-    clampScheduledPickupAt(
-      peekClientRequestDraft()?.scheduledPickupAt ?? defaultScheduledPickupAt(),
-    ),
-  );
+  const [pickupDay, setPickupDay] = useState<number | null>(() => {
+    const draft = peekClientRequestDraft();
+    return draft?.choiceVersion === 2 ? draft.pickupDay : null;
+  });
+  const [scheduledPickupAt, setScheduledPickupAt] = useState<number | null>(() => {
+    const draft = peekClientRequestDraft();
+    return draft?.choiceVersion === 2 ? draft.scheduledPickupAt : null;
+  });
   const draftHydrated = useRef(peekClientRequestDraft() !== null);
   const [selectedActiveServiceId, setSelectedActiveServiceId] =
     useState<Id<"services"> | null>(null);
@@ -1592,19 +1598,17 @@ export function ClientDashboard({
       setOriginPlaceId(draft.originPlaceId);
       setDestination(draft.destination);
       setExtraDestinations(draft.extraDestinations);
-      setServiceHours(draft.serviceHours);
+      const explicit = draft.choiceVersion === 2;
+      setServiceHours(explicit ? draft.serviceHours : null);
       setDepartment(draft.department);
       setProvince(draft.province);
       setDistrict(draft.district);
       setNotes(draft.notes);
-      setForSelf(draft.forSelf);
+      setForSelf(explicit ? draft.forSelf : null);
       setPassengerName(draft.passengerName);
       setPassengerPhone(draft.passengerPhone);
-      setScheduledPickupAt(
-        clampScheduledPickupAt(
-          draft.scheduledPickupAt ?? defaultScheduledPickupAt(),
-        ),
-      );
+      setPickupDay(explicit ? draft.pickupDay : null);
+      setScheduledPickupAt(explicit ? draft.scheduledPickupAt : null);
       setFlowStep(draft.flowStep);
     });
     return () => {
@@ -1616,7 +1620,9 @@ export function ClientDashboard({
     if (addressSearchField === null) {
       return;
     }
-    setScheduledPickupAt((previous) => clampScheduledPickupAt(previous));
+    setScheduledPickupAt((previous) =>
+      previous === null ? null : clampScheduledPickupAt(previous),
+    );
   }, [addressSearchField]);
 
   useEffect(() => {
@@ -1638,7 +1644,9 @@ export function ClientDashboard({
       forSelf,
       passengerName,
       passengerPhone,
+      pickupDay,
       scheduledPickupAt,
+      choiceVersion: 2 as const,
       flowStep,
     }).catch(() => undefined);
   }, [
@@ -1656,6 +1664,7 @@ export function ClientDashboard({
     forSelf,
     passengerName,
     passengerPhone,
+    pickupDay,
     scheduledPickupAt,
     flowStep,
   ]);
@@ -1665,25 +1674,37 @@ export function ClientDashboard({
     (notification) => notification.readAt === undefined,
   ).length;
   // La tarifa por hora depende de la hora de inicio del servicio (día o nocturna).
-  const rateQuote = quoteServiceListPrice(
-    rateConfig,
-    scheduledPickupAt,
-    serviceHours,
-  );
-  const effectiveHourlyRate = rateQuote.hourlyRate;
-  const isNightService = rateQuote.isNight;
-  const listPrice = rateQuote.listPrice;
+  const rateQuote =
+    scheduledPickupAt !== null && serviceHours !== null
+      ? quoteServiceListPrice(rateConfig, scheduledPickupAt, serviceHours)
+      : null;
+  const effectiveHourlyRate =
+    scheduledPickupAt !== null
+      ? quoteServiceListPrice(
+          rateConfig,
+          scheduledPickupAt,
+          serviceHours ?? minServiceHours,
+        ).hourlyRate
+      : hourlyRate;
+  const isNightService = rateQuote?.isNight ?? false;
+  const listPrice = rateQuote?.listPrice ?? 0;
   const minServicePrice = minServiceHours * effectiveHourlyRate;
   const nightRateHint =
     rateConfig.nightRateEnabled === true &&
     rateConfig.nightHourlyRate !== undefined
       ? {
           night: isNightService,
-          text: isNightService
-            ? `Tarifa nocturna; ${currencySymbol}.${effectiveHourlyRate} x h`
-            : `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}.${rateConfig.nightHourlyRate} x h`,
+          text:
+            scheduledPickupAt !== null && !isNightService
+              ? `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}.${rateConfig.nightHourlyRate} x h`
+              : `Tarifa nocturna; ${currencySymbol}.${isNightService ? effectiveHourlyRate : rateConfig.nightHourlyRate} x h`,
         }
       : null;
+  const canSearchDrivers =
+    pickupDay !== null &&
+    scheduledPickupAt !== null &&
+    serviceHours !== null &&
+    forSelf !== null;
   const addressRegion = {
     department,
     ...(province !== "" ? { province } : {}),
@@ -2251,15 +2272,16 @@ export function ClientDashboard({
     setOriginPlaceId(null);
     setDestination(createEmptyAddressDraft());
     setExtraDestinations([]);
-    setServiceHours(minServiceHours);
+    setServiceHours(null);
     setDepartment("");
     setProvince("");
     setDistrict("");
     setNotes("");
-    setForSelf(true);
+    setForSelf(null);
     setPassengerName("");
     setPassengerPhone("");
-    setScheduledPickupAt(defaultScheduledPickupAt());
+    setPickupDay(null);
+    setScheduledPickupAt(null);
     setFlowStep("compose");
   }
 
@@ -2272,8 +2294,12 @@ export function ClientDashboard({
       originLng === null ||
       destination.lat === null ||
       destination.lng === null ||
+      pickupDay === null ||
+      scheduledPickupAt === null ||
+      serviceHours === null ||
+      forSelf === null ||
       listPrice < minServicePrice ||
-      (!forSelf &&
+      (forSelf === false &&
         (passengerName.trim().length < 2 ||
           passengerPhone.replace(/\D/g, "").length < 6))
     ) {
@@ -2282,11 +2308,20 @@ export function ClientDashboard({
           ? "Espera a que cargue tu dirección de recojo o elígela en el mapa."
           : destination.lat === null || destination.lng === null
             ? "Elige el destino desde la lista de sugerencias o el mapa."
-            : !forSelf && passengerName.trim().length < 2
-            ? "Indica el nombre de la persona que va a usar el servicio."
-            : !forSelf && passengerPhone.replace(/\D/g, "").length < 6
-              ? "Indica el teléfono de la persona que va a usar el servicio."
-              : `Completa origen, destino y al menos ${minServiceHours}h (${currencySymbol}${minServicePrice}).`,
+            : pickupDay === null
+              ? "Elige la fecha del servicio."
+              : scheduledPickupAt === null
+                ? "Elige la hora del servicio."
+                : serviceHours === null
+                  ? "Elige cuánto tiempo necesitas."
+                  : forSelf === null
+                    ? "Elige para quién es el servicio."
+                    : forSelf === false && passengerName.trim().length < 2
+                      ? "Indica el nombre de la persona que va a usar el servicio."
+                      : forSelf === false &&
+                          passengerPhone.replace(/\D/g, "").length < 6
+                        ? "Indica el teléfono de la persona que va a usar el servicio."
+                        : `Completa origen, destino y al menos ${minServiceHours}h (${currencySymbol}${minServicePrice}).`,
       );
       return;
     }
@@ -2294,9 +2329,9 @@ export function ClientDashboard({
     setError(null);
     setMessage(null);
     const pickupAt = clampScheduledPickupAt(scheduledPickupAt);
+    const hours = serviceHours;
     setScheduledPickupAt(pickupAt);
-    // Si al ajustar la hora cambió la franja (día/noche), el precio se recalcula igual que en el servidor.
-    const submitQuote = quoteServiceListPrice(rateConfig, pickupAt, serviceHours);
+    const submitQuote = quoteServiceListPrice(rateConfig, pickupAt, hours);
     try {
       const cleanedExtraDestinations = extraDestinations
         .map((stop) => toServiceLocation(stop))
@@ -2317,7 +2352,7 @@ export function ClientDashboard({
           ? { extraDestinations: cleanedExtraDestinations }
           : {}),
         basePrice: submitQuote.listPrice,
-        serviceHours,
+        serviceHours: hours,
         ...(notes.trim() !== "" ? { notes: notes.trim() } : {}),
         scheduledPickupAt: pickupAt,
         forSelf,
@@ -3337,10 +3372,13 @@ export function ClientDashboard({
           </View>
 
           <ServiceSchedulePicker
-            value={scheduledPickupAt}
-            onChange={(next) =>
-              setScheduledPickupAt(clampScheduledPickupAt(next))
-            }
+            day={pickupDay}
+            time={scheduledPickupAt}
+            onChangeDay={(nextDay) => {
+              setPickupDay(nextDay);
+              setScheduledPickupAt(null);
+            }}
+            onChangeTime={setScheduledPickupAt}
             disabled={submitting}
             rateHint={nightRateHint}
           />
@@ -3415,7 +3453,7 @@ export function ClientDashboard({
           >
             ¿Para quién es el servicio?
           </Text>
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: forSelf ? 16 : 12 }}>
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: forSelf === false ? 12 : 16 }}>
             {(
               [
                 { value: true, label: "Para mí" },
@@ -3448,7 +3486,7 @@ export function ClientDashboard({
               );
             })}
           </View>
-          {!forSelf && (
+          {forSelf === false && (
             <>
           <TacticalInput
             label="Nombre"
@@ -3493,7 +3531,19 @@ export function ClientDashboard({
               >
                 Tarifa estimada
               </Text>
-              {promoPreview !== undefined && promoPreview !== null ? (
+              {serviceHours === null || scheduledPickupAt === null || pickupDay === null ? (
+                <Text
+                  style={{
+                    marginTop: 2,
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 16,
+                    lineHeight: 22,
+                    color: HERCOM_COLORS.textMuted,
+                  }}
+                >
+                  Elige la fecha, la hora y el tiempo
+                </Text>
+              ) : promoPreview !== undefined && promoPreview !== null ? (
                 <View style={{ marginTop: 2, gap: 4 }}>
                   <DiscountedPrice
                     price={promoPreview.basePrice}
@@ -3529,8 +3579,9 @@ export function ClientDashboard({
                 paddingBottom: 4,
               }}
             >
-              {serviceHours}h × {currencySymbol}
-              {effectiveHourlyRate}
+              {serviceHours !== null
+                ? `${serviceHours}h × ${currencySymbol}${effectiveHourlyRate}`
+                : ""}
             </Text>
           </View>
 
@@ -3554,15 +3605,16 @@ export function ClientDashboard({
               )}
               <TouchableOpacity
                 activeOpacity={0.85}
-                disabled={submitting}
+                disabled={submitting || !canSearchDrivers}
                 onPress={() => void handleSubmit()}
                 accessibilityRole="button"
                 accessibilityLabel="Buscar choferes"
+                accessibilityState={{ disabled: !canSearchDrivers }}
                 style={{
                   height: 56,
                   borderRadius: 16,
                   backgroundColor: HERCOM_COLORS.primary,
-                  opacity: submitting ? 0.7 : 1,
+                  opacity: submitting || !canSearchDrivers ? 0.4 : 1,
                   alignItems: "center",
                   justifyContent: "center",
                   paddingHorizontal: 16,

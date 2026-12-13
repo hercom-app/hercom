@@ -36,6 +36,7 @@ Tres niveles. No se introducen otros grises de fondo.
 5. **Acento mobility:** azul `#0B70FE`. No usar verde lima.
 6. **Navegación lateral agrupada:** tarjetas blancas, divisores y una jerarquía clara de cuenta → servicios → soporte/seguridad.
 7. **Estados:** badge verificado fondo `#E7F6EC`, texto `#15803D`; destructivo (sign out) `#C2272D` sobre botón outline blanco.
+8. **Nada elegido por defecto en el pedido.** Hercom es chofer de remplazo: el cliente suele estar desorientado. Hora, tiempo y para quién empiezan vacíos. Si un campo ya viene marcado, no hay forma de saber que lo eligió.
 
 Evitar pantallas “planas”: si solo hay texto en filas sin icon well, título de sección o borde de tarjeta, **no** cumple este sistema.
 
@@ -170,9 +171,43 @@ Recojo y destino comparten el mismo eje. El marcador, el conector y el texto no 
 - [ ] ¿CTA de acción con `HERCOM_COLORS.primary`, ícono blanco si lleva acción, presión visible y sombra suave?
 - [ ] En la hoja del viaje, ¿código, chofer, ruta y Chat se ven sin scroll?
 - [ ] ¿`ClientRoutePoint` mantiene el mismo eje en recojo y destino?
+- [ ] En confirmar viaje, ¿fecha, hora, tiempo y para quién empiezan sin selección, y Buscar choferes sigue apagado hasta los cuatro?
 
 ---
 
-## 6. Mantenimiento
+## 6. Pedir un servicio
+
+El pedido tiene tres pasos. El cliente no salta de uno a otro solo.
+
+1. **Dashboard.** El recuadro dice «¿Dónde te llevará tu chofer para remplazo?». Al tocarlo abre el paso 2.
+2. **Introduce tu ruta.** Modal blanco que sube desde abajo, sobre el mapa. Solo **De** y **A**, para que las sugerencias quepan. La dirección visible no trae el código de provincia. **Continuar** es la única forma de seguir. Al pulsarlo no se muestra el dashboard de por medio.
+3. **Confirmar viaje.** Recojo, destino, hora, tiempo, para quién y **Buscar choferes**.
+
+### Hora, tiempo y para quién
+
+Ninguno viene marcado.
+
+- **Fecha.** «Sin elegir» hasta que el cliente marca Hoy, Mañana o un día de los tres siguientes. Cambiar la fecha borra la hora.
+- **Hora.** También «Sin elegir». No se abre hasta que hay fecha. En el día de hoy la primera opción es dentro de una hora y el resto va de 5 en 5 minutos.
+- **Tiempo.** Los chips de horas empiezan todos sin selección. Hay que elegir uno.
+- **Para quién.** Ni «Para mí» ni «Otra persona» vienen activos. Nombre y teléfono solo aparecen después de elegir «Otra persona».
+
+**Buscar choferes** permanece apagado hasta que fecha, hora, tiempo y para quién estén elegidos. No se puede pulsar antes.
+
+### Tarifa
+
+La tarifa nocturna se escribe `Tarifa nocturna; S/.{importe} x h`. No hay subtítulo de tarifa bajo «¿Cuánto tiempo necesitas?». La tarifa estimada espera a que haya fecha, hora y tiempo; mientras tanto dice «Elige la fecha, la hora y el tiempo».
+
+### Ruta
+
+Recojo y destino en confirmar viaje usan `ClientRoutePoint`: recojo `HERCOM_COLORS.success`, destino `HERCOM_COLORS.primary`.
+
+### Historial de servicios
+
+En el menú y en la pantalla el nombre es **Historial de servicios**. Vacío: ilustración sobre el lienzo, título «Aún no tienes servicios en tu historial», subtítulo «Cuando completes un viaje, quedará registrado aquí.» y CTA «Pedir un servicio».
+
+---
+
+## 7. Mantenimiento
 
 Al cambiar tokens, actualizar la tabla de la sección 2 y `MOBILITY` en `theme.ts`.

@@ -10,15 +10,21 @@ export type ClientRequestDraft = {
   originPlaceId: string | null;
   destination: AddressDraft;
   extraDestinations: AddressDraft[];
-  serviceHours: number;
+  serviceHours: number | null;
   department: string;
   province: string;
   district: string;
   notes: string;
-  forSelf: boolean;
+  forSelf: boolean | null;
   passengerName: string;
   passengerPhone: string;
-  scheduledPickupAt: number;
+  pickupDay: number | null;
+  scheduledPickupAt: number | null;
+  /**
+   * 2 = hora, tiempo y para quién solo vienen llenos si el cliente los eligió.
+   * Borradores anteriores traían esos campos ya marcados y no se restauran.
+   */
+  choiceVersion?: 2;
   flowStep: "compose" | "confirm";
 };
 

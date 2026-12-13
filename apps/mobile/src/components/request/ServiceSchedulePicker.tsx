@@ -7,21 +7,19 @@ import {
   View,
 } from "react-native";
 import {
-  clampScheduledPickupAt,
-  formatScheduledPickup,
-  maximumScheduledPickupAt,
-  minimumScheduledPickupAt,
+  pickupSlotsForDay,
   selectableServiceDays,
 } from "../../lib/scheduledPickup";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import { ClockGlyph } from "./RouteIcons";
 
-const STEP_MS = 30 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type ServiceSchedulePickerProps = {
-  value: number;
-  onChange: (timestamp: number) => void;
+  day: number | null;
+  time: number | null;
+  onChangeDay: (dayStart: number) => void;
+  onChangeTime: (timestamp: number) => void;
   disabled?: boolean;
   /** Aviso de tarifa según el horario elegido (p. ej. franja nocturna). */
   rateHint?: { text: string; night: boolean } | null;
@@ -60,13 +58,12 @@ function startOfLocalDay(timestamp: number): number {
   return date.getTime();
 }
 
-function dayLabel(timestamp: number): string {
+function dayChoiceLabel(dayStart: number): string {
   const today = startOfLocalDay(Date.now());
-  const day = startOfLocalDay(timestamp);
-  if (day === today) {
+  if (dayStart === today) {
     return "Hoy";
   }
-  if (day === today + DAY_MS) {
+  if (dayStart === today + DAY_MS) {
     return "Mañana";
   }
   return new Intl.DateTimeFormat("es-PE", {
@@ -74,60 +71,40 @@ function dayLabel(timestamp: number): string {
     weekday: "long",
     day: "numeric",
     month: "long",
+  }).format(new Date(dayStart));
+}
+
+function clockLabel(timestamp: number): string {
+  return new Intl.DateTimeFormat("es-PE", {
+    timeZone: "America/Lima",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(new Date(timestamp));
 }
 
-function mergeDayAndTime(dayStart: number, previousValue: number): number {
-  const prev = new Date(previousValue);
-  const next = new Date(dayStart);
-  next.setHours(prev.getHours(), prev.getMinutes(), 0, 0);
-  return clampScheduledPickupAt(next.getTime());
-}
-
-function timeSlotsForDay(dayStart: number): number[] {
-  const minAt = minimumScheduledPickupAt();
-  const maxAt = maximumScheduledPickupAt();
-  const slots: number[] = [];
-  for (let cursor = dayStart; cursor < dayStart + DAY_MS; cursor += STEP_MS) {
-    if (cursor < minAt || cursor > maxAt) {
-      continue;
-    }
-    slots.push(cursor);
-  }
-  if (slots.length === 0) {
-    const fallback = clampScheduledPickupAt(Math.max(dayStart, minAt));
-    if (fallback >= dayStart && fallback < dayStart + DAY_MS) {
-      slots.push(fallback);
-    }
-  }
-  return slots;
-}
-
-/** Fecha y hora del servicio (calendario + lista de horas; sin flechas ±). */
+/** Fecha y hora vacías hasta que el cliente elige cada una. */
 export function ServiceSchedulePicker({
-  value,
-  onChange,
+  day,
+  time,
+  onChangeDay,
+  onChangeTime,
   disabled = false,
   rateHint = null,
 }: ServiceSchedulePickerProps) {
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [dayOpen, setDayOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
 
-  const timeLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat("es-PE", {
-        timeZone: "America/Lima",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(value)),
-    [value],
-  );
-
-  const days = useMemo(() => selectableServiceDays(), []);
+  const days = useMemo(() => selectableServiceDays(), [dayOpen]);
   const slots = useMemo(
-    () => timeSlotsForDay(startOfLocalDay(value)),
-    [value, timeOpen],
+    () => (day === null ? [] : pickupSlotsForDay(day)),
+    [day, timeOpen],
   );
+  const summary =
+    day === null
+      ? "Elige la fecha y la hora"
+      : time === null
+        ? dayChoiceLabel(day)
+        : `${dayChoiceLabel(day)}, ${clockLabel(time)}`;
 
   return (
     <View className="mb-3">
@@ -167,24 +144,24 @@ export function ServiceSchedulePicker({
                 color: HERCOM_COLORS.textMuted,
               }}
             >
-              Fecha y hora del servicio
+              Fecha y hora
             </Text>
             <Text
               style={{
                 marginTop: 2,
-                fontFamily: POPPINS.semibold,
+                fontFamily: day !== null && time !== null ? POPPINS.semibold : POPPINS.medium,
                 fontSize: 16,
-                color: HERCOM_COLORS.text,
+                color: day !== null && time !== null ? HERCOM_COLORS.text : HERCOM_COLORS.textMuted,
               }}
             >
-              {formatScheduledPickup(value)}
+              {summary}
             </Text>
           </View>
         </View>
 
         <Pressable
           disabled={disabled}
-          onPress={() => setCalendarOpen(true)}
+          onPress={() => setDayOpen(true)}
           style={{
             backgroundColor: "#FFFFFF",
             borderRadius: 14,
@@ -208,12 +185,12 @@ export function ServiceSchedulePicker({
             <Text
               style={{
                 marginTop: 2,
-                fontFamily: POPPINS.semibold,
+                fontFamily: day === null ? POPPINS.medium : POPPINS.semibold,
                 fontSize: 15,
-                color: HERCOM_COLORS.text,
+                color: day === null ? HERCOM_COLORS.textMuted : HERCOM_COLORS.text,
               }}
             >
-              {dayLabel(value)}
+              {day === null ? "Sin elegir" : dayChoiceLabel(day)}
             </Text>
           </View>
           <Text
@@ -228,7 +205,7 @@ export function ServiceSchedulePicker({
         </Pressable>
 
         <Pressable
-          disabled={disabled}
+          disabled={disabled || day === null}
           onPress={() => setTimeOpen(true)}
           style={{
             marginTop: 8,
@@ -239,6 +216,7 @@ export function ServiceSchedulePicker({
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
+            opacity: day === null ? 0.5 : 1,
           }}
         >
           <View>
@@ -254,12 +232,12 @@ export function ServiceSchedulePicker({
             <Text
               style={{
                 marginTop: 2,
-                fontFamily: POPPINS.semibold,
+                fontFamily: time === null ? POPPINS.medium : POPPINS.semibold,
                 fontSize: 15,
-                color: HERCOM_COLORS.text,
+                color: time === null ? HERCOM_COLORS.textMuted : HERCOM_COLORS.text,
               }}
             >
-              {timeLabel}
+              {time === null ? "Sin elegir" : clockLabel(time)}
             </Text>
           </View>
           <Text
@@ -282,18 +260,21 @@ export function ServiceSchedulePicker({
       </View>
 
       <PickerModal
-        visible={calendarOpen}
+        visible={dayOpen}
         title="Elige la fecha"
-        onClose={() => setCalendarOpen(false)}
+        onClose={() => setDayOpen(false)}
       >
-        <CalendarGrid
-          days={days}
-          selectedDay={startOfLocalDay(value)}
-          onSelectDay={(dayStart) => {
-            onChange(mergeDayAndTime(dayStart, value));
-            setCalendarOpen(false);
-          }}
-        />
+        {days.map((dayStart) => (
+          <PickerRow
+            key={dayStart}
+            label={dayChoiceLabel(dayStart)}
+            selected={dayStart === day}
+            onPress={() => {
+              onChangeDay(dayStart);
+              setDayOpen(false);
+            }}
+          />
+        ))}
       </PickerModal>
 
       <PickerModal
@@ -301,148 +282,32 @@ export function ServiceSchedulePicker({
         title="Elige la hora"
         onClose={() => setTimeOpen(false)}
       >
-        {slots.map((slot) => {
-          const label = new Intl.DateTimeFormat("es-PE", {
-            timeZone: "America/Lima",
-            hour: "2-digit",
-            minute: "2-digit",
-          }).format(new Date(slot));
-          return (
-            <PickerRow
-              key={slot}
-              label={label}
-              selected={slot === value}
-              onPress={() => {
-                onChange(slot);
-                setTimeOpen(false);
-              }}
-            />
-          );
-        })}
-      </PickerModal>
-    </View>
-  );
-}
-
-function CalendarGrid({
-  days,
-  selectedDay,
-  onSelectDay,
-}: {
-  days: number[];
-  selectedDay: number;
-  onSelectDay: (dayStart: number) => void;
-}) {
-  const monthLabel = new Intl.DateTimeFormat("es-PE", {
-    timeZone: "America/Lima",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(days[0] ?? Date.now()));
-
-  const weekdayHeaders = ["L", "M", "M", "J", "V", "S", "D"];
-  const firstDay = days[0] ?? startOfLocalDay(Date.now());
-  const gridStart = new Date(firstDay);
-  const mondayOffset = (gridStart.getDay() + 6) % 7;
-  gridStart.setDate(gridStart.getDate() - mondayOffset);
-
-  const cells: { key: string; dayStart: number | null }[] = [];
-  for (let index = 0; index < 42; index += 1) {
-    const cellDate = new Date(gridStart);
-    cellDate.setDate(gridStart.getDate() + index);
-    const dayStart = startOfLocalDay(cellDate.getTime());
-    const allowed = days.includes(dayStart);
-    cells.push({
-      key: String(dayStart),
-      dayStart: allowed ? dayStart : null,
-    });
-  }
-
-  return (
-    <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
-      <Text
-        style={{
-          fontFamily: POPPINS.semibold,
-          fontSize: 15,
-          color: HERCOM_COLORS.text,
-          textTransform: "capitalize",
-          marginBottom: 10,
-          textAlign: "center",
-        }}
-      >
-        {monthLabel}
-      </Text>
-      <View style={{ flexDirection: "row", marginBottom: 6 }}>
-        {weekdayHeaders.map((label, index) => (
+        {slots.length === 0 ? (
           <Text
-            key={`${label}-${index}`}
             style={{
-              flex: 1,
-              textAlign: "center",
+              paddingHorizontal: 20,
+              paddingVertical: 16,
               fontFamily: POPPINS.medium,
-              fontSize: 12,
+              fontSize: 15,
               color: HERCOM_COLORS.textMuted,
             }}
           >
-            {label}
+            No hay horas en este día. Elige otra fecha.
           </Text>
-        ))}
-      </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        {cells.map((cell) => {
-          if (cell.dayStart === null) {
-            return (
-              <View
-                key={cell.key}
-                style={{ width: "14.28%", aspectRatio: 1, padding: 4 }}
-              />
-            );
-          }
-          const selected = cell.dayStart === selectedDay;
-          const dayNumber = new Date(cell.dayStart).getDate();
-          return (
-            <Pressable
-              key={cell.key}
-              onPress={() => onSelectDay(cell.dayStart!)}
-              style={{
-                width: "14.28%",
-                aspectRatio: 1,
-                padding: 4,
+        ) : (
+          slots.map((slot) => (
+            <PickerRow
+              key={slot}
+              label={clockLabel(slot)}
+              selected={slot === time}
+              onPress={() => {
+                onChangeTime(slot);
+                setTimeOpen(false);
               }}
-            >
-              <View
-                style={{
-                  flex: 1,
-                  borderRadius: 10,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: selected ? HERCOM_COLORS.primary : "#F3F4F6",
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 15,
-                    color: selected ? HERCOM_COLORS.white : HERCOM_COLORS.text,
-                  }}
-                >
-                  {dayNumber}
-                </Text>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text
-        style={{
-          marginTop: 8,
-          fontFamily: POPPINS.regular,
-          fontSize: 12,
-          color: HERCOM_COLORS.textMuted,
-          textAlign: "center",
-        }}
-      >
-        Puedes programar hasta 3 días hacia adelante.
-      </Text>
+            />
+          ))
+        )}
+      </PickerModal>
     </View>
   );
 }

@@ -2439,25 +2439,65 @@ export function ClientDashboard({
           ) : services === undefined ? (
             <ActivityIndicator color={TACTICAL_COLORS.accent} />
           ) : activeClientServices.length === 0 && pastClientServices.length === 0 ? (
-            <View style={{ alignItems: "center", paddingTop: 24, paddingHorizontal: 12 }}>
+            <View style={{ alignItems: "center", paddingTop: 8 }}>
               <Image
-                source={require("../../assets/images/historial-vacio.jpg")}
+                source={require("../../assets/images/historial-vacio.png")}
                 accessibilityLabel="Sin servicios en el historial"
                 resizeMode="contain"
-                style={{ width: 280, height: 300 }}
+                style={{ width: 240, height: 300, backgroundColor: "transparent" }}
               />
               <Text
                 style={{
                   marginTop: 8,
                   textAlign: "center",
                   fontFamily: POPPINS.semibold,
-                  fontSize: 16,
-                  lineHeight: 22,
+                  fontSize: 18,
+                  lineHeight: 24,
                   color: HERCOM_COLORS.text,
                 }}
               >
                 Aún no tienes servicios en tu historial
               </Text>
+              <Text
+                style={{
+                  marginTop: 6,
+                  textAlign: "center",
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 21,
+                  color: HERCOM_COLORS.textMuted,
+                  paddingHorizontal: 12,
+                }}
+              >
+                Cuando completes un viaje, quedará registrado aquí.
+              </Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => setMenuSection("ciudad")}
+                accessibilityRole="button"
+                accessibilityLabel="Pedir un servicio"
+                style={{
+                  marginTop: 20,
+                  alignSelf: "stretch",
+                  height: 52,
+                  borderRadius: MOBILITY.radius.control,
+                  backgroundColor: HERCOM_COLORS.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: 16,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.bold,
+                    fontSize: 17,
+                    lineHeight: 22,
+                    color: HERCOM_COLORS.white,
+                  }}
+                >
+                  Pedir un servicio
+                </Text>
+              </TouchableOpacity>
             </View>
           ) : (
             <>

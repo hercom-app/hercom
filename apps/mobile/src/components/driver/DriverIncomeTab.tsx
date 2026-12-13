@@ -150,7 +150,7 @@ function MoneySummary({
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.base }}
-      contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingTop: titleTop, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
     >
       <Text
@@ -333,7 +333,7 @@ function MoneyDayView({
   onOpenTrip: (serviceId: Id<"services">) => void;
 }) {
   const { colors } = useAppTheme();
-  const insets = useSafeAreaInsets();
+  const titleTop = useDriverTopInset(8);
   const day: MoneyDay =
     money.days.find((item) => item.dayKey === dayKey) ?? {
       dayKey,
@@ -349,7 +349,7 @@ function MoneyDayView({
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.base }}
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingTop: titleTop, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
     >
       <TouchableOpacity

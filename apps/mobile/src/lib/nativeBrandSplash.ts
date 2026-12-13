@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-/** Oculta expo-splash-screen tras la primera pintura de `splash-solid.png` en JS. */
+/** Oculta expo-splash-screen tras la primera pintura del splash de marca en JS. */
 export const NativeBrandSplashPaintedContext = createContext<(() => void) | null>(
   null,
 );

@@ -152,6 +152,14 @@ const LIMA_REGION = {
 
 const HOME_MAP_DELTA = 0.04;
 
+/** Una línea, 16 px. El input táctico por defecto usa 21 px y se ve tosco. */
+const confirmFieldStyle = {
+  height: 48,
+  paddingVertical: 10,
+  fontSize: 16,
+  lineHeight: 22,
+};
+
 function mapRegionForCenter(
   coords: { lat: number; lng: number },
   delta = HOME_MAP_DELTA,
@@ -3259,11 +3267,12 @@ export function ClientDashboard({
         bottomSheet={
           <UberBottomSheet height={confirmSheetHeight}>
             <ScrollView
+              style={{ flex: 1 }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
                 paddingHorizontal: 16,
-                paddingBottom: 20,
+                paddingBottom: 12,
               }}
             >
               <Text
@@ -3423,22 +3432,24 @@ export function ClientDashboard({
           </View>
           {!forSelf && (
             <>
-              <TacticalInput
-                label="Nombre"
-                value={passengerName}
-                onChangeText={setPassengerName}
-                placeholder="Nombre de la persona"
-                autoCapitalize="words"
-                containerClassName="mb-3"
-              />
-              <TacticalInput
-                label="Teléfono"
-                value={passengerPhone}
-                onChangeText={setPassengerPhone}
-                placeholder="Teléfono"
-                keyboardType="phone-pad"
-                containerClassName="mb-3"
-              />
+          <TacticalInput
+            label="Nombre"
+            value={passengerName}
+            onChangeText={setPassengerName}
+            placeholder="Nombre de la persona"
+            autoCapitalize="words"
+            containerClassName="mb-3"
+            style={confirmFieldStyle}
+          />
+          <TacticalInput
+            label="Teléfono"
+            value={passengerPhone}
+            onChangeText={setPassengerPhone}
+            placeholder="Teléfono"
+            keyboardType="phone-pad"
+            containerClassName="mb-3"
+            style={confirmFieldStyle}
+          />
             </>
           )}
 
@@ -3583,27 +3594,52 @@ export function ClientDashboard({
             value={notes}
             onChangeText={setNotes}
             placeholder="Notas (opcional)"
-            containerClassName="mb-3"
-            style={{ height: 48, paddingVertical: 12 }}
+            containerClassName="mb-1"
+            style={confirmFieldStyle}
           />
-
-          <UiButton
-            label="Solicitar servicio"
-            onPress={() => void handleSubmit()}
-            disabled={submitting}
-            loading={submitting}
-          />
-
-          {error !== null && (
-            <TacticalText
-              size={13}
-              className="mt-3 text-center"
-              style={{ color: TACTICAL_COLORS.danger }}
-            >
-              {error}
-            </TacticalText>
-          )}
             </ScrollView>
+            <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+              {error !== null && (
+                <TacticalText
+                  size={13}
+                  className="mb-2 text-center"
+                  style={{ color: TACTICAL_COLORS.danger }}
+                >
+                  {error}
+                </TacticalText>
+              )}
+              <TouchableOpacity
+                activeOpacity={0.85}
+                disabled={submitting}
+                onPress={() => void handleSubmit()}
+                accessibilityRole="button"
+                accessibilityLabel="Solicitar servicio"
+                style={{
+                  height: 56,
+                  borderRadius: 16,
+                  backgroundColor: HERCOM_COLORS.primary,
+                  opacity: submitting ? 0.7 : 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: 16,
+                }}
+              >
+                {submitting ? (
+                  <ActivityIndicator color={HERCOM_COLORS.white} />
+                ) : (
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.bold,
+                      fontSize: 17,
+                      lineHeight: 22,
+                      color: HERCOM_COLORS.white,
+                    }}
+                  >
+                    Solicitar servicio
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </UberBottomSheet>
         }
       />

@@ -17,14 +17,19 @@ export function BrandSplash({
 
   return (
     <View
-      style={{ flex: 1, backgroundColor: HERCOM_COLORS.primary }}
+      style={{
+        flex: 1,
+        backgroundColor: HERCOM_COLORS.primary,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       onLayout={handleLayout}
     >
       <Image
-        source={require("../../assets/images/splash-solid.png")}
+        source={require("../../assets/images/hercom-mark.png")}
         accessibilityLabel="Hercom"
-        resizeMode="cover"
-        style={{ flex: 1, width: "100%", height: "100%" }}
+        resizeMode="contain"
+        style={{ width: 168, height: 142 }}
       />
     </View>
   );

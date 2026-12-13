@@ -622,17 +622,75 @@ function ClientServiceCard({
           {`Promo: ${service.promotionName}`}
         </TacticalLabel>
       )}
-      {embedInTripSheet && service.scheduledPickupAt !== undefined ? (
-        <View style={{ marginTop: 12 }}>
-          <ServiceScheduleNotice
-            audience="client"
-            plain
-            scheduledPickupAt={service.scheduledPickupAt}
-            nightRate={false}
-          />
+      {embedInTripSheet &&
+      (service.scheduledPickupAt !== undefined ||
+        (service.passengerName !== undefined && service.passengerName.trim() !== "")) ? (
+        <View
+          style={{
+            marginTop: 12,
+            backgroundColor: HERCOM_COLORS.surface,
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: HERCOM_COLORS.border,
+            paddingVertical: 4,
+            paddingHorizontal: 12,
+          }}
+        >
+          {service.scheduledPickupAt !== undefined ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 }}>
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  backgroundColor: HERCOM_COLORS.primarySoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <DrawerIcon name="clock" color={HERCOM_COLORS.primary} size={16} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: POPPINS.medium, fontSize: 12, lineHeight: 16, color: HERCOM_COLORS.textMuted }}>
+                  Inicio del servicio
+                </Text>
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, lineHeight: 20, color: HERCOM_COLORS.text }}>
+                  {formatScheduledPickup(service.scheduledPickupAt)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          {service.passengerName !== undefined && service.passengerName.trim() !== "" ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 }}>
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  backgroundColor: HERCOM_COLORS.primarySoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <DrawerIcon name="user" color={HERCOM_COLORS.primary} size={16} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: POPPINS.medium, fontSize: 12, lineHeight: 16, color: HERCOM_COLORS.textMuted }}>
+                  Pasajero
+                </Text>
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, lineHeight: 20, color: HERCOM_COLORS.text }}>
+                  {service.forSelf === false
+                    ? `${service.passengerName}${
+                        service.passengerPhone !== undefined ? ` · ${service.passengerPhone}` : ""
+                      }`
+                    : service.passengerName}
+                </Text>
+              </View>
+            </View>
+          ) : null}
         </View>
       ) : null}
-      {service.passengerName !== undefined && service.passengerName.trim() !== "" && (
+      {!embedInTripSheet && service.passengerName !== undefined && service.passengerName.trim() !== "" && (
         <TacticalText size={13} className="mt-2">
           {service.forSelf === false
             ? `Para ${service.passengerName}${

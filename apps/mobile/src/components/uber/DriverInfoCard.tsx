@@ -1,5 +1,7 @@
 import { Image, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
+import { Info } from "lucide-react-native";
 import { HERCOM_COLORS, POPPINS, TYPE, UBER_RADIUS } from "../../constants/theme";
+import { AppIcon } from "../icons/AppIcon";
 
 type DriverInfoCardProps = {
   driverName: string;
@@ -116,25 +118,62 @@ export function DriverInfoCard({
           onPress={onPressAvatar}
           disabled={onPressAvatar === undefined}
           accessibilityRole="button"
-          accessibilityLabel={`Foto de ${driverName}`}
+          accessibilityLabel={
+            onPressAvatar !== undefined
+              ? `Ver datos de ${driverName}`
+              : `Foto de ${driverName}`
+          }
+          accessibilityHint={
+            onPressAvatar !== undefined ? "Abre el perfil del chofer" : undefined
+          }
           activeOpacity={0.85}
+          style={{ width: 56, height: 56 }}
         >
           {avatarUrl !== undefined && avatarUrl !== null && avatarUrl !== "" ? (
             <Image
               source={{ uri: avatarUrl }}
-              className="h-14 w-14 rounded-full"
-              style={{ backgroundColor: HERCOM_COLORS.surfaceMuted }}
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 28,
+                backgroundColor: HERCOM_COLORS.primarySoft,
+              }}
             />
           ) : (
             <View
-              className="h-14 w-14 items-center justify-center rounded-full"
-              style={{ backgroundColor: HERCOM_COLORS.surfaceMuted }}
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 28,
+                backgroundColor: HERCOM_COLORS.primarySoft,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             >
               <Text style={{ fontFamily: POPPINS.bold, fontSize: 20, color: HERCOM_COLORS.primary }}>
                 {driverName.charAt(0).toUpperCase()}
               </Text>
             </View>
           )}
+          {onPressAvatar !== undefined ? (
+            <View
+              style={{
+                position: "absolute",
+                right: -2,
+                bottom: -2,
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                backgroundColor: HERCOM_COLORS.white,
+                borderWidth: 1,
+                borderColor: HERCOM_COLORS.border,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <AppIcon icon={Info} size={13} color={HERCOM_COLORS.primary} />
+            </View>
+          ) : null}
         </TouchableOpacity>
       </View>
     </View>

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Image, Modal, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, Modal, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { FloatingCircleButton } from "./uber/FloatingCircleButton";
+import { DrawerIcon } from "./DrawerIcons";
 
 export type DriverProfileDetails = {
   fullName: string;
@@ -77,22 +79,9 @@ export function AdvancePayoutModal({
           >
             Chofer
           </Text>
-          <TouchableOpacity
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar"
-            hitSlop={8}
-            style={{
-              minHeight: 44,
-              paddingHorizontal: 4,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.primary }}>
-              Cerrar
-            </Text>
-          </TouchableOpacity>
+          <FloatingCircleButton onPress={onClose} accessibilityLabel="Cerrar">
+            <DrawerIcon name="close" color={HERCOM_COLORS.text} size={22} />
+          </FloatingCircleButton>
         </View>
         <ScrollView
           contentContainerStyle={{

@@ -2173,6 +2173,28 @@ export function ClientDashboard({
       }
     }
     setPinField(null);
+    if (pinField === "home") {
+      return;
+    }
+    const originReady =
+      pinField === "origin"
+        ? result.address.trim() !== "" && result.department.trim() !== ""
+        : origin.trim() !== "" &&
+          originLat !== null &&
+          originLng !== null &&
+          (department.trim() !== "" || result.department.trim() !== "");
+    const destinationReady =
+      pinField === "destination"
+        ? result.address.trim() !== ""
+        : destination.address.trim() !== "" &&
+          destination.lat !== null &&
+          destination.lng !== null;
+    if (editingFromConfirm || (originReady && destinationReady)) {
+      setEditingFromConfirm(false);
+      setAddressSearchField(null);
+      setError(null);
+      setFlowStep("confirm");
+    }
   }
 
   function goToConfirmStep() {
@@ -2793,6 +2815,8 @@ export function ClientDashboard({
       <View className="flex-1">
         <PinPickerScreen
           initialCenter={pinCenter}
+          point={pinField === "origin" ? "origin" : "destination"}
+          userLocation={userCoords}
           showsUserLocation={false}
           onCancel={() => setPinField(null)}
           onConfirm={applyPinResult}

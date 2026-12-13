@@ -8,16 +8,22 @@ import {
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, type Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
+import { Locate } from "lucide-react-native";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 import {
   reverseGeocodePoint,
   type PickupLocationResult,
 } from "../../lib/pickupLocation";
+import { AppIcon } from "../icons/AppIcon";
 import { FloatingCircleButton } from "../uber/FloatingCircleButton";
-import { PersonGlyph } from "./RouteIcons";
+import { UserLocationDot } from "./UserLocationDot";
+import { PinGlyph } from "./RouteIcons";
 
 type PinPickerScreenProps = {
   initialCenter: { lat: number; lng: number };
+  /** Recojo en verde, destino en azul. */
+  point: "origin" | "destination";
+  userLocation: { lat: number; lng: number } | null;
   showsUserLocation: boolean;
   onCancel: () => void;
   onConfirm: (result: PickupLocationResult) => void;
@@ -28,6 +34,8 @@ const PIN_DELTA = 0.012;
 /** Mapa a pantalla completa: el punto fijo queda al centro y el mapa se mueve con el dedo. */
 export function PinPickerScreen({
   initialCenter,
+  point,
+  userLocation,
   showsUserLocation,
   onCancel,
   onConfirm,
@@ -83,6 +91,24 @@ export function PinPickerScreen({
     resolveCenter(region.latitude, region.longitude);
   }
 
+  const pinColor =
+    point === "origin" ? HERCOM_COLORS.success : HERCOM_COLORS.primary;
+
+  function recenterOnUser() {
+    if (userLocation === null) {
+      return;
+    }
+    mapRef.current?.animateToRegion(
+      {
+        latitude: userLocation.lat,
+        longitude: userLocation.lng,
+        latitudeDelta: PIN_DELTA,
+        longitudeDelta: PIN_DELTA,
+      },
+      400,
+    );
+  }
+
   const label =
     draft !== null
       ? draft.address.split(",")[0]?.trim() || draft.address
@@ -107,7 +133,11 @@ export function PinPickerScreen({
         rotateEnabled={false}
         pitchEnabled={false}
         onRegionChangeComplete={handleRegionChange}
-      />
+      >
+        {userLocation !== null ? (
+          <UserLocationDot latitude={userLocation.lat} longitude={userLocation.lng} />
+        ) : null}
+      </MapView>
 
       <View
         pointerEvents="none"
@@ -130,8 +160,10 @@ export function PinPickerScreen({
         >
           <View
             style={{
-              backgroundColor: "#111111",
-              borderRadius: 14,
+              backgroundColor: HERCOM_COLORS.surface,
+              borderRadius: MOBILITY.radius.control,
+              borderWidth: 1,
+              borderColor: HERCOM_COLORS.border,
               paddingHorizontal: 14,
               paddingVertical: 10,
               marginBottom: 8,
@@ -144,7 +176,7 @@ export function PinPickerScreen({
                 fontFamily: POPPINS.semibold,
                 fontSize: 14,
                 lineHeight: 18,
-                color: "#FFFFFF",
+                color: HERCOM_COLORS.text,
                 textAlign: "center",
               }}
             >
@@ -156,14 +188,14 @@ export function PinPickerScreen({
               width: 46,
               height: 46,
               borderRadius: 23,
-              backgroundColor: "#111111",
+              backgroundColor: pinColor,
               alignItems: "center",
               justifyContent: "center",
               borderWidth: 3,
-              borderColor: "#FFFFFF",
+              borderColor: HERCOM_COLORS.white,
             }}
           >
-            <PersonGlyph size={22} color="#FFFFFF" />
+            <PinGlyph size={22} color={HERCOM_COLORS.white} />
           </View>
         </View>
       </View>
@@ -187,6 +219,23 @@ export function PinPickerScreen({
           </Text>
         </FloatingCircleButton>
       </View>
+
+      {userLocation !== null ? (
+        <View
+          style={{
+            position: "absolute",
+            right: 16,
+            bottom: insets.bottom + 88,
+          }}
+        >
+          <FloatingCircleButton
+            accessibilityLabel="Volver a mi ubicación"
+            onPress={recenterOnUser}
+          >
+            <AppIcon icon={Locate} size={22} color={HERCOM_COLORS.text} />
+          </FloatingCircleButton>
+        </View>
+      ) : null}
 
       <View
         style={{

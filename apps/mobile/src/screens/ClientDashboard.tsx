@@ -3226,7 +3226,7 @@ export function ClientDashboard({
                   {...(gpsBias !== undefined ? { gpsCenter: gpsBias } : {})}
                   error={error}
                   bottomInset={insets.bottom}
-                  onSearchPress={() => openAddressSearch("destination")}
+                  onSearchPress={() => openAddressSearch("origin")}
                   onLocateHome={() => setPinField("home")}
                   onSetHome={(place) =>
                     persistSavedPlace(

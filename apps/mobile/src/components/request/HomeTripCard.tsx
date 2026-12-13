@@ -16,7 +16,7 @@ import {
   StarGlyph,
 } from "./RouteIcons";
 
-export const HOME_DESTINATION_PROMPT = "¿Dónde te llevará tu chofer para reemplazo?";
+export const HOME_DESTINATION_PROMPT = "¿Dónde te llevará tu chofer para remplazo?";
 
 export type HomeShortcut = {
   key: string;

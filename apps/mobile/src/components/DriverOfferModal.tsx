@@ -23,6 +23,7 @@ export type DriverOfferInfo = {
   driverRating: number;
   driverTrips: number;
   distanceKm?: number | null;
+  driverPhone?: string | null;
   driverAboutMe?: string;
   driverPhotoUrl?: string | null;
   driverDni?: string;
@@ -87,6 +88,7 @@ export function DriverOfferModal({
   const fare = offer === null ? null : quoteOffer(offer.offeredPrice, discountRate);
   const distance = offer === null ? null : formatDriverDistance(offer.distanceKm);
   const aboutMe = offer?.driverAboutMe?.trim() ?? "";
+  const phone = offer?.driverPhone?.trim() ?? "";
   const photoUrl = offer?.driverPhotoUrl?.trim() ?? "";
   const initial = offer?.driverName.trim().charAt(0).toUpperCase() || "C";
 
@@ -193,6 +195,21 @@ export function DriverOfferModal({
                     >
                       {offer.driverName}
                     </Text>
+                    {phone !== "" ? (
+                      <Text
+                        selectable
+                        style={{
+                          marginTop: 6,
+                          fontFamily: POPPINS.semibold,
+                          fontSize: 16,
+                          lineHeight: 22,
+                          color: HERCOM_COLORS.text,
+                          textAlign: "center",
+                        }}
+                      >
+                        {phone}
+                      </Text>
+                    ) : null}
                     <Text
                       style={{
                         marginTop: 6,
@@ -358,6 +375,7 @@ export function DriverOfferModal({
             bankAccount1: offer.driverBankAccount1 ?? "",
             bankAccount2: offer.driverBankAccount2 ?? "",
             bankAccount3: offer.driverBankAccount3 ?? "",
+            phone: offer.driverPhone ?? "",
           }}
         />
       ) : null}

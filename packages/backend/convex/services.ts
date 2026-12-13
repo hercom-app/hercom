@@ -1001,6 +1001,7 @@ export const listForClient = query({
         let driverName: string | undefined;
         let driverPhotoUrlValue: string | null = null;
         let driverAboutMe = "";
+        let driverPhone = "";
         if (service.driverId !== undefined) {
           const driver = await ctx.db.get(service.driverId);
           if (driver !== null) {
@@ -1011,6 +1012,7 @@ export const listForClient = query({
               "Chofer";
             driverPhotoUrlValue = await driverPhotoUrl(ctx, driver, driverUser);
             driverAboutMe = driver.aboutMe?.trim() ?? "";
+            driverPhone = driverUser?.phone?.trim() ?? "";
           }
         }
         const rating =
@@ -1026,6 +1028,7 @@ export const listForClient = query({
           driverName,
           driverPhotoUrl: driverPhotoUrlValue,
           driverAboutMe,
+          driverPhone,
           clientRating: rating?.score,
         };
       }),
@@ -1661,16 +1664,13 @@ function clientCancelBlockReason(service: Doc<"services">): string | null {
   if (service.status === "pending" && service.driverId === undefined) {
     return null;
   }
-  if (
-    service.status === "assigned" &&
-    service.advanceConfirmedAt !== undefined
-  ) {
+  if (service.status === "assigned" && service.advanceSentAt === undefined) {
     return null;
   }
   if (service.status === "assigned") {
-    return "Para cancelar un viaje aceptado, el anticipo tiene que estar pagado. Puedes cancelar sin anticipo solo mientras lo estás pidiendo y nadie aceptó.";
+    return "Ya confirmaste el anticipo. Este viaje ya no se puede cancelar.";
   }
-  return "Solo puedes cancelar cuando recién lo estás pidiendo y nadie aceptó, o un viaje aceptado después de pagar el anticipo y antes de que el chofer salga.";
+  return "Este viaje ya no se puede cancelar.";
 }
 
 function closedServicePatch(

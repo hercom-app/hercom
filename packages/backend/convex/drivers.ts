@@ -332,6 +332,7 @@ export const getPayoutForClientService = query({
       bankAccount1: driver.bankAccount1?.trim() || "",
       bankAccount2: driver.bankAccount2?.trim() || "",
       bankAccount3: driver.bankAccount3?.trim() || "",
+      phone: driverUser?.phone?.trim() || "",
     };
   },
 });

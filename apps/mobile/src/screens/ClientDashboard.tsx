@@ -69,7 +69,6 @@ import {
   TacticalLabel,
   TacticalStatus,
   TacticalText,
-  TacticalValue,
 } from "../components/tactical";
 import { LiveTripMapModal } from "../components/LiveTripMapModal";
 import { TripSummaryModal } from "../components/TripSummaryModal";
@@ -345,6 +344,7 @@ function ClientServiceCard({
     driverName?: string;
     driverPhotoUrl?: string | null;
     driverAboutMe?: string;
+    driverPhone?: string;
     clientRating?: number;
   };
   /** Oculta bloques ya mostrados en ClientActiveTripSheet. */
@@ -356,7 +356,6 @@ function ClientServiceCard({
   const confirmBalancePaid = useMutation(api.payments.confirmBalancePaid);
   const acceptOffer = useMutation(api.serviceOffers.acceptOffer);
   const updateTripLocations = useMutation(api.services.updateTripLocations);
-  const updateAssignedHours = useMutation(api.services.updateAssignedHours);
   const rateService = useMutation(api.serviceRatings.rateService);
   const offers = useQuery(
     api.serviceOffers.listForServiceAsClient,
@@ -378,11 +377,6 @@ function ClientServiceCard({
   const [offerProfile, setOfferProfile] = useState<DriverProfileDetails | null>(null);
   const [editRouteOpen, setEditRouteOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [hoursDraft, setHoursDraft] = useState(Math.max(2, service.serviceHours ?? 2));
-  useEffect(() => {
-    setHoursDraft(Math.max(2, service.serviceHours ?? 2));
-  }, [service.serviceHours]);
-  const [savingHours, setSavingHours] = useState(false);
   const [savingRoute, setSavingRoute] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
   const [ratingError, setRatingError] = useState<string | null>(null);
@@ -406,8 +400,6 @@ function ClientServiceCard({
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
   const balanceDue = clientBalanceDue(service);
   const balanceConfirmed = balancePayment?.clientPaidAt !== undefined;
-  const inProgress = service.status === "in_progress";
-  const canEditRoute = inProgress || service.status === "assigned";
   const canChat =
     service.driverId !== undefined &&
     service.status !== "pending" &&
@@ -418,7 +410,7 @@ function ClientServiceCard({
 
   const canCancel =
     (service.status === "pending" && service.driverId === undefined) ||
-    (service.status === "assigned" && advanceConfirmed);
+    (service.status === "assigned" && !advanceSent);
 
   async function handleCancel() {
     setCancelling(true);
@@ -559,9 +551,24 @@ function ClientServiceCard({
                   </View>
                 )}
               </TouchableOpacity>
-              <TacticalText size={12} tone="text">
-                {`Chofer: ${service.driverName}`}
-              </TacticalText>
+              <View style={{ flex: 1 }}>
+                <TacticalText size={12} tone="text">
+                  {`Chofer: ${service.driverName}`}
+                </TacticalText>
+                {(driverPayout?.phone ?? service.driverPhone ?? "").trim() !== "" ? (
+                  <Text
+                    selectable
+                    style={{
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 14,
+                      lineHeight: 18,
+                      color: HERCOM_COLORS.text,
+                    }}
+                  >
+                    {(driverPayout?.phone ?? service.driverPhone ?? "").trim()}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           ) : null}
         </>
@@ -719,10 +726,7 @@ function ClientServiceCard({
             : `Viaja ${service.passengerName}`}
         </TacticalText>
       )}
-      {(canShareTrip ||
-        canEditRoute ||
-        (canChat && !embedInTripSheet) ||
-        (service.status === "assigned" && service.offeredPrice !== undefined)) && (
+      {(canShareTrip || (canChat && !embedInTripSheet)) && (
         <View
           style={{
             flexDirection: "row",
@@ -733,16 +737,6 @@ function ClientServiceCard({
             marginBottom: 4,
           }}
         >
-          {canEditRoute && (
-            <RoundAction
-              icon="edit"
-              label="Editar viaje"
-              onPress={() => {
-                setRouteError(null);
-                setEditRouteOpen(true);
-              }}
-            />
-          )}
           {canChat && !embedInTripSheet && (
             <RoundAction
               icon="chat"
@@ -757,54 +751,6 @@ function ClientServiceCard({
               onPress={() => setLiveMapOpen(true)}
             />
           )}
-          {service.status === "assigned" && service.offeredPrice !== undefined && (
-            <RoundAction
-              icon="bill"
-              label="Transferir"
-              onPress={() => setPayoutOpen(true)}
-            />
-          )}
-        </View>
-      )}
-      {service.status === "assigned" && (
-        <View className="mt-3 flex-row items-center justify-between">
-          <TacticalLabel tone="text">Tiempo del servicio</TacticalLabel>
-          <View className="flex-row items-center" style={{ gap: 10 }}>
-            <TouchableOpacity
-              onPress={() => setHoursDraft((hours) => Math.max(2, hours - 1))}
-              accessibilityLabel="Menos horas"
-            >
-              <TacticalValue size={18}>−</TacticalValue>
-            </TouchableOpacity>
-            <TacticalValue size={16}>{`${hoursDraft} h`}</TacticalValue>
-            <TouchableOpacity
-              onPress={() => setHoursDraft((hours) => Math.min(24, hours + 1))}
-              accessibilityLabel="Más horas"
-            >
-              <TacticalValue size={18}>+</TacticalValue>
-            </TouchableOpacity>
-            <TouchableOpacity
-              disabled={savingHours}
-              onPress={() => {
-                setSavingHours(true);
-                void updateAssignedHours({
-                  serviceId: service._id,
-                  serviceHours: hoursDraft,
-                })
-                  .catch((error) => {
-                    Alert.alert(
-                      "No se pudo cambiar el tiempo",
-                      convexErrorMessage(error, "Inténtalo de nuevo."),
-                    );
-                  })
-                  .finally(() => setSavingHours(false));
-              }}
-            >
-              <TacticalLabel tone="accent">
-                {savingHours ? "Guardando" : "Modificar"}
-              </TacticalLabel>
-            </TouchableOpacity>
-          </View>
         </View>
       )}
       {canClientExtendTrip(service.status) && (
@@ -937,7 +883,7 @@ function ClientServiceCard({
               onPress={() => setPayoutOpen(true)}
               activeOpacity={0.88}
               accessibilityRole="button"
-              accessibilityLabel="Adelantar al chofer"
+              accessibilityLabel="Datos del chofer"
               style={{
                 marginTop: 14,
                 height: 54,
@@ -951,7 +897,7 @@ function ClientServiceCard({
             >
               <DrawerIcon name="bill" color="#FFFFFF" size={20} />
               <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: "#FFFFFF" }}>
-                {advanceConfirmed || advanceSent ? "Ver datos de cobro" : "Adelantar al chofer"}
+                {advanceConfirmed || advanceSent ? "Ver datos de cobro" : "Datos del chofer"}
               </Text>
             </TouchableOpacity>
             {(!advanceSent || editingAdvance) && (
@@ -1014,10 +960,35 @@ function ClientServiceCard({
                     ? "Guardando…"
                     : editingAdvance
                       ? "Guardar medio del adelanto"
-                      : "Confirmé que envié el adelanto"}
+                      : "Confirmo anticipo"}
                 </Text>
               </TouchableOpacity>
             )}
+            {service.status === "assigned" && !advanceSent && canCancel ? (
+              <TouchableOpacity
+                onPress={() => void handleCancel()}
+                disabled={cancelling}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar viaje"
+                style={{
+                  marginTop: 10,
+                  paddingVertical: 12,
+                  alignItems: "center",
+                  opacity: cancelling ? 0.6 : 1,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 16,
+                    lineHeight: 22,
+                    color: HERCOM_COLORS.danger,
+                  }}
+                >
+                  {cancelling ? "Cancelando..." : "Cancelar viaje"}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
             {paymentError !== null && service.status === "assigned" && (
               <Text style={{ marginTop: 8, fontFamily: MONO.medium, fontSize: 13, color: TACTICAL_COLORS.danger }}>
                 {paymentError}
@@ -1116,6 +1087,7 @@ function ClientServiceCard({
                       driverBankAccount1: offer.driverBankAccount1,
                       driverBankAccount2: offer.driverBankAccount2,
                       driverBankAccount3: offer.driverBankAccount3,
+                      driverPhone: offer.driverPhone,
                       distanceKm: offer.distanceKm,
                     });
                   }}
@@ -1177,6 +1149,19 @@ function ClientServiceCard({
                     >
                       {offer.driverName}
                     </Text>
+                    {(offer.driverPhone ?? "").trim() !== "" ? (
+                      <Text
+                        selectable
+                        style={{
+                          fontFamily: POPPINS.semibold,
+                          fontSize: 14,
+                          lineHeight: 18,
+                          color: HERCOM_COLORS.text,
+                        }}
+                      >
+                        {(offer.driverPhone ?? "").trim()}
+                      </Text>
+                    ) : null}
                     <Text
                       style={{
                         fontFamily: POPPINS.medium,
@@ -1325,7 +1310,7 @@ function ClientServiceCard({
           </Text>
         </TouchableOpacity>
       )}
-      {canCancel && (
+      {canCancel && service.status === "pending" && (
         <TouchableOpacity
           onPress={() => void handleCancel()}
           disabled={cancelling}
@@ -1352,12 +1337,6 @@ function ClientServiceCard({
                 : "CANCELAR VIAJE"}
           </Text>
         </TouchableOpacity>
-      )}
-      {service.status === "assigned" && !advanceConfirmed && (
-        <TacticalText size={12} tone="text" className="mt-3">
-          Para cancelar este viaje aceptado, el chofer tiene que confirmar el
-          anticipo. Antes de que alguien acepte, puedes cancelar la solicitud.
-        </TacticalText>
       )}
       <DriverOfferModal
         visible={selectedOffer !== null}
@@ -2706,7 +2685,7 @@ export function ClientDashboard({
             const canCancelRequest =
               (service.status === "pending" && service.driverId === undefined) ||
               (service.status === "assigned" &&
-                service.advanceConfirmedAt !== undefined);
+                service.advanceSentAt === undefined);
             return (
             <View
               key={service._id}

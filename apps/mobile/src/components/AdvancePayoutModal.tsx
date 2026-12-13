@@ -15,6 +15,7 @@ export type DriverProfileDetails = {
   bankAccount1: string;
   bankAccount2: string;
   bankAccount3: string;
+  phone?: string;
 };
 
 type AdvancePayoutModalProps = {
@@ -49,6 +50,7 @@ export function AdvancePayoutModal({
   const photoUrl = payout?.photoUrl?.trim() ?? "";
   const aboutMe = payout?.aboutMe?.trim() ?? "";
   const dni = payout?.dni?.trim() ?? "";
+  const phone = payout?.phone?.trim() ?? "";
   const initial = payout?.fullName?.trim().charAt(0).toUpperCase() || "C";
 
   return (
@@ -152,6 +154,21 @@ export function AdvancePayoutModal({
                   >
                     {payout.fullName}
                   </Text>
+                  {phone !== "" ? (
+                    <Text
+                      selectable
+                      style={{
+                        marginTop: 6,
+                        fontFamily: POPPINS.semibold,
+                        fontSize: 16,
+                        lineHeight: 22,
+                        color: HERCOM_COLORS.text,
+                        textAlign: "center",
+                      }}
+                    >
+                      {phone}
+                    </Text>
+                  ) : null}
                   <View
                     style={{
                       marginTop: 8,

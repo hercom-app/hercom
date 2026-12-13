@@ -266,6 +266,7 @@ export const listForServiceAsClient = query({
           driverBankAccount1: driver?.bankAccount1?.trim() ?? "",
           driverBankAccount2: driver?.bankAccount2?.trim() ?? "",
           driverBankAccount3: driver?.bankAccount3?.trim() ?? "",
+          driverPhone: driverUser?.phone?.trim() ?? "",
           distanceKm,
         };
       }),

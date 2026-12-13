@@ -69,6 +69,7 @@ export function ClientActiveTripSheet({
           <DriverInfoCard
             driverName={service.driverName!}
             avatarUrl={driverProfile?.photoUrl ?? service.driverPhotoUrl}
+            phone={driverProfile?.phone}
             onPressAvatar={() => setProfileOpen(true)}
             verified
             compact

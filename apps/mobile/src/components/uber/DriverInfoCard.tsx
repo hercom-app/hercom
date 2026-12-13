@@ -10,6 +10,7 @@ type DriverInfoCardProps = {
   vehicleLabel?: string;
   plate?: string;
   avatarUrl?: string | null;
+  phone?: string | null;
   verified?: boolean;
   onPressAvatar?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -25,6 +26,7 @@ export function DriverInfoCard({
   vehicleLabel,
   plate,
   avatarUrl,
+  phone,
   verified = true,
   onPressAvatar,
   compact = false,
@@ -71,6 +73,18 @@ export function DriverInfoCard({
             >
               {driverName}
             </Text>
+            {phone !== undefined && phone !== null && phone.trim() !== "" ? (
+              <Text
+                selectable
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: TYPE.body,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                {phone.trim()}
+              </Text>
+            ) : null}
             {tripsCount > 0 && (
               <Text
                 style={{

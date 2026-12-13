@@ -151,6 +151,7 @@ Las ofertas del servicio pendiente van en tarjetas: foto, nombre, distancia al r
 3. Chofer (nombre y foto), compacto.
 4. Ruta con `ClientRoutePoint`.
 5. **Chat** como acceso rápido en esa misma franja, no al final de ofertas, horarios o notas.
+6. El anticipo es una línea de tiempo, con el mismo riel que la ruta: paga el 25% y el cálculo, Datos del chofer (Yape, Plin y cuenta), medio digital y Confirma. Sin caja de borde azul ni pasos numerados. Cancelar viaje va debajo.
 
 Espaciado vertical corto entre esos bloques (8–12 px). El scroll, si hace falta, empieza después de Chat. Chat no es un ícono perdido entre acciones secundarias: es la comunicación del viaje y se ve sin rebuscar.
 

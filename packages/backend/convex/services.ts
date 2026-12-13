@@ -561,6 +561,9 @@ export const confirmAdvanceSent = mutation({
     if (service.offeredPrice === undefined) {
       throw new Error("Este servicio no tiene tarifa ofertada definida.");
     }
+    if (args.paymentMethod === "cash") {
+      throw new Error("El anticipo se paga por Yape, Plin o tarjeta.");
+    }
     if (service.advanceSentAt !== undefined) {
       return service._id;
     }
@@ -607,6 +610,9 @@ export const updateAdvanceSent = mutation({
     }
     if (service.advanceConfirmedAt !== undefined) {
       throw new Error("El chofer ya confirmó el adelanto; no se puede cambiar.");
+    }
+    if (args.paymentMethod === "cash") {
+      throw new Error("El anticipo se paga por Yape, Plin o tarjeta.");
     }
     await ctx.db.patch(service._id, {
       advancePaymentMethod: args.paymentMethod,

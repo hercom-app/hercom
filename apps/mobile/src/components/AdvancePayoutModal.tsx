@@ -24,6 +24,36 @@ type AdvancePayoutModalProps = {
   payout: DriverProfileDetails | null;
 };
 
+function PayoutLine({ label, value }: { label: string; value: string }) {
+  const shown = value.trim() === "" ? "Sin registrar" : value.trim();
+  return (
+    <View
+      style={{
+        marginTop: 12,
+        paddingTop: 12,
+        borderTopWidth: 1,
+        borderTopColor: HERCOM_COLORS.border,
+      }}
+    >
+      <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
+        {label}
+      </Text>
+      <Text
+        selectable
+        style={{
+          marginTop: 4,
+          fontFamily: POPPINS.semibold,
+          fontSize: 16,
+          lineHeight: 22,
+          color: shown === "Sin registrar" ? HERCOM_COLORS.textMuted : HERCOM_COLORS.text,
+        }}
+      >
+        {shown}
+      </Text>
+    </View>
+  );
+}
+
 function ProfileCard({ children }: { children: ReactNode }) {
   return (
     <View
@@ -221,6 +251,20 @@ export function AdvancePayoutModal({
                   </Text>
                 </ProfileCard>
               ) : null}
+              <ProfileCard>
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.text }}>
+                  Para el anticipo
+                </Text>
+                <PayoutLine label="Yape" value={payout.yape} />
+                <PayoutLine label="Plin" value={payout.plin} />
+                <PayoutLine label="Cuenta" value={payout.bankAccount1} />
+                {payout.bankAccount2.trim() !== "" ? (
+                  <PayoutLine label="Cuenta 2" value={payout.bankAccount2} />
+                ) : null}
+                {payout.bankAccount3.trim() !== "" ? (
+                  <PayoutLine label="Cuenta 3" value={payout.bankAccount3} />
+                ) : null}
+              </ProfileCard>
             </>
           )}
         </ScrollView>

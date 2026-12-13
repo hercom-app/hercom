@@ -14,6 +14,8 @@ type TripPaymentMethodPickerProps = {
   /** Solo muestra el medio elegido (post-confirmación). */
   locked?: boolean;
   label?: string;
+  /** Medios que no aplican. El anticipo no admite efectivo. */
+  exclude?: TripPaymentMethod[];
 };
 
 export function TripPaymentMethodPicker({
@@ -21,12 +23,14 @@ export function TripPaymentMethodPicker({
   onChange,
   locked = false,
   label,
+  exclude = [],
 }: TripPaymentMethodPickerProps) {
   const { colors } = useAppTheme();
+  const allowed = TRIP_PAYMENT_OPTIONS.filter((item) => !exclude.includes(item.value));
   const options =
     locked && value !== null
-      ? TRIP_PAYMENT_OPTIONS.filter((item) => item.value === value)
-      : TRIP_PAYMENT_OPTIONS;
+      ? allowed.filter((item) => item.value === value)
+      : allowed;
 
   return (
     <View style={{ gap: 8 }}>

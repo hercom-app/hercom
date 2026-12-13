@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ReactNode,
 } from "react";
 import {
   ActivityIndicator,
@@ -131,7 +132,7 @@ import { useAppMode } from "../contexts/AppModeContext";
 import { HERCOM_COLORS, MOBILITY, TACTICAL_BORDER, TACTICAL_COLORS, TACTICAL_RADIUS, MONO, POPPINS } from "../constants/theme";
 import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
-import { TRIP_PAYMENT_LABELS, type TripPaymentMethod } from "../lib/tripPaymentMethods";
+import { type TripPaymentMethod } from "../lib/tripPaymentMethods";
 import {
   BalancePaymentPicker,
   TripPaymentMethodPicker,
@@ -322,6 +323,57 @@ function ClientRouteTimeline({
           connected={index < points.length - 1}
         />
       ))}
+    </View>
+  );
+}
+
+function AdvanceStep({
+  title,
+  connected,
+  done,
+  children,
+}: {
+  title: string;
+  connected: boolean;
+  done: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "stretch" }}>
+      <View style={{ width: ROUTE_RAIL, alignItems: "center" }}>
+        <View
+          style={{
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            marginTop: 4,
+            backgroundColor: done ? HERCOM_COLORS.success : HERCOM_COLORS.primary,
+          }}
+        />
+        {connected ? (
+          <View
+            style={{
+              width: 1,
+              flex: 1,
+              marginTop: 4,
+              backgroundColor: HERCOM_COLORS.border,
+            }}
+          />
+        ) : null}
+      </View>
+      <View style={{ flex: 1, paddingLeft: 10, paddingBottom: connected ? 16 : 0 }}>
+        <Text
+          style={{
+            fontFamily: POPPINS.medium,
+            fontSize: 13,
+            lineHeight: 18,
+            color: HERCOM_COLORS.textMuted,
+          }}
+        >
+          {title}
+        </Text>
+        {children}
+      </View>
     </View>
   );
 }
@@ -759,112 +811,85 @@ function ClientServiceCard({
         </View>
       )}
       {service.status === "assigned" && service.offeredPrice !== undefined && (
-        <View
-          style={{
-            marginTop: 16,
-            borderRadius: 20,
-            backgroundColor: "#FFFFFF",
-            borderWidth: 2,
-            borderColor: advanceConfirmed
-              ? HERCOM_COLORS.success
-              : advanceSent
-                ? "#CA8A04"
-                : HERCOM_COLORS.primary,
-            overflow: "hidden",
-            elevation: 8,
-            shadowColor: advanceConfirmed ? "#15803D" : HERCOM_COLORS.primary,
-            shadowOpacity: 0.22,
-            shadowRadius: 14,
-            shadowOffset: { width: 0, height: 8 },
-          }}
-        >
-          <View
-            style={{
-              height: 8,
-              backgroundColor: advanceConfirmed ? HERCOM_COLORS.success : HERCOM_COLORS.primary,
-            }}
-          />
-          <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <View
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 16,
-                  backgroundColor: advanceConfirmed ? HERCOM_COLORS.successSoft : HERCOM_COLORS.primarySoft,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <DrawerIcon
-                  name="bill"
-                  color={advanceConfirmed ? HERCOM_COLORS.success : HERCOM_COLORS.primary}
-                  size={26}
-                />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.textMuted }}>
-                  {advanceConfirmed
-                    ? "Anticipo confirmado"
-                    : advanceSent
-                      ? "Esperando al chofer"
-                      : "Adelanta al chofer"}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.65}
-                  style={{
-                    fontFamily: POPPINS.bold,
-                    fontSize: 32,
-                    lineHeight: 38,
-                    color: HERCOM_COLORS.text,
-                    fontVariant: ["tabular-nums"],
-                  }}
-                >
-                  {`S/${advanceAmount.toFixed(2)}`}
-                </Text>
-              </View>
-            </View>
+        <View style={{ marginTop: 16 }}>
+          <AdvanceStep title="Paga el anticipo" connected done={advanceSent}>
             <Text
               style={{
-                marginTop: 10,
+                marginTop: 2,
                 fontFamily: POPPINS.regular,
-                fontSize: 16,
-                lineHeight: 22,
-                color: HERCOM_COLORS.textSecondary,
+                fontSize: 15,
+                lineHeight: 21,
+                color: HERCOM_COLORS.text,
               }}
             >
-              {advanceConfirmed
-                ? `Confirmado por el chofer el ${formatClientDateTime(service.advanceConfirmedAt!)}.`
-                : advanceSent
-                  ? `Registraste el envío el ${formatClientDateTime(service.advanceSentAt!)}${
-                      service.advancePaymentMethod !== undefined
-                        ? ` · ${TRIP_PAYMENT_LABELS[service.advancePaymentMethod]}`
-                        : ""
-                    }. El chofer debe confirmar que lo recibió.`
-                  : "1. Transfiere el 25%. 2. Indica el medio. 3. Confirma el envío (el chofer aún no puede salir hasta confirmar recepción)."}
+              {`25% de S/${service.totalPrice.toFixed(2)}`}
             </Text>
-            {(!advanceSent || editingAdvance) && (
-              <View style={{ marginTop: 14 }}>
+            <Text
+              style={{
+                marginTop: 2,
+                fontFamily: POPPINS.bold,
+                fontSize: 28,
+                lineHeight: 34,
+                color: HERCOM_COLORS.text,
+                fontVariant: ["tabular-nums"],
+              }}
+            >
+              {`S/${advanceAmount.toFixed(2)}`}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setPayoutOpen(true)}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Datos del chofer"
+              style={{
+                marginTop: 10,
+                height: 48,
+                borderRadius: MOBILITY.radius.control,
+                borderWidth: 1,
+                borderColor: HERCOM_COLORS.border,
+                backgroundColor: HERCOM_COLORS.surface,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingHorizontal: 14,
+              }}
+            >
+              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.text }}>
+                Datos del chofer
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color={HERCOM_COLORS.textMuted} />
+            </TouchableOpacity>
+          </AdvanceStep>
+          <AdvanceStep title="Medio" connected done={advanceSent && !editingAdvance}>
+            <Text
+              style={{
+                marginTop: 2,
+                marginBottom: 8,
+                fontFamily: POPPINS.regular,
+                fontSize: 14,
+                lineHeight: 20,
+                color: HERCOM_COLORS.textMuted,
+              }}
+            >
+              El anticipo es digital. Yape, Plin o tarjeta.
+            </Text>
+            {(!advanceSent || editingAdvance) ? (
+              <TripPaymentMethodPicker
+                value={
+                  advanceMethod ??
+                  (editingAdvance ? service.advancePaymentMethod ?? null : null)
+                }
+                onChange={setAdvanceMethod}
+                exclude={["cash"]}
+              />
+            ) : service.advancePaymentMethod !== undefined ? (
+              <View>
                 <TripPaymentMethodPicker
-                  label="¿Con qué medio pagaste el adelanto?"
-                  value={
-                    advanceMethod ??
-                    (editingAdvance ? service.advancePaymentMethod ?? null : null)
-                  }
-                  onChange={setAdvanceMethod}
-                />
-              </View>
-            )}
-            {advanceSent && !editingAdvance && service.advancePaymentMethod !== undefined && (
-              <View style={{ marginTop: 14 }}>
-                <TripPaymentMethodPicker
-                  label="Medio registrado para el adelanto"
                   value={service.advancePaymentMethod}
                   locked
+                  exclude={service.advancePaymentMethod === "cash" ? [] : ["cash"]}
                 />
-                {!advanceConfirmed && (
+                {!advanceConfirmed ? (
                   <TouchableOpacity
                     onPress={() => {
                       setEditingAdvance(true);
@@ -872,39 +897,44 @@ function ClientServiceCard({
                     }}
                     style={{ marginTop: 8 }}
                   >
-                    <Text style={{ fontFamily: POPPINS.semibold, fontSize: 14, color: HERCOM_COLORS.primaryDark }}>
-                      Corregir medio (antes de que el chofer confirme)
+                    <Text style={{ fontFamily: POPPINS.semibold, fontSize: 14, color: HERCOM_COLORS.primary }}>
+                      Corregir medio
                     </Text>
                   </TouchableOpacity>
-                )}
+                ) : null}
               </View>
-            )}
-            <TouchableOpacity
-              onPress={() => setPayoutOpen(true)}
-              activeOpacity={0.88}
-              accessibilityRole="button"
-              accessibilityLabel="Datos del chofer"
-              style={{
-                marginTop: 14,
-                height: 54,
-                borderRadius: 14,
-                backgroundColor: advanceConfirmed ? HERCOM_COLORS.success : HERCOM_COLORS.primary,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-              }}
-            >
-              <DrawerIcon name="bill" color="#FFFFFF" size={20} />
-              <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: "#FFFFFF" }}>
-                {advanceConfirmed || advanceSent ? "Ver datos de cobro" : "Datos del chofer"}
+            ) : null}
+          </AdvanceStep>
+          <AdvanceStep title="Confirma" connected={false} done={advanceConfirmed}>
+            {advanceConfirmed ? (
+              <Text
+                style={{
+                  marginTop: 2,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 21,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                {`El chofer confirmó el anticipo el ${formatClientDateTime(service.advanceConfirmedAt!)}.`}
               </Text>
-            </TouchableOpacity>
-            {(!advanceSent || editingAdvance) && (
+            ) : advanceSent && !editingAdvance ? (
+              <Text
+                style={{
+                  marginTop: 2,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 21,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                {`Registraste el anticipo el ${formatClientDateTime(service.advanceSentAt!)}. El chofer debe confirmar que lo recibió.`}
+              </Text>
+            ) : (
               <TouchableOpacity
-                disabled={advanceMethod === null || advanceSending}
+                disabled={advanceMethod === null || advanceSending || advanceMethod === "cash"}
                 onPress={() => {
-                  if (advanceMethod === null) {
+                  if (advanceMethod === null || advanceMethod === "cash") {
                     return;
                   }
                   setAdvanceSending(true);
@@ -930,71 +960,74 @@ function ClientServiceCard({
                     )
                     .finally(() => setAdvanceSending(false));
                 }}
-                activeOpacity={0.88}
+                activeOpacity={0.85}
                 accessibilityRole="button"
+                accessibilityLabel="Confirmo anticipo"
                 style={{
                   marginTop: 10,
-                  height: 50,
-                  borderRadius: 14,
-                  borderWidth: 2,
-                  borderColor: HERCOM_COLORS.primaryDark,
+                  height: 56,
+                  borderRadius: MOBILITY.radius.control,
+                  backgroundColor: HERCOM_COLORS.primary,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor:
-                    advanceMethod === null || advanceSending
-                      ? HERCOM_COLORS.surfaceMuted
-                      : HERCOM_COLORS.white,
+                  opacity: advanceMethod === null || advanceSending ? 0.4 : 1,
                 }}
               >
                 <Text
                   style={{
                     fontFamily: POPPINS.bold,
                     fontSize: 17,
-                    color:
-                      advanceMethod === null || advanceSending
-                        ? HERCOM_COLORS.textMuted
-                        : HERCOM_COLORS.primaryDark,
+                    lineHeight: 22,
+                    color: HERCOM_COLORS.white,
                   }}
                 >
                   {advanceSending
                     ? "Guardando…"
                     : editingAdvance
-                      ? "Guardar medio del adelanto"
+                      ? "Guardar medio"
                       : "Confirmo anticipo"}
                 </Text>
               </TouchableOpacity>
             )}
-            {service.status === "assigned" && !advanceSent && canCancel ? (
-              <TouchableOpacity
-                onPress={() => void handleCancel()}
-                disabled={cancelling}
-                accessibilityRole="button"
-                accessibilityLabel="Cancelar viaje"
+            {paymentError !== null ? (
+              <Text
                 style={{
-                  marginTop: 10,
-                  paddingVertical: 12,
-                  alignItems: "center",
-                  opacity: cancelling ? 0.6 : 1,
+                  marginTop: 8,
+                  fontFamily: POPPINS.medium,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: HERCOM_COLORS.danger,
                 }}
               >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 16,
-                    lineHeight: 22,
-                    color: HERCOM_COLORS.danger,
-                  }}
-                >
-                  {cancelling ? "Cancelando..." : "Cancelar viaje"}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-            {paymentError !== null && service.status === "assigned" && (
-              <Text style={{ marginTop: 8, fontFamily: MONO.medium, fontSize: 13, color: TACTICAL_COLORS.danger }}>
                 {paymentError}
               </Text>
-            )}
-          </View>
+            ) : null}
+          </AdvanceStep>
+          {service.status === "assigned" && !advanceSent && canCancel ? (
+            <TouchableOpacity
+              onPress={() => void handleCancel()}
+              disabled={cancelling}
+              accessibilityRole="button"
+              accessibilityLabel="Cancelar viaje"
+              style={{
+                marginTop: 8,
+                paddingVertical: 12,
+                alignItems: "center",
+                opacity: cancelling ? 0.6 : 1,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 16,
+                  lineHeight: 22,
+                  color: HERCOM_COLORS.danger,
+                }}
+              >
+                {cancelling ? "Cancelando..." : "Cancelar viaje"}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )}
       {!embedInTripSheet &&

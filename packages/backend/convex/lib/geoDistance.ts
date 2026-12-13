@@ -1,5 +1,5 @@
 /** Radio máximo chofer ↔ origen del servicio para ofertar o tomar solicitud. */
-export const DRIVER_MAX_SERVICE_DISTANCE_KM = 10;
+export const DRIVER_MAX_SERVICE_DISTANCE_KM = 30;
 
 /** Ubicación del chofer válida para ofertar (ms). */
 export const DRIVER_LOCATION_MAX_AGE_MS = 15 * 60 * 1000;

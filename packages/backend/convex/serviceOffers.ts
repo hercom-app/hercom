@@ -17,7 +17,7 @@ import {
 } from "./lib/pricing";
 import { requireDriver, requireUser } from "./lib/auth";
 import {
-  canDriverTakeOrders,
+  hasYapeOrPlin,
   MISSING_PAYOUT_OFFER_MESSAGE,
 } from "./lib/driverPayout";
 import {

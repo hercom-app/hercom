@@ -124,7 +124,7 @@ export function DriverDashboard() {
         : {},
   );
   const openServices = openOffersPayload?.services ?? [];
-  const radiusKm = radius?.radiusKm ?? openOffersPayload?.maxDistanceKm ?? 10;
+  const radiusKm = radius?.radiusKm ?? openOffersPayload?.maxDistanceKm ?? 30;
 
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardVisible(true));

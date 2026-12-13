@@ -1478,6 +1478,9 @@ export function ClientDashboard({
   const saveFavoritePlace = useMutation(api.savedPlaces.saveFavorite);
   const removeSavedPlace = useMutation(api.savedPlaces.remove);
   const createService = useMutation(api.services.createService);
+  const cancelService = useMutation(api.services.cancelService);
+  const [cancellingServiceId, setCancellingServiceId] =
+    useState<Id<"services"> | null>(null);
   const markAllNotificationsAsRead = useMutation(api.notifications.markAllAsRead);
   const notifications = useQuery(api.notifications.listMine, { limit: 8 });
   const market = useQuery(api.markets.getPublicPricing, {
@@ -1798,12 +1801,34 @@ export function ClientDashboard({
   const activeClientServices = (services ?? []).filter((service) =>
     isActiveServiceStatus(service.status),
   );
-  const pastClientServices = (services ?? []).filter(
-    (service) => !isActiveServiceStatus(service.status),
+  const finishedClientServices = (services ?? []).filter(
+    (service) => service.status === "finished",
   );
+
+  async function handleCancelListedService(serviceId: Id<"services">) {
+    setCancellingServiceId(serviceId);
+    try {
+      await cancelService({ serviceId });
+    } catch (error) {
+      Alert.alert(
+        "No se pudo cancelar",
+        convexErrorMessage(error, "Inténtalo de nuevo."),
+      );
+    } finally {
+      setCancellingServiceId(null);
+    }
+  }
   const selectedActiveService = activeClientServices.find(
     (service) => service._id === selectedActiveServiceId,
   );
+  const receivedOffers = useQuery(
+    api.serviceOffers.listForServiceAsClient,
+    selectedActiveService?.status === "pending"
+      ? { serviceId: selectedActiveService._id }
+      : "skip",
+  );
+  const receivedOfferCount =
+    receivedOffers?.filter((offer) => offer.status === "pending").length ?? 0;
   const homeMapRegion =
     userCoords !== null
       ? mapRegionForCenter(userCoords)
@@ -2367,7 +2392,7 @@ export function ClientDashboard({
       setRequestingAnother(false);
       setSelectedActiveServiceId(null);
       setMessage("Solicitud enviada. Espera ofertas y elige un chofer.");
-      setMenuSection("historial");
+      setMenuSection("ciudad");
     } catch (submitError) {
       setError(
         convexErrorMessage(submitError, "No se pudo crear la solicitud."),
@@ -2494,7 +2519,7 @@ export function ClientDashboard({
             </UiCard>
           ) : services === undefined ? (
             <ActivityIndicator color={TACTICAL_COLORS.accent} />
-          ) : activeClientServices.length === 0 && pastClientServices.length === 0 ? (
+          ) : finishedClientServices.length === 0 ? (
             <View style={{ alignItems: "center", paddingTop: 8 }}>
               <Image
                 source={require("../../assets/images/historial-vacio.png")}
@@ -2557,16 +2582,7 @@ export function ClientDashboard({
             </View>
           ) : (
             <>
-              {activeClientServices.length > 0 && (
-                <TacticalLabel className="mb-2">En curso</TacticalLabel>
-              )}
-              {activeClientServices.map((service) => (
-                <ClientServiceCard key={service._id} service={service} />
-              ))}
-              {pastClientServices.length > 0 && (
-                <TacticalLabel className="mb-2 mt-2">Anteriores</TacticalLabel>
-              )}
-              {pastClientServices.map((service) => (
+              {finishedClientServices.map((service) => (
                 <ClientServiceCard key={service._id} service={service} />
               ))}
             </>
@@ -2611,11 +2627,28 @@ export function ClientDashboard({
           }}
           showsVerticalScrollIndicator={false}
         >
-          {activeClientServices.map((service) => (
-            <TouchableOpacity
+          {message !== null && (
+            <Text
+              style={{
+                marginBottom: 12,
+                textAlign: "center",
+                fontFamily: POPPINS.medium,
+                fontSize: 14,
+                lineHeight: 20,
+                color: HERCOM_COLORS.success,
+              }}
+            >
+              {message}
+            </Text>
+          )}
+          {activeClientServices.map((service) => {
+            const canCancelRequest =
+              (service.status === "pending" && service.driverId === undefined) ||
+              (service.status === "assigned" &&
+                service.advanceConfirmedAt !== undefined);
+            return (
+            <View
               key={service._id}
-              activeOpacity={0.75}
-              onPress={() => setSelectedActiveServiceId(service._id)}
               style={{
                 backgroundColor: HERCOM_COLORS.surface,
                 borderRadius: MOBILITY.radius.card,
@@ -2624,6 +2657,10 @@ export function ClientDashboard({
                 padding: 14,
                 marginBottom: 10,
               }}
+            >
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => setSelectedActiveServiceId(service._id)}
             >
               <View
                 style={{
@@ -2676,7 +2713,44 @@ export function ClientDashboard({
                 </Text>
               )}
             </TouchableOpacity>
-          ))}
+            {canCancelRequest ? (
+              <TouchableOpacity
+                onPress={() => void handleCancelListedService(service._id)}
+                disabled={cancellingServiceId === service._id}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  service.status === "pending"
+                    ? "Cancelar solicitud"
+                    : "Cancelar viaje"
+                }
+                style={{
+                  marginTop: 12,
+                  paddingVertical: 10,
+                  alignItems: "center",
+                  borderTopWidth: 1,
+                  borderTopColor: HERCOM_COLORS.border,
+                  opacity: cancellingServiceId === service._id ? 0.6 : 1,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 15,
+                    lineHeight: 20,
+                    color: HERCOM_COLORS.danger,
+                  }}
+                >
+                  {cancellingServiceId === service._id
+                    ? "Cancelando..."
+                    : service.status === "pending"
+                      ? "Cancelar solicitud"
+                      : "Cancelar viaje"}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+            </View>
+            );
+          })}
         </ScrollView>
         <View
           style={{
@@ -2783,6 +2857,48 @@ export function ClientDashboard({
                     : undefined
                 }
               />
+              {selectedActiveService.status === "pending" ? (
+                <View
+                  accessibilityRole="text"
+                  accessibilityLabel={
+                    receivedOfferCount === 1
+                      ? "1 oferta de chofer"
+                      : `${receivedOfferCount} ofertas de choferes`
+                  }
+                  style={{
+                    height: 48,
+                    minWidth: 72,
+                    paddingHorizontal: 12,
+                    borderRadius: 24,
+                    backgroundColor: HERCOM_COLORS.surface,
+                    borderWidth: 1,
+                    borderColor: HERCOM_COLORS.border,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.bold,
+                      fontSize: 16,
+                      lineHeight: 18,
+                      color: HERCOM_COLORS.primary,
+                    }}
+                  >
+                    {receivedOffers === undefined ? "…" : receivedOfferCount}
+                  </Text>
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.medium,
+                      fontSize: 10,
+                      lineHeight: 12,
+                      color: HERCOM_COLORS.textMuted,
+                    }}
+                  >
+                    {receivedOfferCount === 1 ? "oferta" : "ofertas"}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           }
           bottomSheet={

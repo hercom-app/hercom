@@ -204,7 +204,7 @@ Recojo y destino en confirmar viaje usan `ClientRoutePoint`: recojo `HERCOM_COLO
 
 ### Historial de servicios
 
-En el menú y en la pantalla el nombre es **Historial de servicios**. Vacío: ilustración sobre el lienzo, título «Aún no tienes servicios en tu historial», subtítulo «Cuando completes un viaje, quedará registrado aquí.» y CTA «Pedir un servicio».
+En el menú y en la pantalla el nombre es **Historial de servicios**. Solo entran viajes terminados. Las solicitudes activas están en Tus viajes, y ahí se puede cancelar la solicitud. Vacío: ilustración sobre el lienzo, título «Aún no tienes servicios en tu historial», subtítulo «Cuando completes un viaje, quedará registrado aquí.» y CTA «Pedir un servicio».
 
 ---
 

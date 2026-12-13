@@ -33,7 +33,7 @@ const EMPTY_FORM: MarketFormState = {
   currencySymbol: "",
   usdExchangeRate: "",
   maxDriverMarkupPercent: "50",
-  maxDriverOfferDistanceKm: "10",
+  maxDriverOfferDistanceKm: "30",
   nightRateEnabled: false,
   nightHourlyRate: "50",
   nightStartHour: "23",
@@ -96,7 +96,7 @@ export function MarketsView() {
         (pricing.maxDriverMarkupOverBase ?? 0.5) * 100,
       ),
       maxDriverOfferDistanceKm: String(
-        pricing.maxDriverOfferDistanceKm ?? 10,
+        pricing.maxDriverOfferDistanceKm ?? 30,
       ),
       nightRateEnabled: pricing.nightRateEnabled,
       nightHourlyRate: String(pricing.nightHourlyRate ?? 50),
@@ -382,7 +382,7 @@ export function MarketsView() {
                 </Field>
                 <Field
                   label="Radio máx. chofer ↔ origen (km)"
-                  hint="Distancia máxima para ver y ofertar solicitudes. Default 10 km."
+                  hint="Distancia máxima para ver y ofertar solicitudes. Default 30 km."
                 >
                   <input
                     required

@@ -7,7 +7,7 @@ export const MIN_DRIVER_OFFER_RADIUS_KM = 1;
 
 /**
  * Radio máximo chofer ↔ origen para descubrir/ofertar servicios.
- * Configurable por mercado (`markets.maxDriverOfferDistanceKm`); fallback 10 km.
+ * Configurable por mercado (`markets.maxDriverOfferDistanceKm`); fallback 30 km.
  */
 export async function resolveMaxDriverOfferDistanceKm(
   ctx: QueryCtx | MutationCtx,

@@ -32,7 +32,7 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
   }, [visible, radius?.radiusKm]);
 
   const minKm = radius?.minKm ?? 1;
-  const maxKm = radius?.marketMaxKm ?? 10;
+  const maxKm = radius?.marketMaxKm ?? 30;
   const value = draft ?? radius?.radiusKm ?? maxKm;
   const picks = [
     ...QUICK_PICKS_KM.filter((km) => km >= minKm && km < maxKm),

@@ -280,6 +280,7 @@ export function DriverDashboard() {
           onGoToTopUp={goToTopUp}
           onGoToPayout={goToPayout}
           hasPayoutMethod={payoutReady}
+          offerCoords={offerCoords}
           onGoToService={() => goToTab("servicio")}
         />
       );

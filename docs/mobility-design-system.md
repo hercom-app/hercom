@@ -144,6 +144,8 @@ Bottom sheet blanco (`surface`) sobre el mapa. Ejemplos: «Llegó el servicio»,
 
 Lo crítico cabe en el primer vistazo. No se esconde detrás de un scroll largo.
 
+Las ofertas del servicio pendiente van en tarjetas: foto, nombre, distancia al recojo, valoración y tarifa. El texto indica que hay que revisar los datos del chofer para elegirlo. Esa revisión abre una pantalla clara (lienzo, tarjetas, CTA azul «Elegir este chofer»), no el modal táctico.
+
 1. Título de estado (la frase del momento).
 2. Código del viaje, si existe, en tinte `#EEF4FE`.
 3. Chofer (nombre y foto), compacto.

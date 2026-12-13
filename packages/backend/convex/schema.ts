@@ -442,6 +442,8 @@ export default defineSchema({
     serviceId: v.id("services"),
     driverId: v.id("drivers"),
     offeredPrice: v.number(),
+    /** Km en línea recta chofer → recojo, en el momento de la oferta. */
+    distanceKm: v.optional(v.number()),
     status: serviceOfferStatusValidator,
     createdAt: v.number(),
     respondedAt: v.optional(v.number()),

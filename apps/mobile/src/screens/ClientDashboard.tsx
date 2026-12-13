@@ -327,6 +327,16 @@ function ClientRouteTimeline({
   );
 }
 
+function formatDriverDistance(km: number | null | undefined): string | null {
+  if (km === null || !Number.isFinite(km) || km < 0) {
+    return null;
+  }
+  if (km < 1) {
+    return `A ${Math.max(50, Math.round((km * 1000) / 50) * 50)} m de ti`;
+  }
+  return `A ${km.toFixed(1)} km de ti`;
+}
+
 function ClientServiceCard({
   service,
   embedInTripSheet = false,
@@ -1046,6 +1056,17 @@ function ClientServiceCard({
           >
             Ofertas de choferes
           </Text>
+          <Text
+            style={{
+              marginTop: 4,
+              fontFamily: POPPINS.regular,
+              fontSize: 13,
+              lineHeight: 18,
+              color: HERCOM_COLORS.textMuted,
+            }}
+          >
+            Revisa los datos del chofer para poder elegirlo.
+          </Text>
           {offers === undefined ? (
             <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
               <ActivityIndicator size="small" color={HERCOM_COLORS.textMuted} />
@@ -1061,21 +1082,18 @@ function ClientServiceCard({
                 Cargando ofertas...
               </Text>
             </View>
-          ) : offers.length === 0 ? (
-            <View style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <ActivityIndicator size="small" color={HERCOM_COLORS.textMuted} />
-              <Text
-                style={{
-                  flex: 1,
-                  fontFamily: POPPINS.regular,
-                  fontSize: 13,
-                  lineHeight: 18,
-                  color: HERCOM_COLORS.textMuted,
-                }}
-              >
-                Aún no hay ofertas para este servicio.
-              </Text>
-            </View>
+          ) : offers.filter((offer) => offer.status === "pending").length === 0 ? (
+            <Text
+              style={{
+                marginTop: 8,
+                fontFamily: POPPINS.regular,
+                fontSize: 13,
+                lineHeight: 18,
+                color: HERCOM_COLORS.textMuted,
+              }}
+            >
+              Aún no hay ofertas para este servicio.
+            </Text>
           ) : (
             offers
               .filter((offer) => offer.status === "pending")
@@ -1098,112 +1116,109 @@ function ClientServiceCard({
                       driverBankAccount1: offer.driverBankAccount1,
                       driverBankAccount2: offer.driverBankAccount2,
                       driverBankAccount3: offer.driverBankAccount3,
+                      distanceKm: offer.distanceKm,
                     });
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Revisar datos de ${offer.driverName} para elegirlo`}
                   style={{
-                    paddingVertical: 12,
-                    borderBottomWidth: 1,
-                    borderBottomColor: HERCOM_COLORS.border,
+                    marginTop: 10,
+                    padding: 12,
+                    borderRadius: MOBILITY.radius.card,
+                    borderWidth: 1,
+                    borderColor: HERCOM_COLORS.border,
+                    backgroundColor: HERCOM_COLORS.surface,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
                   }}
                 >
-                  <View className="flex-row items-center" style={{ gap: 10 }}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        setOfferProfile({
-                          fullName: offer.driverName,
-                          aboutMe: offer.driverAboutMe,
-                          photoUrl: offer.driverPhotoUrl,
-                          dni: offer.driverDni,
-                          yape: offer.driverYape,
-                          plin: offer.driverPlin,
-                          bankAccount1: offer.driverBankAccount1,
-                          bankAccount2: offer.driverBankAccount2,
-                          bankAccount3: offer.driverBankAccount3,
-                        })
-                      }
-                      accessibilityRole="button"
-                      accessibilityLabel={`Foto de ${offer.driverName}`}
-                    >
-                      {offer.driverPhotoUrl !== null && offer.driverPhotoUrl !== "" ? (
-                        <Image
-                          source={{ uri: offer.driverPhotoUrl }}
-                          style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 24,
-                            backgroundColor: HERCOM_COLORS.surfaceMuted,
-                          }}
-                        />
-                      ) : (
-                        <View
-                          style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 24,
-                            backgroundColor: HERCOM_COLORS.surfaceMuted,
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: POPPINS.bold,
-                              fontSize: 18,
-                              color: HERCOM_COLORS.text,
-                            }}
-                          >
-                            {offer.driverName.charAt(0).toUpperCase()}
-                          </Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                    <View className="flex-1">
-                      <TacticalLabel tone="text">
-                        {`${offer.driverName} · ${offer.driverRating.toFixed(1)}★${
-                          offer.driverTrips > 0
-                            ? ` · ${offer.driverTrips} viajes`
-                            : ""
-                        }`}
-                      </TacticalLabel>
-                      {offer.driverAboutMe.trim() !== "" && (
-                        <TacticalText size={12} className="mt-1">
-                          {offer.driverAboutMe}
-                        </TacticalText>
-                      )}
-                    </View>
-                  </View>
-                  {quoteOffer(offer.offeredPrice, service.discountRate).discounted ? (
-                    <View className="mt-1">
-                      <DiscountedPrice
-                        price={quoteOffer(offer.offeredPrice, service.discountRate).clientPays}
-                        original={offer.offeredPrice}
-                        size={18}
-                      />
-                    </View>
-                  ) : (
-                    <Text
+                  {offer.driverPhotoUrl !== null && offer.driverPhotoUrl !== "" ? (
+                    <Image
+                      source={{ uri: offer.driverPhotoUrl }}
                       style={{
-                        marginTop: 4,
+                        width: 52,
+                        height: 52,
+                        borderRadius: 26,
+                        backgroundColor: HERCOM_COLORS.surfaceMuted,
+                      }}
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        width: 52,
+                        height: 52,
+                        borderRadius: 26,
+                        backgroundColor: HERCOM_COLORS.primarySoft,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: POPPINS.bold,
+                          fontSize: 18,
+                          color: HERCOM_COLORS.primary,
+                        }}
+                      >
+                        {offer.driverName.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text
+                      numberOfLines={1}
+                      style={{
                         fontFamily: POPPINS.semibold,
                         fontSize: 16,
-                        lineHeight: 22,
+                        lineHeight: 21,
                         color: HERCOM_COLORS.text,
                       }}
                     >
-                      {`S/${offer.offeredPrice.toFixed(2)}`}
+                      {offer.driverName}
                     </Text>
-                  )}
-                  <Text
-                    style={{
-                      marginTop: 4,
-                      fontFamily: POPPINS.medium,
-                      fontSize: 13,
-                      lineHeight: 18,
-                      color: HERCOM_COLORS.textSecondary,
-                    }}
-                  >
-                    Ver chofer
-                  </Text>
+                    <Text
+                      style={{
+                        fontFamily: POPPINS.medium,
+                        fontSize: 13,
+                        lineHeight: 18,
+                        color: HERCOM_COLORS.primary,
+                      }}
+                    >
+                      {formatDriverDistance(offer.distanceKm) ?? "Distancia no disponible"}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: POPPINS.regular,
+                        fontSize: 13,
+                        lineHeight: 18,
+                        color: HERCOM_COLORS.textMuted,
+                      }}
+                    >
+                      {offer.driverTrips > 0
+                        ? `${offer.driverRating.toFixed(1)} ★ · ${offer.driverTrips} viajes`
+                        : `${offer.driverRating.toFixed(1)} ★`}
+                    </Text>
+                    {quoteOffer(offer.offeredPrice, service.discountRate).discounted ? (
+                      <DiscountedPrice
+                        price={quoteOffer(offer.offeredPrice, service.discountRate).clientPays}
+                        original={offer.offeredPrice}
+                        size={16}
+                      />
+                    ) : (
+                      <Text
+                        style={{
+                          fontFamily: POPPINS.semibold,
+                          fontSize: 16,
+                          lineHeight: 21,
+                          color: HERCOM_COLORS.text,
+                        }}
+                      >
+                        {`S/${offer.offeredPrice.toFixed(2)}`}
+                      </Text>
+                    )}
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={HERCOM_COLORS.textMuted} />
                 </TouchableOpacity>
               ))
           )}

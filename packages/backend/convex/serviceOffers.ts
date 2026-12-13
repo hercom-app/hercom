@@ -86,6 +86,13 @@ export const submitMyOffer = mutation({
       driver,
       service.origin.countryCode,
     );
+    const distanceKm =
+      Math.round(
+        haversineDistanceKm(
+          { lat: args.driverLat, lng: args.driverLng },
+          service.origin,
+        ) * 10,
+      ) / 10;
     if (
       !isWithinDriverServiceRadius(
         { lat: args.driverLat, lng: args.driverLng },
@@ -93,13 +100,9 @@ export const submitMyOffer = mutation({
         maxDistanceKm,
       )
     ) {
-      const km = haversineDistanceKm(
-        { lat: args.driverLat, lng: args.driverLng },
-        service.origin,
-      );
       return {
         ok: false as const,
-        message: `Estás a ${formatDistanceKm(km)} del origen. Solo puedes ofertar servicios dentro de ${maxDistanceKm} km.`,
+        message: `Estás a ${formatDistanceKm(distanceKm)} del origen. Solo puedes ofertar servicios dentro de ${maxDistanceKm} km.`,
       };
     }
     await persistDriverLocation(ctx, driver._id, args.driverLat, args.driverLng);
@@ -151,6 +154,7 @@ export const submitMyOffer = mutation({
       serviceId: service._id,
       driverId: driver._id,
       offeredPrice,
+      distanceKm,
       status: "pending",
       createdAt: Date.now(),
     });
@@ -232,6 +236,18 @@ export const listForServiceAsClient = query({
                 .filter((part) => String(part).trim() !== "" && part !== "N/A")
                 .join(" ")
             : "";
+        const storedKm = offer.distanceKm;
+        const distanceKm =
+          storedKm !== undefined && Number.isFinite(storedKm)
+            ? storedKm
+            : driver?.lastLat !== undefined && driver.lastLng !== undefined
+              ? Math.round(
+                  haversineDistanceKm(
+                    { lat: driver.lastLat, lng: driver.lastLng },
+                    service.origin,
+                  ) * 10,
+                ) / 10
+              : null;
         return {
           ...offer,
           driverStatus: driver?.status ?? "offline",
@@ -250,6 +266,7 @@ export const listForServiceAsClient = query({
           driverBankAccount1: driver?.bankAccount1?.trim() ?? "",
           driverBankAccount2: driver?.bankAccount2?.trim() ?? "",
           driverBankAccount3: driver?.bankAccount3?.trim() ?? "",
+          distanceKm,
         };
       }),
     );

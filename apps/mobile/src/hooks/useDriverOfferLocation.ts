@@ -63,6 +63,13 @@ export async function getDriverGpsForOffer(): Promise<DriverGpsCoords> {
   if (!permission.granted) {
     throw new Error("Activa la ubicación para ofertar servicios cercanos.");
   }
+  const last = await Location.getLastKnownPositionAsync();
+  if (last !== null && Date.now() - last.timestamp < 3 * 60 * 1000) {
+    return {
+      lat: last.coords.latitude,
+      lng: last.coords.longitude,
+    };
+  }
   const position = await Location.getCurrentPositionAsync({
     accuracy: Location.Accuracy.Balanced,
   });

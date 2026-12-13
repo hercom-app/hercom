@@ -17,7 +17,10 @@ import { TacticalButton } from "../tactical";
 import { DrawerIcon } from "../DrawerIcons";
 import { DriverSheet } from "./DriverSheet";
 import { useAppTheme } from "../../contexts/ThemeContext";
-import { getDriverGpsForOffer } from "../../hooks/useDriverOfferLocation";
+import {
+  getDriverGpsForOffer,
+  type DriverGpsCoords,
+} from "../../hooks/useDriverOfferLocation";
 import { toPeopleAddress } from "../../lib/googleGeocoding";
 import { canAffordOffer } from "../../lib/offerWallet";
 import { DiscountTag, quoteOffer, solesLabel } from "../FirstTripsFare";
@@ -53,6 +56,8 @@ type DriverRequestsTabProps = {
   onGoToTopUp: () => void;
   onGoToPayout: () => void;
   hasPayoutMethod: boolean;
+  /** Ubicación ya usada para la lista. Evita esperar un GPS nuevo al ofertar. */
+  offerCoords: DriverGpsCoords | null;
   onGoToService: () => void;
 };
 
@@ -87,6 +92,7 @@ export function DriverRequestsTab({
   onGoToTopUp,
   onGoToPayout,
   hasPayoutMethod,
+  offerCoords,
   onGoToService,
 }: DriverRequestsTabProps) {
   const { colors } = useAppTheme();
@@ -147,7 +153,7 @@ export function DriverRequestsTab({
     setSubmitting(true);
     void (async () => {
       try {
-        const gps = await getDriverGpsForOffer();
+        const gps = offerCoords ?? (await getDriverGpsForOffer());
         const result = await submitMyOffer({
           serviceId: service._id,
           offeredPrice: offerPrice,

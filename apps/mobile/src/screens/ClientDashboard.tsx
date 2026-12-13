@@ -21,6 +21,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import MapView, {
   Marker,
   PROVIDER_GOOGLE,
@@ -1458,6 +1459,59 @@ function fitMapRegion(
   };
 }
 
+/** Estrella en la tarjeta de Tus servicios cuando ya hay ofertas de choferes. */
+function ServiceOfferStar({
+  serviceId,
+  pending,
+}: {
+  serviceId: Id<"services">;
+  pending: boolean;
+}) {
+  const offers = useQuery(
+    api.serviceOffers.listForServiceAsClient,
+    pending ? { serviceId } : "skip",
+  );
+  if (!pending || offers === undefined) {
+    return null;
+  }
+  const count = offers.filter((offer) => offer.status === "pending").length;
+  if (count < 1) {
+    return null;
+  }
+  return (
+    <View
+      accessibilityRole="text"
+      accessibilityLabel={
+        count === 1 ? "1 oferta de chofer" : `${count} ofertas de choferes`
+      }
+      style={{
+        position: "absolute",
+        top: 12,
+        right: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        backgroundColor: HERCOM_COLORS.primarySoft,
+        borderRadius: 999,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+      }}
+    >
+      <Ionicons name="star" size={14} color={HERCOM_COLORS.primary} />
+      <Text
+        style={{
+          fontFamily: POPPINS.bold,
+          fontSize: 13,
+          lineHeight: 16,
+          color: HERCOM_COLORS.primary,
+        }}
+      >
+        {count}
+      </Text>
+    </View>
+  );
+}
+
 /** Panel cliente: flujo Yango (motivos → mapa → horas/tarifa). */
 export function ClientDashboard({
   initialMenuSection = "ciudad",
@@ -1821,14 +1875,6 @@ export function ClientDashboard({
   const selectedActiveService = activeClientServices.find(
     (service) => service._id === selectedActiveServiceId,
   );
-  const receivedOffers = useQuery(
-    api.serviceOffers.listForServiceAsClient,
-    selectedActiveService?.status === "pending"
-      ? { serviceId: selectedActiveService._id }
-      : "skip",
-  );
-  const receivedOfferCount =
-    receivedOffers?.filter((offer) => offer.status === "pending").length ?? 0;
   const homeMapRegion =
     userCoords !== null
       ? mapRegionForCenter(userCoords)
@@ -2617,7 +2663,7 @@ export function ClientDashboard({
   ) {
     return (
       <View className="flex-1" style={{ backgroundColor: HERCOM_COLORS.canvas }}>
-        <UberScreenHeader title="Tus viajes" onOpenMenu={() => setMenuOpen(true)} />
+        <UberScreenHeader title="Tus servicios" onOpenMenu={() => setMenuOpen(true)} />
         <ScrollView
           className="flex-1"
           contentContainerStyle={{
@@ -2658,6 +2704,10 @@ export function ClientDashboard({
                 marginBottom: 10,
               }}
             >
+            <ServiceOfferStar
+              serviceId={service._id}
+              pending={service.status === "pending"}
+            />
             <TouchableOpacity
               activeOpacity={0.75}
               onPress={() => setSelectedActiveServiceId(service._id)}
@@ -2836,7 +2886,7 @@ export function ClientDashboard({
           topOverlay={
             <View className="flex-row items-center gap-3">
               <FloatingCircleButton
-                accessibilityLabel="Volver a tus viajes"
+                accessibilityLabel="Volver a tus servicios"
                 onPress={() => setSelectedActiveServiceId(null)}
               >
                 <Text
@@ -2857,48 +2907,6 @@ export function ClientDashboard({
                     : undefined
                 }
               />
-              {selectedActiveService.status === "pending" ? (
-                <View
-                  accessibilityRole="text"
-                  accessibilityLabel={
-                    receivedOfferCount === 1
-                      ? "1 oferta de chofer"
-                      : `${receivedOfferCount} ofertas de choferes`
-                  }
-                  style={{
-                    height: 48,
-                    minWidth: 72,
-                    paddingHorizontal: 12,
-                    borderRadius: 24,
-                    backgroundColor: HERCOM_COLORS.surface,
-                    borderWidth: 1,
-                    borderColor: HERCOM_COLORS.border,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.bold,
-                      fontSize: 16,
-                      lineHeight: 18,
-                      color: HERCOM_COLORS.primary,
-                    }}
-                  >
-                    {receivedOffers === undefined ? "…" : receivedOfferCount}
-                  </Text>
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.medium,
-                      fontSize: 10,
-                      lineHeight: 12,
-                      color: HERCOM_COLORS.textMuted,
-                    }}
-                  >
-                    {receivedOfferCount === 1 ? "oferta" : "ofertas"}
-                  </Text>
-                </View>
-              ) : null}
             </View>
           }
           bottomSheet={

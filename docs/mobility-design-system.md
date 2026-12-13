@@ -128,12 +128,13 @@ El primario no es un bloque estático. Sigue siendo una sola pieza azul, con res
 | Chofer · Aviso cobro | `DriverOrdersUnavailableBar.tsx` | Mapa + perfil: «Pedidos no disponibles: complete datos» |
 | Atención médica | `HelpFab.tsx` | Modal claro, centros en tarjetas y acción «Ir» |
 
-### 4.5 Tus viajes
+### 4.5 Tus servicios
 
-Pantalla de lista cuando el cliente tiene más de un servicio activo (`ClientDashboard.tsx`).
+Pantalla de lista cuando el cliente tiene más de un servicio activo (`ClientDashboard.tsx`). El título es **Tus servicios**.
 
 - Lienzo `HERCOM_COLORS.canvas`. Cada viaje es tarjeta blanca, radio `MOBILITY.radius.card`, borde `HERCOM_COLORS.border`.
 - El estado va en píldora: fondo `HERCOM_COLORS.primarySoft`, texto `HERCOM_COLORS.primary`.
+- Si el servicio pendiente ya tiene ofertas, una estrella azul con el número va en la esquina superior derecha de la tarjeta. El detalle del viaje no muestra ese conteo.
 - La ruta usa `ClientRoutePoint` (sección 4.7). Recojo: `HERCOM_COLORS.success`. Destino: `HERCOM_COLORS.primary`. Sin hex sueltos.
 - «Pedir otro servicio» queda fijo al pie, fuera del scroll, con `paddingBottom` del área segura (`insets.bottom + 12`). Sigue el CTA de la sección 4.3, con ícono `+`. La lista scrollea encima y el último viaje se lee entero.
 
@@ -204,7 +205,7 @@ Recojo y destino en confirmar viaje usan `ClientRoutePoint`: recojo `HERCOM_COLO
 
 ### Historial de servicios
 
-En el menú y en la pantalla el nombre es **Historial de servicios**. Solo entran viajes terminados. Las solicitudes activas están en Tus viajes, y ahí se puede cancelar la solicitud. Vacío: ilustración sobre el lienzo, título «Aún no tienes servicios en tu historial», subtítulo «Cuando completes un viaje, quedará registrado aquí.» y CTA «Pedir un servicio».
+En el menú y en la pantalla el nombre es **Historial de servicios**. Solo entran viajes terminados. Las solicitudes activas están en Tus servicios, y ahí se puede cancelar la solicitud. Vacío: ilustración sobre el lienzo, título «Aún no tienes servicios en tu historial», subtítulo «Cuando completes un viaje, quedará registrado aquí.» y CTA «Pedir un servicio».
 
 ---
 

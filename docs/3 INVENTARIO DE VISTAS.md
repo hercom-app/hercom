@@ -88,7 +88,7 @@ flowchart TD
   F --> E
   E -->|Confirmar| G[createService]
   G --> M-C02 Mis servicios]
-  A -->|Varios activos| H[Lista Tus viajes]
+  A -->|Varios activos| H[Lista Tus servicios]
   H --> I[Mapa + ClientActiveTripSheet]
 ```
 
@@ -100,7 +100,7 @@ flowchart TD
 | M-C13 | Permiso GPS | [apps/mobile/src/components/request/LocationAccessPrompt.tsx](../apps/mobile/src/components/request/LocationAccessPrompt.tsx) | Overlay |
 | M-C14 | Confirmar horas / tarifa / pasajero | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | [apps/mobile/src/components/request/ServiceSchedulePicker.tsx](../apps/mobile/src/components/request/ServiceSchedulePicker.tsx), [apps/mobile/src/components/ServiceScheduleNotice.tsx](../apps/mobile/src/components/ServiceScheduleNotice.tsx), borrador [apps/mobile/src/lib/clientRequestDraft.ts](../apps/mobile/src/lib/clientRequestDraft.ts) |
 | M-C15 | Enviar solicitud | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | `api.services.createService` → [packages/backend/convex/services.ts](../packages/backend/convex/services.ts) |
-| M-C16 | Varios activos: «Tus viajes» | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | |
+| M-C16 | Varios activos: «Tus servicios» | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | Estrella con el número de ofertas en la esquina de cada tarjeta pendiente |
 | M-C17 | Viaje activo en mapa | [apps/mobile/src/components/uber/ClientActiveTripSheet.tsx](../apps/mobile/src/components/uber/ClientActiveTripSheet.tsx) + tarjeta en [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | `selectedActiveServiceId` |
 
 **Piezas del home (mismo flujo):**

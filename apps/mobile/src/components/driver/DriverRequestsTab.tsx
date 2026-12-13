@@ -26,7 +26,7 @@ import {
   convexErrorMessage,
   isInsufficientBalanceError,
 } from "../../lib/convexErrorMessage";
-import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../../constants/theme";
 import { useDriverTopInset } from "./DriverShellInset";
 
 export type OpenOfferService = FunctionReturnType<
@@ -292,10 +292,10 @@ function RequestCard({
       }, ${hoursLabel(card.serviceHours)}, ${card.clientFirstName}. Recojo a ${card.pickup.km} kilómetros.`}
       style={{
         height,
-        borderRadius: UBER_RADIUS.card,
-        backgroundColor: colors.surfaceSunken,
-        borderWidth: offered ? 1.5 : 0,
-        borderColor: colors.accent,
+        borderRadius: MOBILITY.radius.card,
+        backgroundColor: HERCOM_COLORS.surface,
+        borderWidth: 1,
+        borderColor: offered ? HERCOM_COLORS.primary : HERCOM_COLORS.border,
         paddingHorizontal: 16,
         paddingVertical: 12,
         justifyContent: "space-between",

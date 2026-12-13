@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppMode } from "../contexts/AppModeContext";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { UiButton } from "./ui";
+import {
+  ModeSwitchConfirmSheet,
+  type ModeSwitchTarget,
+} from "./ModeSwitchConfirmSheet";
 
 /** Cambio a modo conductor, fuera del menú principal. */
 export function DriverModeButton({
@@ -17,33 +22,13 @@ export function DriverModeButton({
     driverApplicationStatus,
     openDriverRegistration,
   } = useAppMode();
-
-  function confirmClientToDriver() {
-    Alert.alert(
-      "Modo chofer",
-      "Está a punto de pasar a modo chofer ¿está seguro?",
-      [
-        { text: "No", style: "cancel" },
-        { text: "Sí", onPress: () => void setMode("driver") },
-      ],
-    );
-  }
-
-  function confirmDriverToClient() {
-    Alert.alert(
-      "Modo cliente",
-      "¿Seguro que desea solicitar un servicio?",
-      [
-        { text: "No", style: "cancel" },
-        { text: "Sí", onPress: () => void setMode("client") },
-      ],
-    );
-  }
+  const [confirmTarget, setConfirmTarget] = useState<ModeSwitchTarget | null>(null);
+  const [switching, setSwitching] = useState(false);
 
   async function handleModeSwitch() {
     if (mode === "client") {
       if (canUseDriverMode) {
-        confirmClientToDriver();
+        setConfirmTarget("driver");
         return;
       }
       if (driverApplicationStatus === "pending") {
@@ -67,35 +52,62 @@ export function DriverModeButton({
       openDriverRegistration();
       return;
     }
-    confirmDriverToClient();
+    setConfirmTarget("client");
+  }
+
+  async function confirmSwitch() {
+    if (confirmTarget === null) {
+      return;
+    }
+    const next = confirmTarget;
+    setSwitching(true);
+    try {
+      await setMode(next);
+      setConfirmTarget(null);
+    } finally {
+      setSwitching(false);
+    }
   }
 
   const label = mode === "client" ? "Modo conductor" : "Modo cliente";
 
-  if (appearance === "account") {
-    return (
-      <Pressable
-        onPress={() => void handleModeSwitch()}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        style={accountStyles.button}
-      >
-        <Ionicons name="car-outline" size={18} color={HERCOM_COLORS.primary} />
-        <Text style={accountStyles.label}>{label}</Text>
-      </Pressable>
-    );
-  }
-
-  return <UiButton label={label} onPress={() => void handleModeSwitch()} />;
+  return (
+    <>
+      {appearance === "account" ? (
+        <Pressable
+          onPress={() => void handleModeSwitch()}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          style={accountStyles.button}
+        >
+          <Ionicons name="car-outline" size={18} color={HERCOM_COLORS.primary} />
+          <Text style={accountStyles.label}>{label}</Text>
+        </Pressable>
+      ) : (
+        <UiButton label={label} onPress={() => void handleModeSwitch()} />
+      )}
+      <ModeSwitchConfirmSheet
+        visible={confirmTarget !== null}
+        target={confirmTarget}
+        loading={switching}
+        onCancel={() => {
+          if (!switching) {
+            setConfirmTarget(null);
+          }
+        }}
+        onConfirm={() => void confirmSwitch()}
+      />
+    </>
+  );
 }
 
 const accountStyles = StyleSheet.create({
   button: {
     minHeight: 52,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: HERCOM_COLORS.surface,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: HERCOM_COLORS.border,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

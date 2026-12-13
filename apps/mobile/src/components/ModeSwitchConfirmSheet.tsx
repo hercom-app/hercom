@@ -1,0 +1,163 @@
+import { ActivityIndicator, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HERCOM_COLORS, MOBILITY, POPPINS, UBER_RADIUS } from "../constants/theme";
+import { SHEET_SHADOW } from "./ui";
+
+export type ModeSwitchTarget = "driver" | "client";
+
+const COPY: Record<ModeSwitchTarget, { title: string; message: string }> = {
+  driver: {
+    title: "Modo chofer",
+    message: "Está a punto de pasar a modo chofer ¿está seguro?",
+  },
+  client: {
+    title: "Modo cliente",
+    message: "¿Seguro que desea solicitar un servicio?",
+  },
+};
+
+type ModeSwitchConfirmSheetProps = {
+  visible: boolean;
+  target: ModeSwitchTarget | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+  loading?: boolean;
+};
+
+/** Confirmación de cambio de modo — hoja blanca desde abajo (MOBILITY). */
+export function ModeSwitchConfirmSheet({
+  visible,
+  target,
+  onCancel,
+  onConfirm,
+  loading = false,
+}: ModeSwitchConfirmSheetProps) {
+  const insets = useSafeAreaInsets();
+  if (target === null) {
+    return null;
+  }
+  const { title, message } = COPY[target];
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onCancel}
+    >
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "flex-end",
+          backgroundColor: "rgba(11, 11, 12, 0.45)",
+        }}
+      >
+        <Pressable style={{ flex: 1 }} onPress={onCancel} accessibilityLabel="Cerrar" />
+        <View
+          style={[
+            {
+              backgroundColor: HERCOM_COLORS.surface,
+              borderTopLeftRadius: UBER_RADIUS.sheet,
+              borderTopRightRadius: UBER_RADIUS.sheet,
+              paddingHorizontal: 20,
+              paddingTop: 10,
+              paddingBottom: insets.bottom + 16,
+            },
+            SHEET_SHADOW,
+          ]}
+        >
+          <View style={{ alignItems: "center", paddingBottom: 12 }}>
+            <View
+              style={{
+                width: 40,
+                height: 4,
+                borderRadius: 4,
+                backgroundColor: HERCOM_COLORS.border,
+              }}
+            />
+          </View>
+          <Text
+            style={{
+              fontFamily: POPPINS.bold,
+              fontSize: 20,
+              lineHeight: 26,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            {title}
+          </Text>
+          <Text
+            style={{
+              marginTop: 8,
+              fontFamily: POPPINS.regular,
+              fontSize: 16,
+              lineHeight: 22,
+              color: HERCOM_COLORS.textMuted,
+            }}
+          >
+            {message}
+          </Text>
+          <View style={{ flexDirection: "row", gap: 10, marginTop: 24 }}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              disabled={loading}
+              onPress={onCancel}
+              accessibilityRole="button"
+              accessibilityLabel="No"
+              style={{
+                flex: 1,
+                height: 52,
+                borderRadius: MOBILITY.radius.control,
+                borderWidth: 1,
+                borderColor: HERCOM_COLORS.border,
+                backgroundColor: HERCOM_COLORS.surface,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 17,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                No
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              disabled={loading}
+              onPress={onConfirm}
+              accessibilityRole="button"
+              accessibilityLabel="Sí"
+              style={{
+                flex: 1,
+                height: 52,
+                borderRadius: MOBILITY.radius.control,
+                backgroundColor: HERCOM_COLORS.primary,
+                opacity: loading ? 0.7 : 1,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {loading ? (
+                <ActivityIndicator color={HERCOM_COLORS.white} />
+              ) : (
+                <Text
+                  style={{
+                    fontFamily: POPPINS.bold,
+                    fontSize: 17,
+                    color: HERCOM_COLORS.white,
+                  }}
+                >
+                  Sí
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}

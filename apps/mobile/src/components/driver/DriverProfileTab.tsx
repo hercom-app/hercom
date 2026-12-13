@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { ModeSwitchConfirmSheet } from "../ModeSwitchConfirmSheet";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
@@ -62,6 +63,7 @@ export function DriverProfileTab({
   const accountEmail = me?.email?.trim() ?? "";
   const phone = me?.phone?.trim() ?? "";
   const [switching, setSwitching] = useState(false);
+  const [modeSwitchOpen, setModeSwitchOpen] = useState(false);
   const [legal, setLegal] = useState<LegalDocument | null>(null);
 
   const displayName =
@@ -264,22 +266,7 @@ export function DriverProfileTab({
               icon="swap-horizontal-outline"
               title={switching ? "Cambiando…" : "Cambiar a modo cliente"}
               subtitle="Pide un chofer con tu misma cuenta"
-              onPress={() => {
-                Alert.alert(
-                  "Modo cliente",
-                  "¿Seguro que desea solicitar un servicio?",
-                  [
-                    { text: "No", style: "cancel" },
-                    {
-                      text: "Sí",
-                      onPress: () => {
-                        setSwitching(true);
-                        void setMode("client").finally(() => setSwitching(false));
-                      },
-                    },
-                  ],
-                );
-              }}
+              onPress={() => setModeSwitchOpen(true)}
             />
             <AccountDangerNavRow
               title="Cerrar sesión"
@@ -294,6 +281,24 @@ export function DriverProfileTab({
         document={legal ?? undefined}
         title={legal?.title ?? ""}
         onClose={() => setLegal(null)}
+      />
+      <ModeSwitchConfirmSheet
+        visible={modeSwitchOpen}
+        target="client"
+        loading={switching}
+        onCancel={() => {
+          if (!switching) {
+            setModeSwitchOpen(false);
+          }
+        }}
+        onConfirm={() => {
+          setSwitching(true);
+          void setMode("client")
+            .finally(() => {
+              setSwitching(false);
+              setModeSwitchOpen(false);
+            });
+        }}
       />
     </View>
   );

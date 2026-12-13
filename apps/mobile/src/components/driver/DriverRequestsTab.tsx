@@ -537,7 +537,7 @@ function OfferSheet({
           </Text>
           <View style={{ gap: 6, marginTop: 4 }}>
             <RoutePoint
-              color="#16A34A"
+              color={HERCOM_COLORS.success}
               address={toPeopleAddress(service.origin.address)}
             />
             <RoutePoint

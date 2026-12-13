@@ -3218,7 +3218,7 @@ export function ClientDashboard({
               <Marker
                 coordinate={{ latitude: originLat, longitude: originLng }}
                 title="Recojo"
-                pinColor="#16A34A"
+                pinColor={HERCOM_COLORS.success}
                 tracksViewChanges={false}
               />
             )}
@@ -3289,15 +3289,18 @@ export function ClientDashboard({
 
           <View
             style={{
-              backgroundColor: "#F3F4F6",
-              borderRadius: 16,
-              paddingHorizontal: 16,
-              paddingVertical: 14,
+              backgroundColor: HERCOM_COLORS.surface,
+              borderRadius: MOBILITY.radius.card,
+              borderWidth: 1,
+              borderColor: HERCOM_COLORS.border,
+              padding: 14,
               marginBottom: 16,
             }}
           >
             <TouchableOpacity
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Editar punto de recojo"
               onPress={() => {
                 setEditingFromConfirm(true);
                 setFlowStep("compose");
@@ -3305,37 +3308,17 @@ export function ClientDashboard({
                 setAddressSearchField("origin");
               }}
             >
-              <Text
-                style={{
-                  fontFamily: POPPINS.medium,
-                  fontSize: 13,
-                  color: HERCOM_COLORS.textMuted,
-                }}
-              >
-                De · tocar para editar
-              </Text>
-              <Text
-                numberOfLines={2}
-                style={{
-                  marginTop: 2,
-                  fontFamily: POPPINS.semibold,
-                  fontSize: 15,
-                  lineHeight: 20,
-                  color: HERCOM_COLORS.text,
-                }}
-              >
-                {toPeopleAddress(origin)}
-              </Text>
+              <ClientRoutePoint
+                color={HERCOM_COLORS.success}
+                label="Recojo"
+                address={toPeopleAddress(origin)}
+                connected
+              />
             </TouchableOpacity>
-            <View
-              style={{
-                height: 1,
-                backgroundColor: HERCOM_COLORS.border,
-                marginVertical: 10,
-              }}
-            />
             <TouchableOpacity
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Editar destino"
               onPress={() => {
                 setEditingFromConfirm(true);
                 setFlowStep("compose");
@@ -3343,26 +3326,10 @@ export function ClientDashboard({
                 setAddressSearchField("destination");
               }}
             >
-              <Text
-                style={{
-                  fontFamily: POPPINS.medium,
-                  fontSize: 13,
-                  color: HERCOM_COLORS.textMuted,
-                }}
-              >
-                A · tocar para editar
-              </Text>
-              <Text
-                numberOfLines={2}
-                style={{
-                  marginTop: 2,
-                  fontFamily: POPPINS.semibold,
-                  fontSize: 15,
-                  lineHeight: 20,
-                  color: HERCOM_COLORS.text,
-                }}
-              >
-                {formatServiceStopsLabel(
+              <ClientRoutePoint
+                color={HERCOM_COLORS.primary}
+                label="Destino"
+                address={formatServiceStopsLabel(
                   {
                     ...toServiceLocation(destination),
                     address: toPeopleAddress(destination.address),
@@ -3372,7 +3339,7 @@ export function ClientDashboard({
                     address: toPeopleAddress(stop.address),
                   })),
                 )}
-              </Text>
+              />
             </TouchableOpacity>
           </View>
 

@@ -497,7 +497,7 @@ function RouteStops({
                   width: 12,
                   height: 12,
                   borderRadius: isOrigin ? 6 : 2,
-                  backgroundColor: isOrigin ? "#16A34A" : HERCOM_COLORS.primary,
+                  backgroundColor: isOrigin ? HERCOM_COLORS.success : HERCOM_COLORS.primary,
                 }}
               />
               {!isLast && <View style={{ flex: 1, width: 2, marginVertical: 3, backgroundColor: border }} />}

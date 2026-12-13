@@ -263,7 +263,7 @@ export function LiveTripMapModal({
                   longitude: live.origin.lng,
                 }}
                 title="Recojo"
-                pinColor="#16A34A"
+                pinColor={HERCOM_COLORS.success}
               />
               <Marker
                 coordinate={{

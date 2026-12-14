@@ -386,12 +386,21 @@ export function DriverDashboard() {
         presentationStyle="pageSheet"
         onRequestClose={() => {}}
       >
-        <View style={{ flex: 1, backgroundColor: colors.base, paddingTop: 24 }}>
+        <View style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas, paddingTop: 24 }}>
           <ScrollView
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
             keyboardShouldPersistTaps="handled"
           >
-            <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: colors.textStrong }}>
+            <Text
+              style={{
+                fontFamily: POPPINS.bold,
+                fontSize: 28,
+                lineHeight: 34,
+                color: HERCOM_COLORS.text,
+                textAlign: "center",
+                marginBottom: 12,
+              }}
+            >
               ¿Cómo te pagó el cliente?
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>

@@ -17,7 +17,8 @@ import { DrawerIcon } from "./DrawerIcons";
 import { SupportChatScreen } from "../screens/SupportChatScreen";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { toPeopleAddress } from "../lib/googleGeocoding";
-import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../constants/theme";
+import { MobilityStarDisplay } from "./MobilityStarRating";
+import { HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../constants/theme";
 import { TRIP_PAYMENT_LABELS } from "../lib/tripPaymentMethods";
 
 type Summary = NonNullable<FunctionReturnType<typeof api.tripSummary.getForService>>;
@@ -133,7 +134,7 @@ function TripSummaryBody({
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
+    <View style={{ flex: 1, backgroundColor: MOBILITY.canvas }}>
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
@@ -144,18 +145,67 @@ function TripSummaryBody({
             accessibilityLabel="Cerrar resumen"
             style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}
           >
-            <DrawerIcon name="close" color={colors.textStrong} size={24} />
+            <DrawerIcon name="close" color={MOBILITY.ink} size={24} />
           </TouchableOpacity>
-          <Text style={{ flex: 1, fontFamily: POPPINS.semibold, fontSize: 15, color: colors.steel, textAlign: "right", paddingRight: 12 }}>
+          <Text
+            style={{
+              flex: 1,
+              fontFamily: POPPINS.semibold,
+              fontSize: 13,
+              color: MOBILITY.muted,
+              textAlign: "right",
+              paddingRight: 12,
+            }}
+          >
             {`Servicio #${summary.serviceNumber}`}
           </Text>
         </View>
 
-        <View style={{ paddingHorizontal: 20, marginTop: 4 }}>
-          <Text style={{ fontFamily: POPPINS.medium, fontSize: 15, color: colors.steel }}>
+        <Text
+          style={{
+            marginTop: 4,
+            paddingHorizontal: 20,
+            fontFamily: POPPINS.bold,
+            fontSize: 28,
+            lineHeight: 34,
+            color: MOBILITY.ink,
+            textAlign: "center",
+          }}
+        >
+          Resumen del viaje
+        </Text>
+
+        <View
+          style={{
+            marginHorizontal: 16,
+            marginTop: 16,
+            backgroundColor: MOBILITY.surface,
+            borderRadius: MOBILITY.radius.card,
+            borderWidth: 1,
+            borderColor: MOBILITY.border,
+            padding: 16,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: 13,
+              color: MOBILITY.muted,
+              textTransform: "uppercase",
+              letterSpacing: 0.3,
+            }}
+          >
             Inicio del servicio
           </Text>
-          <Text style={{ fontFamily: POPPINS.bold, fontSize: 26, color: colors.textStrong }}>
+          <Text
+            style={{
+              marginTop: 4,
+              fontFamily: POPPINS.semibold,
+              fontSize: 18,
+              lineHeight: 24,
+              color: MOBILITY.ink,
+            }}
+          >
             {formatStart(summary.startedAt)}
           </Text>
         </View>
@@ -192,8 +242,10 @@ function TripSummaryBody({
             marginHorizontal: 16,
             marginTop: 20,
             height: 52,
-            borderRadius: UBER_RADIUS.button,
-            backgroundColor: colors.surfaceSunken,
+            borderRadius: MOBILITY.radius.control,
+            backgroundColor: MOBILITY.surface,
+            borderWidth: 1,
+            borderColor: MOBILITY.border,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
@@ -236,10 +288,17 @@ function RouteBlock({ origin, stops }: { origin: string; stops: string[] }) {
             )}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: colors.steel }}>
+            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: MOBILITY.muted }}>
               {point.label}
             </Text>
-            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, lineHeight: 22, color: colors.textStrong }}>
+            <Text
+              style={{
+                fontFamily: POPPINS.semibold,
+                fontSize: 15,
+                lineHeight: 21,
+                color: MOBILITY.ink,
+              }}
+            >
               {toPeopleAddress(point.address)}
             </Text>
           </View>
@@ -250,11 +309,31 @@ function RouteBlock({ origin, stops }: { origin: string; stops: string[] }) {
 }
 
 function StatTile({ label, value }: { label: string; value: string }) {
-  const { colors } = useAppTheme();
   return (
-    <View style={{ flex: 1, padding: 14, borderRadius: UBER_RADIUS.card, backgroundColor: colors.surfaceSunken }}>
-      <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: colors.steel }}>{label}</Text>
-      <Text style={{ fontFamily: POPPINS.bold, fontSize: 20, color: colors.textStrong, ...TABULAR }}>{value}</Text>
+    <View
+      style={{
+        flex: 1,
+        padding: 14,
+        borderRadius: MOBILITY.radius.card,
+        backgroundColor: MOBILITY.surface,
+        borderWidth: 1,
+        borderColor: MOBILITY.border,
+      }}
+    >
+      <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: MOBILITY.muted }}>
+        {label}
+      </Text>
+      <Text
+        style={{
+          marginTop: 4,
+          fontFamily: POPPINS.bold,
+          fontSize: 18,
+          color: MOBILITY.ink,
+          ...TABULAR,
+        }}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
@@ -270,7 +349,7 @@ function CounterpartRow({
   roleLabel: string;
   myScore: number | null;
 }) {
-  const { colors, border } = useAppTheme();
+  const { colors } = useAppTheme();
   return (
     <View
       style={{
@@ -279,10 +358,11 @@ function CounterpartRow({
         gap: 14,
         marginHorizontal: 16,
         marginTop: 20,
-        paddingVertical: 14,
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: border,
+        padding: 16,
+        borderRadius: MOBILITY.radius.card,
+        borderWidth: 1,
+        borderColor: MOBILITY.border,
+        backgroundColor: MOBILITY.surface,
       }}
     >
       {photoUrl !== null && photoUrl !== "" ? (
@@ -295,18 +375,31 @@ function CounterpartRow({
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: colors.steel }}>{roleLabel}</Text>
-        <Text style={{ fontFamily: POPPINS.semibold, fontSize: 18, color: colors.textStrong }}>{name}</Text>
+        <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: MOBILITY.muted }}>
+          {roleLabel}
+        </Text>
+        <Text
+          style={{
+            marginTop: 2,
+            fontFamily: POPPINS.semibold,
+            fontSize: 16,
+            lineHeight: 22,
+            color: MOBILITY.ink,
+          }}
+        >
+          {name}
+        </Text>
       </View>
-      <View style={{ alignItems: "flex-end" }}>
-        <Text style={{ fontFamily: POPPINS.medium, fontSize: 12, color: colors.steel }}>Tu calificación</Text>
+      <View style={{ alignItems: "flex-end", gap: 4 }}>
+        <Text style={{ fontFamily: POPPINS.semibold, fontSize: 13, color: MOBILITY.muted }}>
+          Tu calificación
+        </Text>
         {myScore !== null ? (
-          <Text accessibilityLabel={`Calificaste con ${myScore} de 5`} style={{ fontSize: 18, letterSpacing: 1 }}>
-            <Text style={{ color: HERCOM_COLORS.warning }}>{"★".repeat(myScore)}</Text>
-            <Text style={{ color: colors.surfaceSunken }}>{"★".repeat(5 - myScore)}</Text>
-          </Text>
+          <MobilityStarDisplay score={myScore} size={24} />
         ) : (
-          <Text style={{ fontFamily: POPPINS.medium, fontSize: 14, color: colors.steel }}>Pendiente</Text>
+          <Text style={{ fontFamily: POPPINS.regular, fontSize: 15, color: MOBILITY.muted }}>
+            Pendiente
+          </Text>
         )}
       </View>
     </View>
@@ -334,12 +427,40 @@ function ClientMoney({ summary }: { summary: ClientSummary }) {
 }
 
 function DriverMoney({ summary }: { summary: DriverSummary }) {
-  const { colors } = useAppTheme();
   return (
     <>
-      <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
-        <Text style={{ fontFamily: POPPINS.medium, fontSize: 15, color: colors.steel }}>Mis ingresos</Text>
-        <Text style={{ fontFamily: POPPINS.bold, fontSize: 36, color: colors.textStrong, ...TABULAR }}>
+      <View
+        style={{
+          marginHorizontal: 16,
+          marginTop: 20,
+          padding: 16,
+          borderRadius: MOBILITY.radius.card,
+          borderWidth: 1,
+          borderColor: MOBILITY.border,
+          backgroundColor: MOBILITY.surface,
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 13,
+            color: MOBILITY.muted,
+            textTransform: "uppercase",
+            letterSpacing: 0.3,
+          }}
+        >
+          Mis ingresos
+        </Text>
+        <Text
+          style={{
+            marginTop: 6,
+            fontFamily: POPPINS.bold,
+            fontSize: 28,
+            lineHeight: 34,
+            color: MOBILITY.ink,
+            ...TABULAR,
+          }}
+        >
           {pen(summary.net)}
         </Text>
       </View>
@@ -384,10 +505,28 @@ function DriverMoney({ summary }: { summary: DriverSummary }) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  const { colors } = useAppTheme();
   return (
-    <View style={{ marginHorizontal: 16, marginTop: 20 }}>
-      <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: colors.textStrong, marginBottom: 4 }}>
+    <View
+      style={{
+        marginHorizontal: 16,
+        marginTop: 20,
+        padding: 16,
+        borderRadius: MOBILITY.radius.card,
+        borderWidth: 1,
+        borderColor: MOBILITY.border,
+        backgroundColor: MOBILITY.surface,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: POPPINS.semibold,
+          fontSize: 13,
+          color: MOBILITY.muted,
+          textTransform: "uppercase",
+          letterSpacing: 0.3,
+          marginBottom: 8,
+        }}
+      >
         {title}
       </Text>
       {children}
@@ -408,18 +547,25 @@ function MoneyRow({
   tone?: "success";
   strong?: boolean;
 }) {
-  const { colors } = useAppTheme();
   return (
     <View style={{ paddingVertical: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}>
-        <Text style={{ flex: 1, fontFamily: strong ? POPPINS.semibold : POPPINS.regular, fontSize: 16, color: colors.text }}>
+        <Text
+          style={{
+            flex: 1,
+            fontFamily: strong ? POPPINS.semibold : POPPINS.regular,
+            fontSize: 15,
+            lineHeight: 21,
+            color: MOBILITY.ink,
+          }}
+        >
           {label}
         </Text>
         <Text
           style={{
             fontFamily: strong ? POPPINS.bold : POPPINS.semibold,
-            fontSize: 16,
-            color: tone === "success" ? colors.success : colors.textStrong,
+            fontSize: 15,
+            color: tone === "success" ? MOBILITY.success : MOBILITY.ink,
             ...TABULAR,
           }}
         >
@@ -427,14 +573,23 @@ function MoneyRow({
         </Text>
       </View>
       {note !== undefined && (
-        <Text style={{ fontFamily: POPPINS.regular, fontSize: 13, color: colors.steel, marginTop: 2 }}>{note}</Text>
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: 13,
+            lineHeight: 18,
+            color: MOBILITY.muted,
+            marginTop: 4,
+          }}
+        >
+          {note}
+        </Text>
       )}
     </View>
   );
 }
 
 function TotalRow({ label, value }: { label: string; value: string }) {
-  const { colors, border } = useAppTheme();
   return (
     <View
       style={{
@@ -443,11 +598,15 @@ function TotalRow({ label, value }: { label: string; value: string }) {
         marginTop: 8,
         paddingTop: 12,
         borderTopWidth: 1,
-        borderTopColor: border,
+        borderTopColor: MOBILITY.border,
       }}
     >
-      <Text style={{ flex: 1, fontFamily: POPPINS.bold, fontSize: 18, color: colors.textStrong }}>{label}</Text>
-      <Text style={{ fontFamily: POPPINS.bold, fontSize: 20, color: colors.textStrong, ...TABULAR }}>{value}</Text>
+      <Text style={{ flex: 1, fontFamily: POPPINS.bold, fontSize: 16, color: MOBILITY.ink }}>
+        {label}
+      </Text>
+      <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: MOBILITY.ink, ...TABULAR }}>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -461,14 +620,16 @@ function PrimaryButton({ label, onPress }: { label: string; onPress: () => void 
       style={{
         marginTop: 12,
         alignSelf: "stretch",
-        height: 54,
-        borderRadius: UBER_RADIUS.button,
-        backgroundColor: HERCOM_COLORS.primaryDark,
+        height: 56,
+        borderRadius: MOBILITY.radius.control,
+        backgroundColor: HERCOM_COLORS.primary,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: HERCOM_COLORS.white }}>{label}</Text>
+      <Text style={{ fontFamily: POPPINS.bold, fontSize: 17, color: HERCOM_COLORS.white }}>
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }

@@ -30,6 +30,7 @@ import {
   readPickupCodeDraft,
   writePickupCodeDraft,
 } from "../lib/pickupCodeDraft";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 
 const HEADLINES: Partial<Record<Doc<"services">["status"], string>> = {
   assigned: "Viaje confirmado",
@@ -103,7 +104,9 @@ export const ServiceCard = memo(function ServiceCard({
   const price = service.offeredPrice ?? service.totalPrice;
   const fare = driverFacingTripMoney(service);
   const advanceAmount = clientAdvanceAmount(service);
+  const advanceSentByClient = service.advanceSentAt !== undefined;
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
+  const canLeaveForPickup = advanceConfirmed && !advanceConfirming;
   const serviceStops = [service.destination, ...(service.extraDestinations ?? [])];
   const currentStopIndex = service.currentStopIndex ?? 0;
   const currentStop = serviceStops[Math.min(currentStopIndex, serviceStops.length - 1)]!;
@@ -127,7 +130,8 @@ export const ServiceCard = memo(function ServiceCard({
     service.status === "en_route" ||
     service.status === "arrived_destination";
   const navigationTarget =
-    service.status === "heading_to_pickup" || service.status === "assigned"
+    service.status === "heading_to_pickup" ||
+    (service.status === "assigned" && advanceConfirmed)
       ? service.origin
       : isRunning
         ? currentStop
@@ -137,7 +141,9 @@ export const ServiceCard = memo(function ServiceCard({
     service.status === "assigned"
       ? advanceConfirmed
         ? "Anticipo recibido. Ya puedes salir."
-        : `Cobra el anticipo de ${soles(advanceAmount)} antes de salir.`
+        : advanceSentByClient
+          ? `Cobra ${soles(advanceAmount)} y pulsa Recibí antes de salir.`
+          : "Espera a que el cliente confirme el anticipo en su app."
       : service.status === "heading_to_pickup"
         ? "Confirma al llegar al punto de recojo."
         : service.status === "arrived_pickup"
@@ -167,7 +173,7 @@ export const ServiceCard = memo(function ServiceCard({
       await confirmAdvanceReceived({ serviceId: service._id });
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "No se pudo confirmar el anticipo.",
+        convexErrorMessage(error, "No se pudo confirmar el anticipo."),
       );
     } finally {
       setAdvanceConfirming(false);
@@ -333,24 +339,39 @@ export const ServiceCard = memo(function ServiceCard({
             </View>
           </SoftGroup>
           {!advanceConfirmed && (
+            <>
+              {!advanceSentByClient && (
+                <SoftGroup style={{ paddingVertical: 12 }}>
+                  <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: colors.steel }}>
+                    El cliente debe marcar «Confirmo anticipo» en su app después de transferirte.
+                    Hasta entonces no puedes registrar el cobro ni salir a recoger.
+                  </Text>
+                </SoftGroup>
+              )}
+              <PillButton
+                label={`Recibí ${soles(advanceAmount)}`}
+                tone="success"
+                onPress={() => void handleConfirmAdvance()}
+                loading={advanceConfirming}
+                disabled={!advanceSentByClient}
+              />
+            </>
+          )}
+          {canLeaveForPickup && (
             <PillButton
-              label={`Recibí ${soles(advanceAmount)}`}
-              tone="success"
-              onPress={() => void handleConfirmAdvance()}
-              loading={advanceConfirming}
+              label="Salir a recoger"
+              onPress={() => {
+                if (!canLeaveForPickup) {
+                  return;
+                }
+                void run(async () => {
+                  await updateStatus({ serviceId: service._id, status: "heading_to_pickup" });
+                  await openWazeNavigation(service.origin);
+                }, "No se pudo avanzar.");
+              }}
+              loading={busyAction}
             />
           )}
-          <PillButton
-            label="Salir a recoger"
-            onPress={() =>
-              void run(async () => {
-                await updateStatus({ serviceId: service._id, status: "heading_to_pickup" });
-                await openWazeNavigation(service.origin);
-              }, "No se pudo avanzar.")
-            }
-            disabled={!advanceConfirmed}
-            loading={busyAction}
-          />
         </View>
       )}
 

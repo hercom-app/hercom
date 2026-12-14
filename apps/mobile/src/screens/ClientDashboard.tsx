@@ -1761,10 +1761,16 @@ export function ClientDashboard({
       if (draft === null) {
         return;
       }
-      setOrigin(draft.origin);
-      setOriginLat(draft.originLat);
-      setOriginLng(draft.originLng);
-      setOriginPlaceId(draft.originPlaceId);
+      if (draft.origin.trim() !== "") {
+        setOrigin(draft.origin);
+        setOriginLat(draft.originLat);
+        setOriginLng(draft.originLng);
+        setOriginPlaceId(draft.originPlaceId);
+      } else if (draft.originLat !== null && draft.originLng !== null) {
+        setOriginLat(draft.originLat);
+        setOriginLng(draft.originLng);
+        setOriginPlaceId(draft.originPlaceId);
+      }
       setDestination(draft.destination);
       setExtraDestinations(draft.extraDestinations);
       const explicit = draft.choiceVersion === 2;
@@ -1885,6 +1891,16 @@ export function ClientDashboard({
       : userCoords !== null
         ? { lat: userCoords.lat, lng: userCoords.lng }
         : undefined;
+  const pickupCoordsForDisplay =
+    originLat !== null && originLng !== null
+      ? { lat: originLat, lng: originLng }
+      : userCoords;
+  const homeOriginTitle =
+    origin.trim() === ""
+      ? pickupCoordsForDisplay !== null
+        ? "Tu ubicación actual"
+        : "Tu ubicación"
+      : toPeopleAddress(origin);
 
   const canContinue =
     origin.trim() !== "" &&
@@ -2221,8 +2237,41 @@ export function ClientDashboard({
     );
   }
 
+  function alignOriginWithDashboard() {
+    setOrigin((current) => {
+      if (current.trim() === "") {
+        return current;
+      }
+      const pretty = toPeopleAddress(current);
+      return pretty !== current ? pretty : current;
+    });
+
+    if (originValueRef.current.trim() !== "") {
+      return;
+    }
+    const coords = pickupCoordsForDisplay;
+    if (coords === null) {
+      return;
+    }
+    if (originLat === null || originLng === null) {
+      setOriginLat(coords.lat);
+      setOriginLng(coords.lng);
+      setOriginPlaceId(null);
+    }
+    setPickupResolving(true);
+    void resolvePickupAddress(coords)
+      .then((result) => rememberDetectedOrigin(result))
+      .catch(() => {
+        if (originValueRef.current.trim() === "") {
+          setOrigin("Ubicación actual");
+        }
+      })
+      .finally(() => setPickupResolving(false));
+  }
+
   function openAddressSearch(field: "origin" | "destination" | number) {
     setError(null);
+    alignOriginWithDashboard();
     setRouteAutofocus(typeof field !== "number");
     setAddressSearchField(field);
   }
@@ -3378,12 +3427,10 @@ export function ClientDashboard({
               <HomeRequestSheet
                   collapsedHeight={homePanelCollapsedHeight}
                   expandedTop={homePanelExpandedTop}
-                  originTitle={
-                    origin.trim() === "" ? "Tu ubicación actual" : toPeopleAddress(origin)
-                  }
-                  {...(origin.trim() === ""
-                    ? {}
-                    : { originSubtitle: "Tu ubicación actual" })}
+                  originTitle={homeOriginTitle}
+                  {...(origin.trim() !== ""
+                    ? { originSubtitle: "Tu ubicación actual" }
+                    : {})}
                   onOriginPress={() => openAddressSearch("origin")}
                   recents={recentDestinations}
                   home={homePlace}

@@ -1,18 +1,8 @@
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
-import {
-  TacticalButton,
-  TacticalInput,
-  TacticalLabel,
-  TacticalPanel,
-  TacticalText,
-} from "./tactical";
-import {
-  MONO,
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
-} from "../constants/theme";
+import { Text, TextInput, View } from "react-native";
+import { UiButton } from "./ui";
+import { MobilityStarPicker } from "./MobilityStarRating";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 type RateServiceStarsProps = {
   submitting: boolean;
@@ -36,72 +26,87 @@ export function RateServiceStars({
   const [comment, setComment] = useState("");
 
   return (
-    <TacticalPanel tone="sunken" className="mt-3">
-      <TacticalLabel tone="accent">{title}</TacticalLabel>
-      <TacticalText size={11} className="mb-3 mt-1">
+    <View
+      style={{
+        marginTop: 12,
+        backgroundColor: MOBILITY.surface,
+        borderRadius: MOBILITY.radius.card,
+        borderWidth: 1,
+        borderColor: MOBILITY.border,
+        paddingHorizontal: 16,
+        paddingVertical: 18,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: POPPINS.bold,
+          fontSize: 20,
+          lineHeight: 26,
+          color: MOBILITY.ink,
+          textAlign: "center",
+        }}
+      >
+        {title}
+      </Text>
+      <Text
+        style={{
+          marginTop: 6,
+          fontFamily: POPPINS.regular,
+          fontSize: 15,
+          lineHeight: 21,
+          color: MOBILITY.muted,
+          textAlign: "center",
+        }}
+      >
         {subtitle}
-      </TacticalText>
+      </Text>
 
-      <View className="mb-3 flex-row justify-between">
-        {[1, 2, 3, 4, 5].map((value) => {
-          const filled = value <= score;
-          return (
-            <TouchableOpacity
-              key={value}
-              onPress={() => setScore(value)}
-              activeOpacity={0.75}
-              accessibilityLabel={`Valorar con ${value}`}
-              className="h-12 w-12 items-center justify-center"
-              style={{
-                backgroundColor: filled
-                  ? "rgba(251, 191, 36, 0.12)"
-                  : TACTICAL_COLORS.surface,
-                borderRadius: TACTICAL_RADIUS.sharp,
-                borderWidth: 1,
-                borderColor: filled ? TACTICAL_COLORS.warning : TACTICAL_BORDER,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 22,
-                  color: filled
-                    ? TACTICAL_COLORS.warning
-                    : TACTICAL_COLORS.steel,
-                }}
-              >
-                ★
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <MobilityStarPicker score={score} onSelect={setScore} />
 
-      <TacticalInput
+      <TextInput
         value={comment}
         onChangeText={setComment}
         placeholder="Comentario (opcional)"
-        containerClassName="mb-3"
-        style={{ minHeight: 56 }}
-        textAlignVertical="top"
+        placeholderTextColor={MOBILITY.muted}
         multiline
+        textAlignVertical="top"
+        style={{
+          minHeight: 88,
+          paddingHorizontal: 14,
+          paddingVertical: 12,
+          borderRadius: MOBILITY.radius.control,
+          borderWidth: 1,
+          borderColor: MOBILITY.border,
+          backgroundColor: MOBILITY.well,
+          fontFamily: POPPINS.regular,
+          fontSize: 15,
+          lineHeight: 21,
+          color: MOBILITY.ink,
+          marginBottom: 14,
+        }}
       />
 
       {error !== null && (
         <Text
-          className="mb-2 text-xs"
-          style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.danger }}
+          style={{
+            marginBottom: 10,
+            fontFamily: POPPINS.medium,
+            fontSize: 14,
+            lineHeight: 20,
+            color: HERCOM_COLORS.danger,
+            textAlign: "center",
+          }}
         >
           {error}
         </Text>
       )}
 
-      <TacticalButton
-        label={submitting ? "Enviando..." : "Enviar valoración"}
-        size="md"
+      <UiButton
+        label={submitting ? "Enviando…" : "Enviar valoración"}
         onPress={() => onSubmit(score, comment)}
         disabled={submitting || score < 1 || submitBlocked}
         loading={submitting}
       />
-    </TacticalPanel>
+    </View>
   );
 }

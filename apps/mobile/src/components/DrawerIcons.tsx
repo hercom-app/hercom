@@ -1,7 +1,9 @@
 import {
+  Ambulance,
   Banknote,
   Bell,
   Car,
+  Flame,
   ChevronRight,
   ClipboardList,
   Clock,
@@ -48,6 +50,8 @@ export type DrawerIconName =
   | "share"
   | "key"
   | "medical"
+  | "flame"
+  | "ambulance"
   | "chevron"
   | "edit"
   | "bill";
@@ -73,6 +77,8 @@ const DRAWER_ICONS: Record<DrawerIconName, LucideIcon> = {
   share: Share2,
   key: ShieldKeyhole,
   medical: SquarePlus,
+  flame: Flame,
+  ambulance: Ambulance,
   chevron: ChevronRight,
   edit: Pencil,
   bill: Banknote,

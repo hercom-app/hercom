@@ -22,7 +22,7 @@ Tres niveles. No se introducen otros grises de fondo.
 4. **Azul institucional como único acento:** switches activos, cámara, CTA y links de acción. No usar verde neón/lima.
 5. **Contenido comercial auténtico:** reutilizar las fotografías y encuadres de `hercom.pe`; `resizeMode="cover"` y escala proporcional, sin reinterpretar la imagen.
 6. **Acciones con verbos directos:** «Ir», «Guardar cambios», «Pedir un servicio». No mostrar nombres de proveedores externos como CTA cuando la intención del usuario es la acción.
-7. **Menú lateral como centro de navegación:** perfil arriba; servicios agrupados; Soporte/Seguridad/Modo oscuro agrupados; cerrar sesión; **Síguenos siempre al final**.
+7. **Menú lateral como centro de navegación:** perfil arriba; servicios agrupados; Soporte y Seguridad agrupados; cerrar sesión; **Síguenos siempre al final**. Sin interruptor de modo oscuro.
 8. **Mi información directa:** no hay pantalla Configuración intermedia. La tarjeta de perfil abre nombres, apellido paterno, apellido materno y correo; no hay campo «Usuario».
 
 ---

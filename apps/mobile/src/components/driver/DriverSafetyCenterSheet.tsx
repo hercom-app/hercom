@@ -6,7 +6,6 @@ import { NearbyHealthModal } from "../HelpFab";
 import { TripSecurityPin } from "../uber/TripSecurityPin";
 import { HELP_CONTACTS } from "../../constants/helpContacts";
 import { canShareLiveTrip } from "../../lib/serviceStatus";
-import { HERCOM_COLORS } from "../../constants/theme";
 
 type DriverSafetyCenterSheetProps = {
   visible: boolean;
@@ -42,14 +41,13 @@ export function DriverSafetyCenterSheet({
       <DriverSheet visible={visible} title="Centro de seguridad" onClose={close}>
         <ScrollView showsVerticalScrollIndicator={false}>
           <DriverSheetRow
-            icon="phone"
-            iconColor={HERCOM_COLORS.danger}
+            icon="shield"
             title={`Llamar al ${HELP_CONTACTS.policePhone}`}
             subtitle="Policía Nacional del Perú"
             onPress={() => void Linking.openURL(`tel:${HELP_CONTACTS.policePhone}`)}
           />
           <DriverSheetRow
-            icon="phone"
+            icon="flame"
             title={`Llamar al ${HELP_CONTACTS.firefightersPhone}`}
             subtitle="Bomberos"
             onPress={() =>
@@ -94,13 +92,13 @@ export function DriverSafetyCenterSheet({
             }}
           />
           <DriverSheetRow
-            icon="phone"
+            icon="ambulance"
             title="Solicitar atención médica"
             subtitle={`Llamar al ${HELP_CONTACTS.ambulancePhone}`}
             onPress={() => void Linking.openURL(`tel:${HELP_CONTACTS.ambulancePhone}`)}
           />
           <DriverSheetRow
-            icon="medical"
+            icon="navigate"
             title="Ir por atención médica"
             subtitle="Te llevamos al centro de salud más cercano"
             onPress={() => setHealthOpen(true)}

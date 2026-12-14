@@ -2,7 +2,6 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccountScreenShell } from "../components/AccountScreenShell";
 import { SecurityCenterActions } from "../components/HelpFab";
-import { TacticalText } from "../components/tactical";
 
 type ClientSecurityScreenProps = {
   onOpenMenu: () => void;
@@ -26,9 +25,6 @@ export function ClientSecurityScreen({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <TacticalText size={15} className="mb-5">
-          Contacta a emergencias o encuentra atención médica cerca.
-        </TacticalText>
         <SecurityCenterActions fallbackCenter={fallbackCenter} />
         <View style={{ height: 8 }} />
       </ScrollView>

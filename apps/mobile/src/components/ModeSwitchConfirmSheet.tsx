@@ -1,18 +1,23 @@
-import { ActivityIndicator, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HERCOM_COLORS, MOBILITY, POPPINS, UBER_RADIUS } from "../constants/theme";
 import { SHEET_SHADOW } from "./ui";
 
 export type ModeSwitchTarget = "driver" | "client";
 
-const COPY: Record<ModeSwitchTarget, { title: string; message: string }> = {
+const COPY: Record<
+  ModeSwitchTarget,
+  { title: string; message: string; image: number }
+> = {
   driver: {
     title: "Modo chofer",
     message: "Está a punto de pasar a modo chofer ¿está seguro?",
+    image: require("../../assets/images/mode-to-driver.png"),
   },
   client: {
     title: "Modo cliente",
     message: "¿Seguro que desea solicitar un servicio?",
+    image: require("../../assets/images/mode-to-client.png"),
   },
 };
 
@@ -36,7 +41,7 @@ export function ModeSwitchConfirmSheet({
   if (target === null) {
     return null;
   }
-  const { title, message } = COPY[target];
+  const { title, message, image } = COPY[target];
 
   return (
     <Modal
@@ -76,6 +81,12 @@ export function ModeSwitchConfirmSheet({
               }}
             />
           </View>
+          <Image
+            source={image}
+            accessibilityIgnoresInvertColors
+            resizeMode="contain"
+            style={{ width: "100%", height: 210, marginBottom: 8 }}
+          />
           <Text
             style={{
               fontFamily: POPPINS.bold,

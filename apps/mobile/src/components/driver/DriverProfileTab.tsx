@@ -15,7 +15,6 @@ import {
   AccountScreenHeader,
   AccountSectionCard,
   AccountSectionLabel,
-  AccountThemeSwitchRow,
   CLIENT_ACCOUNT_CANVAS,
   formatClientDisplayName,
 } from "../client/ClientAccountUi";
@@ -314,7 +313,7 @@ export function DriverProfileTab({
             />
           </AccountSectionCard>
 
-          <AccountSectionLabel>Legal y apariencia</AccountSectionLabel>
+          <AccountSectionLabel>Legal</AccountSectionLabel>
           <AccountSectionCard>
             <AccountNavRow
               icon="document-text-outline"
@@ -326,7 +325,6 @@ export function DriverProfileTab({
               title="Política de privacidad"
               onPress={() => setLegal(PRIVACY_DOCUMENT)}
             />
-            <AccountThemeSwitchRow switchEnabled={false} />
             <AccountNavRow
               icon="swap-horizontal-outline"
               title={switching ? "Cambiando…" : "Cambiar a modo cliente"}

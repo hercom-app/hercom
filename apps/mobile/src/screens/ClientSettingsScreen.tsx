@@ -12,7 +12,6 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +20,7 @@ import { formatClientDisplayName } from "../components/client/ClientAccountUi";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
-import { beginExternalAppHandoff } from "../lib/suppressResumeBrandSplash";
+import { promptProfilePhoto } from "../lib/pickProfilePhoto";
 
 const UI = {
   canvas: "#F7F8FA",
@@ -133,27 +132,17 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
 
   async function handleTakeSelfie() {
     setError(null);
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setError("Necesitamos la cámara para la foto.");
-      return;
+    try {
+      const picked = await promptProfilePhoto({ cameraType: "front" });
+      if (picked === null) {
+        return;
+      }
+      setSelfieUri(picked.uri);
+      setSelfieMime(picked.mimeType);
+      void persistSelfie(picked.uri, picked.mimeType);
+    } catch (pickError) {
+      setError(pickError instanceof Error ? pickError.message : "No se pudo abrir la foto.");
     }
-    beginExternalAppHandoff();
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["images"],
-      cameraType: ImagePicker.CameraType.front,
-      quality: 0.85,
-      allowsEditing: false,
-    });
-    beginExternalAppHandoff();
-    if (result.canceled || result.assets[0] === undefined) {
-      return;
-    }
-    const uri = result.assets[0].uri;
-    const mime = result.assets[0].mimeType ?? "image/jpeg";
-    setSelfieUri(uri);
-    setSelfieMime(mime);
-    void persistSelfie(uri, mime);
   }
 
   async function handleSave() {
@@ -189,7 +178,7 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
         );
       }
       if (selfieStorageId === undefined) {
-        setError("Toma una foto selfie para guardar.");
+        setError("Sube una foto para guardar.");
         return;
       }
       await submitIdentity({

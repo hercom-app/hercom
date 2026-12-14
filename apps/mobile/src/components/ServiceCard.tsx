@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
@@ -25,6 +25,11 @@ import { DiscountTag, discountTitle, OfferCommission } from "./FirstTripsFare";
 import { DriverExtensionCard } from "./DriverExtensionCard";
 import { ServiceScheduleNotice } from "./ServiceScheduleNotice";
 import { clientAdvanceAmount } from "../lib/clientServiceMoney";
+import {
+  clearPickupCodeDraft,
+  readPickupCodeDraft,
+  writePickupCodeDraft,
+} from "../lib/pickupCodeDraft";
 
 const HEADLINES: Partial<Record<Doc<"services">["status"], string>> = {
   assigned: "Viaje confirmado",
@@ -55,7 +60,18 @@ export const ServiceCard = memo(function ServiceCard({
   onTripFinished,
 }: Props) {
   const { colors } = useAppTheme();
-  const [securityCodeInput, setSecurityCodeInput] = useState("");
+  const [securityCodeInput, setSecurityCodeInput] = useState(() =>
+    readPickupCodeDraft(service._id),
+  );
+
+  useEffect(() => {
+    setSecurityCodeInput(readPickupCodeDraft(service._id));
+  }, [service._id]);
+
+  function updateSecurityCode(next: string) {
+    setSecurityCodeInput(next);
+    writePickupCodeDraft(service._id, next);
+  }
   const [tripStarting, setTripStarting] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -168,6 +184,7 @@ export const ServiceCard = memo(function ServiceCard({
     setTripStarting(true);
     try {
       await startTripWithCode({ serviceId: service._id, code: securityCodeDigits });
+      clearPickupCodeDraft(service._id);
       await openWazeNavigation(firstNavigationStop);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "No se pudo iniciar el viaje.");
@@ -357,7 +374,9 @@ export const ServiceCard = memo(function ServiceCard({
                 </Text>
                 <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: colors.steel }}>
                   {service.securityCode !== undefined
-                    ? "Pídeselo al cliente y escríbelo abajo"
+                    ? canStartTrip
+                      ? "Código ingresado"
+                      : "Pídeselo al cliente y escríbelo abajo"
                     : "Este servicio no tiene código de inicio."}
                 </Text>
               </View>
@@ -381,7 +400,7 @@ export const ServiceCard = memo(function ServiceCard({
                 >
                   Escríbelo aquí
                 </Text>
-                <CodeInput value={securityCodeInput} onChange={setSecurityCodeInput} />
+                <CodeInput value={securityCodeInput} onChange={updateSecurityCode} />
               </>
             )}
           </SoftGroup>

@@ -3,7 +3,7 @@ import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DrawerIcon } from "../DrawerIcons";
 import { useAppTheme } from "../../contexts/ThemeContext";
-import { POPPINS, UBER_RADIUS } from "../../constants/theme";
+import { MOBILITY, POPPINS, UBER_RADIUS } from "../../constants/theme";
 
 type DriverSheetProps = {
   visible: boolean;
@@ -111,7 +111,18 @@ export function DriverSheetRow({
         opacity: disabled ? 0.45 : 1,
       }}
     >
-      <DrawerIcon name={icon} color={iconColor ?? colors.textStrong} size={24} />
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: MOBILITY.radius.well,
+          backgroundColor: MOBILITY.well,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <DrawerIcon name={icon} color={iconColor ?? MOBILITY.ink} size={20} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text
           style={{

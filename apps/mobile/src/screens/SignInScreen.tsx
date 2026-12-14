@@ -138,7 +138,7 @@ export function SignInScreen() {
                 color: HERCOM_COLORS.text,
               }}
             >
-              Tu seguridad es nuestra prioridad
+              Cuidamos de ti y de tu familia
             </Text>
             <Text
               className="mb-6 mt-2 text-center"

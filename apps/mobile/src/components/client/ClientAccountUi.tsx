@@ -4,14 +4,12 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   type TextInputProps,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useAppTheme } from "../../contexts/ThemeContext";
 import { ELEVATION, HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 
 /** Canvas de pantallas cuenta — spec: docs/mobility-design-system.md (app completa). */
@@ -137,39 +135,6 @@ export function AccountDocumentThumb({
       <Text style={styles.docThumbLabel}>{label}</Text>
       <Image source={{ uri }} style={styles.docThumbImage} />
     </Pressable>
-  );
-}
-
-export function AccountThemeSwitchRow({
-  last = false,
-  switchEnabled = false,
-}: {
-  last?: boolean;
-  /** Tema claro fijo en producción hasta validar modo oscuro en chofer. */
-  switchEnabled?: boolean;
-}) {
-  const { scheme, setScheme } = useAppTheme();
-  return (
-    <View style={[styles.themeRow, last ? null : styles.rowDivider]}>
-      <View style={styles.iconWell}>
-        <Ionicons name="moon-outline" size={19} color={MOBILITY.ink} />
-      </View>
-      <Text style={styles.themeRowLabel}>Modo oscuro</Text>
-      <Switch
-        value={scheme === "dark"}
-        disabled={!switchEnabled}
-        onValueChange={(enabled) => {
-          if (!switchEnabled) {
-            return;
-          }
-          void setScheme(enabled ? "dark" : "light");
-        }}
-        trackColor={{ false: "#D1D5DB", true: MOBILITY.accent }}
-        thumbColor={MOBILITY.accentInk}
-        ios_backgroundColor="#D1D5DB"
-        style={styles.themeSwitch}
-      />
-    </View>
   );
 }
 
@@ -500,20 +465,20 @@ export function AccountSelfieCapture({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={imageUri !== null ? "Volver a tomar selfie" : "Tomar selfie"}
+      accessibilityLabel={imageUri !== null ? "Cambiar foto" : "Subir foto"}
       style={styles.selfiePressable}
     >
       {imageUri !== null ? (
         <View style={styles.selfieFrame}>
           <Image source={{ uri: imageUri }} style={styles.selfieImage} />
           <View style={styles.selfieOverlay}>
-            <Text style={styles.selfieOverlayText}>Tocar para recapturar</Text>
+            <Text style={styles.selfieOverlayText}>Tocar para cambiar</Text>
           </View>
         </View>
       ) : (
         <View style={[styles.selfieFrame, styles.selfieEmpty]}>
           <Ionicons name="camera-outline" size={28} color={HERCOM_COLORS.textMuted} />
-          <Text style={styles.selfieEmptyText}>Tomar selfie</Text>
+          <Text style={styles.selfieEmptyText}>Subir foto</Text>
         </View>
       )}
     </Pressable>
@@ -960,23 +925,6 @@ const styles = StyleSheet.create({
     backgroundColor: MOBILITY.well,
     borderWidth: 1,
     borderColor: MOBILITY.border,
-  },
-  themeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 12,
-  },
-  themeRowLabel: {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: POPPINS.semibold,
-    fontSize: 15,
-    lineHeight: 19,
-    color: MOBILITY.ink,
-  },
-  themeSwitch: {
-    marginLeft: "auto",
   },
   signOutButton: {
     minHeight: 52,

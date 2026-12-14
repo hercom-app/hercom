@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +18,7 @@ import {
 import { DriverModeButton } from "../components/DriverModeButton";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
+import { promptProfilePhoto } from "../lib/pickProfilePhoto";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 
 type ClientIdentityFormProps = {
@@ -71,23 +71,16 @@ export function ClientIdentityForm({
 
   async function handleTakeSelfie() {
     setFormError(null);
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setFormError("Necesitamos la cámara para la foto selfie.");
-      return;
+    try {
+      const picked = await promptProfilePhoto({ cameraType: "front" });
+      if (picked === null) {
+        return;
+      }
+      setSelfieUri(picked.uri);
+      setSelfieMime(picked.mimeType);
+    } catch (pickError) {
+      setFormError(pickError instanceof Error ? pickError.message : "No se pudo abrir la foto.");
     }
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["images"],
-      cameraType: ImagePicker.CameraType.front,
-      quality: 0.85,
-      allowsEditing: false,
-    });
-    if (result.canceled || result.assets[0] === undefined) {
-      return;
-    }
-    const asset = result.assets[0];
-    setSelfieUri(asset.uri);
-    setSelfieMime(asset.mimeType ?? "image/jpeg");
   }
 
   async function handleSubmit() {
@@ -109,7 +102,7 @@ export function ClientIdentityForm({
       return;
     }
     if (selfieUri === null && me?.selfieStorageId === undefined) {
-      setFormError("Toma una foto selfie para continuar.");
+      setFormError("Sube una foto para continuar.");
       return;
     }
     setSubmitting(true);
@@ -123,7 +116,7 @@ export function ClientIdentityForm({
         );
       }
       if (selfieStorageId === undefined) {
-        throw new Error("Toma una foto selfie para continuar.");
+        throw new Error("Sube una foto para continuar.");
       }
       await submitIdentity({
         dni,

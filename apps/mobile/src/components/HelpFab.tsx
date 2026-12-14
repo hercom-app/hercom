@@ -33,7 +33,6 @@ import {
   MONO,
   TACTICAL_BORDER_SOFT,
   TACTICAL_COLORS,
-  TACTICAL_RADIUS,
 } from "../constants/theme";
 
 type HelpFabProps = {
@@ -44,11 +43,80 @@ type HelpFabProps = {
 const EMPTY_LISTS: NearbyHealthLists = { hospitals: [], clinics: [] };
 
 const ACTION_CARD = {
-  borderRadius: 18,
+  borderRadius: MOBILITY.radius.card,
   backgroundColor: MOBILITY.surface,
   borderWidth: 1,
   borderColor: MOBILITY.border,
 } as const;
+
+function SecurityActionCard({
+  icon,
+  title,
+  body,
+  onPress,
+  last = false,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  body: string;
+  onPress: () => void;
+  last?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      activeOpacity={0.85}
+      style={{
+        ...ACTION_CARD,
+        marginBottom: last ? 0 : 12,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+      }}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: MOBILITY.radius.well,
+          backgroundColor: MOBILITY.well,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Ionicons name={icon} size={20} color={MOBILITY.ink} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 15,
+            lineHeight: 20,
+            color: HERCOM_COLORS.text,
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          style={{
+            marginTop: 2,
+            fontFamily: POPPINS.regular,
+            fontSize: 13,
+            lineHeight: 18,
+            color: HERCOM_COLORS.textMuted,
+          }}
+        >
+          {body}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={MOBILITY.muted} />
+    </TouchableOpacity>
+  );
+}
 
 /** Las mismas acciones del escudo y de Seguridad en el menú. */
 export function SecurityCenterActions({
@@ -71,40 +139,29 @@ export function SecurityCenterActions({
 
   return (
     <>
-      <TouchableOpacity
+      <SecurityActionCard
+        icon="shield-outline"
+        title="Llamar a la policía"
+        body={`Marca el ${HELP_CONTACTS.policePhone}`}
         onPress={() => void dialEmergency(HELP_CONTACTS.policePhone)}
-        className="mb-3 px-4 py-4"
-        style={ACTION_CARD}
-      >
-        <TacticalLabel tone="text">Llamar a la policía</TacticalLabel>
-        <TacticalText size={15} className="mt-1">
-          {`Marca el ${HELP_CONTACTS.policePhone}`}
-        </TacticalText>
-      </TouchableOpacity>
-
-      <TouchableOpacity
+      />
+      <SecurityActionCard
+        icon="flame-outline"
+        title="Llamar a bomberos"
+        body={`Marca el ${HELP_CONTACTS.firefightersPhone}`}
         onPress={() => void dialEmergency(HELP_CONTACTS.firefightersPhone)}
-        className="mb-3 px-4 py-4"
-        style={ACTION_CARD}
-      >
-        <TacticalLabel tone="text">Llamar a bomberos</TacticalLabel>
-        <TacticalText size={15} className="mt-1">
-          {`Marca el ${HELP_CONTACTS.firefightersPhone}`}
-        </TacticalText>
-      </TouchableOpacity>
-
-      <TouchableOpacity
+      />
+      <SecurityActionCard
+        icon="medkit-outline"
+        title="Solicitar atención médica"
+        body={`Marca el ${HELP_CONTACTS.ambulancePhone}`}
         onPress={() => void dialEmergency(HELP_CONTACTS.ambulancePhone)}
-        className="mb-3 px-4 py-4"
-        style={ACTION_CARD}
-      >
-        <TacticalLabel tone="text">Solicitar atención médica</TacticalLabel>
-        <TacticalText size={15} className="mt-1">
-          {`Marca el ${HELP_CONTACTS.ambulancePhone}`}
-        </TacticalText>
-      </TouchableOpacity>
-
-      <TouchableOpacity
+      />
+      <SecurityActionCard
+        icon="navigate-outline"
+        title="Ir por atención médica"
+        body="Te llevamos al centro de salud más cercano"
+        last
         onPress={() => {
           if (onOpenHealth !== undefined) {
             onOpenHealth();
@@ -112,17 +169,7 @@ export function SecurityCenterActions({
           }
           setHealthOpen(true);
         }}
-        className="px-4 py-4"
-        style={{
-          borderRadius: TACTICAL_RADIUS.panel,
-          backgroundColor: TACTICAL_COLORS.dataBandBg,
-        }}
-      >
-        <TacticalLabel tone="accent">Ir por atención médica</TacticalLabel>
-        <TacticalText size={15} className="mt-1">
-          Te llevamos al centro de salud más cercano
-        </TacticalText>
-      </TouchableOpacity>
+      />
 
       {onOpenHealth === undefined && (
         <NearbyHealthModal
@@ -176,10 +223,7 @@ export function HelpFab({ fallbackCenter }: HelpFabProps) {
               />
             </View>
             <TacticalTitle size={22}>Centro de seguridad</TacticalTitle>
-            <TacticalText size={15} className="mb-5 mt-2">
-              Contacta a emergencias o encuentra atención médica cerca. Para
-              soporte de la app, usa Soporte en el menú.
-            </TacticalText>
+            <View style={{ height: 16 }} />
 
             <SecurityCenterActions
               onAfterAction={() => setMenuOpen(false)}

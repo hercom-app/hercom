@@ -14,13 +14,21 @@ const PICKER_OPTIONS = {
   aspect: [1, 1] as [number, number],
 };
 
-async function pickFromCamera(): Promise<PickedProfilePhoto | null> {
+async function pickFromCamera(cameraType?: "front" | "back"): Promise<PickedProfilePhoto | null> {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
   if (!permission.granted) {
     throw new Error("Necesitamos la cámara para la foto.");
   }
   beginExternalAppHandoff();
-  const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS);
+  const result = await ImagePicker.launchCameraAsync({
+    ...PICKER_OPTIONS,
+    ...(cameraType !== undefined
+      ? {
+          cameraType:
+            cameraType === "front" ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
+        }
+      : {}),
+  });
   beginExternalAppHandoff();
   const asset = result.canceled ? undefined : result.assets[0];
   if (asset === undefined) {
@@ -44,11 +52,14 @@ async function pickFromGallery(): Promise<PickedProfilePhoto | null> {
   return { uri: asset.uri, mimeType: asset.mimeType ?? "image/jpeg" };
 }
 
-/** Cámara o galería para la foto que ve el cliente. */
-export function promptProfilePhoto(): Promise<PickedProfilePhoto | null> {
+/** Cámara o galería. El cliente puede pedir la cámara frontal para la selfie. */
+export function promptProfilePhoto(options?: {
+  cameraType?: "front" | "back";
+}): Promise<PickedProfilePhoto | null> {
   return new Promise((resolve, reject) => {
     const run = (source: "camera" | "gallery") => {
-      const pick = source === "camera" ? pickFromCamera : pickFromGallery;
+      const pick =
+        source === "camera" ? pickFromCamera(options?.cameraType) : pickFromGallery();
       void pick().then(resolve).catch(reject);
     };
 

@@ -2,13 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -34,7 +36,8 @@ import { hasDriverOrdersReady } from "../lib/driverPayoutReady";
 import { DriverOrdersSheet } from "../components/driver/DriverOrdersSheet";
 import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUnavailableBar";
 import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
-import { HERCOM_COLORS, POPPINS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { UiButton } from "../components/ui";
 import {
   TRIP_PAYMENT_OPTIONS,
   type TripPaymentMethod,
@@ -66,6 +69,8 @@ export function DriverDashboard() {
   const [driverRatingSubmitting, setDriverRatingSubmitting] = useState(false);
   const [driverRatingError, setDriverRatingError] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<TripPaymentMethod | null>(null);
+  const [clientRatingScore, setClientRatingScore] = useState(0);
+  const [clientRatingComment, setClientRatingComment] = useState("");
   const [summaryServiceId, setSummaryServiceId] =
     useState<Id<"services"> | null>(null);
 
@@ -86,6 +91,16 @@ export function DriverDashboard() {
     }
     setRateClientServiceId(serviceId);
   }, [pendingRating?.driverServiceId, rateClientServiceId, summaryServiceId]);
+
+  useEffect(() => {
+    if (rateClientServiceId === null) {
+      return;
+    }
+    setPaymentMethod(null);
+    setClientRatingScore(0);
+    setClientRatingComment("");
+    setDriverRatingError(null);
+  }, [rateClientServiceId]);
 
   const wallet = useQuery(api.driverWallets.getMine, hasDriver ? {} : "skip");
   const services = useQuery(api.services.listForDriver, hasDriver ? {} : "skip");
@@ -386,92 +401,208 @@ export function DriverDashboard() {
         presentationStyle="pageSheet"
         onRequestClose={() => {}}
       >
-        <View style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas, paddingTop: 24 }}>
-          <ScrollView
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
-            keyboardShouldPersistTaps="handled"
+        <SafeAreaView style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas }} edges={["top", "left", "right"]}>
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
           >
-            <Text
+            <ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.bold,
+                  fontSize: 28,
+                  lineHeight: 34,
+                  color: HERCOM_COLORS.text,
+                  textAlign: "center",
+                  marginBottom: 16,
+                }}
+              >
+                Cierre del viaje
+              </Text>
+
+              <View
+                style={{
+                  backgroundColor: MOBILITY.surface,
+                  borderRadius: MOBILITY.radius.card,
+                  borderWidth: 1,
+                  borderColor: MOBILITY.border,
+                  padding: 16,
+                  marginBottom: 12,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.bold,
+                    fontSize: 20,
+                    lineHeight: 26,
+                    color: MOBILITY.ink,
+                    textAlign: "center",
+                  }}
+                >
+                  ¿Cómo te pagó el cliente?
+                </Text>
+                <Text
+                  style={{
+                    marginTop: 6,
+                    fontFamily: POPPINS.regular,
+                    fontSize: 15,
+                    lineHeight: 21,
+                    color: MOBILITY.muted,
+                    textAlign: "center",
+                  }}
+                >
+                  Obligatorio para cerrar el servicio.
+                </Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14, justifyContent: "center" }}>
+                  {TRIP_PAYMENT_OPTIONS.map((option) => {
+                    const selected = paymentMethod === option.value;
+                    return (
+                      <TouchableOpacity
+                        key={option.value}
+                        onPress={() => setPaymentMethod(option.value)}
+                        activeOpacity={0.8}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        style={{
+                          paddingHorizontal: 18,
+                          paddingVertical: 10,
+                          borderRadius: 999,
+                          borderWidth: 1.5,
+                          borderColor: selected ? HERCOM_COLORS.primary : MOBILITY.border,
+                          backgroundColor: selected ? HERCOM_COLORS.primary : MOBILITY.well,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontFamily: POPPINS.semibold,
+                            fontSize: 15,
+                            color: selected ? HERCOM_COLORS.white : MOBILITY.ink,
+                          }}
+                        >
+                          {option.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <RateServiceStars
+                title="¿Cómo fue el cliente?"
+                subtitle="Tu valoración ayuda a la comunidad."
+                submitting={driverRatingSubmitting}
+                error={null}
+                hideSubmitButton
+                score={clientRatingScore}
+                onScoreChange={setClientRatingScore}
+                comment={clientRatingComment}
+                onCommentChange={setClientRatingComment}
+                onSubmit={() => {}}
+              />
+            </ScrollView>
+
+            <View
               style={{
-                fontFamily: POPPINS.bold,
-                fontSize: 28,
-                lineHeight: 34,
-                color: HERCOM_COLORS.text,
-                textAlign: "center",
-                marginBottom: 12,
+                paddingHorizontal: 20,
+                paddingTop: 12,
+                paddingBottom: Math.max(insets.bottom, 16),
+                borderTopWidth: 1,
+                borderTopColor: MOBILITY.border,
+                backgroundColor: MOBILITY.surface,
               }}
             >
-              ¿Cómo te pagó el cliente?
-            </Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-              {TRIP_PAYMENT_OPTIONS.map((option) => {
-                const selected = paymentMethod === option.value;
-                return (
-                  <TouchableOpacity
-                    key={option.value}
-                    onPress={() => setPaymentMethod(option.value)}
-                    activeOpacity={0.8}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    style={{
-                      paddingHorizontal: 18,
-                      paddingVertical: 10,
-                      borderRadius: 999,
-                      borderWidth: 1.5,
-                      borderColor: selected ? HERCOM_COLORS.primaryDark : colors.surfaceSunken,
-                      backgroundColor: selected ? HERCOM_COLORS.primaryDark : colors.surfaceSunken,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: POPPINS.semibold,
-                        fontSize: 16,
-                        color: selected ? HERCOM_COLORS.white : colors.textStrong,
-                      }}
-                    >
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+              {driverRatingError !== null ? (
+                <Text
+                  style={{
+                    marginBottom: 8,
+                    fontFamily: POPPINS.medium,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: HERCOM_COLORS.danger,
+                    textAlign: "center",
+                  }}
+                >
+                  {driverRatingError}
+                </Text>
+              ) : null}
+              {paymentMethod === null ? (
+                <Text
+                  style={{
+                    marginBottom: 8,
+                    fontFamily: POPPINS.medium,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: MOBILITY.muted,
+                    textAlign: "center",
+                  }}
+                >
+                  Elige cómo te pagó el cliente.
+                </Text>
+              ) : clientRatingScore < 1 ? (
+                <Text
+                  style={{
+                    marginBottom: 8,
+                    fontFamily: POPPINS.medium,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: MOBILITY.muted,
+                    textAlign: "center",
+                  }}
+                >
+                  Toca las estrellas para calificar al cliente.
+                </Text>
+              ) : null}
+              <UiButton
+                label={driverRatingSubmitting ? "Enviando…" : "Enviar y cerrar servicio"}
+                onPress={() => {
+                  if (rateClientServiceId === null) {
+                    return;
+                  }
+                  if (paymentMethod === null) {
+                    setDriverRatingError("Indica cómo te pagó el cliente.");
+                    return;
+                  }
+                  if (clientRatingScore < 1) {
+                    setDriverRatingError("Selecciona una calificación con estrellas.");
+                    return;
+                  }
+                  const ratedServiceId = rateClientServiceId;
+                  const trimmedComment = clientRatingComment.trim();
+                  setDriverRatingSubmitting(true);
+                  setDriverRatingError(null);
+                  void rateClientAsDriver({
+                    serviceId: ratedServiceId,
+                    score: clientRatingScore,
+                    paymentMethod,
+                    ...(trimmedComment !== "" ? { comment: trimmedComment } : {}),
+                  })
+                    .then(() => {
+                      ratedDriverServiceIds.current.add(ratedServiceId);
+                      setRateClientServiceId(null);
+                      setPaymentMethod(null);
+                      setSummaryServiceId(ratedServiceId);
+                    })
+                    .catch((error) => {
+                      setDriverRatingError(
+                        error instanceof Error
+                          ? error.message
+                          : "No se pudo enviar la valoración.",
+                      );
+                    })
+                    .finally(() => setDriverRatingSubmitting(false));
+                }}
+                disabled={driverRatingSubmitting}
+                loading={driverRatingSubmitting}
+              />
             </View>
-            <RateServiceStars
-              title="¿Cómo fue el cliente?"
-              subtitle="Obligatorio para cerrar el servicio. Tu valoración ayuda a la comunidad."
-              submitting={driverRatingSubmitting}
-              error={driverRatingError}
-              submitBlocked={paymentMethod === null}
-              onSubmit={(score, comment) => {
-                if (rateClientServiceId === null || paymentMethod === null) {
-                  return;
-                }
-                const ratedServiceId = rateClientServiceId;
-                setDriverRatingSubmitting(true);
-                setDriverRatingError(null);
-                void rateClientAsDriver({
-                  serviceId: ratedServiceId,
-                  score,
-                  paymentMethod,
-                  ...(comment.trim() !== "" ? { comment: comment.trim() } : {}),
-                })
-                  .then(() => {
-                    ratedDriverServiceIds.current.add(ratedServiceId);
-                    setRateClientServiceId(null);
-                    setPaymentMethod(null);
-                    setSummaryServiceId(ratedServiceId);
-                  })
-                  .catch((error) => {
-                    setDriverRatingError(
-                      error instanceof Error
-                        ? error.message
-                        : "No se pudo enviar la valoración.",
-                    );
-                  })
-                  .finally(() => setDriverRatingSubmitting(false));
-              }}
-            />
-          </ScrollView>
-        </View>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
 
       <TripSummaryModal

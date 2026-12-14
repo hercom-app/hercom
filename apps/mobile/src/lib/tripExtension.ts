@@ -1,10 +1,6 @@
 import type { Doc } from "@proyecto/backend/dataModel";
 
-const EXTENDABLE_STATUSES: Doc<"services">["status"][] = [
-  "in_progress",
-  "en_route",
-  "arrived_destination",
-];
+const EXTENDABLE_STATUSES: Doc<"services">["status"][] = ["in_progress", "en_route"];
 
 export function canClientExtendTrip(
   status: Doc<"services">["status"],

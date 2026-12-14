@@ -452,13 +452,15 @@ function ClientServiceCard({
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
   const balanceDue = clientBalanceDue(service);
   const balanceConfirmed = balancePayment?.clientPaidAt !== undefined;
+  const atDestination = service.status === "arrived_destination";
   const canChat =
     service.driverId !== undefined &&
+    !atDestination &&
     service.status !== "pending" &&
     service.status !== "finished" &&
     service.status !== "cancelled" &&
     service.status !== "unattended";
-  const canShareTrip = canShareLiveTrip(service.status);
+  const canShareTrip = canShareLiveTrip(service.status) && !atDestination;
 
   const canCancel =
     (service.status === "pending" && service.driverId === undefined) ||
@@ -703,6 +705,8 @@ function ClientServiceCard({
       )}
       {embedInTripSheet &&
       (service.scheduledPickupAt !== undefined ||
+        service.arrivedPickupAt !== undefined ||
+        service.arrivedDestinationAt !== undefined ||
         (service.passengerName !== undefined && service.passengerName.trim() !== "")) ? (
         <View
           style={{
@@ -731,10 +735,58 @@ function ClientServiceCard({
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: POPPINS.medium, fontSize: 12, lineHeight: 16, color: HERCOM_COLORS.textMuted }}>
-                  Inicio del servicio
+                  Inicio solicitado del servicio
                 </Text>
                 <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, lineHeight: 20, color: HERCOM_COLORS.text }}>
                   {formatScheduledPickup(service.scheduledPickupAt)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          {service.arrivedPickupAt !== undefined ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 }}>
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  backgroundColor: HERCOM_COLORS.primarySoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <DrawerIcon name="clock" color={HERCOM_COLORS.primary} size={16} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: POPPINS.medium, fontSize: 12, lineHeight: 16, color: HERCOM_COLORS.textMuted }}>
+                  Llegó el chofer
+                </Text>
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, lineHeight: 20, color: HERCOM_COLORS.text }}>
+                  {formatClientDateTime(service.arrivedPickupAt)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          {service.arrivedDestinationAt !== undefined ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 }}>
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 10,
+                  backgroundColor: HERCOM_COLORS.primarySoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <DrawerIcon name="mapPin" color={HERCOM_COLORS.primary} size={16} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: POPPINS.medium, fontSize: 12, lineHeight: 16, color: HERCOM_COLORS.textMuted }}>
+                  Llegada al destino
+                </Text>
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, lineHeight: 20, color: HERCOM_COLORS.text }}>
+                  {formatClientDateTime(service.arrivedDestinationAt)}
                 </Text>
               </View>
             </View>
@@ -805,6 +857,38 @@ function ClientServiceCard({
           )}
         </View>
       )}
+      {atDestination ? (
+        <View
+          style={{
+            marginTop: 16,
+            backgroundColor: HERCOM_COLORS.surface,
+            borderRadius: MOBILITY.radius.card,
+            borderWidth: 1,
+            borderColor: HERCOM_COLORS.border,
+            paddingHorizontal: 16,
+            paddingVertical: 14,
+          }}
+        >
+          <Text style={{ fontFamily: POPPINS.medium, fontSize: 14, lineHeight: 20, color: HERCOM_COLORS.textMuted }}>
+            Falta pagar
+          </Text>
+          <Text
+            style={{
+              marginTop: 2,
+              fontFamily: POPPINS.bold,
+              fontSize: 28,
+              lineHeight: 34,
+              color: HERCOM_COLORS.text,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            {`S/${balanceDue.toFixed(2)}`}
+          </Text>
+          <Text style={{ marginTop: 2, fontFamily: POPPINS.regular, fontSize: 14, lineHeight: 20, color: HERCOM_COLORS.textMuted }}>
+            El servicio menos el anticipo
+          </Text>
+        </View>
+      ) : null}
       {canClientExtendTrip(service.status) && (
         <View className="mt-3">
           <ExtendTripPanel service={service} />
@@ -1034,7 +1118,8 @@ function ClientServiceCard({
         service.securityCode !== undefined &&
         service.status !== "finished" &&
         service.status !== "cancelled" &&
-        service.status !== "unattended" && (
+        service.status !== "unattended" &&
+        service.status !== "arrived_destination" && (
           <TripSecurityPin
             pin={service.securityCode}
             inset={false}

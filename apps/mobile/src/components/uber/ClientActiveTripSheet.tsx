@@ -44,7 +44,8 @@ export function ClientActiveTripSheet({
   const showPin =
     service.securityCode !== undefined &&
     service.status !== "finished" &&
-    service.status !== "cancelled";
+    service.status !== "cancelled" &&
+    service.status !== "arrived_destination";
   const showDriver =
     service.driverName !== undefined &&
     service.status !== "pending" &&

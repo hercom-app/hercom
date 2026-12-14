@@ -24,7 +24,7 @@ import { driverFacingTripMoney } from "@proyecto/backend/driverFare";
 import { DiscountTag, discountTitle, OfferCommission } from "./FirstTripsFare";
 import { DriverExtensionCard } from "./DriverExtensionCard";
 import { ServiceScheduleNotice } from "./ServiceScheduleNotice";
-import { clientAdvanceAmount } from "../lib/clientServiceMoney";
+import { clientAdvanceAmount, clientBalanceDue } from "../lib/clientServiceMoney";
 import {
   clearPickupCodeDraft,
   readPickupCodeDraft,
@@ -106,7 +106,6 @@ export const ServiceCard = memo(function ServiceCard({
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
   const serviceStops = [service.destination, ...(service.extraDestinations ?? [])];
   const currentStopIndex = service.currentStopIndex ?? 0;
-  const currentStop = serviceStops[Math.min(currentStopIndex, serviceStops.length - 1)]!;
   const firstNavigationStop = serviceStops[0]!;
   const totalStops = serviceStops.length;
   const isRunning = service.status === "in_progress" || service.status === "en_route";
@@ -114,6 +113,7 @@ export const ServiceCard = memo(function ServiceCard({
     service.status === "assigned" ||
     service.status === "heading_to_pickup" ||
     service.status === "arrived_pickup";
+  const hideCornerFare = isRunning || service.status === "arrived_destination";
   const canShareTrip = canShareLiveTrip(service.status);
   const canChatWithClient =
     service.status === "assigned" ||
@@ -225,16 +225,17 @@ export const ServiceCard = memo(function ServiceCard({
           <View style={{ alignItems: "flex-end", gap: 4 }}>
             <OfferCommission offer={fare.offer} commission={fare.commission} size={24} align="flex-end" />
             <DiscountTag rate={fare.discountRate} label={discountTitle(service)} align="flex-end" />
-          </View>
-        ) : (
-          <Text style={{ fontFamily: POPPINS.bold, fontSize: 24, color: colors.textStrong, ...TABULAR }}>
-            {soles(price)}
-          </Text>
-        )}
-      </View>
-
-      {service.status !== "arrived_pickup" && (
-        <ServiceScheduleNotice
+        {!hideCornerFare &&
+          (service.status !== "arrived_pickup" && fare.discounted ? (
+            <View style={{ alignItems: "flex-end", gap: 4 }}>
+              <OfferCommission offer={fare.offer} commission={fare.commission} size={24} align="flex-end" />
+              <DiscountTag rate={fare.discountRate} label={discountTitle(service)} align="flex-end" />
+            </View>
+          ) : (
+            <Text style={{ fontFamily: POPPINS.bold, fontSize: 24, color: colors.textStrong, ...TABULAR }}>
+              {soles(price)}
+            </Text>
+          ))}
           audience="driver"
           scheduledPickupAt={service.scheduledPickupAt}
           nightRate={service.nightRateApplied === true}
@@ -270,14 +271,14 @@ export const ServiceCard = memo(function ServiceCard({
             <RoundAction
               icon="chat"
               label="Chat"
+          {canChatWithClient && !atFinalStop && (
+            <RoundAction
+              icon="chat"
+              label="Chat"
               onPress={() => setChatOpen(true)}
             />
           )}
-          {canShareTrip && onOpenLiveMap !== undefined && (
-            <RoundAction
-              icon="share"
-              label="Compartir viaje"
-              onPress={() => onOpenLiveMap(service._id)}
+          {canShareTrip && !atFinalStop && onOpenLiveMap !== undefined && (
             />
           )}
         </View>
@@ -470,13 +471,35 @@ export const ServiceCard = memo(function ServiceCard({
         <SlideToConfirm
           label="Desliza para finalizar"
           onSlideComplete={handleSlideFinish}
-          loading={finishing}
-          resetSignal={slideResetCounter}
-        />
-      )}
-
-      <DriverExtensionCard service={service} />
-
+      {atFinalStop && (
+        <View style={{ gap: 12 }}>
+          <SoftGroup
+            style={{
+              paddingVertical: 14,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={{ fontFamily: POPPINS.medium, fontSize: 16, color: colors.textStrong }}>
+                Falta pagar
+              </Text>
+              <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: colors.steel }}>
+                El servicio menos el anticipo
+              </Text>
+            </View>
+            <Text style={{ fontFamily: POPPINS.bold, fontSize: 28, color: colors.textStrong, ...TABULAR }}>
+              {soles(balanceDue)}
+            </Text>
+          </SoftGroup>
+          <SlideToConfirm
+            label="Desliza para finalizar"
+            onSlideComplete={handleSlideFinish}
+            loading={finishing}
+            resetSignal={slideResetCounter}
+          />
+        </View>
       <ErrorText message={actionError} />
       <TripChatSheet
         visible={chatOpen}

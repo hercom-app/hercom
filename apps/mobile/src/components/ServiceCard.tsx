@@ -106,9 +106,13 @@ export const ServiceCard = memo(function ServiceCard({
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
   const serviceStops = [service.destination, ...(service.extraDestinations ?? [])];
   const currentStopIndex = service.currentStopIndex ?? 0;
+  const currentStop = serviceStops[Math.min(currentStopIndex, serviceStops.length - 1)]!;
   const firstNavigationStop = serviceStops[0]!;
   const totalStops = serviceStops.length;
   const isRunning = service.status === "in_progress" || service.status === "en_route";
+  const atFinalStop =
+    service.status === "arrived_destination" || service.status === "en_route";
+  const balanceDue = clientBalanceDue(service);
   const beforePickup =
     service.status === "assigned" ||
     service.status === "heading_to_pickup" ||
@@ -221,10 +225,6 @@ export const ServiceCard = memo(function ServiceCard({
             </Text>
           )}
         </View>
-        {service.status !== "arrived_pickup" && fare.discounted ? (
-          <View style={{ alignItems: "flex-end", gap: 4 }}>
-            <OfferCommission offer={fare.offer} commission={fare.commission} size={24} align="flex-end" />
-            <DiscountTag rate={fare.discountRate} label={discountTitle(service)} align="flex-end" />
         {!hideCornerFare &&
           (service.status !== "arrived_pickup" && fare.discounted ? (
             <View style={{ alignItems: "flex-end", gap: 4 }}>
@@ -236,6 +236,10 @@ export const ServiceCard = memo(function ServiceCard({
               {soles(price)}
             </Text>
           ))}
+      </View>
+
+      {service.status !== "arrived_pickup" && (
+        <ServiceScheduleNotice
           audience="driver"
           scheduledPickupAt={service.scheduledPickupAt}
           nightRate={service.nightRateApplied === true}
@@ -267,10 +271,6 @@ export const ServiceCard = memo(function ServiceCard({
               onPress={() => void openWazeNavigation(navigationTarget)}
             />
           )}
-          {canChatWithClient && (
-            <RoundAction
-              icon="chat"
-              label="Chat"
           {canChatWithClient && !atFinalStop && (
             <RoundAction
               icon="chat"
@@ -279,6 +279,10 @@ export const ServiceCard = memo(function ServiceCard({
             />
           )}
           {canShareTrip && !atFinalStop && onOpenLiveMap !== undefined && (
+            <RoundAction
+              icon="share"
+              label="Compartir viaje"
+              onPress={() => onOpenLiveMap(service._id)}
             />
           )}
         </View>
@@ -467,10 +471,6 @@ export const ServiceCard = memo(function ServiceCard({
         />
       )}
 
-      {(service.status === "arrived_destination" || service.status === "en_route") && (
-        <SlideToConfirm
-          label="Desliza para finalizar"
-          onSlideComplete={handleSlideFinish}
       {atFinalStop && (
         <View style={{ gap: 12 }}>
           <SoftGroup
@@ -500,6 +500,10 @@ export const ServiceCard = memo(function ServiceCard({
             resetSignal={slideResetCounter}
           />
         </View>
+      )}
+
+      <DriverExtensionCard service={service} />
+
       <ErrorText message={actionError} />
       <TripChatSheet
         visible={chatOpen}

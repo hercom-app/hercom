@@ -27,6 +27,9 @@ const INSET = 4;
 /** Diámetro del control = alto del riel menos márgenes (encaja exacto). */
 const THUMB = TRACK_H - INSET * 2;
 
+/** Conectado: neutro gris (no verde éxito). */
+const CONNECTED_GRAY = HERCOM_COLORS.textSecondary;
+
 /**
  * Deslizador tipo Yango: hay que arrastrar el control para cambiar
  * disponible ↔ desconectado (evita toques accidentales).
@@ -120,19 +123,19 @@ export function AvailabilityToggle({
   const trackColor = busy
     ? "rgba(91, 132, 177, 0.18)"
     : isAvailable
-      ? "rgba(74, 222, 128, 0.16)"
+      ? "rgba(58, 60, 64, 0.12)"
       : "rgba(161, 196, 253, 0.14)";
   const trackBorder = busy
     ? TACTICAL_COLORS.steel
     : isAvailable
-      ? TACTICAL_COLORS.success
+      ? CONNECTED_GRAY
       : TACTICAL_COLORS.accent;
 
   if (variant === "pill") {
     const pillBg = busy
       ? HERCOM_COLORS.surfaceMuted
       : isAvailable
-        ? HERCOM_COLORS.success
+        ? CONNECTED_GRAY
         : HERCOM_COLORS.primary;
     const pillText = busy ? HERCOM_COLORS.textMuted : HERCOM_COLORS.white;
     const pillLabel = busy
@@ -265,9 +268,7 @@ export function AvailabilityToggle({
               height: THUMB,
               left: INSET + thumbX,
               top: INSET,
-              backgroundColor: isAvailable
-                ? TACTICAL_COLORS.success
-                : TACTICAL_COLORS.accent,
+              backgroundColor: isAvailable ? CONNECTED_GRAY : TACTICAL_COLORS.accent,
               borderRadius: 999,
               shadowColor: "#0F172A",
               shadowOpacity: 0.15,

@@ -37,7 +37,7 @@ import { DriverOrdersSheet } from "../components/driver/DriverOrdersSheet";
 import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUnavailableBar";
 import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
-import { UiButton } from "../components/ui";
+import { MobilityCtaButton } from "../components/MobilityCtaButton";
 import {
   TRIP_PAYMENT_OPTIONS,
   type TripPaymentMethod,
@@ -510,11 +510,16 @@ export function DriverDashboard() {
             <View
               style={{
                 paddingHorizontal: 20,
-                paddingTop: 12,
+                paddingTop: 14,
                 paddingBottom: Math.max(insets.bottom, 16),
                 borderTopWidth: 1,
                 borderTopColor: MOBILITY.border,
-                backgroundColor: MOBILITY.surface,
+                backgroundColor: MOBILITY.canvas,
+                shadowColor: "#0B0B0C",
+                shadowOffset: { width: 0, height: -4 },
+                shadowOpacity: 0.08,
+                shadowRadius: 12,
+                elevation: 8,
               }}
             >
               {driverRatingError !== null ? (
@@ -558,7 +563,7 @@ export function DriverDashboard() {
                   Toca las estrellas para calificar al cliente.
                 </Text>
               ) : null}
-              <UiButton
+              <MobilityCtaButton
                 label={driverRatingSubmitting ? "Enviando…" : "Enviar y cerrar servicio"}
                 onPress={() => {
                   if (rateClientServiceId === null) {
@@ -597,8 +602,8 @@ export function DriverDashboard() {
                     })
                     .finally(() => setDriverRatingSubmitting(false));
                 }}
-                disabled={driverRatingSubmitting}
                 loading={driverRatingSubmitting}
+                disabled={driverRatingSubmitting}
               />
             </View>
           </KeyboardAvoidingView>

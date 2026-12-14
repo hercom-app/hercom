@@ -90,8 +90,8 @@ export function ModeSwitchConfirmSheet({
           <Text
             style={{
               fontFamily: POPPINS.bold,
-              fontSize: 20,
-              lineHeight: 26,
+              fontSize: 26,
+              lineHeight: 32,
               color: HERCOM_COLORS.text,
             }}
           >
@@ -99,16 +99,16 @@ export function ModeSwitchConfirmSheet({
           </Text>
           <Text
             style={{
-              marginTop: 8,
+              marginTop: 10,
               fontFamily: POPPINS.regular,
-              fontSize: 16,
-              lineHeight: 22,
-              color: HERCOM_COLORS.textMuted,
+              fontSize: 20,
+              lineHeight: 28,
+              color: HERCOM_COLORS.text,
             }}
           >
             {message}
           </Text>
-          <View style={{ flexDirection: "row", gap: 10, marginTop: 24 }}>
+          <View style={{ flexDirection: "row", gap: 12, marginTop: 28 }}>
             <TouchableOpacity
               activeOpacity={0.85}
               disabled={loading}
@@ -117,7 +117,7 @@ export function ModeSwitchConfirmSheet({
               accessibilityLabel="No"
               style={{
                 flex: 1,
-                height: 52,
+                minHeight: 56,
                 borderRadius: MOBILITY.radius.control,
                 borderWidth: 1,
                 borderColor: HERCOM_COLORS.border,
@@ -129,7 +129,8 @@ export function ModeSwitchConfirmSheet({
               <Text
                 style={{
                   fontFamily: POPPINS.semibold,
-                  fontSize: 17,
+                  fontSize: 20,
+                  lineHeight: 26,
                   color: HERCOM_COLORS.text,
                 }}
               >
@@ -144,7 +145,7 @@ export function ModeSwitchConfirmSheet({
               accessibilityLabel="Sí"
               style={{
                 flex: 1,
-                height: 52,
+                minHeight: 56,
                 borderRadius: MOBILITY.radius.control,
                 backgroundColor: HERCOM_COLORS.primary,
                 opacity: loading ? 0.7 : 1,
@@ -158,7 +159,8 @@ export function ModeSwitchConfirmSheet({
                 <Text
                   style={{
                     fontFamily: POPPINS.bold,
-                    fontSize: 17,
+                    fontSize: 20,
+                    lineHeight: 26,
                     color: HERCOM_COLORS.white,
                   }}
                 >

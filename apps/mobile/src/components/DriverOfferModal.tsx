@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Image,
   Modal,
@@ -8,10 +8,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Id } from "@proyecto/backend/dataModel";
-import { AdvancePayoutModal } from "./AdvancePayoutModal";
 import { DiscountedPrice, DiscountTag, quoteOffer } from "./FirstTripsFare";
+import { DriverPayoutCard } from "./DriverPayoutCard";
 import { DrawerIcon } from "./DrawerIcons";
 import { FloatingCircleButton } from "./uber/FloatingCircleButton";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
@@ -45,14 +46,45 @@ type DriverOfferModalProps = {
   onAccept: () => void;
 };
 
-function formatDriverDistance(km: number | null | undefined): string | null {
-  if (km === null || km === undefined || !Number.isFinite(km) || km < 0) {
-    return null;
-  }
-  if (km < 1) {
-    return `A ${Math.max(50, Math.round((km * 1000) / 50) * 50)} m de ti`;
-  }
-  return `A ${km.toFixed(1)} km de ti`;
+const STAR_GOLD = "#F5B400";
+const STAR_EMPTY = "#E6E6E1";
+
+function DriverStarRow({ rating }: { rating: number }) {
+  const filled = Math.max(0, Math.min(5, Math.round(rating)));
+  return (
+    <View
+      accessibilityLabel={`${filled} de 5 estrellas`}
+      style={{
+        marginTop: 10,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        {[1, 2, 3, 4, 5].map((value) => (
+          <Ionicons
+            key={value}
+            name={value <= filled ? "star" : "star-outline"}
+            size={22}
+            color={value <= filled ? STAR_GOLD : STAR_EMPTY}
+          />
+        ))}
+      </View>
+      <Text
+        style={{
+          marginLeft: 4,
+          fontFamily: POPPINS.semibold,
+          fontSize: 16,
+          lineHeight: 22,
+          color: STAR_GOLD,
+        }}
+      >
+        {`${filled}/5`}
+      </Text>
+    </View>
+  );
 }
 
 function InfoCard({ children }: { children: ReactNode }) {
@@ -84,16 +116,13 @@ export function DriverOfferModal({
 }: DriverOfferModalProps) {
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === "android" ? 36 : 12);
-  const [profileOpen, setProfileOpen] = useState(false);
   const fare = offer === null ? null : quoteOffer(offer.offeredPrice, discountRate);
-  const distance = offer === null ? null : formatDriverDistance(offer.distanceKm);
   const aboutMe = offer?.driverAboutMe?.trim() ?? "";
   const phone = offer?.driverPhone?.trim() ?? "";
   const photoUrl = offer?.driverPhotoUrl?.trim() ?? "";
   const initial = offer?.driverName.trim().charAt(0).toUpperCase() || "C";
 
   return (
-    <>
       <Modal
         visible={visible}
         animationType="slide"
@@ -152,7 +181,7 @@ export function DriverOfferModal({
                     color: HERCOM_COLORS.textMuted,
                   }}
                 >
-                  Revisa estos datos para poder elegirlo.
+                  Revisa quién es, cómo cobra y la tarifa antes de elegirlo.
                 </Text>
                 <InfoCard>
                   <View style={{ alignItems: "center" }}>
@@ -210,21 +239,10 @@ export function DriverOfferModal({
                         {phone}
                       </Text>
                     ) : null}
+                    <DriverStarRow rating={offer.driverRating} />
                     <Text
                       style={{
                         marginTop: 6,
-                        fontFamily: POPPINS.medium,
-                        fontSize: 15,
-                        lineHeight: 20,
-                        color: HERCOM_COLORS.primary,
-                        textAlign: "center",
-                      }}
-                    >
-                      {distance ?? "Distancia no disponible"}
-                    </Text>
-                    <Text
-                      style={{
-                        marginTop: 4,
                         fontFamily: POPPINS.regular,
                         fontSize: 14,
                         lineHeight: 20,
@@ -232,9 +250,7 @@ export function DriverOfferModal({
                         textAlign: "center",
                       }}
                     >
-                      {offer.driverTrips > 0
-                        ? `${offer.driverRating.toFixed(1)} ★ · ${offer.driverTrips} viajes`
-                        : `${offer.driverRating.toFixed(1)} ★`}
+                      {offer.driverTrips === 1 ? "1 viaje" : `${offer.driverTrips} viajes`}
                     </Text>
                   </View>
                 </InfoCard>
@@ -256,6 +272,16 @@ export function DriverOfferModal({
                     </Text>
                   </InfoCard>
                 ) : null}
+                <DriverPayoutCard
+                  fields={{
+                    yape: offer.driverYape,
+                    plin: offer.driverPlin,
+                    bankAccount1: offer.driverBankAccount1,
+                    bankAccount2: offer.driverBankAccount2,
+                    bankAccount3: offer.driverBankAccount3,
+                    dni: offer.driverDni,
+                  }}
+                />
                 <InfoCard>
                   <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
                     Tarifa ofertada
@@ -279,34 +305,6 @@ export function DriverOfferModal({
                     </Text>
                   )}
                 </InfoCard>
-                <TouchableOpacity
-                  onPress={() => setProfileOpen(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Ver datos de cobro del chofer"
-                  style={{
-                    backgroundColor: HERCOM_COLORS.surface,
-                    borderRadius: MOBILITY.radius.card,
-                    borderWidth: 1,
-                    borderColor: HERCOM_COLORS.border,
-                    paddingHorizontal: 16,
-                    paddingVertical: 14,
-                  }}
-                >
-                  <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.text }}>
-                    Datos de cobro
-                  </Text>
-                  <Text
-                    style={{
-                      marginTop: 2,
-                      fontFamily: POPPINS.regular,
-                      fontSize: 13,
-                      lineHeight: 18,
-                      color: HERCOM_COLORS.textMuted,
-                    }}
-                  >
-                    Yape, Plin y DNI para el anticipo
-                  </Text>
-                </TouchableOpacity>
                 {error !== null ? (
                   <Text
                     style={{
@@ -361,24 +359,5 @@ export function DriverOfferModal({
           )}
         </View>
       </Modal>
-      {offer !== null ? (
-        <AdvancePayoutModal
-          visible={profileOpen}
-          onClose={() => setProfileOpen(false)}
-          payout={{
-            fullName: offer.driverName,
-            aboutMe: offer.driverAboutMe ?? "",
-            photoUrl: offer.driverPhotoUrl,
-            dni: offer.driverDni ?? "",
-            yape: offer.driverYape ?? "",
-            plin: offer.driverPlin ?? "",
-            bankAccount1: offer.driverBankAccount1 ?? "",
-            bankAccount2: offer.driverBankAccount2 ?? "",
-            bankAccount3: offer.driverBankAccount3 ?? "",
-            phone: offer.driverPhone ?? "",
-          }}
-        />
-      ) : null}
-    </>
   );
 }

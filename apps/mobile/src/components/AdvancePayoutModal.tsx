@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 import { FloatingCircleButton } from "./uber/FloatingCircleButton";
 import { DrawerIcon } from "./DrawerIcons";
+import { DriverPayoutCard } from "./DriverPayoutCard";
 
 export type DriverProfileDetails = {
   fullName: string;
@@ -23,36 +24,6 @@ type AdvancePayoutModalProps = {
   onClose: () => void;
   payout: DriverProfileDetails | null;
 };
-
-function PayoutLine({ label, value }: { label: string; value: string }) {
-  const shown = value.trim() === "" ? "Sin registrar" : value.trim();
-  return (
-    <View
-      style={{
-        marginTop: 12,
-        paddingTop: 12,
-        borderTopWidth: 1,
-        borderTopColor: HERCOM_COLORS.border,
-      }}
-    >
-      <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
-        {label}
-      </Text>
-      <Text
-        selectable
-        style={{
-          marginTop: 4,
-          fontFamily: POPPINS.semibold,
-          fontSize: 16,
-          lineHeight: 22,
-          color: shown === "Sin registrar" ? HERCOM_COLORS.textMuted : HERCOM_COLORS.text,
-        }}
-      >
-        {shown}
-      </Text>
-    </View>
-  );
-}
 
 function ProfileCard({ children }: { children: ReactNode }) {
   return (
@@ -79,7 +50,6 @@ export function AdvancePayoutModal({
   const topInset = Math.max(insets.top, Platform.OS === "android" ? 36 : 12);
   const photoUrl = payout?.photoUrl?.trim() ?? "";
   const aboutMe = payout?.aboutMe?.trim() ?? "";
-  const dni = payout?.dni?.trim() ?? "";
   const phone = payout?.phone?.trim() ?? "";
   const initial = payout?.fullName?.trim().charAt(0).toUpperCase() || "C";
 
@@ -232,39 +202,17 @@ export function AdvancePayoutModal({
                   </Text>
                 </ProfileCard>
               ) : null}
-              {dni !== "" ? (
-                <ProfileCard>
-                  <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
-                    DNI
-                  </Text>
-                  <Text
-                    selectable
-                    style={{
-                      marginTop: 6,
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 16,
-                      lineHeight: 22,
-                      color: HERCOM_COLORS.text,
-                    }}
-                  >
-                    {dni}
-                  </Text>
-                </ProfileCard>
-              ) : null}
-              <ProfileCard>
-                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.text }}>
-                  Para el anticipo
-                </Text>
-                <PayoutLine label="Yape" value={payout.yape} />
-                <PayoutLine label="Plin" value={payout.plin} />
-                <PayoutLine label="Cuenta" value={payout.bankAccount1} />
-                {payout.bankAccount2.trim() !== "" ? (
-                  <PayoutLine label="Cuenta 2" value={payout.bankAccount2} />
-                ) : null}
-                {payout.bankAccount3.trim() !== "" ? (
-                  <PayoutLine label="Cuenta 3" value={payout.bankAccount3} />
-                ) : null}
-              </ProfileCard>
+              <DriverPayoutCard
+                title="Para el anticipo"
+                fields={{
+                  yape: payout.yape,
+                  plin: payout.plin,
+                  bankAccount1: payout.bankAccount1,
+                  bankAccount2: payout.bankAccount2,
+                  bankAccount3: payout.bankAccount3,
+                  dni: payout.dni,
+                }}
+              />
             </>
           )}
         </ScrollView>

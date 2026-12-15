@@ -18,7 +18,7 @@ import {
 import { DriverModeButton } from "../components/DriverModeButton";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
-import { promptProfilePhoto } from "../lib/pickProfilePhoto";
+import { promptProfilePhoto, useRecoveredLocalPhoto } from "../lib/pickProfilePhoto";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 
 type ClientIdentityFormProps = {
@@ -46,6 +46,11 @@ export function ClientIdentityForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
+  useRecoveredLocalPhoto("client-selfie", (photo) => {
+    setSelfieUri(photo.uri);
+    setSelfieMime(photo.mimeType);
+  });
+
   const dniCheck = useQuery(
     api.users.getDniRegistration,
     dni.length === 8 ? { dni } : "skip",
@@ -72,7 +77,7 @@ export function ClientIdentityForm({
   async function handleTakeSelfie() {
     setFormError(null);
     try {
-      const picked = await promptProfilePhoto({ cameraType: "front" });
+      const picked = await promptProfilePhoto({ cameraType: "front", target: "client-selfie" });
       if (picked === null) {
         return;
       }

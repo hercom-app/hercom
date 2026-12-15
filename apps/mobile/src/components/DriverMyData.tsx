@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -13,7 +13,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { uploadToConvex } from "../lib/driverRegistration";
-import { promptProfilePhoto } from "../lib/pickProfilePhoto";
+import { promptProfilePhoto, useRecoveredLocalPhoto } from "../lib/pickProfilePhoto";
 import { DriverPayoutConfig } from "./DriverPayoutConfig";
 import {
   DocumentPreviewModal,
@@ -108,6 +108,33 @@ function PublicCardEditor({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const aboutRef = useRef(aboutMe);
+  aboutRef.current = card?.aboutMe ?? aboutMe;
+
+  useRecoveredLocalPhoto("driver-public-photo", (photo) => {
+    setPhotoUri(photo.uri);
+    setPhotoMime(photo.mimeType);
+    setSaving(true);
+    void (async () => {
+      try {
+        const publicPhotoStorageId = await uploadToConvex(
+          generateUploadUrl,
+          photo.uri,
+          photo.mimeType,
+        );
+        await updateCard({
+          aboutMe: aboutRef.current,
+          publicPhotoStorageId,
+        });
+        setPhotoUri(null);
+        setSaved(true);
+      } catch (saveError) {
+        setError(saveError instanceof Error ? saveError.message : "No se pudo guardar la foto.");
+      } finally {
+        setSaving(false);
+      }
+    })();
+  });
 
   useEffect(() => {
     if (card !== undefined && card !== null) {
@@ -123,7 +150,7 @@ function PublicCardEditor({
     }
     setError(null);
     try {
-      const picked = await promptProfilePhoto();
+      const picked = await promptProfilePhoto({ target: "driver-public-photo" });
       if (picked === null) {
         return;
       }

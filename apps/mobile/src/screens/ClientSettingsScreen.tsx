@@ -20,7 +20,7 @@ import { formatClientDisplayName } from "../components/client/ClientAccountUi";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
-import { promptProfilePhoto } from "../lib/pickProfilePhoto";
+import { promptProfilePhoto, useRecoveredLocalPhoto } from "../lib/pickProfilePhoto";
 
 const UI = {
   canvas: "#F7F8FA",
@@ -70,6 +70,11 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useRecoveredLocalPhoto("client-selfie", (photo) => {
+    setSelfieUri(photo.uri);
+    setSelfieMime(photo.mimeType);
+  });
 
   const dniCheck = useQuery(
     api.users.getDniRegistration,
@@ -133,7 +138,7 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
   async function handleTakeSelfie() {
     setError(null);
     try {
-      const picked = await promptProfilePhoto({ cameraType: "front" });
+      const picked = await promptProfilePhoto({ cameraType: "front", target: "client-selfie" });
       if (picked === null) {
         return;
       }

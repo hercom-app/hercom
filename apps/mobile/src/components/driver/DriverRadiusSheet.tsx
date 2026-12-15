@@ -1,28 +1,121 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, PanResponder, Text, View } from "react-native";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { DriverSheet } from "./DriverSheet";
 import { MobilityCtaButton } from "../MobilityCtaButton";
 import { useAppTheme } from "../../contexts/ThemeContext";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
-import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
+import { radiusKmFromTrack, RADIUS_STOPS_KM, snapRadiusKm } from "../../lib/radiusStops";
+import { HERCOM_COLORS, POPPINS, TABULAR } from "../../constants/theme";
 
-const FALLBACK_OPTIONS_KM = [5, 10, 15, 20];
+const THUMB = 36;
 
 type DriverRadiusSheetProps = {
   visible: boolean;
   onClose: () => void;
 };
 
-function nearestOption(km: number, options: number[]): number {
-  const first = options[0];
-  if (first === undefined) {
-    return km;
-  }
-  return options.reduce(
-    (best, option) => (Math.abs(option - km) < Math.abs(best - km) ? option : best),
-    first,
+function RadiusBall({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (km: number) => void;
+}) {
+  const { colors } = useAppTheme();
+  const widthRef = useRef(0);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const stops = RADIUS_STOPS_KM;
+  const index = Math.max(0, stops.indexOf(value as (typeof stops)[number]));
+  const [trackWidth, setTrackWidth] = useState(0);
+  const travel = Math.max(0, trackWidth - THUMB);
+  const thumbLeft = stops.length <= 1 ? 0 : (index / (stops.length - 1)) * travel;
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: (event) => {
+          onChangeRef.current(radiusKmFromTrack(event.nativeEvent.locationX, widthRef.current));
+        },
+        onPanResponderMove: (event) => {
+          onChangeRef.current(radiusKmFromTrack(event.nativeEvent.locationX, widthRef.current));
+        },
+      }),
+    [],
+  );
+
+  return (
+    <View>
+      <View
+        {...pan.panHandlers}
+        onLayout={(event) => {
+          const width = event.nativeEvent.layout.width;
+          widthRef.current = width;
+          setTrackWidth(width);
+        }}
+        style={{ height: 56, justifyContent: "center" }}
+      >
+        <View
+          style={{
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: colors.surfaceSunken,
+            marginHorizontal: THUMB / 2,
+          }}
+        >
+          <View
+            style={{
+              width: thumbLeft,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: HERCOM_COLORS.primary,
+            }}
+          />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: thumbLeft,
+            top: (56 - THUMB) / 2,
+            width: THUMB,
+            height: THUMB,
+            borderRadius: THUMB / 2,
+            backgroundColor: HERCOM_COLORS.white,
+            borderWidth: 4,
+            borderColor: HERCOM_COLORS.primary,
+            elevation: 4,
+            shadowColor: "#0F172A",
+            shadowOpacity: 0.2,
+            shadowRadius: 6,
+            shadowOffset: { width: 0, height: 2 },
+          }}
+        />
+      </View>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4 }}>
+        {stops.map((km) => {
+          const selected = km === value;
+          return (
+            <Text
+              key={km}
+              onPress={() => onChange(km)}
+              style={{
+                fontFamily: selected ? POPPINS.bold : POPPINS.medium,
+                fontSize: 15,
+                color: selected ? HERCOM_COLORS.primary : colors.steel,
+              }}
+            >
+              {`${km} km`}
+            </Text>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
@@ -34,27 +127,25 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
   const [draft, setDraft] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const maxKm = radius?.marketMaxKm ?? 20;
-  const options =
-    radius?.optionsKm !== undefined && radius.optionsKm.length > 0
-      ? radius.optionsKm
-      : FALLBACK_OPTIONS_KM.filter((km) => km <= maxKm);
+  const seeded = useRef(false);
 
   useEffect(() => {
-    if (!visible || radius === undefined || options.length === 0) {
+    if (!visible) {
+      seeded.current = false;
+      setDraft(null);
+      setError(null);
       return;
     }
-    setDraft(nearestOption(radius.radiusKm, options));
-    setError(null);
-  }, [visible, radius?.radiusKm, options.join(",")]);
-
-  const value = draft ?? (options.length > 0 ? nearestOption(radius?.radiusKm ?? maxKm, options) : null);
-
-  async function handleSave() {
-    if (value === null) {
+    if (radius === undefined || seeded.current) {
       return;
     }
+    seeded.current = true;
+    setDraft(snapRadiusKm(radius.radiusKm));
+  }, [visible, radius]);
+
+  const value = draft ?? snapRadiusKm(radius?.radiusKm ?? 20);
+
+  async function handleAccept() {
     setSaving(true);
     setError(null);
     try {
@@ -68,23 +159,9 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
   }
 
   return (
-    <DriverSheet
-      visible={visible}
-      title="Radio de búsqueda"
-      onClose={onClose}
-      footer={
-        radius === undefined ? undefined : (
-          <MobilityCtaButton
-            label="Guardar"
-            onPress={() => void handleSave()}
-            loading={saving}
-            disabled={value === null}
-          />
-        )
-      }
-    >
+    <DriverSheet visible={visible} title="Radio de búsqueda" onClose={onClose}>
       {radius === undefined ? (
-        <ActivityIndicator color={colors.accent} style={{ marginVertical: 32 }} />
+        <ActivityIndicator color={HERCOM_COLORS.primary} style={{ marginVertical: 32 }} />
       ) : (
         <View>
           <Text
@@ -93,45 +170,24 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
               fontSize: 15,
               lineHeight: 21,
               color: colors.steel,
-              marginBottom: 16,
+              marginBottom: 8,
             }}
           >
-            Recibirás solicitudes cuyo punto de recojo esté dentro de esta distancia.
+            Arrastra la bolita y toca Aceptar para guardar la distancia.
           </Text>
-
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-            {options.map((km) => {
-              const selected = km === value;
-              return (
-                <TouchableOpacity
-                  key={km}
-                  onPress={() => setDraft(km)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  style={{
-                    flexGrow: 1,
-                    flexBasis: "46%",
-                    minHeight: 56,
-                    borderRadius: 16,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: selected ? HERCOM_COLORS.primary : colors.surfaceSunken,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.bold,
-                      fontSize: 18,
-                      color: selected ? HERCOM_COLORS.white : colors.textStrong,
-                    }}
-                  >
-                    {`${km} km`}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
+          <Text
+            style={{
+              fontFamily: POPPINS.bold,
+              fontSize: 40,
+              color: colors.textStrong,
+              textAlign: "center",
+              marginBottom: 8,
+              ...TABULAR,
+            }}
+          >
+            {`${value} km`}
+          </Text>
+          <RadiusBall value={value} onChange={setDraft} />
           {error !== null && (
             <Text
               style={{
@@ -144,6 +200,12 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
               {error}
             </Text>
           )}
+          <MobilityCtaButton
+            label="Aceptar"
+            onPress={() => void handleAccept()}
+            loading={saving}
+            style={{ marginTop: 24 }}
+          />
         </View>
       )}
     </DriverSheet>

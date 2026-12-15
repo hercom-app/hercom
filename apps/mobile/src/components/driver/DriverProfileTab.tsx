@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { ModeSwitchConfirmSheet } from "../ModeSwitchConfirmSheet";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,7 +23,7 @@ import { useAppMode } from "../../contexts/AppModeContext";
 import { MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 import { uploadToConvex } from "../../lib/driverRegistration";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
-import { promptProfilePhoto } from "../../lib/pickProfilePhoto";
+import { promptProfilePhoto, useRecoveredLocalPhoto, type PickedProfilePhoto } from "../../lib/pickProfilePhoto";
 import {
   PRIVACY_DOCUMENT,
   TERMS_DOCUMENT,
@@ -70,6 +70,38 @@ export function DriverProfileTab({
   const [switching, setSwitching] = useState(false);
   const [modeSwitchOpen, setModeSwitchOpen] = useState(false);
   const [legal, setLegal] = useState<LegalDocument | null>(null);
+  const [recoveredPhoto, setRecoveredPhoto] = useState<PickedProfilePhoto | null>(null);
+
+  useRecoveredLocalPhoto("driver-menu-photo", setRecoveredPhoto);
+
+  useEffect(() => {
+    if (recoveredPhoto === null || publicCard === undefined) {
+      return;
+    }
+    const photo = recoveredPhoto;
+    setRecoveredPhoto(null);
+    setUploadingPhoto(true);
+    void (async () => {
+      try {
+        const publicPhotoStorageId = await uploadToConvex(
+          generateUploadUrl,
+          photo.uri,
+          photo.mimeType,
+        );
+        await updateCard({
+          aboutMe: publicCard?.aboutMe ?? "",
+          publicPhotoStorageId,
+        });
+      } catch (error) {
+        Alert.alert(
+          "No se pudo subir la foto",
+          convexErrorMessage(error, "Inténtalo de nuevo."),
+        );
+      } finally {
+        setUploadingPhoto(false);
+      }
+    })();
+  }, [recoveredPhoto, publicCard, generateUploadUrl, updateCard]);
 
   const displayName =
     me !== undefined && me !== null
@@ -96,7 +128,7 @@ export function DriverProfileTab({
       return;
     }
     try {
-      const picked = await promptProfilePhoto();
+      const picked = await promptProfilePhoto({ target: "driver-menu-photo" });
       if (picked === null) {
         return;
       }

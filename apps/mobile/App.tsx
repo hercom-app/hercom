@@ -1,7 +1,6 @@
 import "./global.css";
 import { useCallback, useEffect, useRef } from "react";
 import { Image, StyleSheet, Text, TextInput, View } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -33,7 +32,9 @@ import { ThemeProvider, useAppTheme } from "./src/contexts/ThemeContext";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { HERCOM_COLORS, POPPINS, TYPE } from "./src/constants/theme";
+import { PhotoSourceHost } from "./src/components/PhotoSourceHost";
 import { useConfirmExitOnBack } from "./src/hooks/useConfirmExitOnBack";
+import { ensurePendingPhotoRecovered } from "./src/lib/pickProfilePhoto";
 import { useEasUpdate } from "./src/hooks/useEasUpdate";
 import { useAppBrandSplashOverlay } from "./src/hooks/useAppBrandSplashOverlay";
 import { NativeBrandSplashPaintedContext } from "./src/lib/nativeBrandSplash";
@@ -103,12 +104,12 @@ function App() {
     }
   }, [fontsLoaded]);
 
-  /** Si Android mata la actividad al abrir la cámara, hay que recuperar el resultado. */
+  /** Si Android mata la actividad al abrir la cámara, la foto queda guardada para la pantalla. */
   useEffect(() => {
     if (!fontsLoaded) {
       return;
     }
-    void ImagePicker.getPendingResultAsync().catch(() => {});
+    void ensurePendingPhotoRecovered();
   }, [fontsLoaded]);
 
   /** Sin esto, al volver de la cámara la raíz queda en blanco mientras cargan las fuentes. */
@@ -191,6 +192,7 @@ function AuthChrome() {
           <BrandSplash />
         </View>
       ) : null}
+      <PhotoSourceHost />
       <StatusBar
         style={onBrandSplash || scheme === "dark" ? "light" : "dark"}
       />

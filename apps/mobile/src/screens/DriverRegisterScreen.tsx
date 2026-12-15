@@ -11,7 +11,6 @@ import {
   View,
 } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
-import * as ImagePicker from "expo-image-picker";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { normalizePersonNamePart } from "@proyecto/backend/personName";
@@ -75,7 +74,11 @@ import {
   type DriverRegistrationFieldKey,
 } from "../lib/driverRegistrationValidation";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
-import { afterNativeDialog } from "../lib/pickProfilePhoto";
+import {
+  captureImage,
+  requestPhotoSource,
+  useRecoveredLocalPhoto,
+} from "../lib/pickProfilePhoto";
 import { waitForAppActive } from "../lib/waitForAppActive";
 import { AppModal } from "../components/AppModal";
 import { LegalDocumentModal } from "../components/LegalDocumentModal";
@@ -395,6 +398,17 @@ export function DriverRegisterScreen({
     yearsDrivingExperience,
   ]);
 
+  useRecoveredLocalPhoto("license-front", setLicenseFront);
+  useRecoveredLocalPhoto("license-back", setLicenseBack);
+  useRecoveredLocalPhoto("license-selfie", setLicenseSelfie);
+  useRecoveredLocalPhoto("license-digital", (photo) => {
+    setLicenseDigital({
+      uri: photo.uri,
+      name: "brevete-digital.jpg",
+      kind: "image",
+    });
+  });
+
   async function handleValidateReniec() {
     setFormError(null);
     if (dni.length !== 8) {
@@ -449,80 +463,30 @@ export function DriverRegisterScreen({
     }
   }
 
-  async function pickFromGallery(onPicked: (photo: LocalPhoto) => void) {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setFormError("Necesitamos acceso a la galería.");
-      return;
+  async function pickImage(
+    source: "camera" | "gallery",
+    onPicked: (photo: LocalPhoto) => void,
+    target: string,
+  ) {
+    setFormError(null);
+    try {
+      const photo = await captureImage(source, { target, settleMs: Platform.OS === "android" ? 250 : 40 });
+      if (photo === null) {
+        return;
+      }
+      onPicked(photo);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "No se pudo abrir la foto.");
     }
-    await afterNativeDialog();
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 0.85,
-      allowsMultipleSelection: false,
-    });
-    if (result.canceled || result.assets.length === 0) {
-      return;
-    }
-    const asset = result.assets[0];
-    if (asset === undefined) {
-      return;
-    }
-    onPicked({
-      uri: asset.uri,
-      mimeType: asset.mimeType ?? "image/jpeg",
-    });
   }
 
-  async function pickFromCamera(onPicked: (photo: LocalPhoto) => void) {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setFormError("Necesitamos acceso a la cámara.");
-      return;
-    }
-    await afterNativeDialog();
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["images"],
-      quality: 0.85,
+  function choosePhotoSource(onPicked: (photo: LocalPhoto) => void, target: string) {
+    void requestPhotoSource().then((source) => {
+      if (source === null) {
+        return;
+      }
+      void pickImage(source, onPicked, target);
     });
-    if (result.canceled || result.assets.length === 0) {
-      return;
-    }
-    const asset = result.assets[0];
-    if (asset === undefined) {
-      return;
-    }
-    onPicked({
-      uri: asset.uri,
-      mimeType: asset.mimeType ?? "image/jpeg",
-    });
-  }
-
-  function choosePhotoSource(onPicked: (photo: LocalPhoto) => void) {
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ["Cancelar", "Tomar foto", "Elegir de galería"],
-          cancelButtonIndex: 0,
-        },
-        (index) => {
-          if (index === 1) {
-            void pickFromCamera(onPicked);
-          } else if (index === 2) {
-            void pickFromGallery(onPicked);
-          }
-        },
-      );
-      return;
-    }
-    Alert.alert("Agregar foto", "Elige una opción", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Tomar foto", onPress: () => void pickFromCamera(onPicked) },
-      {
-        text: "Galería",
-        onPress: () => void pickFromGallery(onPicked),
-      },
-    ]);
   }
 
   async function waitAfterDocumentPicker(): Promise<void> {
@@ -579,23 +543,29 @@ export function DriverRegisterScreen({
       {
         text: "Tomar foto",
         onPress: () =>
-          void pickFromCamera((photo) =>
-            setLicenseDigital({
-              uri: photo.uri,
-              name: "brevete-digital.jpg",
-              kind: "image",
-            }),
+          void pickImage(
+            "camera",
+            (photo) =>
+              setLicenseDigital({
+                uri: photo.uri,
+                name: "brevete-digital.jpg",
+                kind: "image",
+              }),
+            "license-digital",
           ),
       },
       {
         text: "Galería",
         onPress: () =>
-          void pickFromGallery((photo) =>
-            setLicenseDigital({
-              uri: photo.uri,
-              name: "brevete-digital.jpg",
-              kind: "image",
-            }),
+          void pickImage(
+            "gallery",
+            (photo) =>
+              setLicenseDigital({
+                uri: photo.uri,
+                name: "brevete-digital.jpg",
+                kind: "image",
+              }),
+            "license-digital",
           ),
       },
     ];
@@ -609,20 +579,26 @@ export function DriverRegisterScreen({
           if (index === 1) {
             void handlePickPdf(setLicenseDigital);
           } else if (index === 2) {
-            void pickFromCamera((photo) =>
-              setLicenseDigital({
-                uri: photo.uri,
-                name: "brevete-digital.jpg",
-                kind: "image",
-              }),
+            void pickImage(
+              "camera",
+              (photo) =>
+                setLicenseDigital({
+                  uri: photo.uri,
+                  name: "brevete-digital.jpg",
+                  kind: "image",
+                }),
+              "license-digital",
             );
           } else if (index === 3) {
-            void pickFromGallery((photo) =>
-              setLicenseDigital({
-                uri: photo.uri,
-                name: "brevete-digital.jpg",
-                kind: "image",
-              }),
+            void pickImage(
+              "gallery",
+              (photo) =>
+                setLicenseDigital({
+                  uri: photo.uri,
+                  name: "brevete-digital.jpg",
+                  kind: "image",
+                }),
+              "license-digital",
             );
           }
         },
@@ -636,6 +612,7 @@ export function DriverRegisterScreen({
     label: string,
     photo: LocalPhoto | null,
     onPicked: (photo: LocalPhoto) => void,
+    target: string,
     invalid = false,
     errorMessage: string | null = null,
   ) {
@@ -645,7 +622,7 @@ export function DriverRegisterScreen({
           {`${label} (*)`}
         </TacticalLabel>
         <TouchableOpacity
-          onPress={() => choosePhotoSource(onPicked)}
+          onPress={() => choosePhotoSource(onPicked, target)}
           className="overflow-hidden"
           style={{
             backgroundColor: TACTICAL_COLORS.surfaceSunken,
@@ -1349,6 +1326,7 @@ export function DriverRegisterScreen({
                   "Anverso del brevete",
                   licenseFront,
                   setLicenseFront,
+                  "license-front",
                   fieldInvalid("licenseFront"),
                   fieldError("licenseFront"),
                 )}
@@ -1356,6 +1334,7 @@ export function DriverRegisterScreen({
                   "Reverso del brevete",
                   licenseBack,
                   setLicenseBack,
+                  "license-back",
                   fieldInvalid("licenseBack"),
                   fieldError("licenseBack"),
                 )}
@@ -1363,6 +1342,7 @@ export function DriverRegisterScreen({
                   "Selfie sosteniendo el brevete",
                   licenseSelfie,
                   setLicenseSelfie,
+                  "license-selfie",
                   fieldInvalid("licenseSelfie"),
                   fieldError("licenseSelfie"),
                 )}
@@ -1417,6 +1397,7 @@ export function DriverRegisterScreen({
                   "Selfie con brevete impreso",
                   licenseSelfie,
                   setLicenseSelfie,
+                  "license-selfie",
                   fieldInvalid("licenseSelfie"),
                   fieldError("licenseSelfie"),
                 )}

@@ -3,7 +3,7 @@ import {
   ActivityIndicator,
   Keyboard,
   Modal,
-  Platform,
+  Pressable,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -423,13 +423,7 @@ export function DriverDashboard() {
               contentContainerStyle={{
                 paddingHorizontal: 20,
                 paddingTop: 12,
-                paddingBottom:
-                  200 +
-                  Math.max(
-                    insets.bottom,
-                    initialWindowMetrics?.insets.bottom ?? 0,
-                    Platform.OS === "android" ? 28 : 12,
-                  ),
+                paddingBottom: Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0, 24),
               }}
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
@@ -485,7 +479,7 @@ export function DriverDashboard() {
                 title="¿Cómo fue el cliente?"
                 subtitle="Tu valoración ayuda a la comunidad."
                 submitting={driverRatingSubmitting}
-                error={null}
+                error={driverRatingError}
                 hideSubmitButton
                 score={clientRatingScore}
                 onScoreChange={setClientRatingScore}
@@ -493,71 +487,8 @@ export function DriverDashboard() {
                 onCommentChange={setClientRatingComment}
                 onSubmit={() => {}}
               />
-            </ScrollView>
-
-            <View
-              style={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: 0,
-                paddingHorizontal: 20,
-                paddingTop: 12,
-                paddingBottom: Math.max(
-                  insets.bottom,
-                  initialWindowMetrics?.insets.bottom ?? 0,
-                  Platform.OS === "android" ? 28 : 12,
-                ),
-                borderTopWidth: 1,
-                borderTopColor: MOBILITY.border,
-                backgroundColor: MOBILITY.surface,
-                zIndex: 10,
-                elevation: 12,
-                gap: 10,
-              }}
-            >
-              {driverRatingError !== null ? (
-                <Text
-                  style={{
-                    marginBottom: 8,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: HERCOM_COLORS.danger,
-                    textAlign: "center",
-                  }}
-                >
-                  {driverRatingError}
-                </Text>
-              ) : null}
-              {paymentMethod === null ? (
-                <Text
-                  style={{
-                    marginBottom: 8,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: MOBILITY.muted,
-                    textAlign: "center",
-                  }}
-                >
-                  Elige cómo te pagó el cliente.
-                </Text>
-              ) : clientRatingScore < 1 ? (
-                <Text
-                  style={{
-                    marginBottom: 8,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: MOBILITY.muted,
-                    textAlign: "center",
-                  }}
-                >
-                  Toca las estrellas para calificar al cliente.
-                </Text>
-              ) : null}
               <MobilityCtaButton
+                style={{ marginTop: 16 }}
                 label={driverRatingSubmitting ? "Enviando…" : "Enviar"}
                 onPress={() => {
                   if (rateClientServiceId === null) {
@@ -599,13 +530,25 @@ export function DriverDashboard() {
                 loading={driverRatingSubmitting}
                 disabled={driverRatingSubmitting}
               />
-              <MobilityCtaButton
-                variant="secondary"
-                label="Cerrar sin calificar"
+              <Pressable
                 onPress={dismissDriverRating}
                 disabled={driverRatingSubmitting}
-              />
-            </View>
+                accessibilityRole="button"
+                accessibilityLabel="Continuar sin calificar"
+                style={{ marginTop: 16, paddingVertical: 8, alignItems: "center" }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 16,
+                    lineHeight: 22,
+                    color: "#8A8D93",
+                  }}
+                >
+                  Continuar sin calificar
+                </Text>
+              </Pressable>
+            </ScrollView>
         </View>
       </Modal>
 

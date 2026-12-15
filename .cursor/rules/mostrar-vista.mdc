@@ -1,0 +1,15 @@
+---
+description: Mostrar la pantalla en el chat antes de publicar un cambio de vista
+alwaysApply: true
+---
+
+# Mostrar la vista antes de publicar
+
+Si cambias lo que la persona ve (pantalla, modal, hoja, botones, textos o colores de la app), muéstrale esa pantalla en el chat antes de commit, push o EAS update.
+
+1. Dibuja la pantalla en un HTML del chat, con el ancho de un teléfono, el orden real, los textos reales y los colores de `MOBILITY` / `HERCOM_COLORS`.
+2. El botón principal va donde queda en la vista, no en una barra inventada.
+3. Para y espera. No publiques hasta que diga que así está bien.
+4. Si en este mismo chat ya aprobó esa pantalla, el commit y el update pueden seguir sin volver a preguntar.
+
+No hace falta preview para un cambio que no se ve: lógica, textos de error que no redibujan la pantalla, o un arreglo que deja la vista igual.

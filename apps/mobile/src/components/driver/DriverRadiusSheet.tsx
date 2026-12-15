@@ -94,7 +94,7 @@ function RadiusBall({
           }}
         />
       </View>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4 }}>
+      <View style={{ flexDirection: "row", marginTop: 2 }}>
         {stops.map((km) => {
           const selected = km === value;
           return (
@@ -102,9 +102,11 @@ function RadiusBall({
               key={km}
               onPress={() => onChange(km)}
               style={{
+                flex: 1,
+                textAlign: "center",
                 fontFamily: selected ? POPPINS.bold : POPPINS.medium,
-                fontSize: 15,
-                color: selected ? HERCOM_COLORS.primary : "#5C6370",
+                fontSize: 14,
+                color: selected ? HERCOM_COLORS.primary : "#5E6066",
               }}
             >
               {`${km} km`}
@@ -164,24 +166,33 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
         <Pressable
           onPress={(event) => event.stopPropagation()}
           style={{
-            backgroundColor: "#FFFFFF",
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            paddingTop: 20,
+            backgroundColor: HERCOM_COLORS.canvas,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            paddingTop: 10,
             paddingHorizontal: 20,
-            paddingBottom: Math.max(insets.bottom, 20),
+            paddingBottom: Math.max(insets.bottom, 16),
           }}
         >
+          <View
+            style={{
+              alignSelf: "center",
+              width: 40,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: "#D5D8DE",
+              marginBottom: 16,
+            }}
+          />
           <Text
             style={{
               fontFamily: POPPINS.bold,
               fontSize: 22,
               lineHeight: 28,
-              color: "#0B0B0C",
-              marginBottom: 4,
+              color: HERCOM_COLORS.text,
             }}
           >
-            Radio de búsqueda
+            ¿Hasta dónde buscamos?
           </Text>
           {radius === undefined ? (
             <ActivityIndicator color={HERCOM_COLORS.primary} style={{ marginVertical: 28 }} />
@@ -189,51 +200,64 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
             <View>
               <Text
                 style={{
+                  marginTop: 6,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 21,
+                  color: HERCOM_COLORS.textMuted,
+                }}
+              >
+                Mueve la bolita y te mostramos pedidos dentro de esa distancia. Cuando te quede bien, toca Aceptar.
+              </Text>
+              <Text
+                style={{
+                  marginTop: 16,
                   fontFamily: POPPINS.bold,
-                  fontSize: 36,
-                  lineHeight: 42,
-                  color: "#0B0B0C",
+                  fontSize: 40,
+                  lineHeight: 46,
+                  color: HERCOM_COLORS.text,
                   textAlign: "center",
                   ...TABULAR,
                 }}
               >
                 {`${value} km`}
               </Text>
+              <View style={{ marginTop: 4, marginBottom: 20 }}>
+                <RadiusBall value={value} onChange={setDraft} />
+              </View>
+              {error !== null && (
+                <Text
+                  style={{
+                    marginBottom: 10,
+                    fontFamily: POPPINS.medium,
+                    fontSize: 14,
+                    lineHeight: 18,
+                    color: HERCOM_COLORS.danger,
+                  }}
+                >
+                  {error}
+                </Text>
+              )}
               <Pressable
                 onPress={() => void handleAccept()}
                 disabled={saving}
                 accessibilityRole="button"
                 style={{
                   height: 56,
-                  marginTop: 12,
-                  marginBottom: 18,
                   borderRadius: 16,
-                  backgroundColor: "#0B70FE",
+                  backgroundColor: HERCOM_COLORS.primary,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
                 {saving ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={HERCOM_COLORS.white} />
                 ) : (
-                  <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: "#FFFFFF" }}>
+                  <Text style={{ fontFamily: POPPINS.bold, fontSize: 17, color: HERCOM_COLORS.white }}>
                     Aceptar
                   </Text>
                 )}
               </Pressable>
-              <RadiusBall value={value} onChange={setDraft} />
-              {error !== null && (
-                <Text
-                  style={{
-                    marginTop: 12,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    color: "#DC2626",
-                  }}
-                >
-                  {error}
-                </Text>
-              )}
             </View>
           )}
         </Pressable>

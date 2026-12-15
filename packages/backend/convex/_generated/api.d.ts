@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as accountCleanup from "../accountCleanup.js";
 import type * as adminLogs from "../adminLogs.js";
 import type * as appErrors from "../appErrors.js";
 import type * as auth from "../auth.js";
@@ -36,6 +37,7 @@ import type * as lib_driverOfferDiscovery from "../lib/driverOfferDiscovery.js";
 import type * as lib_driverPayout from "../lib/driverPayout.js";
 import type * as lib_driverPublicPhoto from "../lib/driverPublicPhoto.js";
 import type * as lib_driverTopUpPackages from "../lib/driverTopUpPackages.js";
+import type * as lib_ensureAuthUser from "../lib/ensureAuthUser.js";
 import type * as lib_factilizaResponse from "../lib/factilizaResponse.js";
 import type * as lib_fetchFactilizaDni from "../lib/fetchFactilizaDni.js";
 import type * as lib_fetchFactilizaLicense from "../lib/fetchFactilizaLicense.js";
@@ -99,6 +101,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  accountCleanup: typeof accountCleanup;
   adminLogs: typeof adminLogs;
   appErrors: typeof appErrors;
   auth: typeof auth;
@@ -127,6 +130,7 @@ declare const fullApi: ApiFromModules<{
   "lib/driverPayout": typeof lib_driverPayout;
   "lib/driverPublicPhoto": typeof lib_driverPublicPhoto;
   "lib/driverTopUpPackages": typeof lib_driverTopUpPackages;
+  "lib/ensureAuthUser": typeof lib_ensureAuthUser;
   "lib/factilizaResponse": typeof lib_factilizaResponse;
   "lib/fetchFactilizaDni": typeof lib_fetchFactilizaDni;
   "lib/fetchFactilizaLicense": typeof lib_fetchFactilizaLicense;

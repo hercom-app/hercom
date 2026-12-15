@@ -10,10 +10,16 @@ export type PickedProfilePhoto = {
 const PICKER_OPTIONS = {
   mediaTypes: ["images"] as const,
   quality: 0.7,
-  /** En Android el recorte nativo deja la app congelada al volver. */
-  allowsEditing: Platform.OS === "ios",
-  aspect: [1, 1] as [number, number],
+  /** El recorte nativo deja la actividad en blanco al volver. */
+  allowsEditing: false,
 };
+
+/** El aviso de Android tiene que cerrarse antes de abrir cámara o galería. */
+export function afterNativeDialog(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, Platform.OS === "android" ? 500 : 80);
+  });
+}
 
 async function pickFromCamera(cameraType?: "front" | "back"): Promise<PickedProfilePhoto | null> {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -21,6 +27,7 @@ async function pickFromCamera(cameraType?: "front" | "back"): Promise<PickedProf
     throw new Error("Necesitamos la cámara para la foto.");
   }
   beginExternalAppHandoff();
+  await afterNativeDialog();
   const result = await ImagePicker.launchCameraAsync({
     ...PICKER_OPTIONS,
     ...(cameraType !== undefined
@@ -44,6 +51,7 @@ async function pickFromGallery(): Promise<PickedProfilePhoto | null> {
     throw new Error("Necesitamos acceso a la galería.");
   }
   beginExternalAppHandoff();
+  await afterNativeDialog();
   const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
   beginExternalAppHandoff();
   const asset = result.canceled ? undefined : result.assets[0];

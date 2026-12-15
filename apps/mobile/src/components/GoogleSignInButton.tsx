@@ -16,6 +16,7 @@ import {
   TACTICAL_COLORS,
   TACTICAL_RADIUS,
 } from "../constants/theme";
+import { reportAppError } from "../lib/appErrorReporter";
 import { parseOAuthReturnUrl } from "../lib/oauthReturnUrl";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -136,9 +137,12 @@ export function GoogleSignInButton({
         }
         const code = urlCode ?? (await pendingCode.promise);
         if (code === null) {
-          if (__DEV__) {
-            console.warn("[hercom] OAuth return URL sin code:", browserResult.url);
-          }
+          const returned = browserResult.url.split("?")[0] ?? browserResult.url;
+          void reportAppError({
+            kind: "js_error",
+            message: "Google volvió sin código de autorización.",
+            extra: returned,
+          });
           onError?.(
             "No se pudo completar el acceso con Google. Intenta de nuevo.",
           );

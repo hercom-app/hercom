@@ -1,6 +1,7 @@
 import "./global.css";
 import { useCallback, useEffect, useRef } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, StyleSheet, Text, TextInput, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -102,9 +103,32 @@ function App() {
     }
   }, [fontsLoaded]);
 
-  /** Mantiene el splash nativo hasta que Inter cargue y el JS pinte BrandSplash. */
+  /** Si Android mata la actividad al abrir la cámara, hay que recuperar el resultado. */
+  useEffect(() => {
+    if (!fontsLoaded) {
+      return;
+    }
+    void ImagePicker.getPendingResultAsync().catch(() => {});
+  }, [fontsLoaded]);
+
+  /** Sin esto, al volver de la cámara la raíz queda en blanco mientras cargan las fuentes. */
   if (!fontsLoaded) {
-    return null;
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: HERCOM_COLORS.primary,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Image
+          source={require("./assets/images/hercom-mark.png")}
+          resizeMode="contain"
+          style={{ width: 168, height: 142 }}
+        />
+      </View>
+    );
   }
 
   return (

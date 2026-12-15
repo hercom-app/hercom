@@ -1,6 +1,7 @@
 import Google from "@auth/core/providers/google";
 import { Password } from "@convex-dev/auth/providers/Password";
 import { convexAuth } from "@convex-dev/auth/server";
+import { ensureAuthUser } from "./lib/ensureAuthUser";
 import { googleUserProfile } from "./lib/googleUserProfile";
 
 /**
@@ -33,6 +34,12 @@ const ProviderGoogle = Google({
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [ProviderPassword, ProviderGoogle],
   callbacks: {
+    async createOrUpdateUser(ctx, args) {
+      return await ensureAuthUser(ctx, {
+        existingUserId: args.existingUserId,
+        profile: args.profile,
+      });
+    },
     /**
      * Permite volver a la app web (Vite) o a Expo Go / build nativo tras OAuth.
      */

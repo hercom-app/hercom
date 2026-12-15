@@ -75,6 +75,7 @@ import {
   type DriverRegistrationFieldKey,
 } from "../lib/driverRegistrationValidation";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
+import { afterNativeDialog } from "../lib/pickProfilePhoto";
 import { waitForAppActive } from "../lib/waitForAppActive";
 import { AppModal } from "../components/AppModal";
 import { LegalDocumentModal } from "../components/LegalDocumentModal";
@@ -454,6 +455,7 @@ export function DriverRegisterScreen({
       setFormError("Necesitamos acceso a la galería.");
       return;
     }
+    await afterNativeDialog();
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       quality: 0.85,
@@ -478,6 +480,7 @@ export function DriverRegisterScreen({
       setFormError("Necesitamos acceso a la cámara.");
       return;
     }
+    await afterNativeDialog();
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images"],
       quality: 0.85,

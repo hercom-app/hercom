@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, PanResponder, Text, View } from "react-native";
+import { ActivityIndicator, Modal, PanResponder, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
-import { DriverSheet } from "./DriverSheet";
-import { MobilityCtaButton } from "../MobilityCtaButton";
-import { useAppTheme } from "../../contexts/ThemeContext";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
 import { radiusKmFromTrack, RADIUS_STOPS_KM, snapRadiusKm } from "../../lib/radiusStops";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../../constants/theme";
@@ -23,7 +21,6 @@ function RadiusBall({
   value: number;
   onChange: (km: number) => void;
 }) {
-  const { colors } = useAppTheme();
   const widthRef = useRef(0);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -64,7 +61,7 @@ function RadiusBall({
           style={{
             height: 8,
             borderRadius: 4,
-            backgroundColor: colors.surfaceSunken,
+            backgroundColor: "#E6E8EC",
             marginHorizontal: THUMB / 2,
           }}
         >
@@ -107,7 +104,7 @@ function RadiusBall({
               style={{
                 fontFamily: selected ? POPPINS.bold : POPPINS.medium,
                 fontSize: 15,
-                color: selected ? HERCOM_COLORS.primary : colors.steel,
+                color: selected ? HERCOM_COLORS.primary : "#5C6370",
               }}
             >
               {`${km} km`}
@@ -121,7 +118,7 @@ function RadiusBall({
 
 /** Configuración del radio de búsqueda de solicitudes (tuerca en Servicio). */
 export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) {
-  const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const radius = useQuery(api.drivers.getMyOfferRadius, visible ? {} : "skip");
   const setMyOfferRadius = useMutation(api.drivers.setMyOfferRadius);
   const [draft, setDraft] = useState<number | null>(null);
@@ -159,55 +156,88 @@ export function DriverRadiusSheet({ visible, onClose }: DriverRadiusSheetProps) 
   }
 
   return (
-    <DriverSheet visible={visible} title="Radio de búsqueda" onClose={onClose}>
-      {radius === undefined ? (
-        <ActivityIndicator color={HERCOM_COLORS.primary} style={{ marginVertical: 32 }} />
-      ) : (
-        <View>
-          <Text
-            style={{
-              fontFamily: POPPINS.regular,
-              fontSize: 15,
-              lineHeight: 21,
-              color: colors.steel,
-              marginBottom: 8,
-            }}
-          >
-            Arrastra la bolita y toca Aceptar para guardar la distancia.
-          </Text>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable
+        onPress={onClose}
+        style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15, 23, 42, 0.45)" }}
+      >
+        <Pressable
+          onPress={(event) => event.stopPropagation()}
+          style={{
+            backgroundColor: "#FFFFFF",
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            paddingTop: 20,
+            paddingHorizontal: 20,
+            paddingBottom: Math.max(insets.bottom, 20),
+          }}
+        >
           <Text
             style={{
               fontFamily: POPPINS.bold,
-              fontSize: 40,
-              color: colors.textStrong,
-              textAlign: "center",
-              marginBottom: 8,
-              ...TABULAR,
+              fontSize: 22,
+              lineHeight: 28,
+              color: "#0B0B0C",
+              marginBottom: 4,
             }}
           >
-            {`${value} km`}
+            Radio de búsqueda
           </Text>
-          <RadiusBall value={value} onChange={setDraft} />
-          {error !== null && (
-            <Text
-              style={{
-                marginTop: 12,
-                fontFamily: POPPINS.medium,
-                fontSize: 14,
-                color: colors.danger,
-              }}
-            >
-              {error}
-            </Text>
+          {radius === undefined ? (
+            <ActivityIndicator color={HERCOM_COLORS.primary} style={{ marginVertical: 28 }} />
+          ) : (
+            <View>
+              <Text
+                style={{
+                  fontFamily: POPPINS.bold,
+                  fontSize: 36,
+                  lineHeight: 42,
+                  color: "#0B0B0C",
+                  textAlign: "center",
+                  ...TABULAR,
+                }}
+              >
+                {`${value} km`}
+              </Text>
+              <Pressable
+                onPress={() => void handleAccept()}
+                disabled={saving}
+                accessibilityRole="button"
+                style={{
+                  height: 56,
+                  marginTop: 12,
+                  marginBottom: 18,
+                  borderRadius: 16,
+                  backgroundColor: "#0B70FE",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {saving ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: "#FFFFFF" }}>
+                    Aceptar
+                  </Text>
+                )}
+              </Pressable>
+              <RadiusBall value={value} onChange={setDraft} />
+              {error !== null && (
+                <Text
+                  style={{
+                    marginTop: 12,
+                    fontFamily: POPPINS.medium,
+                    fontSize: 14,
+                    color: "#DC2626",
+                  }}
+                >
+                  {error}
+                </Text>
+              )}
+            </View>
           )}
-          <MobilityCtaButton
-            label="Aceptar"
-            onPress={() => void handleAccept()}
-            loading={saving}
-            style={{ marginTop: 24 }}
-          />
-        </View>
-      )}
-    </DriverSheet>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }

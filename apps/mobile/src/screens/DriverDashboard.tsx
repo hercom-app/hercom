@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -38,6 +36,7 @@ import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUna
 import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 import { MobilityCtaButton } from "../components/MobilityCtaButton";
+import { shouldOpenDriverRatingPrompt } from "../lib/driverRatingPrompt";
 import {
   TRIP_PAYMENT_OPTIONS,
   type TripPaymentMethod,
@@ -83,14 +82,26 @@ export function DriverDashboard() {
 
   useEffect(() => {
     const serviceId = pendingRating?.driverServiceId;
-    if (serviceId == null || rateClientServiceId !== null || summaryServiceId !== null) {
+    if (
+      !shouldOpenDriverRatingPrompt({
+        pendingServiceId: serviceId,
+        modalOpen: rateClientServiceId !== null,
+        summaryOpen: summaryServiceId !== null,
+        dismissedIds: ratedDriverServiceIds.current,
+      })
+    ) {
       return;
     }
-    if (ratedDriverServiceIds.current.has(serviceId)) {
-      return;
-    }
-    setRateClientServiceId(serviceId);
+    setRateClientServiceId(serviceId ?? null);
   }, [pendingRating?.driverServiceId, rateClientServiceId, summaryServiceId]);
+
+  const dismissDriverRating = () => {
+    if (rateClientServiceId !== null) {
+      ratedDriverServiceIds.current.add(rateClientServiceId);
+    }
+    setRateClientServiceId(null);
+    setDriverRatingSubmitting(false);
+  };
 
   useEffect(() => {
     if (rateClientServiceId === null) {
@@ -398,19 +409,43 @@ export function DriverDashboard() {
       <Modal
         visible={rateClientServiceId !== null}
         animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => {}}
+        onRequestClose={dismissDriverRating}
       >
-        <SafeAreaView style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas }} edges={["top", "left", "right"]}>
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
-            keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
-          >
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas }}
+          edges={["top", "bottom", "left", "right"]}
+        >
+            <View
+              style={{
+                paddingHorizontal: 20,
+                paddingTop: 8,
+                flexDirection: "row",
+                justifyContent: "flex-end",
+              }}
+            >
+              <TouchableOpacity
+                onPress={dismissDriverRating}
+                accessibilityRole="button"
+                accessibilityLabel="Omitir calificación"
+                hitSlop={8}
+                style={{ paddingVertical: 8, paddingHorizontal: 4 }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 16,
+                    color: HERCOM_COLORS.primary,
+                  }}
+                >
+                  Omitir por ahora
+                </Text>
+              </TouchableOpacity>
+            </View>
             <ScrollView
               style={{ flex: 1 }}
-              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 16 }}
               keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets
               showsVerticalScrollIndicator={false}
             >
               <Text
@@ -605,8 +640,23 @@ export function DriverDashboard() {
                 loading={driverRatingSubmitting}
                 disabled={driverRatingSubmitting}
               />
+              <TouchableOpacity
+                onPress={dismissDriverRating}
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar sin calificar"
+                style={{ marginTop: 12, paddingVertical: 10, alignItems: "center" }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 16,
+                    color: HERCOM_COLORS.text,
+                  }}
+                >
+                  Cerrar sin calificar
+                </Text>
+              </TouchableOpacity>
             </View>
-          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
 

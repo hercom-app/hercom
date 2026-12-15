@@ -8,9 +8,10 @@ export type PickedProfilePhoto = {
 };
 
 const PICKER_OPTIONS = {
-  mediaTypes: ["images"],
+  mediaTypes: ["images"] as const,
   quality: 0.7,
-  allowsEditing: true,
+  /** En Android el recorte nativo deja la app congelada al volver. */
+  allowsEditing: Platform.OS === "ios",
   aspect: [1, 1] as [number, number],
 };
 

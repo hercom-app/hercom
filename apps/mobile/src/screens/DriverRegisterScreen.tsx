@@ -75,6 +75,7 @@ import {
   type DriverRegistrationFieldKey,
 } from "../lib/driverRegistrationValidation";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
+import { waitForAppActive } from "../lib/waitForAppActive";
 import { AppModal } from "../components/AppModal";
 import { LegalDocumentModal } from "../components/LegalDocumentModal";
 import {
@@ -522,26 +523,27 @@ export function DriverRegisterScreen({
   }
 
   async function waitAfterDocumentPicker(): Promise<void> {
-    const settle = () =>
-      new Promise<void>((resolve) => {
-        setTimeout(resolve, Platform.OS === "android" ? 400 : 150);
-      });
-    if (AppState.currentState === "active") {
-      await settle();
-      return;
-    }
-    await new Promise<void>((resolve) => {
-      const subscription = AppState.addEventListener("change", (state) => {
-        if (state === "active") {
-          subscription.remove();
-          void settle().then(resolve);
-        }
-      });
+    await waitForAppActive({
+      currentState: AppState.currentState,
+      subscribe: (onChange) => {
+        const subscription = AppState.addEventListener("change", onChange);
+        return () => subscription.remove();
+      },
+      delay: (ms) =>
+        new Promise((resolve) => {
+          setTimeout(resolve, ms);
+        }),
+      settleMs: Platform.OS === "android" ? 400 : 150,
     });
   }
 
   async function handlePickPdf(onPicked: (file: LocalDoc) => void) {
     setFormError(null);
+    if (Platform.OS === "android") {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 350);
+      });
+    }
     const result = await DocumentPicker.getDocumentAsync({
       type: "application/pdf",
       copyToCacheDirectory: true,

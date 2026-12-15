@@ -32,6 +32,7 @@ import { ThemeProvider, useAppTheme } from "./src/contexts/ThemeContext";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { HERCOM_COLORS, POPPINS, TYPE } from "./src/constants/theme";
+import { useConfirmExitOnBack } from "./src/hooks/useConfirmExitOnBack";
 import { useEasUpdate } from "./src/hooks/useEasUpdate";
 import { useAppBrandSplashOverlay } from "./src/hooks/useAppBrandSplashOverlay";
 import { NativeBrandSplashPaintedContext } from "./src/lib/nativeBrandSplash";
@@ -133,6 +134,7 @@ function ThemedApp({
 }
 
 function AuthChrome() {
+  useConfirmExitOnBack();
   const { scheme, colors } = useAppTheme();
   const { isAuthenticated } = useConvexAuth();
   const showBrandSplashOverlay = useAppBrandSplashOverlay();

@@ -42,6 +42,10 @@
               "scheme": "choferes",
               "host": "checkout",
               "pathPrefix": "/wallet"
+            },
+            {
+              "scheme": "choferes",
+              "host": "oauth"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

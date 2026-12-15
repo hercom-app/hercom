@@ -11,12 +11,12 @@ import * as WebBrowser from "expo-web-browser";
 import { useAuthActions } from "@convex-dev/auth/react";
 import {
   HERCOM_COLORS,
-  MONO,
   POPPINS,
   TACTICAL_BORDER,
   TACTICAL_COLORS,
   TACTICAL_RADIUS,
 } from "../constants/theme";
+import { parseOAuthReturnUrl } from "../lib/oauthReturnUrl";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -36,52 +36,41 @@ type GoogleSignInButtonProps = {
 };
 
 function getRedirectTo(): string {
-  return Linking.createURL("/");
+  // Host explícito: `choferes://?code=` pierde el query en Chrome Custom Tabs.
+  return Linking.createURL("oauth");
 }
 
-/** Código OAuth en query o hash; errores de Google/Convex en query o hash. */
-function parseOAuthReturnUrl(url: string): {
-  code: string | null;
-  errorMessage: string | null;
+function waitForOAuthCode(timeoutMs: number): {
+  promise: Promise<string | null>;
+  cancel: () => void;
 } {
-  try {
-    const parsed = new URL(url);
-    const queryCode = parsed.searchParams.get("code");
-    if (queryCode !== null && queryCode !== "") {
-      return { code: queryCode, errorMessage: null };
-    }
-
-    const queryError = parsed.searchParams.get("error");
-    if (queryError !== null) {
-      return {
-        code: null,
-        errorMessage:
-          parsed.searchParams.get("error_description") ??
-          queryError,
-      };
-    }
-
-    const hash = parsed.hash.startsWith("#") ? parsed.hash.slice(1) : parsed.hash;
-    if (hash !== "") {
-      const hashParams = new URLSearchParams(hash);
-      const hashCode = hashParams.get("code");
-      if (hashCode !== null && hashCode !== "") {
-        return { code: hashCode, errorMessage: null };
+  let subscription: { remove: () => void } | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const promise = new Promise<string | null>((resolve) => {
+    const finish = (code: string | null) => {
+      if (timer !== null) {
+        clearTimeout(timer);
       }
-      const hashError = hashParams.get("error");
-      if (hashError !== null) {
-        return {
-          code: null,
-          errorMessage:
-            hashParams.get("error_description") ?? hashError,
-        };
+      subscription?.remove();
+      resolve(code);
+    };
+    subscription = Linking.addEventListener("url", ({ url }) => {
+      const { code } = parseOAuthReturnUrl(url);
+      if (code !== null) {
+        finish(code);
       }
-    }
-
-    return { code: null, errorMessage: null };
-  } catch {
-    return { code: null, errorMessage: null };
-  }
+    });
+    timer = setTimeout(() => finish(null), timeoutMs);
+  });
+  return {
+    promise,
+    cancel: () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+      }
+      subscription?.remove();
+    },
+  };
 }
 
 /** Marca Google (cuatro colores) en un cuadrado pequeño. */
@@ -129,29 +118,36 @@ export function GoogleSignInButton({
         return;
       }
 
+      const pendingCode = waitForOAuthCode(2500);
       const browserResult = await WebBrowser.openAuthSessionAsync(
         redirect.toString(),
         redirectTo,
       );
 
       if (browserResult.type === "success") {
-        const { code, errorMessage } = parseOAuthReturnUrl(browserResult.url);
+        const { code: urlCode, errorMessage } = parseOAuthReturnUrl(browserResult.url);
         if (errorMessage !== null) {
+          pendingCode.cancel();
           onError?.(errorMessage);
           return;
         }
+        if (urlCode !== null) {
+          pendingCode.cancel();
+        }
+        const code = urlCode ?? (await pendingCode.promise);
         if (code === null) {
           if (__DEV__) {
             console.warn("[hercom] OAuth return URL sin code:", browserResult.url);
           }
           onError?.(
-            "Google no devolvió un código de autorización. Cierra la app, vuelve a abrirla e intenta de nuevo.",
+            "No se pudo completar el acceso con Google. Intenta de nuevo.",
           );
           return;
         }
         await signIn("google", { code });
         return;
       }
+      pendingCode.cancel();
 
       if (browserResult.type !== "cancel") {
         onError?.("No se pudo completar la autorización con Google.");

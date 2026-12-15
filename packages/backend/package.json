@@ -64,7 +64,8 @@
   "scripts": {
     "dev": "convex dev",
     "deploy": "convex deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test convex/lib/googleUserProfile.test.ts"
   },
   "dependencies": {
     "@auth/core": "0.37.0",

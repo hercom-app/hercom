@@ -1,6 +1,7 @@
 import Google from "@auth/core/providers/google";
 import { Password } from "@convex-dev/auth/providers/Password";
 import { convexAuth } from "@convex-dev/auth/server";
+import { googleUserProfile } from "./lib/googleUserProfile";
 
 /**
  * Perfil por defecto al registrarse con email/contraseña.
@@ -25,13 +26,7 @@ const ProviderPassword = Password({
  */
 const ProviderGoogle = Google({
   profile(profile) {
-    return {
-      id: profile.sub,
-      name: profile.name,
-      email: profile.email,
-      image: profile.picture,
-      role: "client" as const,
-    };
+    return googleUserProfile(profile);
   },
 });
 

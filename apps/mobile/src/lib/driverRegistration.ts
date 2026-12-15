@@ -2,6 +2,9 @@ import type { Id } from "@proyecto/backend/dataModel";
 import { fetch as expoFetch } from "expo/fetch";
 import { File, Paths } from "expo-file-system";
 import * as SecureStore from "expo-secure-store";
+import { withTimeout } from "./withTimeout";
+
+const FILE_IO_TIMEOUT_MS = 20_000;
 
 const PENDING_KEY = "pendingDriverRegistration";
 const DRAFT_KEY = "driverRegistrationDraft";
@@ -280,19 +283,31 @@ export async function uploadToConvex(
   contentType: string,
 ): Promise<Id<"_storage">> {
   try {
-    const uploadUrl = await generateUploadUrl();
+    const uploadUrl = await withTimeout(
+      generateUploadUrl(),
+      FILE_IO_TIMEOUT_MS,
+      DOCUMENT_UPLOAD_USER_MESSAGE,
+    );
     const file = await stageReadableLocalFile(localUri, contentType);
-  const bytes = await file.bytes();
+  const bytes = await withTimeout(
+    file.bytes(),
+    FILE_IO_TIMEOUT_MS,
+    DOCUMENT_UPLOAD_USER_MESSAGE,
+  );
   if (bytes.byteLength === 0) {
     throw new DocumentUploadError();
   }
-  const response = await expoFetch(uploadUrl, {
+  const response = await withTimeout(
+    expoFetch(uploadUrl, {
     method: "POST",
     headers: {
       "Content-Type": contentType,
     },
     body: bytes,
-  });
+  }),
+    FILE_IO_TIMEOUT_MS,
+    DOCUMENT_UPLOAD_USER_MESSAGE,
+  );
   if (!response.ok) {
     throw new DocumentUploadError();
   }
@@ -382,7 +397,11 @@ async function stageReadableLocalFileViaFetch(
     Paths.cache,
     `hercom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${fileExtension(contentType, localUri)}`,
   );
-  const response = await fetch(localUri);
+  const response = await withTimeout(
+    fetch(localUri),
+    FILE_IO_TIMEOUT_MS,
+    DOCUMENT_UPLOAD_USER_MESSAGE,
+  );
   if (!response.ok) {
     throw new DocumentUploadError();
   }
@@ -406,7 +425,7 @@ export async function stageReadableLocalFile(
   contentType: string,
 ): Promise<File> {
   let lastError: unknown = new DocumentUploadError();
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     if (attempt > 0) {
       await delay(120 * attempt);
     }

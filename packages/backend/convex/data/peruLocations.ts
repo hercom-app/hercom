@@ -175,10 +175,30 @@ function normalizeAdminName(value: string): string {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\b(region|department|departamento|province|provincia|metropolitan)\b/gi, "")
+    .toLowerCase()
+    .replace(
+      /\b(region|departamento|department|provincia|province|metropolitan|metropolitana|municipalidad|gobierno|regional|distrito|district)\b/gi,
+      " ",
+    )
+    .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+    .trim();
+}
+
+const NAME_FILLER = new Set(["de", "del", "la", "el", "los", "las", "y"]);
+
+function significantWords(value: string): string[] {
+  return normalizeAdminName(value)
+    .split(" ")
+    .filter((word) => word.length > 0 && !NAME_FILLER.has(word));
+}
+
+function sameWords(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((word, index) => word === right[index]);
+}
+
+function containsWords(haystack: readonly string[], needle: readonly string[]): boolean {
+  return needle.length > 0 && needle.every((word) => haystack.includes(word));
 }
 
 function findBestCatalogMatch(
@@ -188,15 +208,35 @@ function findBestCatalogMatch(
   if (candidate === undefined || candidate.trim() === "") {
     return undefined;
   }
-  const normalized = normalizeAdminName(candidate);
-  const exact = options.find((option) => normalizeAdminName(option) === normalized);
+  const candidateWords = significantWords(candidate);
+  if (candidateWords.length === 0) {
+    return undefined;
+  }
+  const exact = options.find((option) => sameWords(significantWords(option), candidateWords));
   if (exact !== undefined) {
     return exact;
   }
-  return options.find((option) => {
-    const optionNorm = normalizeAdminName(option);
-    return normalized.includes(optionNorm) || optionNorm.includes(normalized);
+
+  const partial = options.filter((option) => {
+    const optionWords = significantWords(option);
+    if (containsWords(candidateWords, optionWords)) {
+      return true;
+    }
+    if (candidateWords.length === 1 && (candidateWords[0]?.length ?? 0) < 4) {
+      return false;
+    }
+    return containsWords(optionWords, candidateWords);
   });
+  if (partial.length === 1) {
+    return partial[0];
+  }
+  const contained = partial.filter((option) =>
+    containsWords(candidateWords, significantWords(option)),
+  );
+  if (contained.length === 1) {
+    return contained[0];
+  }
+  return undefined;
 }
 
 /** Mapea nombres de Google Geocoding al catálogo oficial de departamentos. */
@@ -228,6 +268,36 @@ export type PeruRegionMatch = {
   district?: string;
 };
 
+function firstDistrictMatch(
+  department: string,
+  province: string,
+  candidates: Array<string | undefined>,
+): string | undefined {
+  for (const candidate of candidates) {
+    const matched = matchDistrict(department, province, candidate);
+    if (matched !== undefined) {
+      return matched;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Google a veces pone el distrito en el nivel 2 y omite la provincia.
+ * En Lima y el Callao eso igual es cobertura de Hercom.
+ */
+function inferMetroFromDistrict(candidates: Array<string | undefined>): PeruRegionMatch | undefined {
+  const limaDistrict = firstDistrictMatch("Lima", "Lima", candidates);
+  if (limaDistrict !== undefined) {
+    return { department: "Lima", province: "Lima", district: limaDistrict };
+  }
+  const callaoDistrict = firstDistrictMatch("Callao", "Callao", candidates);
+  if (callaoDistrict !== undefined) {
+    return { department: "Callao", province: "Callao", district: callaoDistrict };
+  }
+  return undefined;
+}
+
 /**
  * Resuelve departamento/provincia/distrito a partir de componentes administrativos
  * típicos de Google Maps en Perú.
@@ -242,21 +312,38 @@ export function resolvePeruRegionFromGoogleComponents(components: {
     return null;
   }
 
+  const matchedProvince = matchProvince(department, components.province);
   const province =
-    matchProvince(department, components.province) ??
+    matchedProvince ??
     (listProvincesForDepartment(department).length === 1
       ? listProvincesForDepartment(department)[0]
       : undefined);
+  const districtSources =
+    matchedProvince === undefined
+      ? [components.province, ...components.districtCandidates]
+      : components.districtCandidates;
+
+  if (province === "Lima" || province === "Callao") {
+    const district = firstDistrictMatch(province, province, districtSources);
+    if (district !== undefined) {
+      return {
+        department: province,
+        province,
+        district,
+      };
+    }
+  }
+
+  if (province === undefined) {
+    const metro = inferMetroFromDistrict(districtSources);
+    if (metro !== undefined) {
+      return metro;
+    }
+  }
 
   let district: string | undefined;
   if (province !== undefined) {
-    for (const candidate of components.districtCandidates) {
-      const matched = matchDistrict(department, province, candidate);
-      if (matched !== undefined) {
-        district = matched;
-        break;
-      }
-    }
+    district = firstDistrictMatch(department, province, districtSources);
   }
 
   return {

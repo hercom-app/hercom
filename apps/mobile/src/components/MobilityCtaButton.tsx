@@ -7,6 +7,8 @@ type MobilityCtaButtonProps = {
   loading?: boolean;
   /** Solo bloquea interacción (p. ej. envío en curso), sin atenuar el botón. */
   disabled?: boolean;
+  /** `secondary` es el par del azul: mismo alto y radio, fondo blanco. */
+  variant?: "primary" | "secondary";
   style?: StyleProp<ViewStyle>;
 };
 
@@ -16,9 +18,11 @@ export function MobilityCtaButton({
   onPress,
   loading = false,
   disabled = false,
+  variant = "primary",
   style,
 }: MobilityCtaButtonProps) {
   const blocked = disabled || loading;
+  const secondary = variant === "secondary";
 
   return (
     <Pressable
@@ -29,26 +33,32 @@ export function MobilityCtaButton({
         {
           minHeight: 56,
           borderRadius: MOBILITY.radius.control,
-          backgroundColor: blocked ? HERCOM_COLORS.primaryDark : HERCOM_COLORS.primary,
+          backgroundColor: secondary
+            ? MOBILITY.surface
+            : blocked
+              ? HERCOM_COLORS.primaryDark
+              : HERCOM_COLORS.primary,
+          borderWidth: secondary ? 1.5 : 0,
+          borderColor: secondary ? MOBILITY.border : "transparent",
           alignItems: "center",
           justifyContent: "center",
           paddingHorizontal: 20,
           opacity: pressed && !blocked ? 0.92 : 1,
           transform: pressed && !blocked ? [{ scale: 0.99 }] : undefined,
         },
-        ELEVATION.control,
+        secondary ? null : ELEVATION.control,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={HERCOM_COLORS.white} />
+        <ActivityIndicator color={secondary ? HERCOM_COLORS.primary : HERCOM_COLORS.white} />
       ) : (
         <Text
           style={{
             fontFamily: POPPINS.bold,
             fontSize: 17,
             lineHeight: 22,
-            color: HERCOM_COLORS.white,
+            color: secondary ? MOBILITY.ink : HERCOM_COLORS.white,
             letterSpacing: 0.2,
           }}
         >

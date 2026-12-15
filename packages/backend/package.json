@@ -65,7 +65,7 @@
     "dev": "convex dev",
     "deploy": "convex deploy",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test convex/lib/googleUserProfile.test.ts convex/lib/offerRadiusOptions.test.ts"
+    "test": "node --experimental-strip-types --test convex/lib/googleUserProfile.test.ts convex/lib/offerRadiusOptions.test.ts convex/data/peruLocations.test.ts"
   },
   "dependencies": {
     "@auth/core": "0.37.0",

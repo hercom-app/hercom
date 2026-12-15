@@ -236,6 +236,14 @@ export function selectedPlaceMatchesRegion(
   place: SelectedPlace,
   region: AddressRegionFilter,
 ): boolean {
+  const insideMetro = coordinateInsideOperation(place.lat, place.lng);
+  if (
+    insideMetro &&
+    (region.department === "" || region.department === "Lima" || region.department === "Callao")
+  ) {
+    return true;
+  }
+
   if (!placeIsInsideOperation(place)) {
     return false;
   }
@@ -281,6 +289,10 @@ export function selectedPlaceMatchesDestinationRegion(
   place: SelectedPlace,
   pickupRegion: AddressRegionFilter,
 ): boolean {
+  if (coordinateInsideOperation(place.lat, place.lng)) {
+    return true;
+  }
+
   const placeDepartment = matchDepartment(place.department);
   if (placeDepartment === undefined) {
     return false;
@@ -471,17 +483,49 @@ export async function fetchPlaceDetails(
     );
   }
 
-  const region = resolveRegionFromPlaceComponents(data.addressComponents);
+  const lat = data.location.latitude;
+  const lng = data.location.longitude;
+  const region = coerceOperationalRegion(
+    resolveRegionFromPlaceComponents(data.addressComponents),
+    lat,
+    lng,
+  );
 
   return {
     placeId,
     address: toPeopleAddress(data.formattedAddress),
-    lat: data.location.latitude,
-    lng: data.location.longitude,
+    lat,
+    lng,
     ...(region.province !== undefined ? { province: region.province } : {}),
     ...(region.district !== undefined ? { district: region.district } : {}),
     department: region.department,
   };
+}
+
+/** Si el pin está en Lima o el Callao, no guardes otra provincia por un nombre mal leído. */
+function coerceOperationalRegion(
+  region: PeruRegionMatch,
+  lat: number,
+  lng: number,
+): PeruRegionMatch {
+  if (!coordinateInsideOperation(lat, lng)) {
+    return region;
+  }
+  const province = region.province ?? "";
+  const district = region.district ?? "";
+  const namedOperational =
+    isOperationalRegion(region.department, province) &&
+    (district === "" || isOperationalDistrict(region.department, province, district));
+  if (namedOperational) {
+    return region;
+  }
+  if (district !== "" && isOperationalDistrict("Callao", "Callao", district)) {
+    return { department: "Callao", province: "Callao", district };
+  }
+  if (district !== "" && isOperationalDistrict("Lima", "Lima", district)) {
+    return { department: "Lima", province: "Lima", district };
+  }
+  return { department: "Lima", province: "Lima" };
 }
 
 export function createPlacesSessionToken(): string {

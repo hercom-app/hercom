@@ -3,12 +3,13 @@ import {
   ActivityIndicator,
   Keyboard,
   Modal,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -37,10 +38,8 @@ import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 import { MobilityCtaButton } from "../components/MobilityCtaButton";
 import { shouldOpenDriverRatingPrompt } from "../lib/driverRatingPrompt";
-import {
-  TRIP_PAYMENT_OPTIONS,
-  type TripPaymentMethod,
-} from "../lib/tripPaymentMethods";
+import { type TripPaymentMethod } from "../lib/tripPaymentMethods";
+import { TripPaymentMethodPicker } from "../components/TripPaymentMethodPicker";
 
 export function DriverDashboard() {
   const { userName } = useAppMode();
@@ -409,41 +408,29 @@ export function DriverDashboard() {
       <Modal
         visible={rateClientServiceId !== null}
         animationType="slide"
+        statusBarTranslucent
         onRequestClose={dismissDriverRating}
       >
-        <SafeAreaView
-          style={{ flex: 1, backgroundColor: HERCOM_COLORS.canvas }}
-          edges={["top", "bottom", "left", "right"]}
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: MOBILITY.canvas,
+            paddingTop: Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0),
+          }}
         >
-            <View
-              style={{
-                paddingHorizontal: 20,
-                paddingTop: 8,
-                flexDirection: "row",
-                justifyContent: "flex-end",
-              }}
-            >
-              <TouchableOpacity
-                onPress={dismissDriverRating}
-                accessibilityRole="button"
-                accessibilityLabel="Omitir calificación"
-                hitSlop={8}
-                style={{ paddingVertical: 8, paddingHorizontal: 4 }}
-              >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 16,
-                    color: HERCOM_COLORS.primary,
-                  }}
-                >
-                  Omitir por ahora
-                </Text>
-              </TouchableOpacity>
-            </View>
             <ScrollView
               style={{ flex: 1 }}
-              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 16 }}
+              contentContainerStyle={{
+                paddingHorizontal: 20,
+                paddingTop: 12,
+                paddingBottom:
+                  200 +
+                  Math.max(
+                    insets.bottom,
+                    initialWindowMetrics?.insets.bottom ?? 0,
+                    Platform.OS === "android" ? 28 : 12,
+                  ),
+              }}
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
               showsVerticalScrollIndicator={false}
@@ -453,7 +440,7 @@ export function DriverDashboard() {
                   fontFamily: POPPINS.bold,
                   fontSize: 28,
                   lineHeight: 34,
-                  color: HERCOM_COLORS.text,
+                  color: MOBILITY.ink,
                   textAlign: "center",
                   marginBottom: 16,
                 }}
@@ -467,8 +454,9 @@ export function DriverDashboard() {
                   borderRadius: MOBILITY.radius.card,
                   borderWidth: 1,
                   borderColor: MOBILITY.border,
-                  padding: 16,
-                  marginBottom: 12,
+                  paddingHorizontal: 16,
+                  paddingTop: 18,
+                  paddingBottom: 16,
                 }}
               >
                 <Text
@@ -482,49 +470,14 @@ export function DriverDashboard() {
                 >
                   ¿Cómo te pagó el cliente?
                 </Text>
-                <Text
-                  style={{
-                    marginTop: 6,
-                    fontFamily: POPPINS.regular,
-                    fontSize: 15,
-                    lineHeight: 21,
-                    color: MOBILITY.muted,
-                    textAlign: "center",
-                  }}
-                >
-                  Obligatorio para cerrar el servicio.
-                </Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14, justifyContent: "center" }}>
-                  {TRIP_PAYMENT_OPTIONS.map((option) => {
-                    const selected = paymentMethod === option.value;
-                    return (
-                      <TouchableOpacity
-                        key={option.value}
-                        onPress={() => setPaymentMethod(option.value)}
-                        activeOpacity={0.8}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected }}
-                        style={{
-                          paddingHorizontal: 18,
-                          paddingVertical: 10,
-                          borderRadius: 999,
-                          borderWidth: 1.5,
-                          borderColor: selected ? HERCOM_COLORS.primary : MOBILITY.border,
-                          backgroundColor: selected ? HERCOM_COLORS.primary : MOBILITY.well,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontFamily: POPPINS.semibold,
-                            fontSize: 15,
-                            color: selected ? HERCOM_COLORS.white : MOBILITY.ink,
-                          }}
-                        >
-                          {option.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
+                <View style={{ marginTop: 14 }}>
+                  <TripPaymentMethodPicker
+                    value={paymentMethod}
+                    onChange={(method) => {
+                      setPaymentMethod(method);
+                      setDriverRatingError(null);
+                    }}
+                  />
                 </View>
               </View>
 
@@ -544,17 +497,23 @@ export function DriverDashboard() {
 
             <View
               style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 0,
                 paddingHorizontal: 20,
-                paddingTop: 14,
-                paddingBottom: Math.max(insets.bottom, 16),
+                paddingTop: 12,
+                paddingBottom: Math.max(
+                  insets.bottom,
+                  initialWindowMetrics?.insets.bottom ?? 0,
+                  Platform.OS === "android" ? 28 : 12,
+                ),
                 borderTopWidth: 1,
                 borderTopColor: MOBILITY.border,
-                backgroundColor: MOBILITY.canvas,
-                shadowColor: "#0B0B0C",
-                shadowOffset: { width: 0, height: -4 },
-                shadowOpacity: 0.08,
-                shadowRadius: 12,
-                elevation: 8,
+                backgroundColor: MOBILITY.surface,
+                zIndex: 10,
+                elevation: 12,
+                gap: 10,
               }}
             >
               {driverRatingError !== null ? (
@@ -599,7 +558,7 @@ export function DriverDashboard() {
                 </Text>
               ) : null}
               <MobilityCtaButton
-                label={driverRatingSubmitting ? "Enviando…" : "Enviar y cerrar servicio"}
+                label={driverRatingSubmitting ? "Enviando…" : "Enviar"}
                 onPress={() => {
                   if (rateClientServiceId === null) {
                     return;
@@ -640,24 +599,14 @@ export function DriverDashboard() {
                 loading={driverRatingSubmitting}
                 disabled={driverRatingSubmitting}
               />
-              <TouchableOpacity
+              <MobilityCtaButton
+                variant="secondary"
+                label="Cerrar sin calificar"
                 onPress={dismissDriverRating}
-                accessibilityRole="button"
-                accessibilityLabel="Cerrar sin calificar"
-                style={{ marginTop: 12, paddingVertical: 10, alignItems: "center" }}
-              >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 16,
-                    color: HERCOM_COLORS.text,
-                  }}
-                >
-                  Cerrar sin calificar
-                </Text>
-              </TouchableOpacity>
+                disabled={driverRatingSubmitting}
+              />
             </View>
-        </SafeAreaView>
+        </View>
       </Modal>
 
       <TripSummaryModal

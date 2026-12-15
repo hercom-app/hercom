@@ -13,10 +13,9 @@ import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import { RateServiceStars } from "./RateServiceStars";
 import { TripSummaryModal } from "./TripSummaryModal";
-import { BalancePaymentPicker } from "./TripPaymentMethodPicker";
-import { ClientTripPaymentBreakdown } from "./ClientTripPaymentBreakdown";
+import { TripPaymentMethodPicker } from "./TripPaymentMethodPicker";
 import { MobilityCtaButton } from "./MobilityCtaButton";
-import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { BLUE_ROLES, HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import type { TripPaymentMethod } from "../lib/tripPaymentMethods";
 
@@ -31,7 +30,6 @@ export function ClientPendingRating() {
   const [ratedId, setRatedId] = useState<string | null>(null);
   const [summaryId, setSummaryId] = useState<Id<"services"> | null>(null);
   const [balanceMethod, setBalanceMethod] = useState<TripPaymentMethod | null>(null);
-  const [balanceSending, setBalanceSending] = useState(false);
   const [ratingScore, setRatingScore] = useState(0);
   const [ratingComment, setRatingComment] = useState("");
   const pendingId = pending?.clientServiceId ?? null;
@@ -43,8 +41,7 @@ export function ClientPendingRating() {
   );
   const balanceDue = balanceContext?.balanceDue ?? 0;
   const balanceConfirmed = balanceContext?.clientPaidAt != null;
-  const ratingBlocked =
-    balanceContext !== undefined && balanceDue > 0.01 && !balanceConfirmed;
+  const needsBalance = balanceContext !== undefined && balanceDue > 0.01 && !balanceConfirmed;
 
   useEffect(() => {
     if (serviceId === null) {
@@ -60,8 +57,8 @@ export function ClientPendingRating() {
     if (serviceId === null || submitting) {
       return;
     }
-    if (ratingBlocked) {
-      setError("Primero confirma el pago del saldo del viaje.");
+    if (needsBalance && balanceMethod === null) {
+      setError("Elige cómo pagaste el saldo.");
       return;
     }
     if (ratingScore < 1) {
@@ -71,11 +68,20 @@ export function ClientPendingRating() {
     const trimmed = ratingComment.trim();
     setSubmitting(true);
     setError(null);
-    void rateService({
-      serviceId: serviceId as Id<"services">,
-      score: ratingScore,
-      ...(trimmed !== "" ? { comment: trimmed } : {}),
-    })
+    const send = async () => {
+      if (needsBalance && balanceMethod !== null) {
+        await confirmBalancePaid({
+          serviceId: serviceId as Id<"services">,
+          method: balanceMethod,
+        });
+      }
+      await rateService({
+        serviceId: serviceId as Id<"services">,
+        score: ratingScore,
+        ...(trimmed !== "" ? { comment: trimmed } : {}),
+      });
+    };
+    void send()
       .then(() => {
         setRatedId(serviceId);
         setSummaryId(serviceId as Id<"services">);
@@ -116,76 +122,97 @@ export function ClientPendingRating() {
                 Valora tu viaje
               </Text>
 
-              {balanceDue > 0.01 && !balanceConfirmed && (
+              {needsBalance && (
                 <View
                   style={{
-                    marginBottom: 12,
+                    marginBottom: 4,
                     backgroundColor: MOBILITY.surface,
                     borderRadius: MOBILITY.radius.card,
                     borderWidth: 1,
                     borderColor: MOBILITY.border,
-                    padding: 16,
+                    paddingHorizontal: 16,
+                    paddingTop: 18,
+                    paddingBottom: 16,
+                    alignItems: "center",
                   }}
                 >
-                  {balanceContext !== undefined && balanceContext !== null && (
-                    <ClientTripPaymentBreakdown
-                      serviceTotal={balanceContext.serviceTotal}
-                      advanceAmount={balanceContext.advanceAmount}
-                      balanceDue={balanceContext.balanceDue}
-                    />
-                  )}
-                  <Text
+                  <View
                     style={{
-                      marginTop: 12,
-                      marginBottom: 8,
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 13,
-                      color: MOBILITY.muted,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
+                      alignSelf: "stretch",
+                      backgroundColor: BLUE_ROLES.actionSoft,
+                      borderRadius: 16,
+                      paddingVertical: 16,
+                      paddingHorizontal: 16,
+                      alignItems: "center",
                     }}
                   >
-                    Saldo del viaje
-                  </Text>
-                  <BalancePaymentPicker
-                    balanceDue={balanceDue}
-                    advanceMethod={balanceContext?.advancePaymentMethod ?? null}
-                    value={balanceMethod}
-                    onChange={setBalanceMethod}
-                  />
-                  <MobilityCtaButton
-                    style={{ marginTop: 12 }}
-                    label={balanceSending ? "Guardando…" : "Confirmé el pago del saldo"}
-                    onPress={() => {
-                      if (balanceMethod === null || serviceId === null || balanceSending) {
-                        return;
-                      }
-                      setBalanceSending(true);
-                      setError(null);
-                      void confirmBalancePaid({
-                        serviceId: serviceId as Id<"services">,
-                        method: balanceMethod,
-                      })
-                        .catch((balanceError) =>
-                          setError(
-                            convexErrorMessage(balanceError, "No se pudo registrar el saldo."),
-                          ),
-                        )
-                        .finally(() => setBalanceSending(false));
+                    <Text
+                      style={{
+                        fontFamily: POPPINS.medium,
+                        fontSize: 13,
+                        lineHeight: 18,
+                        letterSpacing: 0.6,
+                        textTransform: "uppercase",
+                        color: HERCOM_COLORS.primaryDark,
+                      }}
+                    >
+                      Saldo a cancelar
+                    </Text>
+                    <Text
+                      style={{
+                        marginTop: 2,
+                        fontFamily: POPPINS.bold,
+                        fontSize: 40,
+                        lineHeight: 46,
+                        color: MOBILITY.ink,
+                        ...TABULAR,
+                      }}
+                    >
+                      {`S/ ${balanceDue.toFixed(2)}`}
+                    </Text>
+                    {balanceContext !== undefined && balanceContext !== null && (
+                      <Text
+                        style={{
+                          marginTop: 4,
+                          fontFamily: POPPINS.regular,
+                          fontSize: 14,
+                          lineHeight: 20,
+                          color: MOBILITY.muted,
+                          textAlign: "center",
+                        }}
+                      >
+                        {`Total S/ ${balanceContext.serviceTotal.toFixed(2)} · adelanto S/ ${balanceContext.advanceAmount.toFixed(2)}`}
+                      </Text>
+                    )}
+                  </View>
+                  <Text
+                    style={{
+                      alignSelf: "stretch",
+                      marginTop: 16,
+                      marginBottom: 10,
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 15,
+                      lineHeight: 20,
+                      color: MOBILITY.ink,
                     }}
-                    loading={balanceSending}
-                    disabled={balanceSending}
-                  />
+                  >
+                    ¿Con qué lo pagaste?
+                  </Text>
+                  <View style={{ alignSelf: "stretch" }}>
+                    <TripPaymentMethodPicker
+                      value={balanceMethod}
+                      onChange={(method) => {
+                        setBalanceMethod(method);
+                        setError(null);
+                      }}
+                    />
+                  </View>
                 </View>
               )}
 
               <RateServiceStars
                 title="¿Cómo estuvo el servicio?"
-                subtitle={
-                  pending?.clientLabel !== null && pending?.clientLabel !== undefined
-                    ? pending.clientLabel
-                    : "Tu valoración queda en el perfil del chofer."
-                }
+                subtitle="Tu valoración queda en el perfil del chofer."
                 submitting={submitting}
                 error={null}
                 hideSubmitButton
@@ -225,7 +252,7 @@ export function ClientPendingRating() {
                 >
                   {error}
                 </Text>
-              ) : ratingBlocked ? (
+              ) : needsBalance && balanceMethod === null ? (
                 <Text
                   style={{
                     marginBottom: 8,
@@ -236,7 +263,7 @@ export function ClientPendingRating() {
                     textAlign: "center",
                   }}
                 >
-                  Confirma el saldo para enviar tu valoración.
+                  Elige cómo pagaste el saldo.
                 </Text>
               ) : ratingScore < 1 ? (
                 <Text

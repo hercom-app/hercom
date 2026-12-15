@@ -133,12 +133,8 @@ import { HERCOM_COLORS, MOBILITY, TACTICAL_BORDER, TACTICAL_COLORS, TACTICAL_RAD
 import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { type TripPaymentMethod } from "../lib/tripPaymentMethods";
-import {
-  BalancePaymentPicker,
-  TripPaymentMethodPicker,
-} from "../components/TripPaymentMethodPicker";
+import { TripPaymentMethodPicker } from "../components/TripPaymentMethodPicker";
 import { clientAdvanceAmount, clientBalanceDue } from "../lib/clientServiceMoney";
-import { ClientTripPaymentBreakdown } from "../components/ClientTripPaymentBreakdown";
 import * as Location from "expo-location";
 
 const DEFAULT_HOURLY_SERVICE_RATE = 40;
@@ -438,7 +434,6 @@ function ClientServiceCard({
   const [advanceMethod, setAdvanceMethod] = useState<TripPaymentMethod | null>(null);
   const [advanceSending, setAdvanceSending] = useState(false);
   const [balanceMethod, setBalanceMethod] = useState<TripPaymentMethod | null>(null);
-  const [balanceSending, setBalanceSending] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [editingAdvance, setEditingAdvance] = useState(false);
 
@@ -1337,72 +1332,112 @@ function ClientServiceCard({
       )}
       {service.status === "finished" && balanceDue > 0.01 && !balanceConfirmed && (
         <View
-          className="mt-3 p-3"
           style={{
-            backgroundColor: TACTICAL_COLORS.surfaceSunken,
-            borderRadius: TACTICAL_RADIUS.sharp,
+            marginTop: 12,
+            backgroundColor: HERCOM_COLORS.surface,
+            borderRadius: MOBILITY.radius.card,
             borderWidth: 1,
-            borderColor: TACTICAL_BORDER,
+            borderColor: HERCOM_COLORS.border,
+            paddingHorizontal: 16,
+            paddingTop: 16,
+            paddingBottom: 14,
           }}
         >
-          <ClientTripPaymentBreakdown
-            serviceTotal={service.totalPrice}
-            advanceAmount={advanceAmount}
-            balanceDue={balanceDue}
-          />
-          <TacticalLabel tone="accent" className="mb-1 mt-3">
-            Saldo del viaje
-          </TacticalLabel>
-          <View style={{ marginBottom: 12 }}>
-            <BalancePaymentPicker
-              balanceDue={balanceDue}
-              advanceMethod={service.advancePaymentMethod}
-              value={balanceMethod}
-              onChange={setBalanceMethod}
-            />
+          <View
+            style={{
+              backgroundColor: HERCOM_COLORS.primarySoft,
+              borderRadius: 16,
+              paddingVertical: 14,
+              paddingHorizontal: 16,
+              alignItems: "center",
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: POPPINS.medium,
+                fontSize: 13,
+                lineHeight: 18,
+                letterSpacing: 0.6,
+                textTransform: "uppercase",
+                color: HERCOM_COLORS.primaryDark,
+              }}
+            >
+              Saldo a cancelar
+            </Text>
+            <Text
+              style={{
+                marginTop: 2,
+                fontFamily: POPPINS.bold,
+                fontSize: 36,
+                lineHeight: 42,
+                color: HERCOM_COLORS.text,
+                fontVariant: ["tabular-nums"],
+              }}
+            >
+              {`S/ ${balanceDue.toFixed(2)}`}
+            </Text>
+            <Text
+              style={{
+                marginTop: 4,
+                fontFamily: POPPINS.regular,
+                fontSize: 14,
+                lineHeight: 20,
+                color: HERCOM_COLORS.textMuted,
+                textAlign: "center",
+              }}
+            >
+              {`Total S/ ${service.totalPrice.toFixed(2)} · adelanto S/ ${advanceAmount.toFixed(2)}`}
+            </Text>
           </View>
-          <TacticalButton
-            label={balanceSending ? "Guardando…" : "Confirmé el pago del saldo"}
-            size="md"
-            disabled={balanceMethod === null || balanceSending}
-            loading={balanceSending}
-            onPress={() => {
-              if (balanceMethod === null) {
-                return;
-              }
-              setBalanceSending(true);
-              setPaymentError(null);
-              void confirmBalancePaid({ serviceId: service._id, method: balanceMethod })
-                .catch((error) =>
-                  setPaymentError(
-                    convexErrorMessage(error, "No se pudo registrar el saldo."),
-                  ),
-                )
-                .finally(() => setBalanceSending(false));
+          <Text
+            style={{
+              marginTop: 14,
+              marginBottom: 10,
+              fontFamily: POPPINS.semibold,
+              fontSize: 15,
+              lineHeight: 20,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            ¿Con qué lo pagaste?
+          </Text>
+          <TripPaymentMethodPicker
+            value={balanceMethod}
+            onChange={(method) => {
+              setBalanceMethod(method);
+              setRatingError(null);
             }}
           />
         </View>
       )}
       {service.status === "finished" && service.clientRating === undefined && (
         <RateServiceStars
+          title="¿Cómo estuvo el servicio?"
+          subtitle="Tu valoración queda en el perfil del chofer."
           submitting={ratingSubmitting}
           error={ratingError}
-          submitBlocked={balanceDue > 0.01 && !balanceConfirmed}
           onSubmit={(score, comment) => {
+            const needsBalance = balanceDue > 0.01 && !balanceConfirmed;
+            if (needsBalance && balanceMethod === null) {
+              setRatingError("Elige cómo pagaste el saldo.");
+              return;
+            }
             setRatingSubmitting(true);
             setRatingError(null);
-            void rateService({
-              serviceId: service._id,
-              score,
-              ...(comment.trim() !== "" ? { comment: comment.trim() } : {}),
-            })
+            const send = async () => {
+              if (needsBalance && balanceMethod !== null) {
+                await confirmBalancePaid({ serviceId: service._id, method: balanceMethod });
+              }
+              await rateService({
+                serviceId: service._id,
+                score,
+                ...(comment.trim() !== "" ? { comment: comment.trim() } : {}),
+              });
+            };
+            void send()
               .then(() => setSummaryOpen(true))
               .catch((error) =>
-                setRatingError(
-                  error instanceof Error
-                    ? error.message
-                    : "No se pudo enviar la valoración.",
-                ),
+                setRatingError(convexErrorMessage(error, "No se pudo enviar la valoración.")),
               )
               .finally(() => setRatingSubmitting(false));
           }}

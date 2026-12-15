@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Modal, Platform, ScrollView, Text, View } from "react-native";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -22,6 +15,12 @@ import type { TripPaymentMethod } from "../lib/tripPaymentMethods";
 /** Si el cliente cerró la app sin valorar, la valoración vuelve a aparecer. */
 export function ClientPendingRating() {
   const insets = useSafeAreaInsets();
+  const topGap = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
+  const bottomGap = Math.max(
+    insets.bottom,
+    initialWindowMetrics?.insets.bottom ?? 0,
+    Platform.OS === "android" ? 28 : 12,
+  );
   const pending = useQuery(api.serviceRatings.pendingForMe, {});
   const rateService = useMutation(api.serviceRatings.rateService);
   const confirmBalancePaid = useMutation(api.payments.confirmBalancePaid);
@@ -94,19 +93,22 @@ export function ClientPendingRating() {
 
   return (
     <>
-      <Modal visible={serviceId !== null} animationType="slide" onRequestClose={() => {}}>
-        <SafeAreaView
-          style={{ flex: 1, backgroundColor: MOBILITY.canvas }}
-          edges={["top", "left", "right"]}
-        >
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
-          >
+      <Modal
+        visible={serviceId !== null}
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => {}}
+      >
+        <View style={{ flex: 1, backgroundColor: MOBILITY.canvas, paddingTop: topGap }}>
             <ScrollView
               style={{ flex: 1 }}
-              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}
+              contentContainerStyle={{
+                paddingHorizontal: 20,
+                paddingTop: 8,
+                paddingBottom: 96 + bottomGap,
+              }}
               keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets
               showsVerticalScrollIndicator={false}
             >
               <Text
@@ -226,17 +228,18 @@ export function ClientPendingRating() {
 
             <View
               style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 0,
                 paddingHorizontal: 20,
-                paddingTop: 14,
-                paddingBottom: Math.max(insets.bottom, 16),
+                paddingTop: 12,
+                paddingBottom: bottomGap,
                 borderTopWidth: 1,
                 borderTopColor: MOBILITY.border,
-                backgroundColor: MOBILITY.canvas,
-                shadowColor: "#0B0B0C",
-                shadowOffset: { width: 0, height: -4 },
-                shadowOpacity: 0.08,
-                shadowRadius: 12,
-                elevation: 8,
+                backgroundColor: MOBILITY.surface,
+                zIndex: 10,
+                elevation: 12,
               }}
             >
               {error !== null ? (
@@ -286,8 +289,7 @@ export function ClientPendingRating() {
                 disabled={submitting}
               />
             </View>
-          </KeyboardAvoidingView>
-        </SafeAreaView>
+        </View>
       </Modal>
       <TripSummaryModal serviceId={summaryId} onClose={() => setSummaryId(null)} />
     </>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DrawerIcon } from "../DrawerIcons";
 import { useAppTheme } from "../../contexts/ThemeContext";
@@ -10,12 +10,16 @@ type DriverSheetProps = {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Queda fijo al fondo de la hoja, aunque el contenido sea largo. */
+  footer?: ReactNode;
 };
 
 /** Hoja inferior sobre el mapa con título y botón de cierre (estilo Yango). */
-export function DriverSheet({ visible, title, onClose, children }: DriverSheetProps) {
+export function DriverSheet({ visible, title, onClose, children, footer }: DriverSheetProps) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { colors } = useAppTheme();
+  const sheetMaxHeight = Math.round(height * 0.85);
 
   return (
     <Modal
@@ -60,7 +64,7 @@ export function DriverSheet({ visible, title, onClose, children }: DriverSheetPr
             paddingTop: 24,
             paddingHorizontal: 20,
             paddingBottom: insets.bottom + 16,
-            maxHeight: "85%",
+            maxHeight: sheetMaxHeight,
           }}
         >
           <Text
@@ -74,7 +78,20 @@ export function DriverSheet({ visible, title, onClose, children }: DriverSheetPr
           >
             {title}
           </Text>
-          {children}
+          {footer !== undefined ? (
+            <>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                style={{ flexGrow: 0, maxHeight: sheetMaxHeight - 220 }}
+              >
+                {children}
+              </ScrollView>
+              <View style={{ marginTop: 16 }}>{footer}</View>
+            </>
+          ) : (
+            children
+          )}
         </Pressable>
       </Pressable>
     </Modal>

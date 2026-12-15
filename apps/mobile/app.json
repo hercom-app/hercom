@@ -110,6 +110,7 @@
       ],
       "expo-font",
       "expo-updates",
+      "./plugins/closeAppOnExit.js",
       [
         "@sentry/react-native/expo",
         {

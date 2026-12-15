@@ -10,10 +10,10 @@ import {
 import { ensureWallet } from "./driverWallets";
 import { persistDriverLocation } from "./lib/driverLocation";
 import {
-  MIN_DRIVER_OFFER_RADIUS_KM,
   resolveDriverOfferRadiusKm,
   resolveMaxDriverOfferDistanceKm,
 } from "./lib/driverOfferDiscovery";
+import { snapOfferRadiusKm } from "./lib/offerRadiusOptions";
 import { isValidGeoPoint } from "./lib/geoDistance";
 import { normalizePersonNamePart } from "./lib/personName";
 import { driverPhotoUrl } from "./lib/driverPublicPhoto";
@@ -164,11 +164,11 @@ export const getMyOfferRadius = query({
   args: {},
   handler: async (ctx) => {
     const { driver } = await requireDriver(ctx);
-    const { radiusKm, marketMaxKm } = await resolveDriverOfferRadiusKm(
+    const { radiusKm, marketMaxKm, optionsKm } = await resolveDriverOfferRadiusKm(
       ctx,
       driver,
     );
-    return { radiusKm, marketMaxKm, minKm: MIN_DRIVER_OFFER_RADIUS_KM };
+    return { radiusKm, marketMaxKm, optionsKm };
   },
 });
 
@@ -183,10 +183,7 @@ export const setMyOfferRadius = mutation({
       ctx,
       driver.countryCode,
     );
-    const radiusKm = Math.min(
-      Math.max(Math.round(args.radiusKm), MIN_DRIVER_OFFER_RADIUS_KM),
-      marketMaxKm,
-    );
+    const radiusKm = snapOfferRadiusKm(args.radiusKm, marketMaxKm);
     await ctx.db.patch(driver._id, { offerRadiusKm: radiusKm });
     return { radiusKm, marketMaxKm };
   },

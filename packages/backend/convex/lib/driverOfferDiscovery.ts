@@ -2,6 +2,7 @@ import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { DRIVER_MAX_SERVICE_DISTANCE_KM } from "./geoDistance";
 import { getMarketByCountry } from "./markets";
+import { offerRadiusOptions, snapOfferRadiusKm } from "./offerRadiusOptions";
 
 export const MIN_DRIVER_OFFER_RADIUS_KM = 1;
 
@@ -30,15 +31,11 @@ export async function resolveDriverOfferRadiusKm(
   ctx: QueryCtx | MutationCtx,
   driver: Doc<"drivers">,
   countryCode?: string,
-): Promise<{ radiusKm: number; marketMaxKm: number }> {
+): Promise<{ radiusKm: number; marketMaxKm: number; optionsKm: number[] }> {
   const marketMaxKm = await resolveMaxDriverOfferDistanceKm(
     ctx,
     driver.countryCode ?? countryCode,
   );
-  const preferred = driver.offerRadiusKm;
-  const radiusKm =
-    preferred !== undefined && Number.isFinite(preferred) && preferred > 0
-      ? Math.min(Math.max(preferred, MIN_DRIVER_OFFER_RADIUS_KM), marketMaxKm)
-      : marketMaxKm;
-  return { radiusKm, marketMaxKm };
+  const radiusKm = snapOfferRadiusKm(driver.offerRadiusKm, marketMaxKm);
+  return { radiusKm, marketMaxKm, optionsKm: offerRadiusOptions(marketMaxKm) };
 }

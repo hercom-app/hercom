@@ -30,6 +30,8 @@ export function useConfirmExitOnBack() {
           style: "destructive",
           onPress: () => {
             asking.current = false;
+            // En el APK, MainActivity.invokeDefaultOnBackPressed cierra la tarea.
+            // exitApp() solo no basta: Android 12+ minimiza la actividad raíz.
             BackHandler.exitApp();
           },
         },

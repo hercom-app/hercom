@@ -43,6 +43,7 @@ import type * as lib_fetchVerificaPeDni from "../lib/fetchVerificaPeDni.js";
 import type * as lib_fetchVerificaPeLicense from "../lib/fetchVerificaPeLicense.js";
 import type * as lib_firstTrips from "../lib/firstTrips.js";
 import type * as lib_geoDistance from "../lib/geoDistance.js";
+import type * as lib_googleUserProfile from "../lib/googleUserProfile.js";
 import type * as lib_identity from "../lib/identity.js";
 import type * as lib_identityServiceErrors from "../lib/identityServiceErrors.js";
 import type * as lib_licenseLookupTypes from "../lib/licenseLookupTypes.js";
@@ -133,6 +134,7 @@ declare const fullApi: ApiFromModules<{
   "lib/fetchVerificaPeLicense": typeof lib_fetchVerificaPeLicense;
   "lib/firstTrips": typeof lib_firstTrips;
   "lib/geoDistance": typeof lib_geoDistance;
+  "lib/googleUserProfile": typeof lib_googleUserProfile;
   "lib/identity": typeof lib_identity;
   "lib/identityServiceErrors": typeof lib_identityServiceErrors;
   "lib/licenseLookupTypes": typeof lib_licenseLookupTypes;

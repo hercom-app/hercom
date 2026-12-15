@@ -1,26 +1,18 @@
 import { useEffect, useState } from "react";
-import { Modal, Platform, ScrollView, Text, View } from "react-native";
-import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Modal, Text, View } from "react-native";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import { RateServiceStars } from "./RateServiceStars";
+import { RatingScreenFrame } from "./RatingScreenFrame";
 import { TripSummaryModal } from "./TripSummaryModal";
 import { TripPaymentMethodPicker } from "./TripPaymentMethodPicker";
-import { MobilityCtaButton } from "./MobilityCtaButton";
 import { BLUE_ROLES, HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import type { TripPaymentMethod } from "../lib/tripPaymentMethods";
 
 /** Si el cliente cerró la app sin valorar, la valoración vuelve a aparecer. */
 export function ClientPendingRating() {
-  const insets = useSafeAreaInsets();
-  const topGap = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
-  const bottomGap = Math.max(
-    insets.bottom,
-    initialWindowMetrics?.insets.bottom ?? 0,
-    Platform.OS === "android" ? 28 : 12,
-  );
   const pending = useQuery(api.serviceRatings.pendingForMe, {});
   const rateService = useMutation(api.serviceRatings.rateService);
   const confirmBalancePaid = useMutation(api.payments.confirmBalancePaid);
@@ -91,6 +83,15 @@ export function ClientPendingRating() {
       .finally(() => setSubmitting(false));
   };
 
+  const notice =
+    error !== null
+      ? { text: error, tone: "danger" as const }
+      : needsBalance && balanceMethod === null
+        ? { text: "Elige cómo pagaste el saldo.", tone: "muted" as const }
+        : ratingScore < 1
+          ? { text: "Toca las estrellas para calificar.", tone: "muted" as const }
+          : null;
+
   return (
     <>
       <Modal
@@ -99,31 +100,12 @@ export function ClientPendingRating() {
         statusBarTranslucent
         onRequestClose={() => {}}
       >
-        <View style={{ flex: 1, backgroundColor: MOBILITY.canvas, paddingTop: topGap }}>
-            <ScrollView
-              style={{ flex: 1 }}
-              contentContainerStyle={{
-                paddingHorizontal: 20,
-                paddingTop: 8,
-                paddingBottom: 96 + bottomGap,
-              }}
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets
-              showsVerticalScrollIndicator={false}
-            >
-              <Text
-                style={{
-                  fontFamily: POPPINS.bold,
-                  fontSize: 28,
-                  lineHeight: 34,
-                  color: MOBILITY.ink,
-                  textAlign: "center",
-                  marginBottom: 8,
-                }}
-              >
-                Valora tu viaje
-              </Text>
-
+        <RatingScreenFrame
+          title="Valora tu viaje"
+          submitting={submitting}
+          onSubmit={submitRating}
+          notice={notice}
+        >
               {needsBalance && (
                 <View
                   style={{
@@ -224,72 +206,7 @@ export function ClientPendingRating() {
                 onCommentChange={setRatingComment}
                 onSubmit={() => {}}
               />
-            </ScrollView>
-
-            <View
-              style={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: 0,
-                paddingHorizontal: 20,
-                paddingTop: 12,
-                paddingBottom: bottomGap,
-                borderTopWidth: 1,
-                borderTopColor: MOBILITY.border,
-                backgroundColor: MOBILITY.surface,
-                zIndex: 10,
-                elevation: 12,
-              }}
-            >
-              {error !== null ? (
-                <Text
-                  style={{
-                    marginBottom: 8,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: HERCOM_COLORS.danger,
-                    textAlign: "center",
-                  }}
-                >
-                  {error}
-                </Text>
-              ) : needsBalance && balanceMethod === null ? (
-                <Text
-                  style={{
-                    marginBottom: 8,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: MOBILITY.muted,
-                    textAlign: "center",
-                  }}
-                >
-                  Elige cómo pagaste el saldo.
-                </Text>
-              ) : ratingScore < 1 ? (
-                <Text
-                  style={{
-                    marginBottom: 8,
-                    fontFamily: POPPINS.medium,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: MOBILITY.muted,
-                    textAlign: "center",
-                  }}
-                >
-                  Toca las estrellas para calificar.
-                </Text>
-              ) : null}
-              <MobilityCtaButton
-                label={submitting ? "Enviando…" : "Enviar valoración"}
-                onPress={submitRating}
-                loading={submitting}
-                disabled={submitting}
-              />
-            </View>
-        </View>
+        </RatingScreenFrame>
       </Modal>
       <TripSummaryModal serviceId={summaryId} onClose={() => setSummaryId(null)} />
     </>

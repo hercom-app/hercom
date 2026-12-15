@@ -3,13 +3,11 @@ import {
   ActivityIndicator,
   Keyboard,
   Modal,
-  Pressable,
-  ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -29,14 +27,14 @@ import { DriverProfileTab } from "../components/driver/DriverProfileTab";
 import { DriverRadiusSheet } from "../components/driver/DriverRadiusSheet";
 import { DriverSafetyCenterSheet } from "../components/driver/DriverSafetyCenterSheet";
 import { RateServiceStars } from "../components/RateServiceStars";
+import { RatingScreenFrame } from "../components/RatingScreenFrame";
 import { TripSummaryModal } from "../components/TripSummaryModal";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { hasDriverOrdersReady } from "../lib/driverPayoutReady";
 import { DriverOrdersSheet } from "../components/driver/DriverOrdersSheet";
 import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUnavailableBar";
 import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
-import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
-import { MobilityCtaButton } from "../components/MobilityCtaButton";
+import { MOBILITY, POPPINS } from "../constants/theme";
 import { shouldOpenDriverRatingPrompt } from "../lib/driverRatingPrompt";
 import { type TripPaymentMethod } from "../lib/tripPaymentMethods";
 import { TripPaymentMethodPicker } from "../components/TripPaymentMethodPicker";
@@ -100,6 +98,42 @@ export function DriverDashboard() {
     }
     setRateClientServiceId(null);
     setDriverRatingSubmitting(false);
+  };
+
+  const submitDriverRating = () => {
+    if (rateClientServiceId === null || driverRatingSubmitting) {
+      return;
+    }
+    if (paymentMethod === null) {
+      setDriverRatingError("Indica cómo te pagó el cliente.");
+      return;
+    }
+    if (clientRatingScore < 1) {
+      setDriverRatingError("Toca las estrellas para calificar.");
+      return;
+    }
+    const ratedServiceId = rateClientServiceId;
+    const trimmedComment = clientRatingComment.trim();
+    setDriverRatingSubmitting(true);
+    setDriverRatingError(null);
+    void rateClientAsDriver({
+      serviceId: ratedServiceId,
+      score: clientRatingScore,
+      paymentMethod,
+      ...(trimmedComment !== "" ? { comment: trimmedComment } : {}),
+    })
+      .then(() => {
+        ratedDriverServiceIds.current.add(ratedServiceId);
+        setRateClientServiceId(null);
+        setPaymentMethod(null);
+        setSummaryServiceId(ratedServiceId);
+      })
+      .catch((error) => {
+        setDriverRatingError(
+          error instanceof Error ? error.message : "No se pudo enviar la valoración.",
+        );
+      })
+      .finally(() => setDriverRatingSubmitting(false));
   };
 
   useEffect(() => {
@@ -411,145 +445,67 @@ export function DriverDashboard() {
         statusBarTranslucent
         onRequestClose={dismissDriverRating}
       >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: MOBILITY.canvas,
-            paddingTop: Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0),
-          }}
+        <RatingScreenFrame
+          title="Cierre del viaje"
+          submitting={driverRatingSubmitting}
+          onSubmit={submitDriverRating}
+          onSkip={dismissDriverRating}
+          notice={
+            driverRatingError !== null
+              ? { text: driverRatingError, tone: "danger" }
+              : paymentMethod === null
+                ? { text: "Indica cómo te pagó el cliente.", tone: "muted" }
+                : clientRatingScore < 1
+                  ? { text: "Toca las estrellas para calificar.", tone: "muted" }
+                  : null
+          }
         >
-            <ScrollView
-              style={{ flex: 1 }}
-              contentContainerStyle={{
-                paddingHorizontal: 20,
-                paddingTop: 12,
-                paddingBottom: Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0, 24),
+          <View
+            style={{
+              backgroundColor: MOBILITY.surface,
+              borderRadius: MOBILITY.radius.card,
+              borderWidth: 1,
+              borderColor: MOBILITY.border,
+              paddingHorizontal: 16,
+              paddingTop: 18,
+              paddingBottom: 16,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: POPPINS.bold,
+                fontSize: 20,
+                lineHeight: 26,
+                color: MOBILITY.ink,
+                textAlign: "center",
               }}
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets
-              showsVerticalScrollIndicator={false}
             >
-              <Text
-                style={{
-                  fontFamily: POPPINS.bold,
-                  fontSize: 28,
-                  lineHeight: 34,
-                  color: MOBILITY.ink,
-                  textAlign: "center",
-                  marginBottom: 16,
-                }}
-              >
-                Cierre del viaje
-              </Text>
-
-              <View
-                style={{
-                  backgroundColor: MOBILITY.surface,
-                  borderRadius: MOBILITY.radius.card,
-                  borderWidth: 1,
-                  borderColor: MOBILITY.border,
-                  paddingHorizontal: 16,
-                  paddingTop: 18,
-                  paddingBottom: 16,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.bold,
-                    fontSize: 20,
-                    lineHeight: 26,
-                    color: MOBILITY.ink,
-                    textAlign: "center",
-                  }}
-                >
-                  ¿Cómo te pagó el cliente?
-                </Text>
-                <View style={{ marginTop: 14 }}>
-                  <TripPaymentMethodPicker
-                    value={paymentMethod}
-                    onChange={(method) => {
-                      setPaymentMethod(method);
-                      setDriverRatingError(null);
-                    }}
-                  />
-                </View>
-              </View>
-
-              <RateServiceStars
-                title="¿Cómo fue el cliente?"
-                subtitle="Tu valoración ayuda a la comunidad."
-                submitting={driverRatingSubmitting}
-                error={driverRatingError}
-                hideSubmitButton
-                score={clientRatingScore}
-                onScoreChange={setClientRatingScore}
-                comment={clientRatingComment}
-                onCommentChange={setClientRatingComment}
-                onSubmit={() => {}}
-              />
-              <MobilityCtaButton
-                style={{ marginTop: 16 }}
-                label={driverRatingSubmitting ? "Enviando…" : "Enviar"}
-                onPress={() => {
-                  if (rateClientServiceId === null) {
-                    return;
-                  }
-                  if (paymentMethod === null) {
-                    setDriverRatingError("Indica cómo te pagó el cliente.");
-                    return;
-                  }
-                  if (clientRatingScore < 1) {
-                    setDriverRatingError("Selecciona una calificación con estrellas.");
-                    return;
-                  }
-                  const ratedServiceId = rateClientServiceId;
-                  const trimmedComment = clientRatingComment.trim();
-                  setDriverRatingSubmitting(true);
+              ¿Cómo te pagó el cliente?
+            </Text>
+            <View style={{ marginTop: 14 }}>
+              <TripPaymentMethodPicker
+                value={paymentMethod}
+                onChange={(method) => {
+                  setPaymentMethod(method);
                   setDriverRatingError(null);
-                  void rateClientAsDriver({
-                    serviceId: ratedServiceId,
-                    score: clientRatingScore,
-                    paymentMethod,
-                    ...(trimmedComment !== "" ? { comment: trimmedComment } : {}),
-                  })
-                    .then(() => {
-                      ratedDriverServiceIds.current.add(ratedServiceId);
-                      setRateClientServiceId(null);
-                      setPaymentMethod(null);
-                      setSummaryServiceId(ratedServiceId);
-                    })
-                    .catch((error) => {
-                      setDriverRatingError(
-                        error instanceof Error
-                          ? error.message
-                          : "No se pudo enviar la valoración.",
-                      );
-                    })
-                    .finally(() => setDriverRatingSubmitting(false));
                 }}
-                loading={driverRatingSubmitting}
-                disabled={driverRatingSubmitting}
               />
-              <Pressable
-                onPress={dismissDriverRating}
-                disabled={driverRatingSubmitting}
-                accessibilityRole="button"
-                accessibilityLabel="Continuar sin calificar"
-                style={{ marginTop: 16, paddingVertical: 8, alignItems: "center" }}
-              >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.semibold,
-                    fontSize: 16,
-                    lineHeight: 22,
-                    color: "#8A8D93",
-                  }}
-                >
-                  Continuar sin calificar
-                </Text>
-              </Pressable>
-            </ScrollView>
-        </View>
+            </View>
+          </View>
+
+          <RateServiceStars
+            title="¿Cómo fue el cliente?"
+            subtitle="Tu valoración ayuda a la comunidad."
+            submitting={driverRatingSubmitting}
+            error={null}
+            hideSubmitButton
+            score={clientRatingScore}
+            onScoreChange={setClientRatingScore}
+            comment={clientRatingComment}
+            onCommentChange={setClientRatingComment}
+            onSubmit={() => {}}
+          />
+        </RatingScreenFrame>
       </Modal>
 
       <TripSummaryModal

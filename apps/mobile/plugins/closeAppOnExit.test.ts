@@ -22,3 +22,26 @@ test("no duplica el cierre si el archivo ya lo tiene", () => {
   const twice = patchMainActivity(once, "kt");
   assert.equal(twice, once);
 });
+
+const EXPO_TEMPLATE = `class MainActivity : ReactActivity() {
+  override fun getMainComponentName(): String = "main"
+
+  override fun invokeDefaultOnBackPressed() {
+      if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R) {
+          if (!moveTaskToBack(false)) {
+              super.invokeDefaultOnBackPressed()
+          }
+          return
+      }
+      super.invokeDefaultOnBackPressed()
+  }
+}
+`;
+
+test("reemplaza el método que ya trae la plantilla de Expo", () => {
+  const patched = patchMainActivity(EXPO_TEMPLATE, "kt");
+  const matches = patched.match(/fun invokeDefaultOnBackPressed\(/g) ?? [];
+  assert.equal(matches.length, 1);
+  assert.match(patched, /finishAndRemoveTask\(\)/);
+  assert.equal(patchMainActivity(patched, "kt"), patched);
+});

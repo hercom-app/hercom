@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Linking,
   Modal,
   Pressable,
@@ -31,7 +32,6 @@ import {
 } from "./tactical";
 import {
   MONO,
-  TACTICAL_BORDER_SOFT,
   TACTICAL_COLORS,
 } from "../constants/theme";
 
@@ -153,7 +153,7 @@ export function SecurityCenterActions({
       />
       <SecurityActionCard
         icon="medkit-outline"
-        title="Solicitar atención médica"
+        title="Llamar al SAMU"
         body={`Marca el ${HELP_CONTACTS.ambulancePhone}`}
         onPress={() => void dialEmergency(HELP_CONTACTS.ambulancePhone)}
       />
@@ -169,6 +169,12 @@ export function SecurityCenterActions({
           }
           setHealthOpen(true);
         }}
+      />
+      <Image
+        source={require("../../assets/images/seguridad.png")}
+        accessibilityLabel="Seguridad: policía, SAMU y soporte"
+        resizeMode="contain"
+        style={{ width: "100%", height: 200, marginTop: 8 }}
       />
 
       {onOpenHealth === undefined && (
@@ -211,18 +217,29 @@ export function HelpFab({ fallbackCenter }: HelpFabProps) {
             onPress={(event) => event.stopPropagation()}
             className="px-5 pb-8 pt-3"
             style={{
-              backgroundColor: TACTICAL_COLORS.base,
+              backgroundColor: MOBILITY.canvas,
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
+              maxHeight: "88%",
             }}
           >
+            <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
             <View className="mb-5 items-center">
               <View
                 className="h-1 w-10 rounded-full"
-                style={{ backgroundColor: TACTICAL_BORDER_SOFT }}
+                style={{ backgroundColor: MOBILITY.border }}
               />
             </View>
-            <TacticalTitle size={22}>Centro de seguridad</TacticalTitle>
+            <Text
+              style={{
+                fontFamily: POPPINS.bold,
+                fontSize: 22,
+                lineHeight: 28,
+                color: MOBILITY.ink,
+              }}
+            >
+              Seguridad
+            </Text>
             <View style={{ height: 16 }} />
 
             <SecurityCenterActions
@@ -236,23 +253,20 @@ export function HelpFab({ fallbackCenter }: HelpFabProps) {
             <TouchableOpacity
               onPress={() => setMenuOpen(false)}
               accessibilityLabel="Cerrar"
-              className="mt-5 items-center justify-center"
-              style={{
-                minHeight: 48,
-                borderRadius: 14,
-                backgroundColor: HERCOM_COLORS.text,
-              }}
+              className="mt-2 items-center justify-center"
+              style={{ minHeight: 48 }}
             >
               <Text
                 style={{
                   fontFamily: POPPINS.semibold,
                   fontSize: 16,
-                  color: "#FFFFFF",
+                  color: MOBILITY.muted,
                 }}
               >
                 Cerrar
               </Text>
             </TouchableOpacity>
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>

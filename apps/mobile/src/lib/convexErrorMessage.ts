@@ -1,4 +1,9 @@
+import * as Sentry from "@sentry/react-native";
 import { OUTSIDE_OPERATION_MESSAGE } from "@proyecto/backend/limaZones";
+
+/** Lo que ve la persona cuando el fallo es del servidor y no se puede explicar. */
+export const APP_SUPPORT_ERROR =
+  "Hemos tenido un error. Comunícate con Soporte.";
 
 const KNOWN_SERVER_MESSAGES = [
   OUTSIDE_OPERATION_MESSAGE,
@@ -23,11 +28,19 @@ export function convexErrorMessage(
   console.error("[hercom] error completo:", raw, error);
 
   const fromStructured = readStructuredConvexError(error);
-  if (fromStructured !== null && fromStructured.trim() !== "") {
-    return sanitizeUserMessage(fromStructured);
+  const blob = [fromStructured, raw].filter((part) => part !== null && part !== "").join("\n");
+
+  for (const known of KNOWN_SERVER_MESSAGES) {
+    if (blob.includes(known)) {
+      return known.endsWith(".") ? known : `${known}.`;
+    }
   }
 
-  const argLine = raw.match(/ArgumentValidationError[^\n]*/i)?.[0];
+  if (blob.includes("drivingExperienceYears")) {
+    return fieldValidationMessage("drivingExperienceYears");
+  }
+
+  const argLine = blob.match(/ArgumentValidationError[^\n]*/i)?.[0];
   if (argLine !== undefined) {
     const missing = argLine.match(
       /missing (?:the )?required field [`'"]([^`'"]+)[`'"]/i,
@@ -39,13 +52,19 @@ export function convexErrorMessage(
     if (extra?.[1] !== undefined) {
       return fieldValidationMessage(extra[1]);
     }
-    return sanitizeUserMessage(argLine.replace(/^ArgumentValidationError:\s*/i, ""));
   }
 
-  for (const known of KNOWN_SERVER_MESSAGES) {
-    if (raw.includes(known)) {
-      return known.endsWith(".") ? known : `${known}.`;
+  if (isTechnicalServerError(blob)) {
+    if (error instanceof Error) {
+      Sentry.captureException(error);
+    } else if (blob.trim() !== "") {
+      Sentry.captureMessage(blob.slice(0, 500));
     }
+    return APP_SUPPORT_ERROR;
+  }
+
+  if (fromStructured !== null && fromStructured.trim() !== "" && !isTechnicalServerError(fromStructured)) {
+    return sanitizeUserMessage(fromStructured);
   }
 
   const uncaught = raw.match(/Uncaught Error:\s*(.+?)(?:\n|$)/i);
@@ -107,19 +126,17 @@ export function convexErrorMessage(
     return sanitizeUserMessage(trimmed);
   }
 
-  if (trimmed.includes("drivingExperienceYears")) {
-    return fieldValidationMessage("drivingExperienceYears");
-  }
-
-  if (/driverApplications:submit/i.test(trimmed) && /Server Error/i.test(trimmed)) {
-    return "El servidor rechazó la solicitud. Si el DNI ya lo usaste en otra cuenta, usa otro DNI o contacta a soporte.";
-  }
-
-  if (/services:createService/i.test(trimmed) && /Server Error/i.test(trimmed)) {
-    return `${OUTSIDE_OPERATION_MESSAGE} Si ya elegiste un destino en el mapa, actualiza la app y vuelve a seleccionarlo desde la lista.`;
-  }
-
   return fallback;
+}
+
+function isTechnicalServerError(text: string): boolean {
+  return (
+    /\[CONVEX\b/i.test(text) ||
+    /\bServer Error\b/.test(text) ||
+    /Request ID:/i.test(text) ||
+    /ArgumentValidationError/i.test(text) ||
+    /Called by client/i.test(text)
+  );
 }
 
 function errorToRawString(error: unknown): string {

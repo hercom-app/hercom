@@ -22,33 +22,43 @@ import {
   DocumentPreviewModal,
   type PreviewFile,
 } from "../components/DocumentPreviewModal";
+import { AccountPrimaryButton } from "../components/client/ClientAccountUi";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { HamburgerButton } from "../components/HamburgerButton";
+import { MobilityCtaButton } from "../components/MobilityCtaButton";
 import { OfficialDocumentHint } from "../components/OfficialDocumentHint";
 import { SideDrawer } from "../components/SideDrawer";
 import {
-  UiButton,
-  UiCard,
   UiChip,
   UiFieldError,
   UiInput,
 } from "../components/ui";
 import {
-  TacticalLabel,
-  TacticalPanel,
-  TacticalScreen,
   TacticalText,
-  TacticalTitle,
 } from "../components/tactical";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppMode } from "../contexts/AppModeContext";
 import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import {
-  MONO,
-  TACTICAL_BORDER,
+  MOBILITY,
+  POPPINS,
   TACTICAL_COLORS,
-  TACTICAL_RADIUS,
 } from "../constants/theme";
+
+const fieldLabelStyle = {
+  fontFamily: POPPINS.semibold,
+  fontSize: 13,
+  lineHeight: 18,
+  color: MOBILITY.muted,
+  marginBottom: 8,
+} as const;
+
+const linkLabelStyle = {
+  fontFamily: POPPINS.semibold,
+  fontSize: 14,
+  lineHeight: 20,
+  color: MOBILITY.accent,
+} as const;
 import {
   CONDUCTOR_RECORD_URL,
   CUL_INFO_URL,
@@ -618,33 +628,46 @@ export function DriverRegisterScreen({
   ) {
     return (
       <View className="mb-3">
-        <TacticalLabel className="mb-1.5">
+        <Text style={fieldLabelStyle}>
           {`${label} (*)`}
-        </TacticalLabel>
+        </Text>
         <TouchableOpacity
           onPress={() => choosePhotoSource(onPicked, target)}
-          className="overflow-hidden"
           style={{
-            backgroundColor: TACTICAL_COLORS.surfaceSunken,
-            borderRadius: TACTICAL_RADIUS.panel,
+            overflow: "hidden",
+            backgroundColor: MOBILITY.canvas,
+            borderRadius: MOBILITY.radius.control,
             borderWidth: invalid ? 2 : 1,
-            borderColor: invalid ? TACTICAL_COLORS.danger : TACTICAL_BORDER,
+            borderColor: invalid ? MOBILITY.danger : MOBILITY.border,
           }}
         >
           {photo !== null ? (
             <Image
               source={{ uri: photo.uri }}
-              className="h-28 w-full"
+              style={{ height: 112, width: "100%" }}
               resizeMode="cover"
             />
           ) : (
-            <View className="items-center py-6">
-              <TacticalLabel tone="accent">
-                + Agregar foto
-              </TacticalLabel>
-              <TacticalText size={11} className="mt-1">
+            <View style={{ alignItems: "center", paddingVertical: 22 }}>
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 14,
+                  color: MOBILITY.accent,
+                }}
+              >
+                Agregar foto
+              </Text>
+              <Text
+                style={{
+                  marginTop: 4,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 13,
+                  color: MOBILITY.muted,
+                }}
+              >
                 Cámara o galería
-              </TacticalText>
+              </Text>
             </View>
           )}
         </TouchableOpacity>
@@ -653,11 +676,18 @@ export function DriverRegisterScreen({
             onPress={() =>
               setPreview({ uri: photo.uri, name: label, kind: "image" })
             }
-            className="mt-2"
+            style={{ marginTop: 8 }}
           >
-            <TacticalLabel tone="accent" className="text-center">
+            <Text
+              style={{
+                textAlign: "center",
+                fontFamily: POPPINS.semibold,
+                fontSize: 14,
+                color: MOBILITY.accent,
+              }}
+            >
               Vista previa
-            </TacticalLabel>
+            </Text>
           </TouchableOpacity>
         ) : null}
         <UiFieldError message={errorMessage} />
@@ -677,28 +707,42 @@ export function DriverRegisterScreen({
       <View className="mb-6">
         <TouchableOpacity
           onPress={onPick}
-          className="py-4"
           style={{
-            backgroundColor: TACTICAL_COLORS.dataBandBg,
-            borderRadius: TACTICAL_RADIUS.panel,
+            paddingVertical: 16,
+            backgroundColor: MOBILITY.canvas,
+            borderRadius: MOBILITY.radius.control,
             borderWidth: invalid ? 2 : 1,
-            borderColor: invalid ? TACTICAL_COLORS.danger : "transparent",
+            borderColor: invalid ? MOBILITY.danger : MOBILITY.border,
           }}
         >
-          <TacticalLabel tone="accent" className="text-center">
-            {doc !== null ? `✓ ${doc.name}` : emptyLabel}
-          </TacticalLabel>
+          <Text
+            style={{
+              textAlign: "center",
+              fontFamily: POPPINS.semibold,
+              fontSize: 14,
+              color: MOBILITY.accent,
+            }}
+          >
+            {doc !== null ? doc.name : emptyLabel.replace(/^\+\s*/, "")}
+          </Text>
         </TouchableOpacity>
         {doc !== null ? (
           <TouchableOpacity
             onPress={() =>
               setPreview({ uri: doc.uri, name: doc.name, kind: doc.kind })
             }
-            className="mt-2"
+            style={{ marginTop: 8 }}
           >
-            <TacticalLabel tone="accent" className="text-center">
-              Vista previa {label}
-            </TacticalLabel>
+            <Text
+              style={{
+                textAlign: "center",
+                fontFamily: POPPINS.semibold,
+                fontSize: 14,
+                color: MOBILITY.accent,
+              }}
+            >
+              {`Vista previa ${label}`}
+            </Text>
           </TouchableOpacity>
         ) : null}
         <UiFieldError message={errorMessage} />
@@ -946,78 +990,184 @@ export function DriverRegisterScreen({
     return fieldErrors.get(key) ?? null;
   }
 
+  if (submitted) {
+    return (
+      <View style={{ flex: 1, backgroundColor: MOBILITY.canvas }}>
+        {drawer}
+        <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }}>
+          <HamburgerButton onPress={() => setMenuOpen(true)} variant="light" />
+        </View>
+        <View
+          style={{
+            flex: 1,
+            paddingHorizontal: 24,
+            paddingBottom: insets.bottom + 24,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Image
+            source={require("../../assets/images/fin-inscripcion.png")}
+            accessibilityLabel="Inscripción de chofer enviada"
+            resizeMode="contain"
+            style={{ width: "100%", height: 240 }}
+          />
+          <Text
+            style={{
+              marginTop: 8,
+              textAlign: "center",
+              fontFamily: POPPINS.bold,
+              fontSize: 28,
+              lineHeight: 34,
+              color: MOBILITY.ink,
+            }}
+          >
+            Solicitud enviada
+          </Text>
+          <Text
+            style={{
+              marginTop: 8,
+              textAlign: "center",
+              fontFamily: POPPINS.regular,
+              fontSize: 15,
+              lineHeight: 22,
+              color: MOBILITY.muted,
+            }}
+          >
+            Recibimos tu registro. El equipo de Hercom revisará tu información y
+            documentos. Te avisaremos cuando tu perfil de chofer esté habilitado.
+          </Text>
+          <MobilityCtaButton
+            label="Volver al inicio"
+            onPress={onBack}
+            style={{ marginTop: 24 }}
+          />
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <TacticalScreen>
+    <View style={{ flex: 1, backgroundColor: MOBILITY.canvas }}>
       <View
-        style={{ paddingTop: insets.top + 8 }}
-        className="z-10 flex-row items-center justify-between px-4 pb-2"
+        style={{
+          paddingTop: insets.top + 8,
+          paddingHorizontal: 16,
+          paddingBottom: 4,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
       >
-        <HamburgerButton onPress={() => setMenuOpen(true)} variant="tactical" />
+        <HamburgerButton onPress={() => setMenuOpen(true)} variant="light" />
         <TouchableOpacity
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel="Volver al modo pasajero"
-          className="px-3 py-2"
-          style={{
-            borderRadius: TACTICAL_RADIUS.panel,
-            borderWidth: 1,
-            borderColor: TACTICAL_BORDER,
-            backgroundColor: TACTICAL_COLORS.surface,
-          }}
+          style={{ paddingHorizontal: 8, paddingVertical: 8 }}
         >
-          <TacticalLabel tone="accent">Volver a pedir viaje</TacticalLabel>
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: 14,
+              color: MOBILITY.accent,
+            }}
+          >
+            Volver a pedir viaje
+          </Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingBottom: insets.bottom + 32,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <TacticalTitle size={24} className="mb-2">
-          Inscripción de Chofer
-        </TacticalTitle>
-        <TacticalText size={13} className="mb-6">
+        <Text
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 28,
+            lineHeight: 34,
+            color: MOBILITY.ink,
+            marginBottom: 6,
+          }}
+        >
+          Inscripción de chofer
+        </Text>
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: 15,
+            lineHeight: 22,
+            color: MOBILITY.muted,
+            marginBottom: 8,
+          }}
+        >
           Campos obligatorios (*)
-        </TacticalText>
-
-        {submitted ? (
-          <UiCard>
-            <TacticalTitle size={18} className="text-center">
-              Solicitud enviada
-            </TacticalTitle>
-            <TacticalText size={13} className="mt-3 text-center">
-              Recibimos tu registro. El equipo de Hercom revisará tu información
-              y documentos. Te avisaremos cuando tu perfil de chofer esté
-              habilitado.
-            </TacticalText>
-            <View className="mt-6">
-              <UiButton label="Volver al inicio" onPress={onBack} />
-            </View>
-          </UiCard>
-        ) : (
-          <UiCard>
+        </Text>
+        <Text
+          style={{
+            marginTop: 12,
+            marginBottom: 8,
+            paddingHorizontal: 4,
+            fontFamily: POPPINS.semibold,
+            fontSize: 13,
+            lineHeight: 16,
+            color: MOBILITY.muted,
+          }}
+        >
+          Registro de chofer
+        </Text>
+        <View
+          style={{
+            backgroundColor: MOBILITY.surface,
+            borderRadius: MOBILITY.radius.card,
+            borderWidth: 1,
+            borderColor: MOBILITY.border,
+            padding: 16,
+          }}
+        >
             {submitAttempted && invalidFields.size > 0 ? (
-              <TacticalPanel
-                tone="sunken"
-                className="mb-4 gap-1 p-3"
-                style={{ borderColor: TACTICAL_COLORS.danger }}
+              <View
+                style={{
+                  marginBottom: 14,
+                  borderRadius: MOBILITY.radius.control,
+                  borderWidth: 1,
+                  borderColor: MOBILITY.danger,
+                  backgroundColor: "#FEF2F2",
+                  padding: 12,
+                }}
               >
-                <TacticalLabel tone="text">
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: MOBILITY.danger,
+                  }}
+                >
                   {`Revisa ${invalidFields.size} campo${invalidFields.size === 1 ? "" : "s"} obligatorio${invalidFields.size === 1 ? "" : "s"}`}
-                </TacticalLabel>
-                <TacticalText size={12}>
+                </Text>
+                <Text
+                  style={{
+                    marginTop: 4,
+                    fontFamily: POPPINS.regular,
+                    fontSize: 13,
+                    lineHeight: 18,
+                    color: MOBILITY.ink,
+                  }}
+                >
                   Cada campo incompleto tiene un mensaje en rojo debajo.
-                </TacticalText>
-              </TacticalPanel>
+                </Text>
+              </View>
             ) : null}
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               DNI (*)
-            </TacticalLabel>
-            <UiInput
+            </Text>
+            <UiInput appearance="account"
               value={dni}
               onChangeText={(v) => {
                 const next = v.replace(/\D/g, "").slice(0, 8);
@@ -1055,24 +1205,9 @@ export function DriverRegisterScreen({
                 contacta a soporte.
               </TacticalText>
             ) : null}
-            <View
-              className="mb-3"
-              style={
-                fieldInvalid("dniReniec")
-                  ? {
-                      borderWidth: 2,
-                      borderColor: TACTICAL_COLORS.danger,
-                      borderRadius: TACTICAL_RADIUS.panel,
-                      padding: 4,
-                    }
-                  : undefined
-              }
-            >
-              <UiButton
-                label={
-                  reniecLoading ? "Validando DNI…" : "Validar DNI"
-                }
-                variant="secondary"
+            <View style={{ marginBottom: 12 }}>
+              <TouchableOpacity
+                onPress={() => void handleValidateReniec()}
                 disabled={
                   reniecLoading ||
                   dni.length !== 8 ||
@@ -1081,8 +1216,32 @@ export function DriverRegisterScreen({
                     reniecQuota !== null &&
                     !reniecQuota.canLookup)
                 }
-                onPress={() => void handleValidateReniec()}
-              />
+                style={{
+                  minHeight: 48,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: MOBILITY.radius.control,
+                  borderWidth: fieldInvalid("dniReniec") ? 2 : 1,
+                  borderColor: fieldInvalid("dniReniec")
+                    ? MOBILITY.danger
+                    : MOBILITY.border,
+                  backgroundColor: MOBILITY.canvas,
+                  opacity:
+                    reniecLoading || dni.length !== 8 || dniCheckPending
+                      ? 0.5
+                      : 1,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 15,
+                    color: MOBILITY.ink,
+                  }}
+                >
+                  {reniecLoading ? "Validando DNI…" : "Validar DNI"}
+                </Text>
+              </TouchableOpacity>
             </View>
             <UiFieldError message={fieldError("dniReniec")} className="mb-3" />
             {reniecManualMessage !== null ? (
@@ -1094,10 +1253,10 @@ export function DriverRegisterScreen({
                 {reniecManualMessage}
               </TacticalText>
             ) : null}
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Nombres (*)
-            </TacticalLabel>
-            <UiInput
+            </Text>
+            <UiInput appearance="account"
               value={firstName}
               onChangeText={setFirstName}
               onBlur={() => setFirstName((v) => normalizePersonNamePart(v))}
@@ -1110,10 +1269,10 @@ export function DriverRegisterScreen({
               className={`mb-3 ${namesEditable ? "" : "opacity-90"}`}
               invalid={fieldInvalid("names")}
             />
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Apellido paterno (*)
-            </TacticalLabel>
-            <UiInput
+            </Text>
+            <UiInput appearance="account"
               value={firstLastName}
               onChangeText={setFirstLastName}
               onBlur={() =>
@@ -1128,10 +1287,10 @@ export function DriverRegisterScreen({
               className={`mb-3 ${namesEditable ? "" : "opacity-90"}`}
               invalid={fieldInvalid("names")}
             />
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Apellido materno (*)
-            </TacticalLabel>
-            <UiInput
+            </Text>
+            <UiInput appearance="account"
               value={secondLastName}
               onChangeText={setSecondLastName}
               onBlur={() =>
@@ -1148,11 +1307,11 @@ export function DriverRegisterScreen({
             />
             <UiFieldError message={fieldError("names")} className="mb-4" />
 
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Fecha de nacimiento (*)
-            </TacticalLabel>
+            </Text>
             <View className="mb-4 flex-row gap-2">
-              <UiInput
+              <UiInput appearance="account"
                 value={birthDay}
                 onChangeText={(v) => setBirthDay(v.replace(/\D/g, "").slice(0, 2))}
                 placeholder="DD"
@@ -1160,7 +1319,7 @@ export function DriverRegisterScreen({
                 className="flex-1"
                 invalid={fieldInvalid("birthDate")}
               />
-              <UiInput
+              <UiInput appearance="account"
                 value={birthMonth}
                 onChangeText={(v) =>
                   setBirthMonth(v.replace(/\D/g, "").slice(0, 2))
@@ -1170,7 +1329,7 @@ export function DriverRegisterScreen({
                 className="flex-1"
                 invalid={fieldInvalid("birthDate")}
               />
-              <UiInput
+              <UiInput appearance="account"
                 value={birthYear}
                 onChangeText={(v) =>
                   setBirthYear(v.replace(/\D/g, "").slice(0, 4))
@@ -1193,12 +1352,12 @@ export function DriverRegisterScreen({
               </TacticalText>
             ) : null}
 
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Sexo (*)
-            </TacticalLabel>
+            </Text>
             <View className="mb-4 flex-row gap-2">
               {(["M", "F"] as const).map((value) => (
-                <UiChip
+                <UiChip appearance="account"
                   key={value}
                   label={value === "M" ? "Masculino" : "Femenino"}
                   selected={sex === value}
@@ -1227,10 +1386,10 @@ export function DriverRegisterScreen({
               errorDistrict={fieldError("district")}
             />
 
-            <TacticalLabel className="mb-2">
-              Número de brevete (*)
-            </TacticalLabel>
-            <UiInput
+            <Text style={fieldLabelStyle}>
+              N.° de brevete (*)
+            </Text>
+            <UiInput appearance="account"
               value={licenseNumber}
               onChangeText={setLicenseNumber}
               placeholder="Ej. Q12345678"
@@ -1239,12 +1398,12 @@ export function DriverRegisterScreen({
             />
             <UiFieldError message={fieldError("licenseNumber")} className="mb-4" />
 
-            <TacticalLabel className="mb-2">
-              Categoría de brevete (*)
-            </TacticalLabel>
+            <Text style={fieldLabelStyle}>
+              Categoría (*)
+            </Text>
             <View className="mb-4 flex-row flex-wrap gap-2">
               {PERU_LICENSE_CLASS_A.map((cat) => (
-                <UiChip
+                <UiChip appearance="account"
                   key={cat}
                   label={cat}
                   selected={licenseCategory === cat}
@@ -1253,10 +1412,10 @@ export function DriverRegisterScreen({
               ))}
             </View>
 
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Años de experiencia manejando (*)
-            </TacticalLabel>
-            <UiInput
+            </Text>
+            <UiInput appearance="account"
               value={yearsDrivingExperience}
               onChangeText={(v) =>
                 setYearsDrivingExperience(v.replace(/\D/g, "").slice(0, 2))
@@ -1268,11 +1427,11 @@ export function DriverRegisterScreen({
             />
             <UiFieldError message={fieldError("experienceYears")} className="mb-4" />
 
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               Tipo de vehículo (*)
-            </TacticalLabel>
+            </Text>
             <View className="mb-4 flex-row gap-2">
-              <UiChip
+              <UiChip appearance="account"
                 label="Auto"
                 selected={vehicleBodyType === "auto"}
                 onPress={() => setVehicleBodyType("auto")}
@@ -1280,7 +1439,7 @@ export function DriverRegisterScreen({
                   fieldInvalid("vehicleBodyType") && vehicleBodyType !== "auto"
                 }
               />
-              <UiChip
+              <UiChip appearance="account"
                 label="Camioneta"
                 selected={vehicleBodyType === "camioneta"}
                 onPress={() => setVehicleBodyType("camioneta")}
@@ -1292,11 +1451,11 @@ export function DriverRegisterScreen({
             </View>
             <UiFieldError message={fieldError("vehicleBodyType")} className="mb-4" />
 
-            <TacticalLabel className="mb-2">
-              Tipo de brevete (*)
-            </TacticalLabel>
+            <Text style={fieldLabelStyle}>
+              Formato de brevete (*)
+            </Text>
             <View className="mb-3 flex-row gap-2">
-              <UiChip
+              <UiChip appearance="account"
                 label="Físico (tarjeta)"
                 selected={licenseFormat === "physical"}
                 onPress={() => {
@@ -1304,7 +1463,7 @@ export function DriverRegisterScreen({
                   setLicenseDigital(null);
                 }}
               />
-              <UiChip
+              <UiChip appearance="account"
                 label="Digital"
                 selected={licenseFormat === "digital"}
                 onPress={() => {
@@ -1315,11 +1474,11 @@ export function DriverRegisterScreen({
               />
             </View>
 
-            <TacticalLabel className="mb-2">
+            <Text style={fieldLabelStyle}>
               {licenseFormat === "physical"
                 ? "Fotos del brevete físico (*)"
                 : "Brevete digital + selfie (*)"}
-            </TacticalLabel>
+            </Text>
             {licenseFormat === "physical" ? (
               <>
                 {renderLicensePhotoSlot(
@@ -1354,27 +1513,52 @@ export function DriverRegisterScreen({
                   linkLabel="Abrir sitio oficial"
                   url={DIGITAL_LICENSE_URL}
                 />
-                <TacticalPanel tone="sunken" className="mb-3">
-                  <TacticalText size={12} style={{ color: TACTICAL_COLORS.warning }}>
-                    Si tu brevete es digital, imprímelo en tamaño real antes de la
-                    selfie. Debes sostener el documento impreso junto a tu rostro.
-                  </TacticalText>
-                </TacticalPanel>
-                <TouchableOpacity
-                  onPress={chooseDigitalLicenseSource}
-                  className="mb-2 py-4"
+                <View
                   style={{
-                    backgroundColor: TACTICAL_COLORS.dataBandBg,
-                    borderRadius: TACTICAL_RADIUS.panel,
-                    borderWidth: fieldInvalid("licenseDigital") ? 2 : 0,
-                    borderColor: TACTICAL_COLORS.danger,
+                    marginBottom: 12,
+                    borderRadius: MOBILITY.radius.control,
+                    backgroundColor: "#FFFBEB",
+                    paddingHorizontal: 12,
+                    paddingVertical: 12,
                   }}
                 >
-                  <TacticalLabel tone="accent" className="text-center">
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.regular,
+                      fontSize: 13,
+                      lineHeight: 18,
+                      color: MOBILITY.ink,
+                    }}
+                  >
+                    Si tu brevete es digital, imprímelo en tamaño real antes de la
+                    selfie. Debes sostener el documento impreso junto a tu rostro.
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={chooseDigitalLicenseSource}
+                  style={{
+                    marginBottom: 8,
+                    paddingVertical: 16,
+                    backgroundColor: MOBILITY.canvas,
+                    borderRadius: MOBILITY.radius.control,
+                    borderWidth: fieldInvalid("licenseDigital") ? 2 : 1,
+                    borderColor: fieldInvalid("licenseDigital")
+                      ? MOBILITY.danger
+                      : MOBILITY.border,
+                  }}
+                >
+                  <Text
+                    style={{
+                      textAlign: "center",
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 14,
+                      color: MOBILITY.accent,
+                    }}
+                  >
                     {licenseDigital !== null
-                      ? `✓ ${licenseDigital.name}`
-                      : "+ Subir PDF o imagen del brevete (*)"}
-                  </TacticalLabel>
+                      ? licenseDigital.name
+                      : "Subir PDF o imagen del brevete (*)"}
+                  </Text>
                 </TouchableOpacity>
                 <UiFieldError message={fieldError("licenseDigital")} className="mb-2" />
                 {licenseDigital !== null ? (
@@ -1386,11 +1570,18 @@ export function DriverRegisterScreen({
                         kind: licenseDigital.kind,
                       })
                     }
-                    className="mb-3"
+                    style={{ marginBottom: 12 }}
                   >
-                    <TacticalLabel tone="accent" className="text-center">
+                    <Text
+                      style={{
+                        textAlign: "center",
+                        fontFamily: POPPINS.semibold,
+                        fontSize: 14,
+                        color: MOBILITY.accent,
+                      }}
+                    >
                       Vista previa brevete
-                    </TacticalLabel>
+                    </Text>
                   </TouchableOpacity>
                 ) : null}
                 {renderLicensePhotoSlot(
@@ -1433,16 +1624,17 @@ export function DriverRegisterScreen({
             )}
 
             <View
-              className="mb-3 px-3 py-3"
               style={{
-                backgroundColor: TACTICAL_COLORS.dataBandBg,
-                borderRadius: TACTICAL_RADIUS.panel,
+                marginBottom: 12,
+                borderRadius: MOBILITY.radius.control,
                 borderWidth: fieldInvalid("personalDataConsent") ? 2 : 1,
                 borderColor: fieldInvalid("personalDataConsent")
-                  ? TACTICAL_COLORS.danger
+                  ? MOBILITY.danger
                   : personalDataConsent
-                    ? TACTICAL_COLORS.accent
-                    : TACTICAL_BORDER,
+                    ? MOBILITY.accent
+                    : MOBILITY.border,
+                backgroundColor: personalDataConsent ? "#EEF4FE" : MOBILITY.canvas,
+                padding: 12,
               }}
             >
               <TouchableOpacity
@@ -1450,26 +1642,30 @@ export function DriverRegisterScreen({
                 accessibilityState={{ checked: personalDataConsent }}
                 activeOpacity={0.85}
                 onPress={() => setPersonalDataConsent((value) => !value)}
-                className="flex-row items-start gap-3"
+                style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}
               >
                 <View
-                  className="mt-0.5 h-6 w-6 items-center justify-center"
                   style={{
+                    marginTop: 2,
+                    height: 24,
+                    width: 24,
+                    alignItems: "center",
+                    justifyContent: "center",
                     borderRadius: 6,
                     borderWidth: 1.5,
                     borderColor: personalDataConsent
-                      ? TACTICAL_COLORS.accent
-                      : TACTICAL_COLORS.steel,
+                      ? MOBILITY.accent
+                      : MOBILITY.border,
                     backgroundColor: personalDataConsent
-                      ? TACTICAL_COLORS.accent
-                      : TACTICAL_COLORS.surface,
+                      ? MOBILITY.accent
+                      : MOBILITY.surface,
                   }}
                 >
                   {personalDataConsent ? (
                     <Text
                       style={{
-                        color: TACTICAL_COLORS.onAccent,
-                        fontFamily: MONO.bold,
+                        color: "#FFFFFF",
+                        fontFamily: POPPINS.semibold,
                         fontSize: 14,
                         lineHeight: 16,
                       }}
@@ -1478,66 +1674,57 @@ export function DriverRegisterScreen({
                     </Text>
                   ) : null}
                 </View>
-                <TacticalText size={12} tone="text" className="flex-1">
+                <Text
+                  style={{
+                    flex: 1,
+                    fontFamily: POPPINS.regular,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: MOBILITY.ink,
+                  }}
+                >
                   {DRIVER_PERSONAL_DATA_CONSENT.checkboxLabel} Esta casilla
                   equivale a tu firma digital, según la Ley N.° 29733. (*)
-                </TacticalText>
+                </Text>
               </TouchableOpacity>
-              <View className="mt-2 flex-row flex-wrap gap-x-4 gap-y-1 pl-9">
-                <TouchableOpacity
-                  onPress={() => setLegalDoc("consent")}
-                  hitSlop={8}
-                >
-                  <TacticalLabel tone="accent">
-                    Leer autorización
-                  </TacticalLabel>
+              <View style={{ marginTop: 10, marginLeft: 36, gap: 8 }}>
+                <TouchableOpacity onPress={() => setLegalDoc("consent")} hitSlop={8}>
+                  <Text style={linkLabelStyle}>Leer autorización</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setLegalDoc("terms")}
-                  hitSlop={8}
-                >
-                  <TacticalLabel tone="accent">
-                    Términos de uso
-                  </TacticalLabel>
+                <TouchableOpacity onPress={() => setLegalDoc("terms")} hitSlop={8}>
+                  <Text style={linkLabelStyle}>Términos de uso</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setLegalDoc("privacy")}
-                  hitSlop={8}
-                >
-                  <TacticalLabel tone="accent">
-                    Política de privacidad
-                  </TacticalLabel>
+                <TouchableOpacity onPress={() => setLegalDoc("privacy")} hitSlop={8}>
+                  <Text style={linkLabelStyle}>Política de privacidad</Text>
                 </TouchableOpacity>
               </View>
             </View>
             <UiFieldError message={fieldError("personalDataConsent")} className="mb-3" />
 
             {formError !== null && (
-              <View accessible accessibilityRole="alert">
-                <TacticalPanel
-                  tone="sunken"
-                  className="mb-4"
-                  style={{ borderColor: TACTICAL_COLORS.danger }}
+              <View accessible accessibilityRole="alert" style={{ marginBottom: 12 }}>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontFamily: POPPINS.medium,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: MOBILITY.danger,
+                  }}
                 >
-                  <TacticalText
-                    size={13}
-                    className="text-center"
-                    style={{ color: TACTICAL_COLORS.danger }}
-                  >
-                    {formError}
-                  </TacticalText>
-                </TacticalPanel>
+                  {formError}
+                </Text>
               </View>
             )}
 
             {!readyForGoogle && !submitAsAuthenticated ? (
-              <UiButton
+              <AccountPrimaryButton
                 label="Continuar"
                 onPress={() => void handlePrepareSubmit()}
                 disabled={submitting}
               />
             ) : submitAsAuthenticated ? (
-              <UiButton
+              <AccountPrimaryButton
                 label="Enviar solicitud de chofer"
                 onPress={() => void handlePrepareSubmit()}
                 disabled={submitting}
@@ -1545,11 +1732,20 @@ export function DriverRegisterScreen({
               />
             ) : (
               <View>
-                <TacticalText size={13} className="mb-3 text-center">
+                <Text
+                  style={{
+                    marginBottom: 12,
+                    textAlign: "center",
+                    fontFamily: POPPINS.regular,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: MOBILITY.muted,
+                  }}
+                >
                   Crea tu cuenta con Google para enviar la solicitud.
-                </TacticalText>
+                </Text>
                 <GoogleSignInButton
-                  variant="tactical"
+                  variant="consumer"
                   label="Registrarse con Google y enviar"
                   onError={(message) => {
                     setFormError(message);
@@ -1558,8 +1754,7 @@ export function DriverRegisterScreen({
                 />
               </View>
             )}
-          </UiCard>
-        )}
+          </View>
       </ScrollView>
       {drawer}
       <DocumentPreviewModal file={preview} onClose={() => setPreview(null)} />
@@ -1587,7 +1782,7 @@ export function DriverRegisterScreen({
         onClose={() => setIncompleteModalVisible(false)}
         footer={
           <View className="pt-2">
-            <UiButton
+            <AccountPrimaryButton
               label="Entendido"
               onPress={() => setIncompleteModalVisible(false)}
             />
@@ -1600,17 +1795,21 @@ export function DriverRegisterScreen({
         {submitAttempted && fieldErrors.size > 0 ? (
           <View className="mt-4 gap-2">
             {[...fieldErrors.entries()].map(([key, line]) => (
-              <TacticalText
+              <Text
                 key={key}
-                size={13}
-                style={{ color: TACTICAL_COLORS.danger }}
+                style={{
+                  fontFamily: POPPINS.regular,
+                  fontSize: 14,
+                  lineHeight: 20,
+                  color: MOBILITY.danger,
+                }}
               >
                 {`• ${line}`}
-              </TacticalText>
+              </Text>
             ))}
           </View>
         ) : null}
       </AppModal>
-    </TacticalScreen>
+    </View>
   );
 }

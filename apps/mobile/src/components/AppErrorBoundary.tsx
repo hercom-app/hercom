@@ -6,7 +6,6 @@ import {
   TacticalButton,
   TacticalPanel,
   TacticalScreen,
-  TacticalStatus,
   TacticalText,
   TacticalTitle,
 } from "./tactical";
@@ -17,7 +16,6 @@ type AppErrorBoundaryProps = {
 
 type AppErrorBoundaryState = {
   hasError: boolean;
-  message: string;
 };
 
 export class AppErrorBoundary extends Component<
@@ -26,14 +24,10 @@ export class AppErrorBoundary extends Component<
 > {
   override state: AppErrorBoundaryState = {
     hasError: false,
-    message: "",
   };
 
-  static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
-    return {
-      hasError: true,
-      message: error.message || "Se produjo un error inesperado.",
-    };
+  static getDerivedStateFromError(): AppErrorBoundaryState {
+    return { hasError: true };
   }
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
@@ -49,7 +43,7 @@ export class AppErrorBoundary extends Component<
   }
 
   private handleRetry = () => {
-    this.setState({ hasError: false, message: "" });
+    this.setState({ hasError: false });
   };
 
   override render() {
@@ -60,14 +54,9 @@ export class AppErrorBoundary extends Component<
     return (
       <TacticalScreen className="items-center justify-center px-6">
         <TacticalPanel corners className="w-full max-w-sm">
-          <View className="flex-row">
-            <TacticalStatus label="Falla de sistema" tone="danger" />
-          </View>
-          <TacticalTitle size={18} className="mt-3">
-            Ocurrió un error
-          </TacticalTitle>
-          <TacticalText size={12} className="mt-2">
-            {this.state.message}
+          <TacticalTitle size={18}>Hemos tenido un error</TacticalTitle>
+          <TacticalText size={14} className="mt-2">
+            Comunícate con Soporte.
           </TacticalText>
           <View className="mt-5">
             <TacticalButton label="Reintentar" onPress={this.handleRetry} />

@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { Alert, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppMode } from "../contexts/AppModeContext";
-import { HERCOM_COLORS, POPPINS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { MobilityCtaButton } from "./MobilityCtaButton";
 import { UiButton } from "./ui";
 import {
   ModeSwitchConfirmSheet,
@@ -22,7 +24,9 @@ export function DriverModeButton({
     driverApplicationStatus,
     openDriverRegistration,
   } = useAppMode();
+  const insets = useSafeAreaInsets();
   const [confirmTarget, setConfirmTarget] = useState<ModeSwitchTarget | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
 
   async function handleModeSwitch() {
@@ -32,10 +36,7 @@ export function DriverModeButton({
         return;
       }
       if (driverApplicationStatus === "pending") {
-        Alert.alert(
-          "Solicitud en revisión",
-          "Tu registro de chofer está siendo validado por Hercom. Te avisaremos cuando esté habilitado.",
-        );
+        setReviewOpen(true);
         return;
       }
       if (driverApplicationStatus === "rejected") {
@@ -86,6 +87,73 @@ export function DriverModeButton({
       ) : (
         <UiButton label={label} onPress={() => void handleModeSwitch()} />
       )}
+      <Modal
+        visible={reviewOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setReviewOpen(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "flex-end",
+            backgroundColor: "rgba(11, 11, 12, 0.45)",
+          }}
+        >
+          <Pressable
+            style={{ flex: 1 }}
+            onPress={() => setReviewOpen(false)}
+            accessibilityLabel="Cerrar"
+          />
+          <View
+            style={{
+              backgroundColor: MOBILITY.surface,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              paddingHorizontal: 20,
+              paddingTop: 12,
+              paddingBottom: insets.bottom + 16,
+            }}
+          >
+            <Image
+              source={require("../../assets/images/consulta-inscripcion.png")}
+              accessibilityLabel="Solicitud de chofer en revisión"
+              resizeMode="contain"
+              style={{ width: "100%", height: 210 }}
+            />
+            <Text
+              style={{
+                marginTop: 4,
+                textAlign: "center",
+                fontFamily: POPPINS.bold,
+                fontSize: 28,
+                lineHeight: 34,
+                color: MOBILITY.ink,
+              }}
+            >
+              Solicitud en revisión
+            </Text>
+            <Text
+              style={{
+                marginTop: 8,
+                textAlign: "center",
+                fontFamily: POPPINS.regular,
+                fontSize: 15,
+                lineHeight: 22,
+                color: MOBILITY.muted,
+              }}
+            >
+              Tu registro de chofer está siendo validado por Hercom. Te avisaremos
+              cuando esté habilitado.
+            </Text>
+            <MobilityCtaButton
+              label="Entendido"
+              onPress={() => setReviewOpen(false)}
+              style={{ marginTop: 20 }}
+            />
+          </View>
+        </View>
+      </Modal>
       <ModeSwitchConfirmSheet
         visible={confirmTarget !== null}
         target={confirmTarget}

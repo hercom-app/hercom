@@ -1,4 +1,4 @@
-import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   LEGAL_AUDIENCE_LABELS,
@@ -6,8 +6,7 @@ import {
   type LegalDocument,
   type LegalSection,
 } from "@proyecto/legal";
-import { TacticalLabel, TacticalText, TacticalTitle } from "./tactical";
-import { TACTICAL_BORDER, TACTICAL_COLORS } from "../constants/theme";
+import { MOBILITY, POPPINS } from "../constants/theme";
 
 type LegalDocumentModalProps = {
   visible: boolean;
@@ -41,44 +40,83 @@ function partitionByAudience(sections: LegalSection[]) {
 
 function LegalSectionBlock({ section }: { section: LegalSection }) {
   return (
-    <View className="mt-6">
-      <TacticalTitle size={16}>{section.title}</TacticalTitle>
+    <View
+      style={{
+        marginTop: 12,
+        backgroundColor: MOBILITY.surface,
+        borderRadius: MOBILITY.radius.card,
+        borderWidth: 1,
+        borderColor: MOBILITY.border,
+        padding: 16,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: POPPINS.semibold,
+          fontSize: 16,
+          lineHeight: 22,
+          color: MOBILITY.ink,
+        }}
+      >
+        {section.title}
+      </Text>
       {section.blocks.map((block, index) => {
         if (block.kind === "callout") {
           return (
             <View
               key={index}
-              className="mt-3 rounded-xl px-3 py-3"
-              style={{ backgroundColor: TACTICAL_COLORS.accent }}
+              style={{
+                marginTop: 12,
+                borderRadius: MOBILITY.radius.control,
+                backgroundColor: "#EEF4FE",
+                paddingHorizontal: 12,
+                paddingVertical: 12,
+              }}
             >
-              <TacticalText
-                size={13}
-                className="font-semibold"
-                style={{ color: "#FFFFFF" }}
+              <Text
+                style={{
+                  fontFamily: POPPINS.medium,
+                  fontSize: 14,
+                  lineHeight: 20,
+                  color: MOBILITY.ink,
+                }}
               >
                 {block.text}
-              </TacticalText>
+              </Text>
             </View>
           );
         }
         if (block.kind === "p") {
           return (
-            <TacticalText key={index} size={13} tone="text" className="mt-2">
+            <Text
+              key={index}
+              style={{
+                marginTop: 10,
+                fontFamily: POPPINS.regular,
+                fontSize: 15,
+                lineHeight: 22,
+                color: MOBILITY.ink,
+              }}
+            >
               {block.text}
-            </TacticalText>
+            </Text>
           );
         }
         return (
-          <View key={index} className="mt-2">
+          <View key={index} style={{ marginTop: 8 }}>
             {block.items.map((item) => (
-              <TacticalText
+              <Text
                 key={item}
-                size={13}
-                tone="text"
-                className="mt-1.5"
+                style={{
+                  marginTop: 6,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 22,
+                  color: MOBILITY.ink,
+                }}
               >
                 {`• ${item}`}
-              </TacticalText>
+              </Text>
             ))}
           </View>
         );
@@ -87,7 +125,7 @@ function LegalSectionBlock({ section }: { section: LegalSection }) {
   );
 }
 
-/** Modal de lectura para términos, privacidad y autorizaciones. */
+/** Lectura de términos, privacidad y autorizaciones, en el lienzo de la cuenta. */
 export function LegalDocumentModal({
   visible,
   title,
@@ -97,6 +135,7 @@ export function LegalDocumentModal({
 }: LegalDocumentModalProps) {
   const insets = useSafeAreaInsets();
   const audienceBlocks = document ? partitionByAudience(document.sections) : null;
+  const heading = document?.title ?? title;
 
   return (
     <Modal
@@ -106,66 +145,99 @@ export function LegalDocumentModal({
       onRequestClose={onClose}
     >
       <View
-        className="flex-1"
         style={{
-          backgroundColor: TACTICAL_COLORS.base,
+          flex: 1,
+          backgroundColor: MOBILITY.canvas,
           paddingTop: insets.top + 8,
-          paddingBottom: insets.bottom + 8,
         }}
       >
         <View
-          className="mb-2 flex-row items-center justify-between px-5 pb-3"
           style={{
-            borderBottomWidth: 1,
-            borderBottomColor: TACTICAL_BORDER,
-            backgroundColor: TACTICAL_COLORS.baseElevated,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingHorizontal: 20,
+            paddingBottom: 12,
           }}
         >
-          <TacticalTitle size={17} className="flex-1 pr-3">
-            {document?.title ?? title}
-          </TacticalTitle>
-          <TouchableOpacity onPress={onClose} hitSlop={12} className="px-2 py-1">
-            <TacticalLabel tone="accent" size={10}>
+          <Text
+            style={{
+              flex: 1,
+              paddingRight: 12,
+              fontFamily: POPPINS.semibold,
+              fontSize: 22,
+              lineHeight: 28,
+              color: MOBILITY.ink,
+            }}
+          >
+            {heading}
+          </Text>
+          <Pressable
+            onPress={onClose}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar"
+          >
+            <Text
+              style={{
+                fontFamily: POPPINS.semibold,
+                fontSize: 15,
+                color: MOBILITY.accent,
+              }}
+            >
               Cerrar
-            </TacticalLabel>
-          </TouchableOpacity>
+            </Text>
+          </Pressable>
         </View>
         <ScrollView
-          className="flex-1 px-5"
+          style={{ flex: 1 }}
           showsVerticalScrollIndicator
-          contentContainerStyle={{ paddingBottom: 32 }}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingBottom: insets.bottom + 28,
+          }}
         >
           {document ? (
-            <View className="pb-4">
-              <TacticalLabel className="mt-4">
+            <View>
+              <Text
+                style={{
+                  fontFamily: POPPINS.medium,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: MOBILITY.muted,
+                }}
+              >
                 {`Actualizado: ${document.updated}`}
-              </TacticalLabel>
-              <TacticalText size={13} tone="text" className="mt-3">
+              </Text>
+              <Text
+                style={{
+                  marginTop: 10,
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 22,
+                  color: MOBILITY.ink,
+                }}
+              >
                 {document.lead}
-              </TacticalText>
+              </Text>
               {audienceBlocks
-                ? audienceBlocks.map((block, blockIndex) => (
-                    <View
-                      key={block.group}
-                      className={blockIndex > 0 ? "mt-10" : ""}
-                    >
-                      <View
-                        className="rounded-xl px-4 py-3"
+                ? audienceBlocks.map((block) => (
+                    <View key={block.group}>
+                      <Text
                         style={{
-                          backgroundColor: TACTICAL_COLORS.baseElevated,
-                          borderWidth: 1,
-                          borderColor: TACTICAL_BORDER,
+                          marginTop: 20,
+                          marginBottom: 4,
+                          paddingHorizontal: 4,
+                          fontFamily: POPPINS.semibold,
+                          fontSize: 13,
+                          lineHeight: 16,
+                          color: MOBILITY.muted,
                         }}
                       >
-                        <TacticalLabel tone="accent" size={10}>
-                          {block.label.toUpperCase()}
-                        </TacticalLabel>
-                      </View>
+                        {block.label}
+                      </Text>
                       {block.sections.map((section) => (
-                        <LegalSectionBlock
-                          key={section.id}
-                          section={section}
-                        />
+                        <LegalSectionBlock key={section.id} section={section} />
                       ))}
                     </View>
                   ))
@@ -174,9 +246,26 @@ export function LegalDocumentModal({
                   ))}
             </View>
           ) : (
-            <TacticalText size={13} tone="text" className="mt-2">
-              {body}
-            </TacticalText>
+            <View
+              style={{
+                backgroundColor: MOBILITY.surface,
+                borderRadius: MOBILITY.radius.card,
+                borderWidth: 1,
+                borderColor: MOBILITY.border,
+                padding: 16,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.regular,
+                  fontSize: 15,
+                  lineHeight: 22,
+                  color: MOBILITY.ink,
+                }}
+              >
+                {body}
+              </Text>
+            </View>
           )}
         </ScrollView>
       </View>

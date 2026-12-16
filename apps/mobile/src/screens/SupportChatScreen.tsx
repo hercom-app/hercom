@@ -4,24 +4,17 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccountScreenShell } from "../components/AccountScreenShell";
-import { TacticalLabel } from "../components/tactical";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
-import {
-  MONO,
-  POPPINS,
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
-} from "../constants/theme";
+import { MOBILITY, POPPINS } from "../constants/theme";
 
 type SupportChatScreenProps = {
   onOpenMenu?: () => void;
@@ -83,150 +76,170 @@ export function SupportChatScreen({
   }
 
   const rows = (messages ?? []) as ChatMessage[];
+  const sendDisabled = sending || draft.trim() === "";
 
   const body = (
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
-      >
-        {messages === undefined ? (
-          <View
-            className="flex-1 items-center justify-center"
-            style={{ backgroundColor: TACTICAL_COLORS.base }}
-          >
-            <ActivityIndicator color={TACTICAL_COLORS.accent} />
-          </View>
-        ) : (
-          <FlatList
-            ref={listRef}
-            className="flex-1"
-            style={{ backgroundColor: TACTICAL_COLORS.base }}
-            data={rows}
-            keyExtractor={(item) => item._id}
-            contentContainerStyle={{
-              paddingHorizontal: 16,
-              paddingTop: 16,
-              paddingBottom: 12,
-              flexGrow: 1,
-            }}
-            onContentSizeChange={() => {
-              if (rows.length > 0) {
-                listRef.current?.scrollToEnd({ animated: true });
-              }
-            }}
-            ListEmptyComponent={<View className="flex-1" />}
-            renderItem={({ item }) => {
-              const mine = item.isMine;
-              return (
-                <View
-                  className={`mb-2 max-w-[82%] px-3.5 py-2.5 ${
-                    mine ? "self-end" : "self-start"
-                  }`}
-                  style={{
-                    borderRadius: TACTICAL_RADIUS.sharp,
-                    borderWidth: 1,
-                    borderColor: mine
-                      ? TACTICAL_COLORS.accent
-                      : TACTICAL_BORDER,
-                    backgroundColor: mine
-                      ? "rgba(161, 196, 253, 0.16)"
-                      : TACTICAL_COLORS.surface,
-                  }}
-                >
-                  {!mine && (
-                    <TacticalLabel className="mb-0.5">
-                      Hercom
-                    </TacticalLabel>
-                  )}
-                  <Text
-                    style={{
-                      fontFamily: POPPINS.regular,
-                      fontSize: 14,
-                      lineHeight: 20,
-                      color: TACTICAL_COLORS.text,
-                    }}
-                  >
-                    {item.body}
-                  </Text>
-                  <Text
-                    className="mt-1"
-                    style={{
-                      fontFamily: MONO.regular,
-                      fontSize: 14,
-                      color: TACTICAL_COLORS.steel,
-                    }}
-                  >
-                    {formatTime(item.createdAt)}
-                  </Text>
-                </View>
-              );
-            }}
-          />
-        )}
-
-        {error !== null && (
-          <Text
-            className="px-4 pb-1 text-xs"
-            style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.danger }}
-          >
-            {error}
-          </Text>
-        )}
-
-        <View
-          className="flex-row items-end gap-2 px-3 pt-2"
-          style={{
-            paddingBottom: embedded ? 10 : Math.max(insets.bottom, 10),
-            borderTopWidth: 1,
-            borderTopColor: TACTICAL_BORDER,
-            backgroundColor: TACTICAL_COLORS.baseElevated,
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: MOBILITY.canvas }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
+    >
+      {messages === undefined ? (
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <ActivityIndicator color={MOBILITY.accent} />
+        </View>
+      ) : (
+        <FlatList
+          ref={listRef}
+          style={{ flex: 1, backgroundColor: MOBILITY.canvas }}
+          data={rows}
+          keyExtractor={(item) => item._id}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 16,
+            paddingBottom: 12,
+            flexGrow: 1,
           }}
-        >
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            placeholder="Escribe tu consulta…"
-            placeholderTextColor="rgba(91, 132, 177, 0.7)"
-            multiline
-            maxLength={1500}
-            className="max-h-28 flex-1 px-3.5 py-2.5"
-            style={{
-              backgroundColor: TACTICAL_COLORS.surfaceSunken,
-              borderRadius: TACTICAL_RADIUS.sharp,
-              borderWidth: 1,
-              borderColor: TACTICAL_BORDER,
-              fontFamily: POPPINS.regular,
-              fontSize: 15,
-              color: TACTICAL_COLORS.textStrong,
-            }}
-          />
-          <TouchableOpacity
-            onPress={() => void handleSend()}
-            disabled={sending || draft.trim() === ""}
-            className="mb-0.5 h-11 items-center justify-center px-4"
-            style={{
-              backgroundColor: TACTICAL_COLORS.accent,
-              borderRadius: TACTICAL_RADIUS.sharp,
-              opacity: sending || draft.trim() === "" ? 0.4 : 1,
-            }}
-          >
-            {sending ? (
-              <ActivityIndicator color={TACTICAL_COLORS.base} />
-            ) : (
-              <Text
+          onContentSizeChange={() => {
+            if (rows.length > 0) {
+              listRef.current?.scrollToEnd({ animated: true });
+            }
+          }}
+          ListEmptyComponent={<View style={{ flex: 1 }} />}
+          renderItem={({ item }) => {
+            const mine = item.isMine;
+            return (
+              <View
                 style={{
-                  fontFamily: MONO.bold,
-                  fontSize: 16,
-                  color: TACTICAL_COLORS.base,
+                  marginBottom: 8,
+                  maxWidth: "82%",
+                  alignSelf: mine ? "flex-end" : "flex-start",
+                  borderRadius: MOBILITY.radius.control,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  backgroundColor: mine ? "#EEF4FE" : MOBILITY.surface,
+                  borderWidth: mine ? 0 : 1,
+                  borderColor: MOBILITY.border,
                 }}
               >
-                ENVIAR
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
+                {!mine ? (
+                  <Text
+                    style={{
+                      marginBottom: 2,
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 12,
+                      lineHeight: 16,
+                      color: MOBILITY.muted,
+                    }}
+                  >
+                    Hercom
+                  </Text>
+                ) : null}
+                <Text
+                  style={{
+                    fontFamily: POPPINS.regular,
+                    fontSize: 15,
+                    lineHeight: 21,
+                    color: MOBILITY.ink,
+                  }}
+                >
+                  {item.body}
+                </Text>
+                <Text
+                  style={{
+                    marginTop: 4,
+                    fontFamily: POPPINS.regular,
+                    fontSize: 12,
+                    lineHeight: 16,
+                    color: MOBILITY.muted,
+                  }}
+                >
+                  {formatTime(item.createdAt)}
+                </Text>
+              </View>
+            );
+          }}
+        />
+      )}
+
+      {error !== null ? (
+        <Text
+          style={{
+            paddingHorizontal: 16,
+            paddingBottom: 4,
+            fontFamily: POPPINS.medium,
+            fontSize: 13,
+            color: MOBILITY.danger,
+          }}
+        >
+          {error}
+        </Text>
+      ) : null}
+
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "flex-end",
+          gap: 8,
+          paddingHorizontal: 12,
+          paddingTop: 10,
+          paddingBottom: embedded ? 10 : Math.max(insets.bottom, 10),
+          borderTopWidth: 1,
+          borderTopColor: MOBILITY.border,
+          backgroundColor: MOBILITY.surface,
+        }}
+      >
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          placeholder="Escribe tu consulta…"
+          placeholderTextColor="#94A3B8"
+          multiline
+          maxLength={1500}
+          style={{
+            flex: 1,
+            maxHeight: 112,
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            backgroundColor: MOBILITY.canvas,
+            borderRadius: MOBILITY.radius.control,
+            borderWidth: 1,
+            borderColor: MOBILITY.border,
+            fontFamily: POPPINS.regular,
+            fontSize: 15,
+            color: MOBILITY.ink,
+          }}
+        />
+        <Pressable
+          onPress={() => void handleSend()}
+          disabled={sendDisabled}
+          accessibilityRole="button"
+          accessibilityLabel="Enviar"
+          style={{
+            minHeight: 44,
+            justifyContent: "center",
+            paddingHorizontal: 16,
+            borderRadius: MOBILITY.radius.control,
+            backgroundColor: MOBILITY.accent,
+            opacity: sendDisabled ? 0.4 : 1,
+          }}
+        >
+          {sending ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text
+              style={{
+                fontFamily: POPPINS.semibold,
+                fontSize: 15,
+                color: "#FFFFFF",
+              }}
+            >
+              Enviar
+            </Text>
+          )}
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
   );
 
   if (embedded) {
@@ -234,11 +247,7 @@ export function SupportChatScreen({
   }
 
   return (
-    <AccountScreenShell
-      variant="tactical"
-      title="Soporte"
-      onOpenMenu={onOpenMenu}
-    >
+    <AccountScreenShell variant="passenger" title="Soporte" onOpenMenu={onOpenMenu}>
       {body}
     </AccountScreenShell>
   );

@@ -8,6 +8,8 @@ import { createNotification } from "./notifications";
 
 const MAX_BODY_LENGTH = 1500;
 const PREVIEW_LENGTH = 80;
+const SUPPORT_AUTO_REPLY =
+  "Hemos recibido tu mensaje. Un personal de soporte se pondrá en contacto contigo.";
 
 function previewOf(body: string): string {
   const compact = body.replace(/\s+/g, " ").trim();
@@ -119,7 +121,7 @@ export const listMyMessages = query({
       body: message.body,
       createdAt: message.createdAt,
       authorRole: message.authorRole,
-      isMine: message.authorId === user._id,
+      isMine: message.authorRole === "user",
     }));
   },
 });
@@ -143,8 +145,16 @@ export const sendMine = mutation({
       body,
       createdAt: now,
     });
+    const replyAt = now + 1;
+    await ctx.db.insert("supportMessages", {
+      threadId: thread._id,
+      authorId: user._id,
+      authorRole: "staff",
+      body: SUPPORT_AUTO_REPLY,
+      createdAt: replyAt,
+    });
     await ctx.db.patch(thread._id, {
-      lastMessageAt: now,
+      lastMessageAt: replyAt,
       lastMessagePreview: previewOf(body),
       unreadForAdmin: thread.unreadForAdmin + 1,
       unreadForUser: 0,

@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, Text, type StyleProp, type ViewStyle } from "react-native";
-import { ELEVATION, HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { ActivityIndicator, Text, TouchableOpacity, type StyleProp, type ViewStyle } from "react-native";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 type MobilityCtaButtonProps = {
   label: string;
@@ -25,12 +25,15 @@ export function MobilityCtaButton({
   const secondary = variant === "secondary";
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={onPress}
       disabled={blocked}
+      activeOpacity={0.88}
       accessibilityRole="button"
-      style={({ pressed }) => [
+      style={[
         {
+          alignSelf: "stretch",
+          width: "100%",
           minHeight: 56,
           borderRadius: MOBILITY.radius.control,
           backgroundColor: secondary
@@ -39,14 +42,11 @@ export function MobilityCtaButton({
               ? HERCOM_COLORS.primaryDark
               : HERCOM_COLORS.primary,
           borderWidth: secondary ? 1.5 : 0,
-          borderColor: secondary ? MOBILITY.border : "transparent",
+          borderColor: secondary ? MOBILITY.border : HERCOM_COLORS.primary,
           alignItems: "center",
           justifyContent: "center",
           paddingHorizontal: 20,
-          opacity: pressed && !blocked ? 0.92 : 1,
-          transform: pressed && !blocked ? [{ scale: 0.99 }] : undefined,
         },
-        secondary ? null : ELEVATION.control,
         style,
       ]}
     >
@@ -65,6 +65,6 @@ export function MobilityCtaButton({
           {label}
         </Text>
       )}
-    </Pressable>
+    </TouchableOpacity>
   );
 }

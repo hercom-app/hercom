@@ -1,12 +1,5 @@
 import { Linking, Text, TouchableOpacity, View } from "react-native";
-import { TacticalLabel } from "./tactical";
-import {
-  MONO,
-  TACTICAL_BORDER,
-  TACTICAL_BORDER_SOFT,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
-} from "../constants/theme";
+import { MOBILITY, POPPINS } from "../constants/theme";
 
 type OfficialDocumentHintProps = {
   title: string;
@@ -22,51 +15,61 @@ export function OfficialDocumentHint({
 }: OfficialDocumentHintProps) {
   return (
     <View
-      className="mb-3 overflow-hidden"
       style={{
-        backgroundColor: TACTICAL_COLORS.surfaceSunken,
-        borderRadius: TACTICAL_RADIUS.panel,
+        marginBottom: 12,
+        overflow: "hidden",
+        backgroundColor: MOBILITY.canvas,
+        borderRadius: MOBILITY.radius.control,
         borderWidth: 1,
-        borderColor: TACTICAL_BORDER,
+        borderColor: MOBILITY.border,
       }}
     >
-      <View className="px-4 pb-2.5 pt-3">
-        <TacticalLabel tone="text">
+      <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 }}>
+        <Text
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 13,
+            lineHeight: 18,
+            color: MOBILITY.ink,
+          }}
+        >
           {title}
-        </TacticalLabel>
+        </Text>
       </View>
       <TouchableOpacity
         onPress={() => void Linking.openURL(url)}
         accessibilityRole="link"
         activeOpacity={0.75}
-        className="flex-row items-center justify-between px-4 py-3"
         style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingHorizontal: 14,
+          paddingVertical: 12,
           borderTopWidth: 1,
-          borderTopColor: TACTICAL_BORDER_SOFT,
-          backgroundColor: "rgba(161, 196, 253, 0.08)",
+          borderTopColor: MOBILITY.border,
         }}
       >
-        <TacticalLabel tone="accent" className="flex-1 pr-3">
-          {linkLabel}
-        </TacticalLabel>
-        <View
-          className="h-7 w-7 items-center justify-center"
+        <Text
           style={{
-            borderRadius: TACTICAL_RADIUS.sharp,
-            borderWidth: 1,
-            borderColor: TACTICAL_COLORS.accent,
+            flex: 1,
+            paddingRight: 12,
+            fontFamily: POPPINS.semibold,
+            fontSize: 14,
+            color: MOBILITY.accent,
           }}
         >
-          <Text
-            style={{
-              fontFamily: MONO.bold,
-              fontSize: 13,
-              color: TACTICAL_COLORS.accent,
-            }}
-          >
-            ↗
-          </Text>
-        </View>
+          {linkLabel}
+        </Text>
+        <Text
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 16,
+            color: MOBILITY.accent,
+          }}
+        >
+          →
+        </Text>
       </TouchableOpacity>
     </View>
   );

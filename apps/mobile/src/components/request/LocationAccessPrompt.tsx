@@ -1,6 +1,5 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
-import { PinGlyph } from "./RouteIcons";
+import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 
 type LocationAccessPromptProps = {
   mode: "ask" | "blocked" | "gps-off";
@@ -63,19 +62,12 @@ export function LocationAccessPrompt({
           alignItems: "center",
         }}
       >
-        <View
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 36,
-            backgroundColor: HERCOM_COLORS.primarySoft,
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 18,
-          }}
-        >
-          <PinGlyph size={32} color={HERCOM_COLORS.primary} />
-        </View>
+        <Image
+          source={require("../../../assets/images/permisos-ubicacion.png")}
+          accessibilityLabel="Permiso de ubicación"
+          resizeMode="contain"
+          style={{ width: "100%", height: 180, marginBottom: 8 }}
+        />
         <Text
           style={{
             fontFamily: POPPINS.bold,
@@ -106,7 +98,7 @@ export function LocationAccessPrompt({
             marginTop: 22,
             width: "100%",
             height: 52,
-            borderRadius: 14,
+            borderRadius: MOBILITY.radius.control,
             backgroundColor: HERCOM_COLORS.primary,
             alignItems: "center",
             justifyContent: "center",

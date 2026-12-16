@@ -13,6 +13,8 @@ import {
 import { useAppTheme } from "../contexts/ThemeContext";
 import {
   ELEVATION,
+  HERCOM_COLORS,
+  MOBILITY,
   POPPINS,
   TACTICAL_BORDER,
   TACTICAL_COLORS,
@@ -183,6 +185,7 @@ type UiChipProps = {
   selected?: boolean;
   onPress?: () => void;
   invalid?: boolean;
+  appearance?: "default" | "account";
 };
 
 export function UiChip({
@@ -190,27 +193,45 @@ export function UiChip({
   selected = false,
   onPress,
   invalid = false,
+  appearance = "default",
 }: UiChipProps) {
   const { colors, border } = useAppTheme();
+  const account = appearance === "account";
   const body = (
     <View
       className="px-3.5 py-2"
       style={{
-        borderRadius: TACTICAL_RADIUS.sharp,
+        borderRadius: account ? MOBILITY.radius.control : TACTICAL_RADIUS.sharp,
         borderWidth: invalid ? 2 : 1,
         borderColor: invalid
           ? colors.danger
           : selected
-            ? colors.accent
-            : border,
-        backgroundColor: selected ? `${colors.accent}18` : colors.surface,
+            ? account
+              ? MOBILITY.accent
+              : colors.accent
+            : account
+              ? MOBILITY.border
+              : border,
+        backgroundColor: selected
+          ? account
+            ? "#EEF4FE"
+            : `${colors.accent}18`
+          : account
+            ? MOBILITY.surface
+            : colors.surface,
       }}
     >
       <Text
         style={{
           fontFamily: POPPINS.semibold,
-          fontSize: TYPE.caption,
-          color: selected ? colors.accent : colors.steel,
+          fontSize: account ? 14 : TYPE.caption,
+          color: selected
+            ? account
+              ? MOBILITY.accent
+              : colors.accent
+            : account
+              ? MOBILITY.ink
+              : colors.steel,
         }}
       >
         {label}
@@ -260,15 +281,39 @@ export function UiBadge({ count }: UiBadgeProps) {
 type UiInputProps = TextInputProps & {
   className?: string;
   invalid?: boolean;
+  appearance?: "default" | "account";
 };
 
 export function UiInput({
   className = "",
   style,
   invalid = false,
+  appearance = "default",
   ...props
 }: UiInputProps) {
   const { colors, border } = useAppTheme();
+  if (appearance === "account") {
+    return (
+      <TextInput
+        placeholderTextColor={HERCOM_COLORS.iconMuted}
+        {...props}
+        style={[
+          {
+            backgroundColor: HERCOM_COLORS.surfaceMuted,
+            borderRadius: MOBILITY.radius.control,
+            borderWidth: invalid ? 2 : 1,
+            borderColor: invalid ? MOBILITY.danger : HERCOM_COLORS.border,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+            fontFamily: POPPINS.medium,
+            fontSize: 16,
+            color: HERCOM_COLORS.text,
+          },
+          style,
+        ]}
+      />
+    );
+  }
   return (
     <TextInput
       placeholderTextColor={colors.steel}

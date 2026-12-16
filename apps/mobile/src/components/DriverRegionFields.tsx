@@ -9,6 +9,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -16,12 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { UiFieldError } from "./ui";
-import { TacticalLabel, TacticalText, TacticalTitle, TacticalValue } from "./tactical";
-import {
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
-} from "../constants/theme";
+import { MOBILITY, POPPINS } from "../constants/theme";
 
 const DEFAULT_COUNTRY_CODE = "PE";
 
@@ -229,92 +225,99 @@ export function DriverRegionFields({
 
   function fieldStyle(invalid: boolean) {
     return {
-      backgroundColor: TACTICAL_COLORS.surfaceSunken,
-      borderRadius: TACTICAL_RADIUS.sharp,
+      backgroundColor: MOBILITY.canvas,
+      borderRadius: MOBILITY.radius.control,
       borderWidth: invalid ? 2 : 1,
-      borderColor: invalid ? TACTICAL_COLORS.danger : TACTICAL_BORDER,
+      borderColor: invalid ? MOBILITY.danger : MOBILITY.border,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
     };
   }
 
-  return (
-    <View className="mb-4 gap-2">
+  function PickerField({
+    label,
+    value,
+    placeholder,
+    invalid = false,
+    disabled = false,
+    onPress,
+  }: {
+    label: string;
+    value: string;
+    placeholder: string;
+    invalid?: boolean;
+    disabled?: boolean;
+    onPress: () => void;
+  }) {
+    const filled = value.trim() !== "";
+    return (
       <TouchableOpacity
-        onPress={() => !driverRegistration && setPicker("country")}
-        disabled={driverRegistration}
-        className={`px-4 py-3 ${driverRegistration ? "opacity-90" : ""}`}
-        style={fieldStyle(false)}
+        onPress={onPress}
+        disabled={disabled}
+        style={[fieldStyle(invalid), disabled ? { opacity: 0.55 } : null]}
       >
-        <TacticalLabel>País (*)</TacticalLabel>
-        <TacticalValue size={14} className="mt-0.5">
-          {countryName}
-        </TacticalValue>
+        <Text style={styles.fieldLabel}>{label}</Text>
+        <Text style={filled ? styles.fieldValue : styles.fieldPlaceholder}>
+          {filled ? value : placeholder}
+        </Text>
       </TouchableOpacity>
+    );
+  }
 
+  return (
+    <View style={{ gap: 10, marginBottom: 8 }}>
+      <PickerField
+        label="País (*)"
+        value={countryName}
+        placeholder="Perú"
+        disabled={driverRegistration}
+        onPress={() => {
+          if (!driverRegistration) setPicker("country");
+        }}
+      />
       <View>
-        <TouchableOpacity
+        <PickerField
+          label={`${level1Label} (*)`}
+          value={department}
+          placeholder={`Selecciona ${level1Label.toLowerCase()}`}
+          invalid={invalidDepartment}
           onPress={() => setPicker("level1")}
-          className="px-4 py-3"
-          style={fieldStyle(invalidDepartment)}
-        >
-          <TacticalLabel>{`${level1Label} (*)`}</TacticalLabel>
-          <TacticalValue size={14} className="mt-0.5">
-            {department !== ""
-              ? department
-              : `Selecciona ${level1Label.toLowerCase()}`}
-          </TacticalValue>
-        </TouchableOpacity>
+        />
         <UiFieldError message={errorDepartment} />
       </View>
-
       <View>
-        <TouchableOpacity
-          onPress={() => department !== "" && setPicker("level2")}
+        <PickerField
+          label={`${level2Label} (*)`}
+          value={province}
+          placeholder={`Selecciona ${level2Label.toLowerCase()}`}
+          invalid={invalidProvince}
           disabled={department === ""}
-          className={`px-4 py-3 ${department === "" ? "opacity-50" : ""}`}
-          style={fieldStyle(invalidProvince)}
-        >
-          <TacticalLabel>{`${level2Label} (*)`}</TacticalLabel>
-          <TacticalValue size={14} className="mt-0.5">
-            {province !== ""
-              ? province
-              : `Selecciona ${level2Label.toLowerCase()}`}
-          </TacticalValue>
-        </TouchableOpacity>
+          onPress={() => {
+            if (department !== "") setPicker("level2");
+          }}
+        />
         <UiFieldError message={errorProvince} />
       </View>
-
+      <PickerField
+        label="Zona (*)"
+        value={selectedZone?.label ?? ""}
+        placeholder="Selecciona la zona"
+        disabled={province === "" || zoneOptions.length === 0}
+        onPress={() => {
+          if (province !== "" && zoneOptions.length > 0) setPicker("zone");
+        }}
+      />
       <View>
-        <TouchableOpacity
-          onPress={() => province !== "" && zoneOptions.length > 0 && setPicker("zone")}
-          disabled={province === "" || zoneOptions.length === 0}
-          className={`px-4 py-3 ${
-            province === "" || zoneOptions.length === 0 ? "opacity-50" : ""
-          }`}
-          style={fieldStyle(false)}
-        >
-          <TacticalLabel>Zona (*)</TacticalLabel>
-          <TacticalValue size={14} className="mt-0.5">
-            {selectedZone !== undefined
-              ? selectedZone.label
-              : "Selecciona la zona"}
-          </TacticalValue>
-        </TouchableOpacity>
-      </View>
-
-      <View>
-        <TouchableOpacity
-          onPress={() => zoneKey !== "" && setPicker("level3")}
+        <PickerField
+          label={`${level3Label} (*)`}
+          value={district}
+          placeholder={`Selecciona ${level3Label.toLowerCase()}`}
+          invalid={invalidDistrict}
           disabled={zoneKey === ""}
-          className={`px-4 py-3 ${zoneKey === "" ? "opacity-50" : ""}`}
-          style={fieldStyle(invalidDistrict)}
-        >
-          <TacticalLabel>{`${level3Label} (*)`}</TacticalLabel>
-          <TacticalValue size={14} className="mt-0.5">
-            {district !== ""
-              ? district
-              : `Selecciona ${level3Label.toLowerCase()}`}
-          </TacticalValue>
-        </TouchableOpacity>
+          onPress={() => {
+            if (zoneKey !== "") setPicker("level3");
+          }}
+        />
         <UiFieldError message={errorDistrict} />
       </View>
 
@@ -332,60 +335,34 @@ export function DriverRegionFields({
               {
                 maxHeight: sheetMaxHeight,
                 paddingBottom: Math.max(insets.bottom, 16),
-                backgroundColor: TACTICAL_COLORS.base,
-                borderTopColor: TACTICAL_COLORS.accent,
               },
             ]}
           >
-            <View className="mb-2 items-center">
-              <View
-                className="h-1 w-10"
-                style={{
-                  backgroundColor: TACTICAL_COLORS.steel,
-                  borderRadius: TACTICAL_RADIUS.sharp,
-                }}
-              />
-            </View>
-            <TacticalTitle size={16} className="mb-3 text-center">
-              {pickerTitle}
-            </TacticalTitle>
+            <View style={styles.handle} />
+            <Text style={styles.sheetTitle}>{pickerTitle}</Text>
             <ScrollView
               keyboardShouldPersistTaps="handled"
               nestedScrollEnabled
               style={{ maxHeight: sheetMaxHeight - 88 }}
             >
               {pickerOptions.length === 0 ? (
-                <TacticalText size={13} className="py-6 text-center">
+                <Text style={[styles.optionLabel, { textAlign: "center", paddingVertical: 24 }]}>
                   Cargando opciones…
-                </TacticalText>
+                </Text>
               ) : (
                 pickerOptions.map((option) => (
                   <TouchableOpacity
                     key={option.value}
                     onPress={() => handleSelect(option.value)}
-                    className="py-3.5"
-                    style={{ borderBottomWidth: 1, borderBottomColor: TACTICAL_BORDER }}
+                    style={styles.optionRow}
                   >
-                    <TacticalText size={15} tone="text">
-                      {option.label}
-                    </TacticalText>
+                    <Text style={styles.optionLabel}>{option.label}</Text>
                   </TouchableOpacity>
                 ))
               )}
             </ScrollView>
-            <TouchableOpacity
-              onPress={() => setPicker(null)}
-              className="mt-3 items-center py-3"
-              style={{
-                backgroundColor: TACTICAL_COLORS.surfaceSunken,
-                borderRadius: TACTICAL_RADIUS.sharp,
-                borderWidth: 1,
-                borderColor: TACTICAL_BORDER,
-              }}
-            >
-              <TacticalLabel tone="accent">
-                Cerrar
-              </TacticalLabel>
+            <TouchableOpacity onPress={() => setPicker(null)} style={styles.closeButton}>
+              <Text style={styles.closeLabel}>Cerrar</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -395,15 +372,74 @@ export function DriverRegionFields({
 }
 
 const styles = StyleSheet.create({
+  fieldLabel: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: MOBILITY.muted,
+    marginBottom: 4,
+  },
+  fieldValue: {
+    fontFamily: POPPINS.medium,
+    fontSize: 16,
+    lineHeight: 22,
+    color: MOBILITY.ink,
+  },
+  fieldPlaceholder: {
+    fontFamily: POPPINS.medium,
+    fontSize: 16,
+    lineHeight: 22,
+    color: "#94A3B8",
+  },
   backdrop: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(17, 22, 34, 0.72)",
+    backgroundColor: "rgba(11, 11, 12, 0.45)",
   },
   sheet: {
-    borderTopWidth: 1,
+    backgroundColor: MOBILITY.surface,
+    borderTopLeftRadius: MOBILITY.radius.card,
+    borderTopRightRadius: MOBILITY.radius.card,
     paddingHorizontal: 16,
     paddingTop: 12,
+  },
+  handle: {
+    alignSelf: "center",
+    width: 40,
+    height: 4,
+    borderRadius: 4,
+    backgroundColor: MOBILITY.border,
+    marginBottom: 12,
+  },
+  sheetTitle: {
+    textAlign: "center",
+    fontFamily: POPPINS.semibold,
+    fontSize: 17,
+    lineHeight: 22,
+    color: MOBILITY.ink,
+    marginBottom: 8,
+  },
+  optionRow: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: MOBILITY.border,
+  },
+  optionLabel: {
+    fontFamily: POPPINS.regular,
+    fontSize: 16,
+    lineHeight: 22,
+    color: MOBILITY.ink,
+  },
+  closeButton: {
+    marginTop: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 48,
+  },
+  closeLabel: {
+    fontFamily: POPPINS.semibold,
+    fontSize: 15,
+    color: MOBILITY.accent,
   },
 });
 

@@ -89,7 +89,6 @@ import {
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
-  formatHourLabel,
   quoteServiceListPrice,
   type NightRateConfig,
 } from "@proyecto/backend/nightRate";
@@ -1899,17 +1898,12 @@ export function ClientDashboard({
   const isNightService = rateQuote?.isNight ?? false;
   const listPrice = rateQuote?.listPrice ?? 0;
   const minServicePrice = minServiceHours * effectiveHourlyRate;
-  const nightRateHint =
-    rateConfig.nightRateEnabled === true &&
-    rateConfig.nightHourlyRate !== undefined
-      ? {
-          night: isNightService,
-          text:
-            scheduledPickupAt !== null && !isNightService
-              ? `De ${formatHourLabel(rateConfig.nightStartHour ?? 23)} a ${formatHourLabel(rateConfig.nightEndHour ?? 5)} la tarifa es ${currencySymbol}.${rateConfig.nightHourlyRate} x h`
-              : `Tarifa nocturna; ${currencySymbol}.${isNightService ? effectiveHourlyRate : rateConfig.nightHourlyRate} x h`,
-        }
-      : null;
+  const nightRateHint = isNightService
+    ? {
+        night: true,
+        text: `Tarifa nocturna; ${currencySymbol}.${effectiveHourlyRate} x h`,
+      }
+    : null;
   const canSearchDrivers =
     pickupDay !== null &&
     scheduledPickupAt !== null &&

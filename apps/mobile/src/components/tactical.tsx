@@ -408,7 +408,7 @@ export function TacticalButton({
   className = "",
   accessibilityLabel,
 }: TacticalButtonProps) {
-  const { colors, border } = useAppTheme();
+  const { colors } = useAppTheme();
   const isPrimary = variant === "primary";
   const isDanger = variant === "danger";
   const background = isPrimary
@@ -422,7 +422,7 @@ export function TacticalButton({
     ? colors.accent
     : isDanger
       ? colors.danger
-      : border;
+      : colors.accent;
   const labelColor = isPrimary
     ? colors.onAccent
     : isDanger

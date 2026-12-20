@@ -25,13 +25,14 @@ const DEFAULT_ORIGIN: Place = { district: "Lima", province: "Lima", department: 
 const empty = {
   companyName: "",
   contactName: "",
-  ruc: "",
+  document: "",
   email: "",
   phone: "",
   serviceHours: "",
   detail: "",
 };
 
+const DNI_LENGTH = 8;
 const RUC_LENGTH = 11;
 const PHONE_LENGTH = 9;
 const MAX_DRIVERS = 50;
@@ -160,8 +161,12 @@ function rangeLabel(start: string, end: string): string {
   return `${shortDate(start)} - ${shortDate(end)}`;
 }
 
-function normalizeRuc(raw: string): string {
+function normalizeDocument(raw: string): string {
   return raw.replace(/\D/g, "").slice(0, RUC_LENGTH);
+}
+
+function documentComplete(value: string): boolean {
+  return value.length === DNI_LENGTH || value.length === RUC_LENGTH;
 }
 
 function normalizePhone(raw: string): string {
@@ -584,16 +589,16 @@ export function CorporateQuoteForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<"sent" | "saved" | null>(null);
-  const [rucBlurred, setRucBlurred] = useState(false);
+  const [documentBlurred, setDocumentBlurred] = useState(false);
   const [phoneBlurred, setPhoneBlurred] = useState(false);
 
-  const rucComplete = values.ruc.length === RUC_LENGTH;
+  const identityComplete = documentComplete(values.document);
   const phoneComplete = values.phone.length === PHONE_LENGTH;
-  const rucFieldError =
-    rucBlurred && !rucComplete
-      ? values.ruc.length === 0
-        ? "Ingresa el RUC de 11 dígitos."
-        : "El RUC debe tener 11 dígitos."
+  const documentFieldError =
+    documentBlurred && !identityComplete
+      ? values.document.length === 0
+        ? "Ingresa el DNI de 8 dígitos o el RUC de 11 dígitos."
+        : "El documento debe ser un DNI de 8 dígitos o un RUC de 11 dígitos."
       : undefined;
   const phoneFieldError =
     phoneBlurred && !phoneComplete
@@ -635,9 +640,9 @@ export function CorporateQuoteForm() {
       setError(trip);
       return;
     }
-    if (!rucComplete) {
-      setRucBlurred(true);
-      setError("El RUC debe tener 11 dígitos.");
+    if (!identityComplete) {
+      setDocumentBlurred(true);
+      setError("Ingresa el DNI de 8 dígitos o el RUC de 11 dígitos.");
       return;
     }
     if (!phoneComplete) {
@@ -660,7 +665,9 @@ export function CorporateQuoteForm() {
       const result = await submit({
         companyName: values.companyName,
         contactName: values.contactName,
-        ruc: values.ruc,
+        ...(values.document.length === DNI_LENGTH
+          ? { dni: values.document }
+          : { ruc: values.document }),
         email: values.email,
         phone: values.phone,
         originDepartment: origin.department,
@@ -682,7 +689,7 @@ export function CorporateQuoteForm() {
       setDates({ start: "", end: "" });
       setDrivers(1);
       setStep("trip");
-      setRucBlurred(false);
+      setDocumentBlurred(false);
       setPhoneBlurred(false);
     } catch (cause) {
       setError(formatConvexError(cause, "No pudimos enviar la solicitud."));
@@ -821,20 +828,20 @@ export function CorporateQuoteForm() {
             <Input
               isRequired
               description={
-                values.ruc.length > 0 && !rucComplete && !rucBlurred
-                  ? `${values.ruc.length}/${RUC_LENGTH} dígitos`
-                  : undefined
+                values.document.length > 0 && !identityComplete && !documentBlurred
+                  ? `${values.document.length} dígitos · DNI 8 o RUC 11`
+                  : "DNI de 8 dígitos o RUC de 11 dígitos"
               }
-              errorMessage={rucFieldError}
+              errorMessage={documentFieldError}
               inputMode="numeric"
-              isInvalid={rucFieldError !== undefined}
-              label="RUC"
+              isInvalid={documentFieldError !== undefined}
+              label="RUC o DNI"
               labelPlacement="outside"
               maxLength={RUC_LENGTH}
-              placeholder="11 dígitos"
-              value={values.ruc}
-              onBlur={() => setRucBlurred(true)}
-              onValueChange={(value) => setField("ruc", normalizeRuc(value))}
+              placeholder="8 u 11 dígitos"
+              value={values.document}
+              onBlur={() => setDocumentBlurred(true)}
+              onValueChange={(value) => setField("document", normalizeDocument(value))}
             />
             <Input
               isRequired
@@ -858,7 +865,7 @@ export function CorporateQuoteForm() {
               isRequired
               label="Correo"
               labelPlacement="outside"
-              placeholder="correo@empresa.com"
+              placeholder="correo@..."
               type="email"
               value={values.email}
               onValueChange={(value) => setField("email", value)}
@@ -894,7 +901,7 @@ export function CorporateQuoteForm() {
             <Button
               className="w-full sm:w-auto"
               color="primary"
-              isDisabled={!rucComplete || !phoneComplete}
+              isDisabled={!identityComplete || !phoneComplete}
               isLoading={pending}
               radius="full"
               type="submit"

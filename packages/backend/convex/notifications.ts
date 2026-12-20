@@ -160,6 +160,8 @@ export async function createNotification(
       | "driver_arrived_pickup"
       | "advance_confirmed"
       | "advance_sent"
+      | "advance_reminder"
+      | "advance_timeout"
       | "trip_route_updated"
       | "trip_extended"
       | "extension_requested"
@@ -167,6 +169,7 @@ export async function createNotification(
       | "extension_accepted"
       | "extension_rejected"
       | "service_message"
+      | "trip_call"
       | "support_reply";
     title: string;
     message: string;

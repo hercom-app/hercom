@@ -113,6 +113,11 @@ export function ServicesView({
                       {" · "}
                       {liveStatusLabel(trip.status)}
                       {trip.hasGps ? " · GPS activo" : " · sin GPS aún"}
+                      {trip.serviceType === "premium" ? (
+                        <span className="ml-2 inline-block rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800">
+                          Premium
+                        </span>
+                      ) : null}
                     </p>
                     <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
                       {trip.originAddress} → {trip.destinationAddress}

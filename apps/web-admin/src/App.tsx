@@ -17,6 +17,7 @@ import { DriversView } from "./views/DriversView";
 import { TopUpsView } from "./views/TopUpsView";
 import { ServicesView } from "./views/ServicesView";
 import { PromotionsView } from "./views/PromotionsView";
+import { RatingTagsView } from "./views/RatingTagsView";
 import { MarketsView } from "./views/MarketsView";
 import { SupportView } from "./views/SupportView";
 import { AppErrorsView } from "./views/AppErrorsView";
@@ -48,6 +49,7 @@ function Dashboard() {
   const canManageMasters = me?.canManageMasters === true;
   const canReviewDriverApplications =
     me?.canReviewDriverApplications === true;
+  const canEditRatingTags = me?.role === "superadmin";
 
   useEffect(() => {
     if (!isStaff) {
@@ -66,6 +68,9 @@ function Dashboard() {
       setSection("drivers");
     }
     if (isOperations && section === "errors") {
+      setSection("drivers");
+    }
+    if (!isFullAdmin && section === "ratingTags") {
       setSection("drivers");
     }
   }, [canManageMasters, isFullAdmin, isHr, isOperations, isStaff, section]);
@@ -185,6 +190,11 @@ function Dashboard() {
           {isFullAdmin && section === "promotions" && (
             <AdminErrorBoundary screen="promotions">
               <PromotionsView readOnly={!canManageMasters} />
+            </AdminErrorBoundary>
+          )}
+          {isFullAdmin && section === "ratingTags" && (
+            <AdminErrorBoundary screen="ratingTags">
+              <RatingTagsView readOnly={!canEditRatingTags} />
             </AdminErrorBoundary>
           )}
           {isFullAdmin && section === "accounts" && (

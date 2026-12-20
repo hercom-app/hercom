@@ -54,6 +54,15 @@ export const CLIENT_ADVANCE_RATE = 0.25;
  */
 export const PENDING_SERVICE_TTL_MS = 2 * 60 * 60 * 1000;
 
+/** Aviso al cliente si aún no pagó el anticipo. */
+export const ADVANCE_REMINDER_MS = 5 * 60 * 1000;
+
+/** Si el anticipo no se registra, la reserva se cancela. */
+export const ADVANCE_TIMEOUT_MS = 10 * 60 * 1000;
+
+export const ADVANCE_TIMEOUT_CLIENT_MESSAGE =
+  "Tu reserva no ha sido generada porque no se realizó el anticipo.";
+
 /** `clientPaysTotal`: total a pagar el cliente (tarifa con promo), no la lista del chofer. */
 export function computeClientAdvance(clientPaysTotal: number): number {
   return Math.round(clientPaysTotal * CLIENT_ADVANCE_RATE * 100) / 100;

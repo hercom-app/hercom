@@ -10,11 +10,13 @@ import {
 import { api, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireStaff } from "./lib/auth";
+import { parseQuoteIdentity } from "./lib/quoteIdentity";
 
 const quoteArgs = {
   companyName: v.string(),
   contactName: v.string(),
-  ruc: v.string(),
+  ruc: v.optional(v.string()),
+  dni: v.optional(v.string()),
   email: v.string(),
   phone: v.string(),
   originDepartment: v.string(),
@@ -47,6 +49,7 @@ type QuoteFields = {
   companyName: string;
   contactName: string;
   ruc: string;
+  dni: string;
   email: string;
   phone: string;
   originDepartment: string;
@@ -83,10 +86,6 @@ function parseServiceDate(value: string): string {
   return iso;
 }
 
-function normalizeRuc(ruc: string): string {
-  return ruc.replace(/\D/g, "");
-}
-
 function normalizePhone(phone: string): string {
   return phone.replace(/\D/g, "");
 }
@@ -94,7 +93,8 @@ function normalizePhone(phone: string): string {
 function validateQuote(args: {
   contactName: string;
   email: string;
-  ruc: string;
+  ruc?: string;
+  dni?: string;
   originDepartment: string;
   originProvince: string;
   originDistrict: string;
@@ -106,16 +106,34 @@ function validateQuote(args: {
   serviceHours: number;
   driverCount: number;
   phone: string;
-}): { email: string; ruc: string; phone: string; serviceHours: number; serviceStart: string; serviceEnd: string } {
+}): {
+  email: string;
+  ruc: string;
+  dni: string;
+  phone: string;
+  serviceHours: number;
+  serviceStart: string;
+  serviceEnd: string;
+} {
   const email = args.email.trim().toLowerCase();
-  const ruc = normalizeRuc(args.ruc);
   const phone = normalizePhone(args.phone);
   if (!email.includes("@") || args.contactName.trim() === "") {
     throw new ConvexError("Completa el nombre y un correo válido.");
   }
-  if (ruc.length !== 11) {
-    throw new ConvexError("El RUC debe tener 11 dígitos.");
+  let identity: { ruc: string; dni: string };
+  try {
+    identity = parseQuoteIdentity({
+      ...(args.ruc !== undefined ? { ruc: args.ruc } : {}),
+      ...(args.dni !== undefined ? { dni: args.dni } : {}),
+    });
+  } catch (cause) {
+    throw new ConvexError(
+      cause instanceof Error
+        ? cause.message
+        : "Ingresa el RUC de 11 dígitos o el DNI de 8 dígitos.",
+    );
   }
+  const { ruc, dni } = identity;
   if (phone.length !== 9) {
     throw new ConvexError("El teléfono debe tener 9 dígitos.");
   }
@@ -141,7 +159,7 @@ function validateQuote(args: {
     throw new ConvexError("Indica las horas aproximadas del servicio.");
   }
   const serviceHours = Math.round(args.serviceHours * 100) / 100;
-  return { email, ruc, phone, serviceHours, serviceStart, serviceEnd };
+  return { email, ruc, dni, phone, serviceHours, serviceStart, serviceEnd };
 }
 
 export const assertStaffUser = internalQuery({
@@ -157,7 +175,12 @@ export const insert = internalMutation({
     return await ctx.db.insert("corporateQuotes", {
       companyName: clean(args.companyName, 120),
       contactName: clean(args.contactName, 120),
-      ruc: clean(args.ruc, 11),
+      ...(args.ruc !== undefined && args.ruc !== ""
+        ? { ruc: clean(args.ruc, 11) }
+        : {}),
+      ...(args.dni !== undefined && args.dni !== ""
+        ? { dni: clean(args.dni, 8) }
+        : {}),
       email: clean(args.email, 160).toLowerCase(),
       phone: clean(args.phone, 9),
       originDepartment: clean(args.originDepartment, 80),
@@ -281,6 +304,7 @@ async function persistAndMaybeEmail(
   ctx: ActionCtx,
   args: QuoteFields & {
     ruc: string;
+    dni: string;
     serviceHours: number;
     source: "web" | "manual";
     createdByUserId?: Id<"users">;
@@ -293,6 +317,7 @@ async function persistAndMaybeEmail(
       companyName: args.companyName,
       contactName: args.contactName,
       ruc: args.ruc,
+      dni: args.dni,
       email: args.email,
       phone: args.phone,
       originDepartment: args.originDepartment,

@@ -3,7 +3,11 @@ import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { normalizeCountryCode } from "./data/countryCatalog";
-import { driverApplicationStatusValidator, sexValidator } from "./schema";
+import {
+  driverApplicationStatusValidator,
+  driverServiceAttributeValidator,
+  sexValidator,
+} from "./schema";
 import {
   getCurrentUser,
   requireDriverApplicationReviewer,
@@ -350,6 +354,9 @@ async function createDriverFromApplication(
       application.additionalLanguage4,
       "additionalLanguage4",
     ),
+    ...(application.serviceAttributes !== undefined
+      ? { serviceAttributes: application.serviceAttributes }
+      : {}),
   });
   await ensureWallet(ctx, driverId);
   await ctx.db.patch(application.userId, {
@@ -463,6 +470,55 @@ export const updateHrProfileExtras = mutation({
     }
 
     return application._id;
+  },
+});
+
+/** Habilita o quita atributos comerciales del chofer, en cualquier momento. */
+export const updateServiceAttributes = mutation({
+  args: {
+    applicationId: v.optional(v.id("driverApplications")),
+    driverId: v.optional(v.id("drivers")),
+    serviceAttributes: v.array(driverServiceAttributeValidator),
+  },
+  handler: async (ctx, args) => {
+    await requireStaff(ctx);
+    const unique = [...new Set(args.serviceAttributes)];
+
+    if (args.applicationId !== undefined) {
+      const application = await ctx.db.get(args.applicationId);
+      if (application === null) {
+        throw new Error("Solicitud no encontrada.");
+      }
+      await requireStaffForRegion(ctx, application);
+      await ctx.db.patch(application._id, { serviceAttributes: unique });
+      const driver = await ctx.db
+        .query("drivers")
+        .withIndex("by_user", (q) => q.eq("userId", application.userId))
+        .unique();
+      if (driver !== null) {
+        await ctx.db.patch(driver._id, { serviceAttributes: unique });
+      }
+      return { serviceAttributes: unique };
+    }
+
+    if (args.driverId === undefined) {
+      throw new Error("Indica la solicitud o el chofer.");
+    }
+    const driver = await ctx.db.get(args.driverId);
+    if (driver === null) {
+      throw new Error("Chofer no encontrado.");
+    }
+    await requireStaffForRegion(ctx, driver);
+    await ctx.db.patch(driver._id, { serviceAttributes: unique });
+    const application = await ctx.db
+      .query("driverApplications")
+      .withIndex("by_user", (q) => q.eq("userId", driver.userId))
+      .order("desc")
+      .first();
+    if (application !== null) {
+      await ctx.db.patch(application._id, { serviceAttributes: unique });
+    }
+    return { serviceAttributes: unique };
   },
 });
 
@@ -593,6 +649,8 @@ export const listForAdmin = query({
           driverId: driver?._id ?? null,
           driverPlate: driver?.vehicle.plate ?? null,
           driverStatus: driver?.status ?? null,
+          serviceAttributes:
+            driver?.serviceAttributes ?? application.serviceAttributes ?? [],
           applicationStatusLabel: formatDriverApplicationStatus(application.status),
           driverStatusLabel:
             driver !== null ? formatDriverStatus(driver.status) : null,

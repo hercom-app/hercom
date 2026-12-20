@@ -122,13 +122,25 @@ export function LocationAccessPrompt({
         <Pressable
           onPress={onDismiss}
           disabled={loading}
-          style={{ paddingVertical: 14, paddingHorizontal: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel="Ahora no"
+          style={{
+            marginTop: 10,
+            width: "100%",
+            height: 52,
+            borderRadius: MOBILITY.radius.control,
+            borderWidth: 1.5,
+            borderColor: HERCOM_COLORS.primary,
+            backgroundColor: HERCOM_COLORS.white,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
           <Text
             style={{
               fontFamily: POPPINS.semibold,
-              fontSize: 15,
-              color: HERCOM_COLORS.textMuted,
+              fontSize: 16,
+              color: HERCOM_COLORS.primary,
             }}
           >
             Ahora no

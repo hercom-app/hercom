@@ -12,9 +12,14 @@ import {
 import { matchesOriginRegion, resolveCountryCode } from "./lib/regionFilters";
 import { normalizeCountryCode } from "./data/countryCatalog";
 import {
+  ADVANCE_REMINDER_MS,
+  ADVANCE_TIMEOUT_CLIENT_MESSAGE,
+  ADVANCE_TIMEOUT_MS,
   computeClientAdvance,
   PENDING_SERVICE_TTL_MS,
 } from "./lib/constants";
+import { scheduleAdvanceDeadline } from "./lib/advanceDeadline";
+import { endOpenCallsForService } from "./tripCalls";
 import { getMarketByCountry } from "./lib/markets";
 import type { MarketPricing } from "./lib/markets";
 import { applyPromotionToListPrice } from "./lib/promotions";
@@ -374,6 +379,7 @@ export const assignDriver = mutation({
       message: `Tu viaje ya tiene chofer asignado. Entrega S/${advanceAmount.toFixed(2)} de anticipo (25%) antes de que salga. Código de inicio: ${securityCode}.`,
       serviceId: service._id,
     });
+    await scheduleAdvanceDeadline(ctx, service._id);
 
     return service._id;
   },
@@ -522,6 +528,134 @@ export const expireStalePending = internalMutation({
       }
     }
     return { expired };
+  },
+});
+
+function isAwaitingAdvance(service: Doc<"services">): boolean {
+  return (
+    service.status === "assigned" &&
+    service.advanceSentAt === undefined &&
+    service.assignedAt !== undefined
+  );
+}
+
+async function remindUnpaidAdvanceIfNeeded(
+  ctx: MutationCtx,
+  service: Doc<"services">,
+  now: number,
+): Promise<boolean> {
+  if (!isAwaitingAdvance(service) || service.assignedAt === undefined) {
+    return false;
+  }
+  if (now - service.assignedAt < ADVANCE_REMINDER_MS) {
+    return false;
+  }
+  if (service.advanceReminderSentAt !== undefined) {
+    return false;
+  }
+  await ctx.db.patch(service._id, { advanceReminderSentAt: now });
+  const advanceAmount =
+    service.advanceAmount ?? computeClientAdvance(service.totalPrice);
+  await createNotification(ctx, {
+    userId: service.clientId,
+    type: "advance_reminder",
+    title: "Falta el anticipo",
+    message: `Te quedan 5 minutos para pagar el anticipo de S/${advanceAmount.toFixed(2)}. Si no se realiza, la reserva se cancelará.`,
+    serviceId: service._id,
+  });
+  return true;
+}
+
+async function cancelUnpaidAdvanceIfNeeded(
+  ctx: MutationCtx,
+  service: Doc<"services">,
+  now: number,
+): Promise<boolean> {
+  if (!isAwaitingAdvance(service) || service.assignedAt === undefined) {
+    return false;
+  }
+  if (now - service.assignedAt < ADVANCE_TIMEOUT_MS) {
+    return false;
+  }
+  await ctx.db.patch(service._id, closedServicePatch("advance_not_paid", now));
+  await endOpenCallsForService(ctx, service._id, "cancelled");
+  if (occupiesFirstTripsSlot(service.status)) {
+    await releaseFirstTripsSlot(ctx, service.clientId);
+  }
+  if (service.driverId !== undefined) {
+    await ctx.db.patch(service.driverId, { status: "available" });
+    const driver = await ctx.db.get(service.driverId);
+    if (driver !== null) {
+      await createNotification(ctx, {
+        userId: driver.userId,
+        type: "advance_timeout",
+        title: "Reserva cancelada",
+        message:
+          "El viaje se canceló porque el cliente no realizó el anticipo a tiempo.",
+        serviceId: service._id,
+      });
+    }
+  }
+  await createNotification(ctx, {
+    userId: service.clientId,
+    type: "advance_timeout",
+    title: "Reserva no generada",
+    message: ADVANCE_TIMEOUT_CLIENT_MESSAGE,
+    serviceId: service._id,
+  });
+  return true;
+}
+
+/** Aviso a los 5 minutos si el cliente aún no registró el anticipo. */
+export const remindUnpaidAdvance = internalMutation({
+  args: { serviceId: v.id("services") },
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get(args.serviceId);
+    if (service === null) {
+      return null;
+    }
+    await remindUnpaidAdvanceIfNeeded(ctx, service, Date.now());
+    return null;
+  },
+});
+
+/** Cancela a los 10 minutos si el anticipo no se registró. */
+export const cancelUnpaidAdvance = internalMutation({
+  args: { serviceId: v.id("services") },
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get(args.serviceId);
+    if (service === null) {
+      return null;
+    }
+    await cancelUnpaidAdvanceIfNeeded(ctx, service, Date.now());
+    return null;
+  },
+});
+
+/**
+ * Red de seguridad cada minuto: viajes asignados sin anticipo.
+ * Cubre reservas anteriores a este plazo y cualquier aviso que no haya corrido.
+ */
+export const sweepUnpaidAdvances = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const assigned = await ctx.db
+      .query("services")
+      .withIndex("by_status", (q) => q.eq("status", "assigned"))
+      .collect();
+    const now = Date.now();
+    let reminded = 0;
+    let cancelled = 0;
+    for (const service of assigned) {
+      if (await cancelUnpaidAdvanceIfNeeded(ctx, service, now)) {
+        cancelled += 1;
+        continue;
+      }
+      if (await remindUnpaidAdvanceIfNeeded(ctx, service, now)) {
+        reminded += 1;
+      }
+    }
+    return { reminded, cancelled };
   },
 });
 
@@ -759,6 +893,7 @@ export const updateStatus = mutation({
         service._id,
         closedServicePatch("cancelled_by_staff"),
       );
+      await endOpenCallsForService(ctx, service._id, "cancelled");
       if (occupiesFirstTripsSlot(service.status)) {
         await releaseFirstTripsSlot(ctx, service.clientId);
       }
@@ -849,6 +984,7 @@ export const startTripWithCode = mutation({
       hourlyRateSnapshot: hourly,
       serviceEndsAt,
     });
+    await endOpenCallsForService(ctx, service._id, "trip_started");
     await ensureServiceTracking(ctx, service._id);
     return {
       serviceId: service._id,
@@ -952,6 +1088,7 @@ export const cancelService = mutation({
         isOwner ? "cancelled_by_client" : "cancelled_by_staff",
       ),
     );
+    await endOpenCallsForService(ctx, service._id, "cancelled");
     if (occupiesFirstTripsSlot(service.status)) {
       await releaseFirstTripsSlot(ctx, service.clientId);
     }
@@ -1462,8 +1599,10 @@ async function loadServiceReview(ctx: QueryCtx, service: Doc<"services">) {
     },
     score: rating?.score ?? null,
     comment: rating?.comment?.trim() || null,
+    clientTagLabels: rating?.clientTagLabels ?? [],
     driverScore: rating?.driverScore ?? null,
     driverComment: rating?.driverComment?.trim() || null,
+    driverTagLabels: rating?.driverTagLabels ?? [],
     routeFileUrl,
     routePointCount: archive === null ? null : archive.trail.length,
     routeArchiveStatus: archive?.status ?? null,
@@ -1544,6 +1683,7 @@ export const listHistoryForDriverAdmin = query({
           driverId: service.driverId,
           assignedAt: service.assignedAt,
           requestedAt: service.requestedAt,
+          serviceType: service.serviceType ?? "app",
           originAddress: service.origin.address,
           destinationAddress: service.destination.address,
           ...review,

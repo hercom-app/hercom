@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, AppState, type AppStateStatus } from "react-native";
 import { useMutation } from "convex/react";
 import { api } from "@proyecto/backend";
@@ -35,6 +35,9 @@ export function useDriverLiveTracking(services: TrackableService[] | undefined) 
   const activeIdRef = useRef<Id<"services"> | null>(null);
   const warnedRef = useRef<Id<"services"> | null>(null);
   const askedRef = useRef<Id<"services"> | null>(null);
+  const pendingServiceRef = useRef<Id<"services"> | null>(null);
+  const [disclosureVisible, setDisclosureVisible] = useState(false);
+  const [trackingEpoch, setTrackingEpoch] = useState(0);
 
   const liveService =
     services?.find((service) => canShareLiveTrip(service.status as Doc<"services">["status"])) ??
@@ -94,11 +97,20 @@ export function useDriverLiveTracking(services: TrackableService[] | undefined) 
       if (cancelled) {
         return;
       }
-      const askPermission = askedRef.current !== serviceId;
+      const alreadyAsked = askedRef.current === serviceId;
+      const backgroundPermission = await Location.getBackgroundPermissionsAsync();
+      if (!backgroundPermission.granted && !alreadyAsked) {
+        pendingServiceRef.current = serviceId;
+        setDisclosureVisible(true);
+        return;
+      }
       askedRef.current = serviceId;
       let background = false;
       try {
-        background = await startTripLocationUpdates(serviceId, askPermission);
+        background = await startTripLocationUpdates(
+          serviceId,
+          !alreadyAsked && backgroundPermission.granted,
+        );
       } catch {
         background = false;
       }
@@ -160,5 +172,38 @@ export function useDriverLiveTracking(services: TrackableService[] | undefined) 
     appendMyLocationBatch,
     ensureForMyService,
     updateMyLiveLocation,
+    trackingEpoch,
   ]);
+
+  async function acceptBackgroundDisclosure() {
+    const serviceId = pendingServiceRef.current;
+    setDisclosureVisible(false);
+    if (serviceId === null) {
+      return;
+    }
+    askedRef.current = serviceId;
+    pendingServiceRef.current = null;
+    try {
+      await startTripLocationUpdates(serviceId, true);
+    } catch {
+      // Si niega el permiso del sistema, el viaje sigue con la app abierta.
+    }
+    setTrackingEpoch((value) => value + 1);
+  }
+
+  function declineBackgroundDisclosure() {
+    const serviceId = pendingServiceRef.current;
+    setDisclosureVisible(false);
+    pendingServiceRef.current = null;
+    if (serviceId !== null) {
+      askedRef.current = serviceId;
+    }
+    setTrackingEpoch((value) => value + 1);
+  }
+
+  return {
+    disclosureVisible,
+    acceptBackgroundDisclosure,
+    declineBackgroundDisclosure,
+  };
 }

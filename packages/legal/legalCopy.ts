@@ -1,6 +1,6 @@
 /** Textos legales de HERCOM — Chofer para Remplazo (Perú). */
 
-export const LEGAL_UPDATED = "20 de noviembre de 2026";
+export const LEGAL_UPDATED = "19 de diciembre de 2026";
 
 export type LegalBlock =
   | { kind: "p"; text: string }
@@ -707,7 +707,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       blocks: [
         {
           kind: "p",
-          text: "Puede acceder a sus datos, obtener confirmación del tratamiento y una copia. Puede actualizarlos, pedir la rectificación de los inexactos y la supresión cuando ya no sean necesarios para la finalidad. Puede pedir la limitación, oponerse y revocar el consentimiento, y ejercer la portabilidad. También puede no ser objeto de decisiones basadas únicamente en un tratamiento automatizado. Ejerce estos derechos contactando con HERCOM.",
+          text: "Puede acceder a sus datos, obtener confirmación del tratamiento y una copia. Puede actualizarlos, pedir la rectificación de los inexactos y la supresión cuando ya no sean necesarios para la finalidad. Puede pedir la limitación, oponerse y revocar el consentimiento, y ejercer la portabilidad. También puede no ser objeto de decisiones basadas únicamente en un tratamiento automatizado. Puede eliminar su cuenta desde la app, en Mi información o en Perfil, o pedirlo en https://www.hercom.pe/eliminar-cuenta. Al eliminar la cuenta se cierra el acceso y se borran el perfil, las fotos, los lugares guardados y los chats de soporte. Las llamadas por internet no se graban ni se guardan. Los viajes ya hechos se conservan sin el nombre de la persona, durante el plazo legal.",
         },
       ],
     },
@@ -745,7 +745,17 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       blocks: [
         {
           kind: "p",
-          text: "La aplicación usa geolocalización para informar en tiempo real el estado del viaje, la hora estimada de llegada y la ubicación del Chofer para Remplazo. Para funcionar y dar esa información, la app necesita acceder a la ubicación del dispositivo. Esa información se usa para mejorar la experiencia del viaje y no se comparte con terceros sin consentimiento explícito.",
+          text: "La aplicación usa geolocalización para informar en tiempo real el estado del viaje, la hora estimada de llegada y la ubicación del Chofer para Remplazo. El cliente usa la ubicación precisa mientras la app está abierta, para completar el punto de recojo. Durante un viaje ya iniciado, el chofer comparte la ubicación precisa también cuando la app no está abierta o usa Waze, para que el cliente y soporte vean la ruta real. Ese registro empieza al iniciar el viaje y se detiene al terminarlo. No se usa para publicidad. Si el chofer no acepta la ubicación en segundo plano, la ruta solo se guarda con la app abierta.",
+        },
+      ],
+    },
+    {
+      id: "microfono",
+      title: "12. Micrófono y llamadas",
+      blocks: [
+        {
+          kind: "p",
+          text: "Hasta que el chofer llega al punto de recojo, el cliente y el chofer pueden llamarse por internet dentro de la app. Para eso Hercom usa el micrófono. El audio viaja en vivo entre los dos teléfonos. No se graba, no se guarda y no se usa para publicidad. Al iniciar el servicio la llamada se desactiva.",
         },
       ],
     },

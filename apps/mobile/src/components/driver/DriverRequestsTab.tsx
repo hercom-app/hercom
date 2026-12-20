@@ -366,6 +366,27 @@ function RequestCard({
                 ? "Nuevo"
                 : `${card.clientTrips} ${card.clientTrips === 1 ? "viaje" : "viajes"}`}
           </Text>
+          {service.serviceType === "premium" ? (
+            <View
+              style={{
+                marginTop: 4,
+                backgroundColor: "#EDE9FE",
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 11,
+                  color: "#5B21B6",
+                }}
+              >
+                Premium
+              </Text>
+            </View>
+          ) : null}
         </View>
         <Avatar uri={card.clientPhotoUrl} />
       </View>
@@ -488,15 +509,17 @@ function EmptyState({
           paddingHorizontal: 22,
           paddingVertical: 12,
           borderRadius: 16,
-          backgroundColor: colors.surfaceSunken,
+          borderWidth: 1.5,
+          borderColor: HERCOM_COLORS.primary,
+          backgroundColor: HERCOM_COLORS.white,
         }}
       >
         {loading ? (
-          <ActivityIndicator size="small" color={colors.textStrong} />
+          <ActivityIndicator size="small" color={HERCOM_COLORS.primary} />
         ) : (
-          <Text style={{ fontSize: 20, color: colors.textStrong, marginTop: -2 }}>↻</Text>
+          <Text style={{ fontSize: 20, color: HERCOM_COLORS.primary, marginTop: -2 }}>↻</Text>
         )}
-        <Text style={{ fontFamily: POPPINS.medium, fontSize: 17, color: colors.textStrong }}>
+        <Text style={{ fontFamily: POPPINS.medium, fontSize: 17, color: HERCOM_COLORS.primary }}>
           {actionLabel}
         </Text>
       </TouchableOpacity>

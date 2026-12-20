@@ -106,6 +106,7 @@ type ChoferRow = {
   application: DriverApplicationForAdmin | null;
   finance: DriverFinanceInfo;
   driverId: Id<"drivers"> | null;
+  serviceAttributes: Array<"premium" | "corporativo" | "seguro" | "flota">;
 };
 
 export function DriversView({
@@ -191,6 +192,8 @@ export function DriversView({
         registeredAt: driver._creationTime,
         application: application ?? null,
         driverId: driver._id,
+        serviceAttributes:
+          driver.serviceAttributes ?? application?.serviceAttributes ?? [],
         finance: {
           hasProfile: true,
           fullName: driver.fullName,
@@ -229,6 +232,7 @@ export function DriversView({
         registeredAt: application.submittedAt,
         application,
         driverId: null,
+        serviceAttributes: application.serviceAttributes ?? [],
         finance: {
           hasProfile: false,
           fullName: undefined,
@@ -365,6 +369,8 @@ export function DriversView({
             showFinance={showFinance}
             canEditHrExtras={canEditHrExtras}
             canReviewApplication={canReviewDriverApplication}
+            driverId={selectedRow.driverId}
+            serviceAttributes={selectedRow.serviceAttributes}
           />
         )}
       </AdminPage>

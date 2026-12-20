@@ -291,6 +291,10 @@ export function DriverWalletTopUpView({
             accessibilityLabel="Confirmar pago"
             style={{
               height: 44,
+              borderRadius: 14,
+              borderWidth: 1.5,
+              borderColor: wallet.ctaBg,
+              backgroundColor: "#FFFFFF",
               alignItems: "center",
               justifyContent: "center",
               opacity: submitting ? 0.85 : 1,
@@ -300,7 +304,7 @@ export function DriverWalletTopUpView({
               style={{
                 fontFamily: WALLET_FONT.semibold,
                 fontSize: WALLET_TYPE.caption,
-                color: wallet.text,
+                color: wallet.ctaBg,
               }}
             >
               Confirmar

@@ -33,6 +33,7 @@ import { useAppTheme } from "../contexts/ThemeContext";
 import { hasDriverOrdersReady } from "../lib/driverPayoutReady";
 import { DriverOrdersSheet } from "../components/driver/DriverOrdersSheet";
 import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUnavailableBar";
+import { BackgroundLocationDisclosure } from "../components/BackgroundLocationDisclosure";
 import { DriverSafeTopProvider } from "../components/driver/DriverShellInset";
 import { MOBILITY, POPPINS } from "../constants/theme";
 import { shouldOpenDriverRatingPrompt } from "../lib/driverRatingPrompt";
@@ -50,7 +51,7 @@ export function DriverDashboard() {
   const [tab, setTab] = useState<DriverTab>("servicio");
   const [moneyDayKey, setMoneyDayKey] = useState<string | null>(null);
   const [walletFlow, setWalletFlow] = useState<WalletFlow>("balance");
-  const [chatsSection, setChatsSection] = useState<ChatsSection>("viajes");
+  const [chatsSection, setChatsSection] = useState<ChatsSection>("inbox");
   const [profileSection, setProfileSection] = useState<"menu" | "datos">("menu");
   const [radiusOpen, setRadiusOpen] = useState(false);
   const [ordersPrompt, setOrdersPrompt] = useState(false);
@@ -67,6 +68,9 @@ export function DriverDashboard() {
   const [paymentMethod, setPaymentMethod] = useState<TripPaymentMethod | null>(null);
   const [clientRatingScore, setClientRatingScore] = useState(0);
   const [clientRatingComment, setClientRatingComment] = useState("");
+  const [clientRatingTagIds, setClientRatingTagIds] = useState<
+    Id<"ratingTags">[]
+  >([]);
   const [summaryServiceId, setSummaryServiceId] =
     useState<Id<"services"> | null>(null);
 
@@ -121,6 +125,7 @@ export function DriverDashboard() {
       score: clientRatingScore,
       paymentMethod,
       ...(trimmedComment !== "" ? { comment: trimmedComment } : {}),
+      ...(clientRatingTagIds.length > 0 ? { tagIds: clientRatingTagIds } : {}),
     })
       .then(() => {
         ratedDriverServiceIds.current.add(ratedServiceId);
@@ -143,6 +148,7 @@ export function DriverDashboard() {
     setPaymentMethod(null);
     setClientRatingScore(0);
     setClientRatingComment("");
+    setClientRatingTagIds([]);
     setDriverRatingError(null);
   }, [rateClientServiceId]);
 
@@ -258,7 +264,7 @@ export function DriverDashboard() {
   ]);
 
   useAndroidBackHandler(handleAndroidBack);
-  useDriverLiveTracking(services);
+  const backgroundLocation = useDriverLiveTracking(services);
 
   if (driver === undefined) {
     return (
@@ -277,10 +283,19 @@ export function DriverDashboard() {
 
   if (checklistServiceId !== null) {
     return (
-      <ChecklistRecojoScreen
-        serviceId={checklistServiceId}
-        onBack={() => setChecklistServiceId(null)}
-      />
+      <>
+        <ChecklistRecojoScreen
+          serviceId={checklistServiceId}
+          onBack={() => setChecklistServiceId(null)}
+        />
+        <BackgroundLocationDisclosure
+          visible={backgroundLocation.disclosureVisible}
+          onAccept={() => {
+            void backgroundLocation.acceptBackgroundDisclosure();
+          }}
+          onDecline={backgroundLocation.declineBackgroundDisclosure}
+        />
+      </>
     );
   }
 
@@ -363,6 +378,9 @@ export function DriverDashboard() {
           notifications={notifications}
           unreadNotifications={unreadNotifications}
           services={services}
+          onOpenRadius={() => setRadiusOpen(true)}
+          onOpenWallet={goToTopUp}
+          onOpenSafety={() => setSafetyOpen(true)}
         />
       );
       break;
@@ -494,6 +512,7 @@ export function DriverDashboard() {
           </View>
 
           <RateServiceStars
+            audience="client"
             title="¿Cómo fue el cliente?"
             subtitle="Tu valoración ayuda a la comunidad."
             submitting={driverRatingSubmitting}
@@ -503,6 +522,8 @@ export function DriverDashboard() {
             onScoreChange={setClientRatingScore}
             comment={clientRatingComment}
             onCommentChange={setClientRatingComment}
+            tagIds={clientRatingTagIds}
+            onTagIdsChange={setClientRatingTagIds}
             onSubmit={() => {}}
           />
         </RatingScreenFrame>
@@ -511,6 +532,13 @@ export function DriverDashboard() {
       <TripSummaryModal
         serviceId={summaryServiceId}
         onClose={() => setSummaryServiceId(null)}
+      />
+      <BackgroundLocationDisclosure
+        visible={backgroundLocation.disclosureVisible}
+        onAccept={() => {
+          void backgroundLocation.acceptBackgroundDisclosure();
+        }}
+        onDecline={backgroundLocation.declineBackgroundDisclosure}
       />
     </View>
   );

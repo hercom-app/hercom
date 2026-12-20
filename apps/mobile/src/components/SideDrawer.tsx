@@ -22,7 +22,7 @@ import { LegalDocumentModal } from "./LegalDocumentModal";
 import { ClientSocialLinks } from "./ClientSocialLinks";
 import { UiBadge } from "./ui";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
-import { formatClientDisplayName } from "./client/ClientAccountUi";
+import { formatClientGivenName } from "./client/ClientAccountUi";
 
 const DRAWER_WIDTH = Math.min(Dimensions.get("window").width * 0.88, 360);
 
@@ -98,14 +98,12 @@ export function SideDrawer({
 
   const displayName =
     me !== undefined && me !== null
-      ? formatClientDisplayName({
+      ? formatClientGivenName({
           firstName: me.firstName,
-          firstLastName: me.firstLastName,
-          secondLastName: me.secondLastName,
           fallback: userName || me.name || me.email || undefined,
         })
       : userName.trim() !== ""
-        ? userName
+        ? formatClientGivenName({ fallback: userName })
         : "Tu nombre";
 
   const subtitle = userEmail?.trim() ?? me?.email?.trim() ?? "";

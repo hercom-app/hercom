@@ -7,6 +7,7 @@ import { useAppMode } from "../contexts/AppModeContext";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { setAppErrorScreen } from "../lib/appErrorReporter";
 import { ClientPendingRating } from "../components/ClientPendingRating";
+import { SystemRequirementsGate } from "../components/SystemRequirementsGate";
 import { ClientDashboard } from "./ClientDashboard";
 import { DriverDashboard } from "./DriverDashboard";
 import { DriverRegisterScreen } from "./DriverRegisterScreen";
@@ -84,13 +85,17 @@ export function HomeScreen() {
   }
 
   if (mode === "driver" && hasDriverProfile) {
-    return <DriverDashboard />;
+    return (
+      <SystemRequirementsGate mode="driver">
+        <DriverDashboard />
+      </SystemRequirementsGate>
+    );
   }
 
   return (
-    <>
+    <SystemRequirementsGate mode="client">
       <ClientDashboard initialMenuSection={clientInitialSection} />
       <ClientPendingRating />
-    </>
+    </SystemRequirementsGate>
   );
 }

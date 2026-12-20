@@ -54,7 +54,18 @@ export function QuoteRequirementSummary({ quote }: { quote: Doc<"corporateQuotes
         />
         <Fact label="Contacto" value={quote.contactName} />
         <Fact label="Empresa" value={quote.companyName === "" ? "—" : quote.companyName} />
-        <Fact label="RUC" value={quote.ruc ?? "—"} />
+        <Fact
+          label="RUC o DNI"
+          value={
+            quote.dni !== undefined && quote.dni !== ""
+              ? `DNI ${quote.dni}`
+              : quote.ruc !== undefined && quote.ruc !== ""
+                ? quote.ruc.length === 8
+                  ? `DNI ${quote.ruc}`
+                  : `RUC ${quote.ruc}`
+                : "—"
+          }
+        />
         <Fact label="Correo" value={quote.email} />
         <Fact label="Teléfono" value={quote.phone} />
         <Fact

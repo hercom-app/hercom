@@ -466,6 +466,7 @@ export const listLiveForAdmin = query({
           serviceId: service._id,
           status: service.status,
           requestedAt: service.requestedAt,
+          serviceType: service.serviceType ?? "app",
           originAddress: service.origin.address,
           destinationAddress: service.destination.address,
           totalPrice: service.totalPrice,

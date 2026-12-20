@@ -3,6 +3,8 @@ import {
   isGoogleMapsApiKeyConfigured,
   requireGoogleMapsApiKey,
 } from "./googleMapsConfig";
+import { googleFetch } from "./googleFetch";
+import { googleGeocodeResults } from "./googleGeocodePayload";
 
 export { isGoogleMapsApiKeyConfigured } from "./googleMapsConfig";
 
@@ -20,7 +22,7 @@ type GoogleGeocodeResult = {
 
 type GoogleGeocodeResponse = {
   status: string;
-  results: GoogleGeocodeResult[];
+  results?: GoogleGeocodeResult[];
   error_message?: string;
 };
 
@@ -193,24 +195,19 @@ export async function reverseGeocodeWithGoogle(
     `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}` +
     `&key=${encodeURIComponent(apiKey)}&language=es&region=pe`;
 
-  const response = await fetch(url);
+  const response = await googleFetch(url);
   if (!response.ok) {
     throw new Error("No se pudo contactar a Google Maps Geocoding.");
   }
 
   const data = (await response.json()) as GoogleGeocodeResponse;
-  if (data.status !== "OK" || data.results.length === 0) {
-    throw new Error(
-      data.error_message ??
-        "Google Maps no encontró dirección para esta ubicación.",
-    );
-  }
+  const results = googleGeocodeResults(data) as GoogleGeocodeResult[];
 
   const matches: Array<{
     result: GoogleGeocodeResult;
     region: NonNullable<ReturnType<typeof resolvePeruRegionFromGoogleComponents>>;
   }> = [];
-  for (const result of data.results) {
+  for (const result of results) {
     const components = result.address_components;
     const department = getComponent(
       components,

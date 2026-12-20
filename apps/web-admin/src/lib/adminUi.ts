@@ -35,7 +35,7 @@ export const btnPrimaryClass =
   "inline-flex h-10 items-center justify-center rounded-xl bg-[#0B70FE] px-4 text-[13.5px] font-medium text-white shadow-sm transition hover:bg-[#0959CC] focus:outline-none focus:ring-2 focus:ring-[#0B70FE]/25 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const btnSecondaryClass =
-  "inline-flex h-10 items-center justify-center rounded-xl border border-[#DCE1E8] bg-white px-4 text-[13.5px] font-medium text-[#374151] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(15,23,42,0.04)] transition hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-10 items-center justify-center rounded-xl border border-[#0B70FE] bg-white px-4 text-[13.5px] font-medium text-[#0B70FE] transition hover:bg-[#EEF4FE] focus:outline-none focus:ring-2 focus:ring-[#0B70FE]/25 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const btnGhostClass =
   "inline-flex h-10 items-center justify-center rounded-xl px-3 text-[13.5px] font-medium text-[#4B5563] transition hover:bg-[#F1F5F9]";

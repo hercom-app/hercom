@@ -1,23 +1,13 @@
 import * as Sentry from "@sentry/react-native";
-import { OUTSIDE_OPERATION_MESSAGE } from "@proyecto/backend/limaZones";
+import {
+  argumentValidationField,
+  isTechnicalServerError,
+  knownServerMessage,
+} from "./convexErrorClassify";
 
 /** Lo que ve la persona cuando el fallo es del servidor y no se puede explicar. */
 export const APP_SUPPORT_ERROR =
   "Hemos tenido un error. Comunícate con Soporte.";
-
-const KNOWN_SERVER_MESSAGES = [
-  OUTSIDE_OPERATION_MESSAGE,
-  "Este DNI ya está registrado",
-  "Indica tus años de experiencia manejando",
-  "DNI inválido",
-  "Sube las 3 fotos del brevete físico",
-  "Sube el brevete digital",
-  "Sube la selfie sosteniendo el brevete",
-  "Debes firmar digitalmente la autorización",
-  "Selecciona tu departamento",
-  "Debes ser mayor de 18 años",
-  "Faltan las 6 fotos del vehículo",
-] as const;
 
 /** Extrae el mensaje útil de errores Convex (evita wrappers y «Called by client»). */
 export function convexErrorMessage(
@@ -30,28 +20,18 @@ export function convexErrorMessage(
   const fromStructured = readStructuredConvexError(error);
   const blob = [fromStructured, raw].filter((part) => part !== null && part !== "").join("\n");
 
-  for (const known of KNOWN_SERVER_MESSAGES) {
-    if (blob.includes(known)) {
-      return known.endsWith(".") ? known : `${known}.`;
-    }
+  const known = knownServerMessage(blob);
+  if (known !== null) {
+    return known;
   }
 
   if (blob.includes("drivingExperienceYears")) {
     return fieldValidationMessage("drivingExperienceYears");
   }
 
-  const argLine = blob.match(/ArgumentValidationError[^\n]*/i)?.[0];
-  if (argLine !== undefined) {
-    const missing = argLine.match(
-      /missing (?:the )?required field [`'"]([^`'"]+)[`'"]/i,
-    );
-    if (missing?.[1] !== undefined) {
-      return fieldValidationMessage(missing[1]);
-    }
-    const extra = argLine.match(/unexpected field [`'"]([^`'"]+)[`'"]/i);
-    if (extra?.[1] !== undefined) {
-      return fieldValidationMessage(extra[1]);
-    }
+  const invalidField = argumentValidationField(blob);
+  if (invalidField !== null) {
+    return fieldValidationMessage(invalidField);
   }
 
   if (isTechnicalServerError(blob)) {
@@ -127,16 +107,6 @@ export function convexErrorMessage(
   }
 
   return fallback;
-}
-
-function isTechnicalServerError(text: string): boolean {
-  return (
-    /\[CONVEX\b/i.test(text) ||
-    /\bServer Error\b/.test(text) ||
-    /Request ID:/i.test(text) ||
-    /ArgumentValidationError/i.test(text) ||
-    /Called by client/i.test(text)
-  );
 }
 
 function errorToRawString(error: unknown): string {

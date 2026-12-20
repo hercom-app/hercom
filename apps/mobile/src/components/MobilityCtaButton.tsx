@@ -42,7 +42,7 @@ export function MobilityCtaButton({
               ? HERCOM_COLORS.primaryDark
               : HERCOM_COLORS.primary,
           borderWidth: secondary ? 1.5 : 0,
-          borderColor: secondary ? MOBILITY.border : HERCOM_COLORS.primary,
+          borderColor: HERCOM_COLORS.primary,
           alignItems: "center",
           justifyContent: "center",
           paddingHorizontal: 20,
@@ -58,7 +58,7 @@ export function MobilityCtaButton({
             fontFamily: POPPINS.bold,
             fontSize: 17,
             lineHeight: 22,
-            color: secondary ? MOBILITY.ink : HERCOM_COLORS.white,
+            color: secondary ? HERCOM_COLORS.primary : HERCOM_COLORS.white,
             letterSpacing: 0.2,
           }}
         >

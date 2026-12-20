@@ -23,6 +23,7 @@ export function ClientPendingRating() {
   const [balanceMethod, setBalanceMethod] = useState<TripPaymentMethod | null>(null);
   const [ratingScore, setRatingScore] = useState(0);
   const [ratingComment, setRatingComment] = useState("");
+  const [ratingTagIds, setRatingTagIds] = useState<Id<"ratingTags">[]>([]);
   const pendingId = pending?.clientServiceId ?? null;
   const serviceId =
     pendingId !== null && pendingId !== ratedId && summaryId === null ? pendingId : null;
@@ -40,6 +41,7 @@ export function ClientPendingRating() {
     }
     setRatingScore(0);
     setRatingComment("");
+    setRatingTagIds([]);
     setBalanceMethod(null);
     setError(null);
   }, [serviceId]);
@@ -70,6 +72,7 @@ export function ClientPendingRating() {
         serviceId: serviceId as Id<"services">,
         score: ratingScore,
         ...(trimmed !== "" ? { comment: trimmed } : {}),
+        ...(ratingTagIds.length > 0 ? { tagIds: ratingTagIds } : {}),
       });
     };
     void send()
@@ -195,6 +198,7 @@ export function ClientPendingRating() {
               )}
 
               <RateServiceStars
+                audience="driver"
                 title="¿Cómo estuvo el servicio?"
                 subtitle="Tu valoración queda en el perfil del chofer."
                 submitting={submitting}
@@ -204,6 +208,8 @@ export function ClientPendingRating() {
                 onScoreChange={setRatingScore}
                 comment={ratingComment}
                 onCommentChange={setRatingComment}
+                tagIds={ratingTagIds}
+                onTagIdsChange={setRatingTagIds}
                 onSubmit={() => {}}
               />
         </RatingScreenFrame>

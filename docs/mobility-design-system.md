@@ -116,7 +116,9 @@ El primario no es un bloque estático. Sigue siendo una sola pieza azul, con res
 - El texto puede ir con un ícono de la misma acción, en blanco y a la izquierda: `+` en «Pedir otro servicio», flecha en «Ir» o continuar. El ícono no cambia de color ni compite con la etiqueta.
 - Al presionar: `activeOpacity` cerca de `0.85` y, en `pressIn`, una compresión leve (escala `0.98`) o el tono `HERCOM_COLORS.primaryDark` `#0959CC`. Una sola de las dos respuestas de tono; no las dos a la vez si el resultado se ve oscuro y encogido.
 - Sombra suave, la de `ELEVATION.card`: el botón se separa del lienzo sin parecer un bloque pesado. Sin sombra negra fuerte ni un segundo color de marca.
-- Secundario / sign out: outline blanco + texto danger. Sin ícono de acción primaria ni la sombra del CTA azul.
+- Primario: fondo `#0B70FE` y letra blanca. Nunca letra negra sobre el azul institucional.
+- Secundario: fondo blanco, borde `#0B70FE` y letra `#0B70FE`. Sin sombra del CTA azul.
+- Cerrar sesión y cancelar siguen en rojo `#C2272D` sobre outline blanco.
 
 ### 4.4 Vista → código (Hercom hoy)
 

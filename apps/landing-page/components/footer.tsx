@@ -39,6 +39,11 @@ export const Footer = () => {
                 Política de privacidad
               </NextLink>
             </li>
+            <li>
+              <NextLink className={linkClass} href="/eliminar-cuenta">
+                Eliminar cuenta
+              </NextLink>
+            </li>
           </ul>
         </div>
 

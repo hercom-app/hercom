@@ -15,6 +15,7 @@ import {
   isGoogleMapsApiKeyConfigured,
   requireGoogleMapsApiKey,
 } from "./googleMapsConfig";
+import { googleFetch } from "./googleFetch";
 
 type PlacesNewAddressComponent = {
   longText?: string;
@@ -380,7 +381,7 @@ export async function fetchPlaceSuggestions(
     };
   }
 
-  const response = await fetch(PLACES_AUTOCOMPLETE_URL, {
+  const response = await googleFetch(PLACES_AUTOCOMPLETE_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -457,7 +458,7 @@ export async function fetchPlaceDetails(
 ): Promise<SelectedPlace> {
   const apiKey = requireGoogleMapsApiKey();
   const params = new URLSearchParams({ sessionToken });
-  const response = await fetch(
+  const response = await googleFetch(
     `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?${params.toString()}`,
     {
       headers: {

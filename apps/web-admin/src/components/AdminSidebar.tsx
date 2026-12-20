@@ -74,6 +74,18 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    id: "ratingTags",
+    label: "Comentarios de valoración",
+    description: "Etiquetas al calificar",
+    icon: (
+      <NavIcon>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M12 3.6l2.1 4.3 4.7.7-3.4 3.3.8 4.7L12 14.4 7.8 16.6l.8-4.7L5.2 8.6l4.7-.7L12 3.6z" strokeLinejoin="round" />
+        </svg>
+      </NavIcon>
+    ),
+  },
+  {
     id: "promotions",
     label: "Promociones",
     description: "Campañas por región",

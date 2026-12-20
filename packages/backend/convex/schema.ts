@@ -101,6 +101,8 @@ export const serviceRequestChannelValidator = v.union(
 export const serviceClosureReasonValidator = v.union(
   v.literal("cancelled_by_client"),
   v.literal("cancelled_by_staff"),
+  /** El cliente no pagó el anticipo en 10 minutos. */
+  v.literal("advance_not_paid"),
   /** Legacy: antes se guardaba cancelled + este motivo. */
   v.literal("unattended"),
 );
@@ -113,6 +115,8 @@ export const notificationTypeValidator = v.union(
   v.literal("driver_arrived_pickup"),
   v.literal("advance_confirmed"),
   v.literal("advance_sent"),
+  v.literal("advance_reminder"),
+  v.literal("advance_timeout"),
   v.literal("trip_route_updated"),
   v.literal("trip_extended"),
   v.literal("extension_requested"),
@@ -120,6 +124,7 @@ export const notificationTypeValidator = v.union(
   v.literal("extension_accepted"),
   v.literal("extension_rejected"),
   v.literal("service_message"),
+  v.literal("trip_call"),
   v.literal("support_reply"),
 );
 
@@ -148,6 +153,14 @@ export const driverApplicationStatusValidator = v.union(
   v.literal("pending"),
   v.literal("approved"),
   v.literal("rejected"),
+);
+
+/** Atributos comerciales que el panel habilita en un chofer. */
+export const driverServiceAttributeValidator = v.union(
+  v.literal("premium"),
+  v.literal("corporativo"),
+  v.literal("seguro"),
+  v.literal("flota"),
 );
 
 export const locationValidator = v.object({
@@ -292,6 +305,8 @@ export default defineSchema({
     publicPhotoStorageId: v.optional(v.id("_storage")),
     /** Texto breve que ve el cliente junto a la oferta. */
     aboutMe: v.optional(v.string()),
+    /** Premium, corporativo, seguro y/o flota. Se puede cambiar en cualquier momento. */
+    serviceAttributes: v.optional(v.array(driverServiceAttributeValidator)),
   })
     .index("by_user", ["userId"])
     .index("by_status", ["status"]),
@@ -342,6 +357,8 @@ export default defineSchema({
     additionalLanguage2: v.optional(v.string()),
     additionalLanguage3: v.optional(v.string()),
     additionalLanguage4: v.optional(v.string()),
+    /** Premium, corporativo, seguro y/o flota. Se puede cambiar en cualquier momento. */
+    serviceAttributes: v.optional(v.array(driverServiceAttributeValidator)),
   })
     .index("by_user", ["userId"])
     .index("by_dni", ["dni"])
@@ -389,6 +406,8 @@ export default defineSchema({
     advanceAmount: v.optional(v.number()),
     /** Cliente confirmó que envió el adelanto (25%). */
     advanceSentAt: v.optional(v.number()),
+    /** Aviso de 5 minutos si aún no registró el anticipo. */
+    advanceReminderSentAt: v.optional(v.number()),
     advancePaymentMethod: v.optional(tripPaymentMethodValidator),
     /** Chofer confirmó que recibió el adelanto. */
     advanceConfirmedAt: v.optional(v.number()),
@@ -644,11 +663,36 @@ export default defineSchema({
     driverScore: v.optional(v.number()),
     driverComment: v.optional(v.string()),
     driverRatedAt: v.optional(v.number()),
+    /** Etiquetas que eligió el cliente al valorar al chofer. */
+    clientTagIds: v.optional(v.array(v.id("ratingTags"))),
+    /** Texto de esas etiquetas al momento de valorar, para el historial. */
+    clientTagLabels: v.optional(v.array(v.string())),
+    /** Etiquetas que eligió el chofer al valorar al cliente. */
+    driverTagIds: v.optional(v.array(v.id("ratingTags"))),
+    driverTagLabels: v.optional(v.array(v.string())),
     createdAt: v.number(),
   })
     .index("by_service", ["serviceId"])
     .index("by_driver", ["driverId"])
     .index("by_client", ["clientId"]),
+
+  /**
+   * Comentarios predeterminados de valoración.
+   * `audience: "driver"`: el cliente valora al chofer.
+   * `audience: "client"`: el chofer valora al cliente.
+   */
+  ratingTags: defineTable({
+    slug: v.string(),
+    audience: v.union(v.literal("driver"), v.literal("client")),
+    label: v.string(),
+    tone: v.union(v.literal("positive"), v.literal("negative")),
+    sortOrder: v.number(),
+    active: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_audience", ["audience", "sortOrder"]),
 
   /**
    * Configuración comercial por país (moneda local y tipo de cambio a USD).
@@ -818,6 +862,47 @@ export default defineSchema({
   }).index("by_service", ["serviceId", "createdAt"]),
 
   /**
+   * Llamada por internet entre cliente y chofer, solo hasta el recojo.
+   * No guarda audio.
+   */
+  serviceCalls: defineTable({
+    serviceId: v.id("services"),
+    callerUserId: v.id("users"),
+    calleeUserId: v.id("users"),
+    callerRole: v.union(v.literal("client"), v.literal("driver")),
+    status: v.union(
+      v.literal("ringing"),
+      v.literal("active"),
+      v.literal("ended"),
+    ),
+    createdAt: v.number(),
+    answeredAt: v.optional(v.number()),
+    endedAt: v.optional(v.number()),
+    endReason: v.optional(
+      v.union(
+        v.literal("hangup"),
+        v.literal("rejected"),
+        v.literal("missed"),
+        v.literal("trip_started"),
+        v.literal("cancelled"),
+      ),
+    ),
+  })
+    .index("by_service", ["serviceId"])
+    .index("by_status", ["status"])
+    .index("by_callee_status", ["calleeUserId", "status"])
+    .index("by_caller_status", ["callerUserId", "status"]),
+
+  /** Oferta, respuesta e ICE de la llamada. Se borra al colgar. */
+  serviceCallSignals: defineTable({
+    callId: v.id("serviceCalls"),
+    fromUserId: v.id("users"),
+    kind: v.union(v.literal("offer"), v.literal("answer"), v.literal("ice")),
+    payload: v.string(),
+    createdAt: v.number(),
+  }).index("by_call", ["callId", "createdAt"]),
+
+  /**
    * Crashes y errores de la app móvil. Identifican al usuario y al
    * dispositivo para diagnosticar cierres (p. ej. franja de estado).
    */
@@ -853,6 +938,8 @@ export default defineSchema({
     companyName: v.string(),
     contactName: v.string(),
     ruc: v.optional(v.string()),
+    /** DNI de 8 dígitos cuando pide una persona, no una empresa. */
+    dni: v.optional(v.string()),
     email: v.string(),
     phone: v.string(),
     city: v.optional(v.string()),

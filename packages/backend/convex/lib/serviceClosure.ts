@@ -4,6 +4,7 @@ import type { Doc } from "../_generated/dataModel";
 export const SERVICE_CLOSURE_REASONS = [
   "cancelled_by_client",
   "cancelled_by_staff",
+  "advance_not_paid",
 ] as const;
 
 export type ServiceClosureReason = (typeof SERVICE_CLOSURE_REASONS)[number];
@@ -36,7 +37,8 @@ export function isUnattendedService(service: ServiceClosureFields): boolean {
   }
   if (
     service.closureReason === "cancelled_by_client" ||
-    service.closureReason === "cancelled_by_staff"
+    service.closureReason === "cancelled_by_staff" ||
+    service.closureReason === "advance_not_paid"
   ) {
     return false;
   }
@@ -61,6 +63,12 @@ export function getAdminServiceStatusLabel(
   };
   if (service.status === "cancelled" && isUnattendedService(service)) {
     return "No atendido";
+  }
+  if (
+    service.status === "cancelled" &&
+    service.closureReason === "advance_not_paid"
+  ) {
+    return "Sin anticipo";
   }
   return labels[service.status] ?? service.status;
 }

@@ -120,12 +120,13 @@ export function DriverExtensionCard({ service }: { service: Doc<"services"> }) {
               height: 44,
               borderRadius: 12,
               borderWidth: 1.5,
-              borderColor: colors.textStrong,
+              borderColor: HERCOM_COLORS.primary,
+              backgroundColor: HERCOM_COLORS.white,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: colors.textStrong }}>
+            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
               Contraofertar
             </Text>
           </TouchableOpacity>

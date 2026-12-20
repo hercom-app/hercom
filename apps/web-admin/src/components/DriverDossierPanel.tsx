@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAction, useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@proyecto/backend";
+import type { Id } from "@proyecto/backend/dataModel";
 import {
   btnPrimaryClass,
   btnSecondaryClass,
@@ -142,6 +143,15 @@ export type DriverFinanceInfo = {
   walletBalance: number | undefined;
 };
 
+const SERVICE_ATTRIBUTES = [
+  { id: "premium", label: "Chofer Premium" },
+  { id: "corporativo", label: "Chofer Corporativo" },
+  { id: "seguro", label: "Chofer Seguro" },
+  { id: "flota", label: "Chofer de Flota" },
+] as const;
+
+type ServiceAttributeId = (typeof SERVICE_ATTRIBUTES)[number]["id"];
+
 type DriverDossierPanelProps = {
   application: DriverApplicationForAdmin | null;
   userName: string;
@@ -149,6 +159,8 @@ type DriverDossierPanelProps = {
   showFinance?: boolean;
   canEditHrExtras?: boolean;
   canReviewApplication?: boolean;
+  driverId?: Id<"drivers"> | null;
+  serviceAttributes?: ServiceAttributeId[];
 };
 
 function formatAdditionalLanguages(application: DriverApplicationForAdmin): string {
@@ -170,6 +182,8 @@ export function DriverDossierPanel({
   showFinance = true,
   canEditHrExtras = false,
   canReviewApplication = false,
+  driverId = null,
+  serviceAttributes = [],
 }: DriverDossierPanelProps) {
   const approveApplication = useMutation(api.driverApplications.approve);
   const rejectApplication = useMutation(api.driverApplications.reject);
@@ -198,6 +212,11 @@ export function DriverDossierPanel({
           {userName} no tiene solicitud de registro (brevete, CUL ni récord de
           conductor) cargada.
         </div>
+        <DriverServiceAttributesForm
+          applicationId={null}
+          driverId={driverId}
+          initialAttributes={serviceAttributes}
+        />
         {showFinance ? <DriverFinanceCard finance={finance} /> : null}
       </div>
     );
@@ -622,6 +641,16 @@ export function DriverDossierPanel({
       </div>
 
       <div className="mt-5">
+        <DriverServiceAttributesForm
+          applicationId={application._id}
+          driverId={driverId ?? application.driverId}
+          initialAttributes={
+            application.serviceAttributes ?? serviceAttributes
+          }
+        />
+      </div>
+
+      <div className="mt-5">
         {canEditHrExtras ? (
           <HrProfileExtrasForm application={application} />
         ) : (
@@ -677,6 +706,103 @@ export function DriverDossierPanel({
         </div>
       </div>
     )}
+    </div>
+  );
+}
+
+function DriverServiceAttributesForm({
+  applicationId,
+  driverId,
+  initialAttributes,
+}: {
+  applicationId: Id<"driverApplications"> | null;
+  driverId: Id<"drivers"> | null;
+  initialAttributes: ServiceAttributeId[];
+}) {
+  const updateAttributes = useMutation(
+    api.driverApplications.updateServiceAttributes,
+  );
+  const [selected, setSelected] = useState<ServiceAttributeId[]>(
+    initialAttributes,
+  );
+  const [saving, setSaving] = useState(false);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelected(initialAttributes);
+    setSavedMessage(null);
+    setError(null);
+  }, [applicationId, driverId, initialAttributes.join("|")]);
+
+  function toggle(id: ServiceAttributeId) {
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
+  }
+
+  async function handleSave() {
+    if (applicationId === null && driverId === null) {
+      setError("No hay solicitud ni perfil de chofer para guardar atributos.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await updateAttributes({
+        ...(applicationId !== null ? { applicationId } : {}),
+        ...(applicationId === null && driverId !== null ? { driverId } : {}),
+        serviceAttributes: selected,
+      });
+      setSavedMessage("Atributos guardados.");
+    } catch (saveError) {
+      setError(
+        formatConvexError(saveError, "No se pudieron guardar los atributos."),
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <p className="text-sm font-semibold text-slate-900">Atributos del chofer</p>
+      <p className="mt-1 text-xs text-slate-500">
+        Habilita o quita premium, corporativo, seguro y flota en cualquier
+        momento.
+      </p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        {SERVICE_ATTRIBUTES.map((attribute) => (
+          <label
+            key={attribute.id}
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800"
+          >
+            <input
+              checked={selected.includes(attribute.id)}
+              type="checkbox"
+              onChange={() => toggle(attribute.id)}
+            />
+            {attribute.label}
+          </label>
+        ))}
+      </div>
+      {error !== null ? (
+        <p className="mt-3 text-sm text-red-600">{error}</p>
+      ) : null}
+      {savedMessage !== null ? (
+        <p className="mt-3 text-sm text-emerald-700">{savedMessage}</p>
+      ) : null}
+      <button
+        type="button"
+        disabled={saving}
+        onClick={() => void handleSave()}
+        className={`${btnPrimaryClass} mt-4 w-full sm:w-auto`}
+      >
+        {saving ? "Guardando…" : "Guardar atributos"}
+      </button>
     </div>
   );
 }

@@ -17,7 +17,8 @@ export const submitCorporateQuote = makeFunctionReference<
   {
     companyName: string;
     contactName: string;
-    ruc: string;
+    ruc?: string;
+    dni?: string;
     email: string;
     phone: string;
     originDepartment: string;

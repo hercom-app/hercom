@@ -9,7 +9,7 @@ import { createNotification } from "./notifications";
 const MAX_BODY_LENGTH = 1500;
 const PREVIEW_LENGTH = 80;
 const SUPPORT_AUTO_REPLY =
-  "Hemos recibido tu mensaje. Un personal de soporte se pondrá en contacto contigo.";
+  "Hemos recibido tu mensaje. Un personal de soporte de Hercom se pondrá en contacto contigo lo antes posible.";
 
 function previewOf(body: string): string {
   const compact = body.replace(/\s+/g, " ").trim();

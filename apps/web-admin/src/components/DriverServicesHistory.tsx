@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import { getAdminServiceStatusLabel } from "@proyecto/backend/serviceClosure";
+import { SERVICE_TYPE_LABELS } from "../lib/serviceLabels";
 import { AdminPagination, usePagedItems } from "./AdminPagination";
 import { AdminEmpty, AdminLoading, AdminTableWrap } from "./AdminLayout";
 import { formatDateTime } from "../lib/formatDateTime";
@@ -118,6 +119,7 @@ export function DriverServicesHistory({
                 <thead className={tableHeadClass}>
                   <tr>
                     <th className={thClass}>Fecha</th>
+                    <th className={thClass}>Producto</th>
                     <th className={thClass}>Cliente</th>
                     <th className={thClass}>Ruta</th>
                     <th className={thClass}>Estado</th>
@@ -142,6 +144,17 @@ export function DriverServicesHistory({
                       <tr className={rowClass}>
                         <td className={`${tdClass} text-slate-500`}>
                           {formatDateTime(service.requestedAt)}
+                        </td>
+                        <td className={tdClass}>
+                          {service.serviceType === "premium" ? (
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${SERVICE_TYPE_LABELS.premium.badgeClass}`}
+                            >
+                              Premium
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-500">App</span>
+                          )}
                         </td>
                         <td className={`${tdClass} max-w-[10rem]`}>
                           <span className="block truncate" title={who}>
@@ -196,12 +209,14 @@ export function DriverServicesHistory({
                           <RatingCell
                             score={service.score}
                             comment={service.comment}
+                            tags={service.clientTagLabels}
                           />
                         </td>
                         <td className="px-3 py-3 align-top text-zinc-700 sm:px-4">
                           <RatingCell
                             score={service.driverScore}
                             comment={service.driverComment}
+                            tags={service.driverTagLabels}
                           />
                         </td>
                       </tr>

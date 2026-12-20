@@ -26,6 +26,7 @@ import {
   insufficientBalanceMessage,
 } from "./driverWallets";
 import { createNotification } from "./notifications";
+import { scheduleAdvanceDeadline } from "./lib/advanceDeadline";
 import { driverPhotoUrl } from "./lib/driverPublicPhoto";
 
 function normalizeMoney(amount: number): number {
@@ -395,6 +396,7 @@ export const acceptOffer = mutation({
       message: `Tu viaje fue confirmado. Entrega S/${advanceAmount.toFixed(2)} de anticipo (25%) antes de que salga. Código de inicio: ${securityCode}.`,
       serviceId: service._id,
     });
+    await scheduleAdvanceDeadline(ctx, service._id);
 
     return service._id;
   },

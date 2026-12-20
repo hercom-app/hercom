@@ -174,8 +174,8 @@ const accountStyles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 16,
     backgroundColor: HERCOM_COLORS.surface,
-    borderWidth: 1,
-    borderColor: HERCOM_COLORS.border,
+    borderWidth: 1.5,
+    borderColor: HERCOM_COLORS.primary,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -184,6 +184,6 @@ const accountStyles = StyleSheet.create({
   label: {
     fontFamily: POPPINS.bold,
     fontSize: 15,
-    color: HERCOM_COLORS.text,
+    color: HERCOM_COLORS.primary,
   },
 });

@@ -134,12 +134,14 @@ export function HomePlaceEditor({
               <View
                 style={{
                   borderRadius: 14,
-                  backgroundColor: HERCOM_COLORS.surfaceMuted,
+                  borderWidth: 1.5,
+                  borderColor: HERCOM_COLORS.primary,
+                  backgroundColor: HERCOM_COLORS.white,
                   paddingVertical: 14,
                   alignItems: "center",
                 }}
               >
-                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.text }}>
+                <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
                   Ubicar en el mapa
                 </Text>
               </View>

@@ -6,6 +6,7 @@ import {
   reverseGeocodeWithGoogle,
   type ReverseGeocodeResult,
 } from "./googleGeocoding";
+import { withPickupGpsTimeout } from "./pickupGpsTimeout";
 
 export type PickupLocationResult = ReverseGeocodeResult;
 
@@ -54,8 +55,8 @@ export async function ensureLocationAccess(): Promise<void> {
   } else if (current.status === "denied") {
     throw new Error(
       Platform.OS === "ios"
-        ? "Ubicación bloqueada. Ve a Ajustes → Expo Go → Ubicación y elige «Al usar la app»."
-        : "Ubicación bloqueada. Ve a Ajustes → Apps → Expo Go → Permisos → Ubicación → Permitir.",
+        ? "Ubicación bloqueada. Ve a Ajustes → Hercom → Ubicación y elige «Al usar la app»."
+        : "Ubicación bloqueada. Ve a Ajustes → Apps → Hercom → Permisos → Ubicación → Permitir.",
     );
   } else if (current.status !== "granted") {
     const requested = await Location.requestForegroundPermissionsAsync();
@@ -108,9 +109,11 @@ export async function readPickupCoordinates(): Promise<PickupCoordinates> {
     };
   }
 
-  const position = await Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.Balanced,
-  });
+  const position = await withPickupGpsTimeout(
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    }),
+  );
 
   return {
     lat: position.coords.latitude,

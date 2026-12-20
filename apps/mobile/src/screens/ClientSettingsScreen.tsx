@@ -21,6 +21,7 @@ import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
 import { promptProfilePhoto, useRecoveredLocalPhoto } from "../lib/pickProfilePhoto";
+import { DeleteAccountScreen } from "./DeleteAccountScreen";
 
 const UI = {
   canvas: "#F7F8FA",
@@ -70,6 +71,7 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useRecoveredLocalPhoto("client-selfie", (photo) => {
     setSelfieUri(photo.uri);
@@ -200,6 +202,10 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
     }
   }
 
+  if (deletingAccount) {
+    return <DeleteAccountScreen onBack={() => setDeletingAccount(false)} />;
+  }
+
   const preview = selfieUri ?? me?.selfieUrl ?? null;
   const email = me?.email ?? "";
   const displayForAvatar = formatClientDisplayName({
@@ -298,6 +304,22 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
             <View style={styles.driverSlot}>
               <DriverModeButton appearance="account" />
             </View>
+            <Pressable
+              onPress={() => setDeletingAccount(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Eliminar cuenta"
+              style={{ marginTop: 18, alignItems: "center", paddingVertical: 12 }}
+            >
+              <Text
+                style={{
+                  fontFamily: POPPINS.semibold,
+                  fontSize: 15,
+                  color: "#DC2626",
+                }}
+              >
+                Eliminar cuenta
+              </Text>
+            </Pressable>
           </ScrollView>
         )}
       </KeyboardAvoidingView>

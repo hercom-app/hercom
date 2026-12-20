@@ -61,7 +61,13 @@ export const metadata: Metadata = {
   description: HERO_DESCRIPTION,
 };
 
-export default function ViajesCorporativosPage() {
+export default function ViajesCorporativosPage({
+  searchParams,
+}: {
+  searchParams: { desde?: string };
+}) {
+  const fromAppStore = searchParams.desde === "app-store";
+
   return (
     <>
       <PageHero
@@ -118,6 +124,12 @@ export default function ViajesCorporativosPage() {
         <p className="mt-3 text-base leading-snug text-default-600 md:whitespace-nowrap md:text-lg">
           Compártenos los detalles de tu traslado aquí abajo para ayudarte y generarte una cotización.
         </p>
+        {fromAppStore ? (
+          <p className="mt-4 rounded-2xl bg-primary/10 px-4 py-3 text-base font-medium leading-relaxed text-foreground">
+            Hercom app aún no está disponible en App Store, pero puedes
+            solicitar un servicio premium desde aquí.
+          </p>
+        ) : null}
         <div className="mt-6">
           <CorporateQuoteForm />
         </div>

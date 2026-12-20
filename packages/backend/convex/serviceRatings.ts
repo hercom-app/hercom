@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireUser } from "./lib/auth";
+import { resolveSelectedTags } from "./ratingTags";
 
 function roundRating(average: number): number {
   return Math.round(average * 10) / 10;
@@ -15,6 +16,7 @@ export const rateService = mutation({
     serviceId: v.id("services"),
     score: v.number(),
     comment: v.optional(v.string()),
+    tagIds: v.optional(v.array(v.id("ratingTags"))),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
@@ -46,11 +48,15 @@ export const rateService = mutation({
     }
 
     const comment = args.comment?.trim();
+    const tags = await resolveSelectedTags(ctx, args.tagIds, "driver");
     const now = Date.now();
     if (existing !== null) {
       await ctx.db.patch(existing._id, {
         score: args.score,
         ...(comment !== undefined && comment !== "" ? { comment } : {}),
+        ...(tags.ids.length > 0
+          ? { clientTagIds: tags.ids, clientTagLabels: tags.labels }
+          : {}),
         clientRatedAt: now,
       });
     } else {
@@ -60,6 +66,9 @@ export const rateService = mutation({
         driverId,
         score: args.score,
         ...(comment !== undefined && comment !== "" ? { comment } : {}),
+        ...(tags.ids.length > 0
+          ? { clientTagIds: tags.ids, clientTagLabels: tags.labels }
+          : {}),
         clientRatedAt: now,
         createdAt: now,
       });
@@ -89,6 +98,7 @@ export const rateClientAsDriver = mutation({
     serviceId: v.id("services"),
     score: v.number(),
     comment: v.optional(v.string()),
+    tagIds: v.optional(v.array(v.id("ratingTags"))),
     /** Cómo le pagó el cliente el saldo del viaje. */
     paymentMethod: v.optional(
       v.union(v.literal("cash"), v.literal("yape"), v.literal("plin"), v.literal("card")),
@@ -124,11 +134,15 @@ export const rateClientAsDriver = mutation({
     }
 
     const comment = args.comment?.trim();
+    const tags = await resolveSelectedTags(ctx, args.tagIds, "client");
     const now = Date.now();
     if (existing !== null) {
       await ctx.db.patch(existing._id, {
         driverScore: args.score,
         ...(comment !== undefined && comment !== "" ? { driverComment: comment } : {}),
+        ...(tags.ids.length > 0
+          ? { driverTagIds: tags.ids, driverTagLabels: tags.labels }
+          : {}),
         driverRatedAt: now,
       });
     } else {
@@ -138,6 +152,9 @@ export const rateClientAsDriver = mutation({
         driverId: service.driverId,
         driverScore: args.score,
         ...(comment !== undefined && comment !== "" ? { driverComment: comment } : {}),
+        ...(tags.ids.length > 0
+          ? { driverTagIds: tags.ids, driverTagLabels: tags.labels }
+          : {}),
         driverRatedAt: now,
         createdAt: now,
       });

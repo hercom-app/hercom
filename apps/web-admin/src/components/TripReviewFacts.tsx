@@ -24,8 +24,10 @@ export type TripReviewFactsData = {
   timeline: ServiceTimelineData;
   score: number | null;
   comment: string | null;
+  clientTagLabels?: string[];
   driverScore: number | null;
   driverComment: string | null;
+  driverTagLabels?: string[];
   routeFileUrl: string | null;
   routePointCount: number | null;
   routeArchiveStatus: "recording" | "finalized" | null;
@@ -105,19 +107,40 @@ export function RouteFileLink({
   return <span className="text-xs text-slate-500">Sin archivo de ruta</span>;
 }
 
+function TagList({ labels }: { labels?: string[] | undefined }) {
+  if (labels === undefined || labels.length === 0) {
+    return null;
+  }
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1">
+      {labels.map((label) => (
+        <span
+          key={label}
+          className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+        >
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function RatingLine({
   label,
   score,
   comment,
+  tags,
 }: {
   label: string;
   score: number | null;
   comment: string | null;
+  tags?: string[] | undefined;
 }) {
   return (
     <div>
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className="text-sm font-semibold text-slate-900">{formatScore(score)}</p>
+      <TagList labels={tags} />
       <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-700">
         {comment !== null && comment !== "" ? comment : "Sin comentario"}
       </p>
@@ -228,6 +251,7 @@ export function TripReviewFacts({ review }: { review: TripReviewFactsData }) {
           label="Cliente → chofer"
           score={review.score}
           comment={review.comment}
+          tags={review.clientTagLabels}
         />
       </div>
       <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
@@ -235,6 +259,7 @@ export function TripReviewFacts({ review }: { review: TripReviewFactsData }) {
           label="Chofer → cliente"
           score={review.driverScore}
           comment={review.driverComment}
+          tags={review.driverTagLabels}
         />
       </div>
       <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 sm:col-span-2">
@@ -252,13 +277,16 @@ export function TripReviewFacts({ review }: { review: TripReviewFactsData }) {
 export function RatingCell({
   score,
   comment,
+  tags,
 }: {
   score: number | null;
   comment: string | null;
+  tags?: string[] | undefined;
 }) {
   return (
     <div className="max-w-[16rem] whitespace-normal">
       <p className="font-medium text-slate-900">{formatScore(score)}</p>
+      <TagList labels={tags} />
       <p className="mt-0.5 text-xs text-slate-600">
         {comment !== null && comment !== "" ? comment : "Sin comentario"}
       </p>

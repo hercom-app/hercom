@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { ELEVATION, HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 
 /** Canvas de pantallas cuenta — spec: docs/mobility-design-system.md (app completa). */
 export const CLIENT_ACCOUNT_CANVAS = MOBILITY.canvas;
@@ -558,6 +558,22 @@ export function formatClientDisplayName(parts: {
   return fb !== "" ? fb : "Usuario Hercom";
 }
 
+/** En el menú solo van los nombres, sin apellidos. */
+export function formatClientGivenName(parts: {
+  firstName?: string | null;
+  fallback?: string;
+}): string {
+  const given = parts.firstName?.trim() ?? "";
+  if (given !== "") {
+    return given;
+  }
+  const fb = parts.fallback?.trim() ?? "";
+  if (fb === "") {
+    return "Usuario Hercom";
+  }
+  return fb.split(/\s+/)[0] ?? fb;
+}
+
 const styles = StyleSheet.create({
   card: {
     borderRadius: RADIUS.card,
@@ -815,20 +831,19 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.control,
     backgroundColor: HERCOM_COLORS.white,
     borderWidth: 1,
-    borderColor: HERCOM_COLORS.borderStrong,
+    borderColor: HERCOM_COLORS.primary,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
-    ...ELEVATION.card,
   },
   secondaryButtonPressed: {
-    backgroundColor: HERCOM_COLORS.surfaceMuted,
+    backgroundColor: HERCOM_COLORS.primarySoft,
   },
   secondaryButtonText: {
     fontFamily: POPPINS.semibold,
     fontSize: 15,
     lineHeight: 20,
-    color: HERCOM_COLORS.text,
+    color: HERCOM_COLORS.primary,
   },
   screenHeader: {
     height: 52,

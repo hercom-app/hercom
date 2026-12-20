@@ -26,6 +26,7 @@ import { AuthSessionGuard } from "./src/components/AuthSessionGuard";
 import { LiveShareLinkListener } from "./src/components/LiveShareLinkListener";
 import { WalletCheckoutReturnListener } from "./src/components/WalletCheckoutReturnListener";
 import { NotificationBridge } from "./src/components/NotificationBridge";
+import { TripCallProvider } from "./src/components/TripCallHost";
 import { PendingRegistrationSubmit } from "./src/components/PendingRegistrationSubmit";
 import { AppModeProvider } from "./src/contexts/AppModeContext";
 import { ThemeProvider, useAppTheme } from "./src/contexts/ThemeContext";
@@ -181,8 +182,10 @@ function AuthChrome() {
         <AuthSessionGuard>
           <PendingRegistrationSubmit>
             <AppModeProvider>
-              <NotificationBridge />
-              <HomeScreen />
+              <TripCallProvider>
+                <NotificationBridge />
+                <HomeScreen />
+              </TripCallProvider>
             </AppModeProvider>
           </PendingRegistrationSubmit>
         </AuthSessionGuard>

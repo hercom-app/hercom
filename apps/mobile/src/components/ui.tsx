@@ -86,14 +86,15 @@ export function UiButton({
   size = "lg",
   leading,
 }: UiButtonProps) {
-  const { colors, border } = useAppTheme();
+  const { colors } = useAppTheme();
   const isPrimary = variant === "primary";
+  const isGhost = variant === "ghost";
   const background = isPrimary
     ? colors.accent
     : variant === "secondary"
       ? colors.surface
       : "transparent";
-  const borderColor = isPrimary ? colors.accent : border;
+  const borderColor = isGhost ? "transparent" : colors.accent;
   const labelColor = isPrimary ? colors.onAccent : colors.accent;
   const minHeight = size === "lg" ? 56 : 52;
   const pressed = !disabled && !loading;
@@ -112,7 +113,7 @@ export function UiButton({
           paddingHorizontal: 16,
           backgroundColor: background,
           borderRadius: isPrimary ? UBER_RADIUS.button : TACTICAL_RADIUS.panel,
-          borderWidth: isPrimary ? 0 : 1,
+          borderWidth: isPrimary || isGhost ? 0 : 1.5,
           borderColor,
           opacity: disabled || loading ? 0.45 : isPrimary && isPressed ? 0.85 : 1,
           transform:

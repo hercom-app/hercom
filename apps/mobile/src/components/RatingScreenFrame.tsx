@@ -124,14 +124,23 @@ export function RatingScreenFrame({
             disabled={submitting}
             accessibilityRole="button"
             accessibilityLabel="Continuar sin calificar"
-            style={{ marginTop: 12, paddingVertical: 8, alignItems: "center" }}
+            style={{
+              marginTop: 12,
+              minHeight: 52,
+              borderRadius: MOBILITY.radius.control,
+              borderWidth: 1.5,
+              borderColor: HERCOM_COLORS.primary,
+              backgroundColor: HERCOM_COLORS.white,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <Text
               style={{
                 fontFamily: POPPINS.semibold,
                 fontSize: 16,
                 lineHeight: 22,
-                color: "#8A8D93",
+                color: HERCOM_COLORS.primary,
               }}
             >
               Continuar sin calificar

@@ -21,7 +21,9 @@ function SourceButton({
         borderRadius: 16,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: primary ? HERCOM_COLORS.primary : HERCOM_COLORS.surfaceMuted,
+        backgroundColor: primary ? HERCOM_COLORS.primary : HERCOM_COLORS.white,
+        borderWidth: primary ? 0 : 1.5,
+        borderColor: HERCOM_COLORS.primary,
         marginBottom: 10,
       }}
     >
@@ -29,7 +31,7 @@ function SourceButton({
         style={{
           fontFamily: POPPINS.bold,
           fontSize: 17,
-          color: primary ? HERCOM_COLORS.white : HERCOM_COLORS.text,
+          color: primary ? HERCOM_COLORS.white : HERCOM_COLORS.primary,
         }}
       >
         {label}

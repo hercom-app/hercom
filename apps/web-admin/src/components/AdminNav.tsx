@@ -7,6 +7,7 @@ export type AdminSection =
   | "services"
   | "support"
   | "promotions"
+  | "ratingTags"
   | "clients"
   | "quotes"
   | "errors";
@@ -18,6 +19,7 @@ const NAV_ITEMS: Array<{ id: AdminSection; label: string; shortLabel: string }> 
     { id: "services", label: "Servicios", shortLabel: "Servicios" },
     { id: "topups", label: "Recargas", shortLabel: "Recargas" },
     { id: "promotions", label: "Promociones", shortLabel: "Promos" },
+    { id: "ratingTags", label: "Comentarios de valoración", shortLabel: "Valoración" },
     { id: "accounts", label: "Cuentas de usuario", shortLabel: "Cuentas" },
     { id: "team", label: "Equipo y zonas", shortLabel: "Equipo" },
     { id: "clients", label: "Clientes", shortLabel: "Clientes" },

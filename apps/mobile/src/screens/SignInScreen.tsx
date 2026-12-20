@@ -244,8 +244,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     height: 52,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderWidth: 1.5,
+    borderColor: HERCOM_COLORS.primary,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   phoneButtonLabel: {
     fontFamily: POPPINS.medium,
     fontSize: 16,
-    color: HERCOM_COLORS.text,
+    color: HERCOM_COLORS.primary,
   },
   legalFooter: {
     fontFamily: POPPINS.regular,

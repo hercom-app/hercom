@@ -36,7 +36,7 @@ No hay árbol de rutas URL. Árbol lógico (archivos enlazados):
 | --- | --- |
 | Raíz | [apps/mobile/App.tsx](../apps/mobile/App.tsx) |
 | Sin sesión | [apps/mobile/src/screens/SignInScreen.tsx](../apps/mobile/src/screens/SignInScreen.tsx) |
-| Con sesión | [apps/mobile/src/screens/HomeScreen.tsx](../apps/mobile/src/screens/HomeScreen.tsx) |
+| Con sesión | [apps/mobile/src/screens/HomeScreen.tsx](../apps/mobile/src/screens/HomeScreen.tsx) envuelto en [apps/mobile/src/components/SystemRequirementsGate.tsx](../apps/mobile/src/components/SystemRequirementsGate.tsx) |
 | Inscripción chofer | [apps/mobile/src/screens/DriverRegisterScreen.tsx](../apps/mobile/src/screens/DriverRegisterScreen.tsx) |
 | Modo chofer | [apps/mobile/src/screens/DriverDashboard.tsx](../apps/mobile/src/screens/DriverDashboard.tsx) |
 | Modo cliente | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) + [apps/mobile/src/components/ClientPendingRating.tsx](../apps/mobile/src/components/ClientPendingRating.tsx) |
@@ -125,18 +125,22 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-C20 | Elegir oferta de chofer | [apps/mobile/src/components/DriverOfferModal.tsx](../apps/mobile/src/components/DriverOfferModal.tsx) |
 | M-C21 | Anticipo / cuenta chofer | [apps/mobile/src/components/AdvancePayoutModal.tsx](../apps/mobile/src/components/AdvancePayoutModal.tsx) |
 | M-C22 | Chat del viaje | [apps/mobile/src/components/TripChatSheet.tsx](../apps/mobile/src/components/TripChatSheet.tsx) |
+| M-C22b | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Solo hasta que el chofer llega. Aviso de micrófono: [MicrophoneDisclosure.tsx](../apps/mobile/src/components/MicrophoneDisclosure.tsx) |
 | M-C23 | Editar ruta | [apps/mobile/src/components/EditTripLocationsModal.tsx](../apps/mobile/src/components/EditTripLocationsModal.tsx) |
 | M-C24 | Compartir vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) |
 | M-C25 | Resumen post-viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) |
 | M-C26 | Extender horas | [apps/mobile/src/components/ExtendTripPanel.tsx](../apps/mobile/src/components/ExtendTripPanel.tsx) |
 | M-C27 | Pago / saldo | [apps/mobile/src/components/TripPaymentMethodPicker.tsx](../apps/mobile/src/components/TripPaymentMethodPicker.tsx), [apps/mobile/src/components/ClientTripPaymentBreakdown.tsx](../apps/mobile/src/components/ClientTripPaymentBreakdown.tsx) |
+| M-C28 | Cierre y valoración | [apps/mobile/src/components/RatingScreenFrame.tsx](../apps/mobile/src/components/RatingScreenFrame.tsx) + [apps/mobile/src/components/RateServiceStars.tsx](../apps/mobile/src/components/RateServiceStars.tsx) | Pie fijo: «Enviar valoración» |
+| M-C29 | Cuenta regresiva del anticipo | [apps/mobile/src/components/AdvanceDeadlineNotice.tsx](../apps/mobile/src/components/AdvanceDeadlineNotice.tsx) | En la tarjeta del viaje asignado, mientras no hay anticipo |
 
 ### 3.4 Cuenta y legal
 
 | ID | Vista | Archivo |
 | --- | --- | --- |
 | M-C30 | Completar identidad | [apps/mobile/src/screens/ClientIdentityForm.tsx](../apps/mobile/src/screens/ClientIdentityForm.tsx) |
-| M-C31 | Mi información | [apps/mobile/src/screens/ClientSettingsScreen.tsx](../apps/mobile/src/screens/ClientSettingsScreen.tsx) |
+| M-C31 | Mi información | [apps/mobile/src/screens/ClientSettingsScreen.tsx](../apps/mobile/src/screens/ClientSettingsScreen.tsx) | Incluye «Eliminar cuenta» |
+| M-C31b | Eliminar cuenta | [apps/mobile/src/screens/DeleteAccountScreen.tsx](../apps/mobile/src/screens/DeleteAccountScreen.tsx) | Cliente y chofer |
 | M-C32 | Términos / privacidad (modal) | [apps/mobile/src/components/LegalDocumentModal.tsx](../apps/mobile/src/components/LegalDocumentModal.tsx) |
 | M-C33 | Centro seguridad | [apps/mobile/src/screens/ClientSecurityScreen.tsx](../apps/mobile/src/screens/ClientSecurityScreen.tsx) |
 | M-C34 | Chat ayuda | [apps/mobile/src/screens/SupportChatScreen.tsx](../apps/mobile/src/screens/SupportChatScreen.tsx) |
@@ -148,6 +152,9 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | --- | --- | --- | --- |
 | M-C40 | Valorar / saldo pendiente | [apps/mobile/src/components/ClientPendingRating.tsx](../apps/mobile/src/components/ClientPendingRating.tsx) | [apps/mobile/src/screens/HomeScreen.tsx](../apps/mobile/src/screens/HomeScreen.tsx) |
 | M-C41 | Splash carga | [apps/mobile/src/components/BrandSplash.tsx](../apps/mobile/src/components/BrandSplash.tsx) | Varios |
+| M-C42 | Requisitos del teléfono | [apps/mobile/src/components/SystemRequirementsGate.tsx](../apps/mobile/src/components/SystemRequirementsGate.tsx) | Envuelve el dashboard cliente |
+| M-C43 | Cámara o galería | [apps/mobile/src/components/PhotoSourceHost.tsx](../apps/mobile/src/components/PhotoSourceHost.tsx) | [apps/mobile/App.tsx](../apps/mobile/App.tsx) |
+| M-C44 | Confirmar cambio de modo | [apps/mobile/src/components/ModeSwitchConfirmSheet.tsx](../apps/mobile/src/components/ModeSwitchConfirmSheet.tsx) | Desde [apps/mobile/src/components/DriverModeButton.tsx](../apps/mobile/src/components/DriverModeButton.tsx) |
 
 ---
 
@@ -160,7 +167,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-00c | Fondo login | [apps/mobile/src/components/SignInScreenBackground.tsx](../apps/mobile/src/components/SignInScreenBackground.tsx) | |
 | M-01 | Registro chofer pendiente (post-OAuth) | [apps/mobile/src/components/PendingRegistrationSubmit.tsx](../apps/mobile/src/components/PendingRegistrationSubmit.tsx) | Envuelve `HomeScreen` |
 | M-01b | Guard sesión huérfana | [apps/mobile/src/components/AuthSessionGuard.tsx](../apps/mobile/src/components/AuthSessionGuard.tsx) | |
-| M-02 | Raíz cliente/chofer | [apps/mobile/src/screens/HomeScreen.tsx](../apps/mobile/src/screens/HomeScreen.tsx) | |
+| M-02 | Raíz cliente/chofer | [apps/mobile/src/screens/HomeScreen.tsx](../apps/mobile/src/screens/HomeScreen.tsx) | Envuelve cada modo con el gate de requisitos |
 | M-03 | Deep link recarga billetera | [apps/mobile/src/components/WalletCheckoutReturnListener.tsx](../apps/mobile/src/components/WalletCheckoutReturnListener.tsx) | [apps/mobile/src/lib/walletCheckoutReturn.ts](../apps/mobile/src/lib/walletCheckoutReturn.ts) |
 | M-04 | Deep link compartir viaje | [apps/mobile/src/components/LiveShareLinkListener.tsx](../apps/mobile/src/components/LiveShareLinkListener.tsx) | |
 | M-05 | Errores app (boundary) | [apps/mobile/src/components/AppErrorBoundary.tsx](../apps/mobile/src/components/AppErrorBoundary.tsx) | |
@@ -184,17 +191,25 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-D04 | Chats | [apps/mobile/src/components/driver/DriverChatsTab.tsx](../apps/mobile/src/components/driver/DriverChatsTab.tsx) | |
 | M-D05 | Perfil | [apps/mobile/src/components/driver/DriverProfileTab.tsx](../apps/mobile/src/components/driver/DriverProfileTab.tsx) | [apps/mobile/src/components/DriverMyData.tsx](../apps/mobile/src/components/DriverMyData.tsx) |
 
-| ID | Pantalla / hoja | Archivo |
-| --- | --- | --- |
-| M-D10 | Checklist recojo | [apps/mobile/src/screens/ChecklistRecojoScreen.tsx](../apps/mobile/src/screens/ChecklistRecojoScreen.tsx) |
-| M-D10b | Fotos checklist | [apps/mobile/src/components/VehicleChecklistPhotos.tsx](../apps/mobile/src/components/VehicleChecklistPhotos.tsx) |
-| M-D11 | Radio ofertas | [apps/mobile/src/components/driver/DriverRadiusSheet.tsx](../apps/mobile/src/components/driver/DriverRadiusSheet.tsx) |
-| M-D12 | Seguridad chofer | [apps/mobile/src/components/driver/DriverSafetyCenterSheet.tsx](../apps/mobile/src/components/driver/DriverSafetyCenterSheet.tsx) |
-| M-D13 | Mapa vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) |
-| M-D14 | Valorar cliente (modal) | [apps/mobile/src/screens/DriverDashboard.tsx](../apps/mobile/src/screens/DriverDashboard.tsx) |
-| M-D15 | Resumen viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) |
-| M-D16 | Toggle disponible | [apps/mobile/src/components/AvailabilityToggle.tsx](../apps/mobile/src/components/AvailabilityToggle.tsx) |
-| M-D17 | Config cobro chofer | [apps/mobile/src/components/DriverPayoutConfig.tsx](../apps/mobile/src/components/DriverPayoutConfig.tsx) |
+| ID | Pantalla / hoja | Archivo | Notas |
+| --- | --- | --- | --- |
+| M-D10 | Checklist recojo | [apps/mobile/src/screens/ChecklistRecojoScreen.tsx](../apps/mobile/src/screens/ChecklistRecojoScreen.tsx) | |
+| M-D10b | Fotos checklist | [apps/mobile/src/components/VehicleChecklistPhotos.tsx](../apps/mobile/src/components/VehicleChecklistPhotos.tsx) | |
+| M-D11 | Radio ofertas | [apps/mobile/src/components/driver/DriverRadiusSheet.tsx](../apps/mobile/src/components/driver/DriverRadiusSheet.tsx) | |
+| M-D12 | Seguridad chofer | [apps/mobile/src/components/driver/DriverSafetyCenterSheet.tsx](../apps/mobile/src/components/driver/DriverSafetyCenterSheet.tsx) | |
+| M-D13 | Mapa vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) | |
+| M-D14 | Valorar cliente (modal) | [apps/mobile/src/screens/DriverDashboard.tsx](../apps/mobile/src/screens/DriverDashboard.tsx) + [apps/mobile/src/components/RatingScreenFrame.tsx](../apps/mobile/src/components/RatingScreenFrame.tsx) | |
+| M-D15 | Resumen viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) | |
+| M-D16 | Toggle disponible | [apps/mobile/src/components/AvailabilityToggle.tsx](../apps/mobile/src/components/AvailabilityToggle.tsx) | |
+| M-D17 | Config cobro chofer | [apps/mobile/src/components/DriverPayoutConfig.tsx](../apps/mobile/src/components/DriverPayoutConfig.tsx) | |
+| M-D18 | Pedidos no disponibles | [apps/mobile/src/components/driver/DriverOrdersUnavailableBar.tsx](../apps/mobile/src/components/driver/DriverOrdersUnavailableBar.tsx) | Franja bajo el reloj |
+| M-D19 | Completar datos de cobro | [apps/mobile/src/components/driver/DriverOrdersSheet.tsx](../apps/mobile/src/components/driver/DriverOrdersSheet.tsx) | Hoja «Completar información» |
+| M-D22 | Requisitos del teléfono | [apps/mobile/src/components/SystemRequirementsGate.tsx](../apps/mobile/src/components/SystemRequirementsGate.tsx) | Envuelve el dashboard chofer |
+| M-D23 | Confirmar cambio de modo | [apps/mobile/src/components/ModeSwitchConfirmSheet.tsx](../apps/mobile/src/components/ModeSwitchConfirmSheet.tsx) | |
+| M-D24 | Banner pasajero | [apps/mobile/src/components/PassengerBanner.tsx](../apps/mobile/src/components/PassengerBanner.tsx) | Checklist y servicio |
+| M-D25 | Deslizar para iniciar | [apps/mobile/src/components/SlideToConfirm.tsx](../apps/mobile/src/components/SlideToConfirm.tsx) | |
+| M-D26 | Aviso de ubicación en segundo plano | [apps/mobile/src/components/BackgroundLocationDisclosure.tsx](../apps/mobile/src/components/BackgroundLocationDisclosure.tsx) | Antes del permiso del sistema, al iniciar el viaje |
+| M-D27 | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Solo hasta que el chofer llega |
 
 | ID | Vista | Archivo |
 | --- | --- | --- |
@@ -231,6 +246,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | W-09 | Premium / cotizaciones | `quotes` | [apps/web-admin/src/views/QuotesView.tsx](../apps/web-admin/src/views/QuotesView.tsx) | [apps/web-admin/src/components/QuoteOfferView.tsx](../apps/web-admin/src/components/QuoteOfferView.tsx), [apps/web-admin/src/components/QuoteRequirementView.tsx](../apps/web-admin/src/components/QuoteRequirementView.tsx), [apps/web-admin/src/components/QuotePdfPreview.tsx](../apps/web-admin/src/components/QuotePdfPreview.tsx) |
 | W-10 | Chat usuarios | `support` | [apps/web-admin/src/views/SupportView.tsx](../apps/web-admin/src/views/SupportView.tsx) | |
 | W-11 | Errores app | `errors` | [apps/web-admin/src/views/AppErrorsView.tsx](../apps/web-admin/src/views/AppErrorsView.tsx) | No `operations` |
+| W-12 | Comentarios de valoración | `ratingTags` | [apps/web-admin/src/views/RatingTagsView.tsx](../apps/web-admin/src/views/RatingTagsView.tsx) | Solo admin completo; edita superadmin |
 
 **Filtros región (varias vistas):** [apps/web-admin/src/components/AdminRegionFilters.tsx](../apps/web-admin/src/components/AdminRegionFilters.tsx)
 
@@ -246,13 +262,14 @@ Layout marketing: [apps/landing-page/app/(marketing)/layout.tsx](../apps/landing
 | --- | --- | --- | --- |
 | L-01 | `/` | [apps/landing-page/app/(marketing)/page.tsx](../apps/landing-page/app/(marketing)/page.tsx) | [apps/landing-page/components/store-badges.tsx](../apps/landing-page/components/store-badges.tsx) |
 | L-02 | `/nosotros` | [apps/landing-page/app/(marketing)/nosotros/page.tsx](../apps/landing-page/app/(marketing)/nosotros/page.tsx) | |
-| L-03 | `/cliente` | [apps/landing-page/app/(marketing)/cliente/page.tsx](../apps/landing-page/app/(marketing)/cliente/page.tsx) | |
-| L-04 | `/servicios` | [apps/landing-page/app/(marketing)/servicios/page.tsx](../apps/landing-page/app/(marketing)/servicios/page.tsx) | [apps/landing-page/lib/driverServices.ts](../apps/landing-page/lib/driverServices.ts) |
-| L-05 | `/servicios/[slug]` | [apps/landing-page/app/(marketing)/servicios/[slug]/page.tsx](../apps/landing-page/app/(marketing)/servicios/[slug]/page.tsx) | |
+| L-03 | `/cliente` | [apps/landing-page/app/(marketing)/cliente/page.tsx](../apps/landing-page/app/(marketing)/cliente/page.tsx) | Redirige a `/viajes-corporativos` |
+| L-04 | `/servicios` | [apps/landing-page/app/(marketing)/servicios/page.tsx](../apps/landing-page/app/(marketing)/servicios/page.tsx) | Redirige a `/viajes-corporativos` |
+| L-05 | `/servicios/[slug]` | [apps/landing-page/app/(marketing)/servicios/[slug]/page.tsx](../apps/landing-page/app/(marketing)/servicios/[slug]/page.tsx) | Redirige a `/viajes-corporativos` |
 | L-06 | `/viajes-corporativos` | [apps/landing-page/app/(marketing)/viajes-corporativos/page.tsx](../apps/landing-page/app/(marketing)/viajes-corporativos/page.tsx) | [apps/landing-page/components/corporate-quote-form.tsx](../apps/landing-page/components/corporate-quote-form.tsx) |
-| L-07 | `/contactanos` | [apps/landing-page/app/(marketing)/contactanos/page.tsx](../apps/landing-page/app/(marketing)/contactanos/page.tsx) | |
+| L-07 | `/contactanos` | [apps/landing-page/app/(marketing)/contactanos/page.tsx](../apps/landing-page/app/(marketing)/contactanos/page.tsx) | Redirige a `/viajes-corporativos` |
 | L-08 | `/cuidando-vidas` | [apps/landing-page/app/(marketing)/cuidando-vidas/page.tsx](../apps/landing-page/app/(marketing)/cuidando-vidas/page.tsx) | |
 | L-09 | `/politica-de-privacidad` | [apps/landing-page/app/(marketing)/politica-de-privacidad/page.tsx](../apps/landing-page/app/(marketing)/politica-de-privacidad/page.tsx) | [packages/legal](../packages/legal) |
+| L-09b | `/eliminar-cuenta` | [apps/landing-page/app/(marketing)/eliminar-cuenta/page.tsx](../apps/landing-page/app/(marketing)/eliminar-cuenta/page.tsx) | Pedido web de borrado de cuenta |
 | L-10 | `/terminos-y-condiciones` | [apps/landing-page/app/(marketing)/terminos-y-condiciones/page.tsx](../apps/landing-page/app/(marketing)/terminos-y-condiciones/page.tsx) | |
 | L-11 | `/terminos-pasajeros` | [apps/landing-page/app/(marketing)/terminos-pasajeros/page.tsx](../apps/landing-page/app/(marketing)/terminos-pasajeros/page.tsx) | |
 | L-12 | `/terminos-choferes` | [apps/landing-page/app/(marketing)/terminos-choferes/page.tsx](../apps/landing-page/app/(marketing)/terminos-choferes/page.tsx) | |

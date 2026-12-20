@@ -31,7 +31,7 @@ const emptyPoint: ServicePoint = {
 const empty = {
   companyName: "",
   contactName: "",
-  ruc: "",
+  document: "",
   email: "",
   phone: "",
   driverCount: "",
@@ -169,6 +169,11 @@ export function CorporateQuoteAdminForm({
     event.preventDefault();
     setError("");
     const phone = values.phone.replace(/\D/g, "");
+    const document = values.document.replace(/\D/g, "");
+    if (document.length !== 8 && document.length !== 11) {
+      setError("Ingresa el DNI de 8 dígitos o el RUC de 11 dígitos.");
+      return;
+    }
     if (phone.length !== 9) {
       setError("El teléfono debe tener 9 dígitos.");
       return;
@@ -191,7 +196,7 @@ export function CorporateQuoteAdminForm({
       const result = await createQuote({
         companyName: values.companyName,
         contactName: values.contactName,
-        ruc: values.ruc,
+        ...(document.length === 8 ? { dni: document } : { ruc: document }),
         email: values.email,
         phone,
         originDepartment: origin.department,
@@ -249,15 +254,19 @@ export function CorporateQuoteAdminForm({
           />
         </label>
         <label className="block">
-          <span className={labelClass}>RUC *</span>
+          <span className={labelClass}>RUC o DNI *</span>
           <input
             required
             className={inputClass}
             inputMode="numeric"
             maxLength={11}
-            value={values.ruc}
+            placeholder="8 u 11 dígitos"
+            value={values.document}
             onChange={(event) =>
-              setField("ruc", event.target.value.replace(/\D/g, "").slice(0, 11))
+              setField(
+                "document",
+                event.target.value.replace(/\D/g, "").slice(0, 11),
+              )
             }
           />
         </label>

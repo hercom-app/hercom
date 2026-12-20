@@ -47,8 +47,12 @@ import {
 } from "../components/FirstTripsFare";
 import { EditTripLocationsModal } from "../components/EditTripLocationsModal";
 import { TripChatSheet } from "../components/TripChatSheet";
+import { TripCallRoundAction } from "../components/TripCallRoundAction";
+import { useTripCall } from "../components/TripCallHost";
+import { canPlaceTripCall } from "../lib/tripCallWindow";
 import { HamburgerButton } from "../components/HamburgerButton";
 import { HelpFab } from "../components/HelpFab";
+import { AdvanceDeadlineNotice } from "../components/AdvanceDeadlineNotice";
 import { RateServiceStars } from "../components/RateServiceStars";
 import { SideDrawer } from "../components/SideDrawer";
 import { ClientSecurityScreen } from "./ClientSecurityScreen";
@@ -89,6 +93,7 @@ import {
   formatScheduledPickup,
 } from "../lib/scheduledPickup";
 import {
+  isNightRateAt,
   quoteServiceListPrice,
   type NightRateConfig,
 } from "@proyecto/backend/nightRate";
@@ -131,6 +136,7 @@ import { useAppMode } from "../contexts/AppModeContext";
 import { HERCOM_COLORS, MOBILITY, TACTICAL_BORDER, TACTICAL_COLORS, TACTICAL_RADIUS, MONO, POPPINS } from "../constants/theme";
 import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
+import { endExclusive, tryBeginExclusive } from "../lib/exclusiveAction";
 import { type TripPaymentMethod } from "../lib/tripPaymentMethods";
 import { TripPaymentMethodPicker } from "../components/TripPaymentMethodPicker";
 import { clientAdvanceAmount, clientBalanceDue } from "../lib/clientServiceMoney";
@@ -424,6 +430,7 @@ function ClientServiceCard({
   const [offerProfile, setOfferProfile] = useState<DriverProfileDetails | null>(null);
   const [editRouteOpen, setEditRouteOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const { startCall } = useTripCall();
   const [savingRoute, setSavingRoute] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
   const [ratingError, setRatingError] = useState<string | null>(null);
@@ -455,6 +462,7 @@ function ClientServiceCard({
     service.status !== "cancelled" &&
     service.status !== "unattended";
   const canShareTrip = canShareLiveTrip(service.status) && !atDestination;
+  const canCall = canChat && canPlaceTripCall(service.status);
 
   const canCancel =
     (service.status === "pending" && service.driverId === undefined) ||
@@ -534,6 +542,27 @@ function ClientServiceCard({
                   {clientServiceStatusLabel(service)}
                 </Text>
               </View>
+              {service.serviceType === "premium" ? (
+                <View
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                    borderRadius: 999,
+                    backgroundColor: "#EDE9FE",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 13,
+                      lineHeight: 18,
+                      color: "#5B21B6",
+                    }}
+                  >
+                    Premium
+                  </Text>
+                </View>
+              ) : null}
             </View>
             {agreedFare?.discounted === true ? (
               <View style={{ flexShrink: 0, maxWidth: "50%" }}>
@@ -668,29 +697,52 @@ function ClientServiceCard({
         />
       </View>
       {embedInTripSheet && canChat ? (
-        <TouchableOpacity
-          onPress={() => setChatOpen(true)}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir chat del viaje"
-          style={{
-            marginTop: 8,
-            minHeight: 44,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: HERCOM_COLORS.border,
-            backgroundColor: HERCOM_COLORS.surface,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-          }}
-        >
-          <DrawerIcon name="chat" color={HERCOM_COLORS.primary} size={18} />
-          <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
-            Chat
-          </Text>
-        </TouchableOpacity>
+        <View style={{ marginTop: 8, gap: 8 }}>
+          <TouchableOpacity
+            onPress={() => setChatOpen(true)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir chat del viaje"
+            style={{
+              minHeight: 44,
+              borderRadius: 16,
+              borderWidth: 1.5,
+              borderColor: HERCOM_COLORS.primary,
+              backgroundColor: HERCOM_COLORS.surface,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            }}
+          >
+            <DrawerIcon name="chat" color={HERCOM_COLORS.primary} size={18} />
+            <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
+              Chat
+            </Text>
+          </TouchableOpacity>
+          {canCall ? (
+            <TouchableOpacity
+              onPress={() => void startCall(service._id)}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Llamar por internet"
+              style={{
+                minHeight: 44,
+                borderRadius: 16,
+                backgroundColor: HERCOM_COLORS.primary,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+            >
+              <DrawerIcon name="phone" color={HERCOM_COLORS.white} size={18} />
+              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.white }}>
+                Llamar
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       ) : null}
       {embedInTripSheet && service.promotionName !== undefined && (
         <TacticalLabel className="mt-3">
@@ -824,7 +876,7 @@ function ClientServiceCard({
             : `Viaja ${service.passengerName}`}
         </TacticalText>
       )}
-      {(canShareTrip || (canChat && !embedInTripSheet)) && (
+      {(canShareTrip || ((canChat || canCall) && !embedInTripSheet)) && (
         <View
           style={{
             flexDirection: "row",
@@ -841,6 +893,9 @@ function ClientServiceCard({
               label="Chat"
               onPress={() => setChatOpen(true)}
             />
+          )}
+          {canCall && !embedInTripSheet && (
+            <TripCallRoundAction serviceId={service._id} status={service.status} />
           )}
           {canShareTrip && (
             <RoundAction
@@ -914,6 +969,9 @@ function ClientServiceCard({
             >
               {`S/${advanceAmount.toFixed(2)}`}
             </Text>
+            {!advanceSent ? (
+              <AdvanceDeadlineNotice assignedAt={service.assignedAt} />
+            ) : null}
             <TouchableOpacity
               onPress={() => setPayoutOpen(true)}
               activeOpacity={0.85}
@@ -923,8 +981,8 @@ function ClientServiceCard({
                 marginTop: 10,
                 height: 48,
                 borderRadius: MOBILITY.radius.control,
-                borderWidth: 1,
-                borderColor: HERCOM_COLORS.border,
+                borderWidth: 1.5,
+                borderColor: HERCOM_COLORS.primary,
                 backgroundColor: HERCOM_COLORS.surface,
                 flexDirection: "row",
                 alignItems: "center",
@@ -932,10 +990,10 @@ function ClientServiceCard({
                 paddingHorizontal: 14,
               }}
             >
-              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.text }}>
+              <Text style={{ fontFamily: POPPINS.semibold, fontSize: 15, color: HERCOM_COLORS.primary }}>
                 Datos del chofer
               </Text>
-              <Ionicons name="chevron-forward" size={18} color={HERCOM_COLORS.textMuted} />
+              <Ionicons name="chevron-forward" size={18} color={HERCOM_COLORS.primary} />
             </TouchableOpacity>
           </AdvanceStep>
           <AdvanceStep title="Medio" connected done={advanceSent && !editingAdvance}>
@@ -1411,11 +1469,12 @@ function ClientServiceCard({
       )}
       {service.status === "finished" && service.clientRating === undefined && (
         <RateServiceStars
+          audience="driver"
           title="¿Cómo estuvo el servicio?"
           subtitle="Tu valoración queda en el perfil del chofer."
           submitting={ratingSubmitting}
           error={ratingError}
-          onSubmit={(score, comment) => {
+          onSubmit={(score, comment, tagIds) => {
             const needsBalance = balanceDue > 0.01 && !balanceConfirmed;
             if (needsBalance && balanceMethod === null) {
               setRatingError("Elige cómo pagaste el saldo.");
@@ -1431,6 +1490,7 @@ function ClientServiceCard({
                 serviceId: service._id,
                 score,
                 ...(comment.trim() !== "" ? { comment: comment.trim() } : {}),
+                ...(tagIds.length > 0 ? { tagIds } : {}),
               });
             };
             void send()
@@ -1452,12 +1512,13 @@ function ClientServiceCard({
             height: 48,
             borderRadius: 12,
             borderWidth: 1.5,
-            borderColor: HERCOM_COLORS.primaryDark,
+            borderColor: HERCOM_COLORS.primary,
+            backgroundColor: HERCOM_COLORS.white,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.primaryDark }}>
+          <Text style={{ fontFamily: POPPINS.semibold, fontSize: 16, color: HERCOM_COLORS.primary }}>
             Ver resumen del viaje
           </Text>
         </TouchableOpacity>
@@ -1760,6 +1821,7 @@ export function ClientDashboard({
     useState<Id<"services"> | null>(null);
   const [requestingAnother, setRequestingAnother] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
   const [requestClock, setRequestClock] = useState(0);
   const requestStartedAtRef = useRef<number | null>(null);
   const requestPromptOpenRef = useRef(false);
@@ -1895,7 +1957,8 @@ export function ClientDashboard({
           serviceHours ?? minServiceHours,
         ).hourlyRate
       : hourlyRate;
-  const isNightService = rateQuote?.isNight ?? false;
+  const isNightService =
+    scheduledPickupAt !== null && isNightRateAt(rateConfig, scheduledPickupAt);
   const listPrice = rateQuote?.listPrice ?? 0;
   const minServicePrice = minServiceHours * effectiveHourlyRate;
   const nightRateHint = isNightService
@@ -2032,6 +2095,30 @@ export function ClientDashboard({
   const selectedActiveService = activeClientServices.find(
     (service) => service._id === selectedActiveServiceId,
   );
+  const shownAdvanceTimeoutIds = useRef(new Set<string>());
+
+  useEffect(() => {
+    if (services === undefined) {
+      return;
+    }
+    const recentCutoff = Date.now() - 15 * 60 * 1000;
+    for (const service of services) {
+      if (
+        service.status !== "cancelled" ||
+        service.closureReason !== "advance_not_paid" ||
+        service.cancelledAt === undefined ||
+        service.cancelledAt < recentCutoff ||
+        shownAdvanceTimeoutIds.current.has(service._id)
+      ) {
+        continue;
+      }
+      shownAdvanceTimeoutIds.current.add(service._id);
+      Alert.alert(
+        "Reserva no generada",
+        "Tu reserva no ha sido generada porque no se realizó el anticipo.",
+      );
+    }
+  }, [services]);
   const homeMapRegion =
     userCoords !== null
       ? mapRegionForCenter(userCoords)
@@ -2586,6 +2673,9 @@ export function ClientDashboard({
       );
       return;
     }
+    if (!tryBeginExclusive(submitLockRef)) {
+      return;
+    }
     setSubmitting(true);
     setError(null);
     setMessage(null);
@@ -2634,6 +2724,7 @@ export function ClientDashboard({
         convexErrorMessage(submitError, "No se pudo crear la solicitud."),
       );
     } finally {
+      endExclusive(submitLockRef);
       setSubmitting(false);
     }
   }
@@ -2915,6 +3006,28 @@ export function ClientDashboard({
                   {clientServiceStatusLabel(service)}
                 </Text>
               </View>
+              {service.serviceType === "premium" ? (
+                <View
+                  style={{
+                    alignSelf: "flex-start",
+                    backgroundColor: "#EDE9FE",
+                    borderRadius: 999,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    marginTop: 6,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: POPPINS.semibold,
+                      fontSize: 13,
+                      color: "#5B21B6",
+                    }}
+                  >
+                    Premium
+                  </Text>
+                </View>
+              ) : null}
               <View style={{ gap: 8, marginTop: 8 }}>
                 <ClientRoutePoint
                   color={HERCOM_COLORS.success}

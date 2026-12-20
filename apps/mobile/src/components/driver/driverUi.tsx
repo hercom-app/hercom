@@ -40,8 +40,9 @@ export function PillButton({
       ? HERCOM_COLORS.primary
       : tone === "success"
         ? HERCOM_COLORS.success
-        : colors.surfaceSunken;
-  const foreground = tone === "secondary" ? colors.textStrong : HERCOM_COLORS.white;
+        : HERCOM_COLORS.white;
+  const foreground =
+    tone === "secondary" ? HERCOM_COLORS.primary : HERCOM_COLORS.white;
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -54,6 +55,8 @@ export function PillButton({
         height: 56,
         borderRadius: 999,
         backgroundColor: background,
+        borderWidth: tone === "secondary" ? 1.5 : 0,
+        borderColor: HERCOM_COLORS.primary,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",

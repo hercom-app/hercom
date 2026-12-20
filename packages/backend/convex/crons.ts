@@ -9,6 +9,18 @@ crons.interval(
   internal.services.expireStalePending,
 );
 
+crons.interval(
+  "advance payment deadline",
+  { minutes: 1 },
+  internal.services.sweepUnpaidAdvances,
+);
+
+crons.interval(
+  "expire unanswered trip calls",
+  { minutes: 1 },
+  internal.tripCalls.sweepStaleCalls,
+);
+
 crons.daily(
   "purge expired route archives",
   { hourUTC: 9, minuteUTC: 0 },

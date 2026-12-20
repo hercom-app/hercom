@@ -9,6 +9,7 @@ import {
 } from "pdf-lib";
 
 import type { Doc } from "../_generated/dataModel";
+import { quoteDocumentLabel } from "./quoteIdentity";
 
 export const QUOTE_VALID_DAYS = 7;
 
@@ -53,7 +54,7 @@ export type QuotePdfInput = {
   issuerEmail: string;
   companyName: string;
   contactName: string;
-  ruc: string;
+  documentLabel: string;
   email: string;
   phone: string;
   origin: string;
@@ -105,7 +106,7 @@ export function quotePdfInput(
     issuerEmail,
     companyName: quote.companyName,
     contactName: quote.contactName,
-    ruc: quote.ruc ?? "",
+    documentLabel: quoteDocumentLabel(quote),
     email: quote.email,
     phone: quote.phone,
     origin: place(quote.originDepartment, quote.originProvince, quote.originDistrict),
@@ -323,7 +324,9 @@ export async function buildQuotePdf(
   const clientLines: Array<[string, TextStyle]> = [
     [input.companyName !== "" ? input.companyName : input.contactName, strong],
     ...(input.companyName !== "" ? [[input.contactName, body] as [string, TextStyle]] : []),
-    ...(input.ruc !== "" ? [[`RUC ${input.ruc}`, body] as [string, TextStyle]] : []),
+    ...(input.documentLabel !== ""
+      ? [[input.documentLabel, body] as [string, TextStyle]]
+      : []),
     [input.email, body],
     [input.phone, body],
   ];

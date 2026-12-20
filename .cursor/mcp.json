@@ -2,6 +2,9 @@
   "mcpServers": {
     "mercadopago-mcp-server": {
       "url": "https://mcp.mercadopago.com/mcp"
+    },
+    "sentry": {
+      "url": "https://mcp.sentry.dev/mcp"
     }
   }
 }

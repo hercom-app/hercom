@@ -7,6 +7,7 @@ import { PassengerBanner } from "./PassengerBanner";
 import { SlideToConfirm } from "./SlideToConfirm";
 import { TripSecurityPin } from "./uber/TripSecurityPin";
 import { TripChatSheet } from "./TripChatSheet";
+import { TripCallRoundAction } from "./TripCallRoundAction";
 import { DrawerIcon } from "./DrawerIcons";
 import {
   ErrorText,
@@ -284,6 +285,7 @@ export const ServiceCard = memo(function ServiceCard({
               onPress={() => setChatOpen(true)}
             />
           )}
+          <TripCallRoundAction serviceId={service._id} status={service.status} />
           {canShareTrip && !atFinalStop && onOpenLiveMap !== undefined && (
             <RoundAction
               icon="share"

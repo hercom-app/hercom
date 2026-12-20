@@ -119,8 +119,8 @@ export function ModeSwitchConfirmSheet({
                 flex: 1,
                 minHeight: 56,
                 borderRadius: MOBILITY.radius.control,
-                borderWidth: 1,
-                borderColor: HERCOM_COLORS.border,
+                borderWidth: 1.5,
+                borderColor: HERCOM_COLORS.primary,
                 backgroundColor: HERCOM_COLORS.surface,
                 alignItems: "center",
                 justifyContent: "center",
@@ -131,7 +131,7 @@ export function ModeSwitchConfirmSheet({
                   fontFamily: POPPINS.semibold,
                   fontSize: 20,
                   lineHeight: 26,
-                  color: HERCOM_COLORS.text,
+                  color: HERCOM_COLORS.primary,
                 }}
               >
                 No

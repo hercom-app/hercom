@@ -1,3 +1,5 @@
+import NextLink from "next/link";
+
 import { LogosApple, LogosGooglePlay } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -19,18 +21,16 @@ export function StoreBadges({ className }: { className?: string }) {
           <span className="text-sm font-semibold">Google Play</span>
         </span>
       </a>
-      <a
+      <NextLink
         className={badgeClass}
-        href="https://www.apple.com/la/app-store/"
-        rel="noopener noreferrer"
-        target="_blank"
+        href="/viajes-corporativos?desde=app-store#cotizacion"
       >
         <LogosApple className="text-xl text-white" />
         <span className="flex flex-col text-left leading-tight">
           <span className="text-[10px] text-white/70">Descárgalo en el</span>
           <span className="text-sm font-semibold">App Store</span>
         </span>
-      </a>
+      </NextLink>
     </div>
   );
 }

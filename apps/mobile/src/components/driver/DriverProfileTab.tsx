@@ -17,12 +17,14 @@ import {
   AccountSectionLabel,
   CLIENT_ACCOUNT_CANVAS,
   formatClientDisplayName,
+  formatClientGivenName,
 } from "../client/ClientAccountUi";
 import { useDriverTopInset } from "./DriverShellInset";
 import { useAppMode } from "../../contexts/AppModeContext";
 import { MOBILITY, POPPINS, RADIUS } from "../../constants/theme";
 import { uploadToConvex } from "../../lib/driverRegistration";
 import { convexErrorMessage } from "../../lib/convexErrorMessage";
+import { DeleteAccountScreen } from "../../screens/DeleteAccountScreen";
 import { promptProfilePhoto, useRecoveredLocalPhoto, type PickedProfilePhoto } from "../../lib/pickProfilePhoto";
 import {
   PRIVACY_DOCUMENT,
@@ -55,6 +57,7 @@ export function DriverProfileTab({
   const { setMode } = useAppMode();
   const me = useQuery(api.users.getMe);
   const [signingOut, setSigningOut] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const publicCard = useQuery(api.drivers.getMyPublicCard);
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
   const updateCard = useMutation(api.drivers.updateMyPublicCard);
@@ -115,7 +118,17 @@ export function DriverProfileTab({
         ? userName
         : "Chofer Hercom";
 
-  const initials = displayName
+  const menuName =
+    me !== undefined && me !== null
+      ? formatClientGivenName({
+          firstName: me.firstName,
+          fallback: userName || me.name || me.email || undefined,
+        })
+      : userName.trim() !== ""
+        ? formatClientGivenName({ fallback: userName })
+        : "Chofer Hercom";
+
+  const initials = menuName
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -150,6 +163,10 @@ export function DriverProfileTab({
     } finally {
       setUploadingPhoto(false);
     }
+  }
+
+  if (deletingAccount) {
+    return <DeleteAccountScreen onBack={() => setDeletingAccount(false)} />;
   }
 
   if (section === "datos") {
@@ -281,7 +298,7 @@ export function DriverProfileTab({
                     }}
                     numberOfLines={3}
                   >
-                    {displayName}
+                    {menuName}
                   </Text>
                   <Pressable
                     onPress={() => onSectionChange("datos")}
@@ -366,6 +383,10 @@ export function DriverProfileTab({
             <AccountDangerNavRow
               title="Cerrar sesión"
               onPress={() => void handleSignOut()}
+            />
+            <AccountDangerNavRow
+              title="Eliminar cuenta"
+              onPress={() => setDeletingAccount(true)}
               last
             />
           </AccountSectionCard>

@@ -8,22 +8,34 @@ Lista de lo que falta antes de publicar en producción o subir a Play Store.
 | --- | --- |
 | Video de ubicación en segundo plano | Play pide un video corto, de hasta 30 segundos, que muestre: abrir la app, el aviso «Ubicación durante el viaje», Aceptar y el diálogo del sistema, Ahora no, y el viaje con la ruta mientras el chofer usa Waze. Sin ese video la declaración de `ACCESS_BACKGROUND_LOCATION` no se aprueba. |
 | Declaraciones en Play Console | Seguridad de los datos, ubicación en segundo plano, servicio en primer plano de ubicación, ubicación precisa, clasificación de contenido, público, anuncios y usuario de prueba para el revisor. Se completan en la consola, no en el código. Textos para pegar: ver la sección de abajo. |
-| Nueva build nativa | Entran el micrófono (`RECORD_AUDIO`) para la llamada por internet, WebRTC y los textos de permiso nuevos. Un EAS Update no cambia el manifiesto. El AAB debe apuntar a Android 16 (API 36) o superior. |
-| Llamada por internet | Convex de producción ya tiene `tripCalls` y las tablas `serviceCalls` y `serviceCallSignals`. Sin TURN algunas redes móviles no conectan el audio. Credenciales TURN: `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` en Convex. |
-| Desplegar Convex | El borrado de cuenta y la llamada por internet ya están en producción. |
-| Publicar la web | La página `https://www.hercom.pe/eliminar-cuenta` y el texto nuevo de privacidad tienen que estar en el sitio público antes de pegar esas URL en Play Console. |
+| Cuentas de prueba para el revisor | Play necesita un cliente y un chofer que puedan iniciar sesión en producción. Esas cuentas se crean en la app; no van en el código. |
+| Prueba interna y AAB | Primero una APK interna para probar en el teléfono. Después el AAB de producción, con micrófono, WebRTC y Android 16 (API 36). Un EAS Update no cambia el manifiesto. |
+| Llamada por internet | Convex de producción ya tiene `tripCalls`, las tablas `serviceCalls` y `serviceCallSignals`, y TURN de Metered (`TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL`). La llamada se prueba en la APK interna, porque WebRTC va en el binario. |
+
+La web pública ya tiene `https://www.hercom.pe/eliminar-cuenta` y la privacidad del 19 de diciembre de 2026. Convex de producción ya tiene la llamada y el borrado que quita nombre, teléfono, foto pública y enlace de ruta. Falta publicar otra vez la privacidad, los términos y la página de eliminar cuenta, y llevar a la app el login solo con Google y el cierre de billetera desde soporte.
 
 ## Textos para Play Console
 
-Ubicación precisa (`ACCESS_FINE_LOCATION`): el cliente completa el punto de recojo y el chofer comparte la ruta del viaje en curso. La ubicación aproximada no alcanza para llegar a la puerta ni para mostrar el recorrido real.
+Ubicación precisa (`ACCESS_FINE_LOCATION`): el cliente completa el punto de recojo y el chofer comparte la ruta del viaje en curso. La ubicación aproximada no alcanza para llegar a la puerta ni para mostrar el recorrido real. El botón de ubicación de un solo uso no alcanza: el recojo y la ruta se actualizan mientras dura el servicio.
 
 Ubicación en segundo plano (`ACCESS_BACKGROUND_LOCATION`): durante un viaje ya iniciado, el chofer abre Waze y la app deja de estar visible. Sin este permiso el cliente pierde la ruta real. El registro empieza al iniciar el viaje y se detiene al terminarlo. No se usa para publicidad.
 
-Servicio en primer plano de ubicación: el mismo viaje muestra la notificación «Viaje en curso» mientras se guarda el recorrido.
+Servicio en primer plano de ubicación: el mismo viaje muestra la notificación «Viaje en curso» mientras se guarda el recorrido. Si el sistema retrasa o corta esa tarea, el cliente deja de ver la ruta en vivo.
 
 Micrófono (`RECORD_AUDIO`): el cliente y el chofer se llaman por internet dentro de la app, solo hasta que el chofer llega al punto de recojo. El audio no se graba ni se guarda. No se usa el marcador del teléfono.
 
-Seguridad de los datos, audio: se procesa en vivo durante la llamada. No se almacena. No se comparte con publicidad. La finalidad es la comunicación entre cliente y chofer. La llamada es opcional: el chat sigue disponible.
+Seguridad de los datos:
+- Ubicación precisa: recojo del cliente y ruta del viaje. No se usa para publicidad.
+- Información personal: nombre, correo, teléfono, DNI, direcciones y lugares guardados.
+- Fotos: selfie, brevete, documentos del chofer y checklist del vehículo.
+- Audio: se procesa en vivo durante la llamada. No se almacena.
+- Mensajes: chat del viaje y chat de soporte.
+- Información financiera: Yape, Plin o cuenta del chofer, saldo de comisión y recargas con Mercado Pago.
+- Identificadores: token de notificaciones e identificador del dispositivo para diagnosticar fallos.
+- Diagnóstico: reportes de cierre y error, incluidos Sentry. No se usan para publicidad.
+- Los datos van cifrados en tránsito. La cuenta se puede eliminar en la app y en `https://www.hercom.pe/eliminar-cuenta`.
+
+Descripción corta para la ficha, ubicación: durante un viaje ya iniciado, Hercom guarda la ruta del chofer aunque use Waze, para que el cliente vea el recorrido real.
 
 URLs para la ficha:
 - Privacidad: `https://www.hercom.pe/politica-de-privacidad`

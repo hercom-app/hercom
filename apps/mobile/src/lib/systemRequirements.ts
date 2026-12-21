@@ -76,6 +76,11 @@ function nativeChecks(): NativeSystemChecks | null {
   }
 }
 
+/** En un APK de Android, si falta el módulo nativo el chofer no puede operar. */
+function nativeChecksRequired(): boolean {
+  return Platform.OS === "android" && !isExpoGo;
+}
+
 function getNotifications(): NotificationsModule | null {
   if (isExpoGo) {
     return null;
@@ -158,7 +163,7 @@ async function readNativeRow(
 ): Promise<SystemRequirement> {
   const native = nativeChecks();
   if (native === null) {
-    return row(id, "unavailable", null);
+    return row(id, nativeChecksRequired() ? "missing" : "unavailable", "Ajustar");
   }
   try {
     if (id === "sound") {
@@ -173,11 +178,11 @@ async function readNativeRow(
     const saving = await native.isPowerSaveMode();
     return row("battery", saving ? "missing" : "ok", "Ajustar");
   } catch {
-    return row(id, "unavailable", null);
+    return row(id, nativeChecksRequired() ? "missing" : "unavailable", "Ajustar");
   }
 }
 
-/** `unavailable` no bloquea: Expo Go, iOS o un APK sin el módulo nativo. */
+/** `unavailable` no bloquea: Expo Go o iOS. En el APK de Android, sonido, No molestar y ahorro sí bloquean. */
 export function requirementsAreSatisfied(items: SystemRequirement[]): boolean {
   return items.length > 0 && items.every((item) => item.status !== "missing");
 }
@@ -203,7 +208,7 @@ async function openAppSettings(): Promise<void> {
 /**
  * Pide el permiso si el sistema todavía lo permite.
  * Si ya fue denegado, abre los ajustes de la app.
- * Sin `expo-intent-launcher` no se puede abrir la pantalla exacta de GPS, sonido o batería.
+ * En Android, Ajustar abre la pantalla del sistema de sonido, No molestar, batería o GPS.
  */
 export async function openRequirementSetting(
   id: SystemRequirementId,
@@ -235,6 +240,28 @@ export async function openRequirementSetting(
     }
     await openAppSettings();
     return;
+  }
+
+  if (Platform.OS === "android") {
+    const action =
+      id === "sound"
+        ? "android.settings.SOUND_SETTINGS"
+        : id === "dnd"
+          ? "android.settings.ZEN_MODE_SETTINGS"
+          : id === "battery"
+            ? "android.settings.BATTERY_SAVER_SETTINGS"
+            : id === "gps"
+              ? "android.settings.LOCATION_SOURCE_SETTINGS"
+              : null;
+    if (action !== null) {
+      try {
+        await Linking.sendIntent(action);
+        return;
+      } catch {
+        await openAppSettings();
+        return;
+      }
+    }
   }
 
   await openAppSettings();

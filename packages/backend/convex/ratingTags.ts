@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -159,14 +159,14 @@ export async function resolveSelectedTags(
   }
   const uniqueIds = [...new Set(tagIds)];
   if (uniqueIds.length > MAX_TAGS_PER_RATING) {
-    throw new Error(`Puedes marcar hasta ${MAX_TAGS_PER_RATING} comentarios.`);
+    throw new ConvexError(`Puedes marcar hasta ${MAX_TAGS_PER_RATING} comentarios.`);
   }
   const ids: Id<"ratingTags">[] = [];
   const labels: string[] = [];
   for (const tagId of uniqueIds) {
     const tag = await ctx.db.get(tagId);
     if (tag === null || !tag.active || tag.audience !== audience) {
-      throw new Error("Uno de los comentarios ya no está disponible.");
+      throw new ConvexError("Uno de los comentarios ya no está disponible.");
     }
     ids.push(tag._id);
     labels.push(tag.label);

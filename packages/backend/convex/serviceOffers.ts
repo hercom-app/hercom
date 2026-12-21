@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { computeClientAdvance } from "./lib/constants";
 import { persistDriverLocation } from "./lib/driverLocation";
@@ -269,6 +269,19 @@ export const listForServiceAsClient = query({
           driverBankAccount3: driver?.bankAccount3?.trim() ?? "",
           driverPhone: driverUser?.phone?.trim() ?? "",
           distanceKm,
+          canAccept:
+            offer.status === "pending" &&
+            driver !== null &&
+            driver.status === "available" &&
+            hasYapeOrPlin(driver),
+          unavailableReason:
+            offer.status !== "pending"
+              ? null
+              : driver === null || driver.status !== "available"
+                ? "El chofer ya no está disponible."
+                : !hasYapeOrPlin(driver)
+                  ? "Este chofer no tiene Yape ni Plin para el anticipo. Elige otra oferta."
+                  : null,
         };
       }),
     );
@@ -288,32 +301,32 @@ export const acceptOffer = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para aceptar ofertas de este servicio.");
+      throw new ConvexError("No autorizado para aceptar ofertas de este servicio.");
     }
     if (service.status !== "pending") {
-      throw new Error("El servicio ya no acepta ofertas.");
+      throw new ConvexError("El servicio ya no acepta ofertas.");
     }
 
     const offer = await ctx.db.get(args.offerId);
     if (offer === null || offer.serviceId !== service._id) {
-      throw new Error("Oferta no encontrada para este servicio.");
+      throw new ConvexError("Oferta no encontrada para este servicio.");
     }
     if (offer.status !== "pending") {
-      throw new Error("Esta oferta ya fue respondida.");
+      throw new ConvexError("Esta oferta ya fue respondida.");
     }
 
     const driver = await ctx.db.get(offer.driverId);
     if (driver === null) {
-      throw new Error("Chofer no encontrado.");
+      throw new ConvexError("Chofer no encontrado.");
     }
     if (driver.status !== "available") {
-      throw new Error("El chofer ya no está disponible.");
+      throw new ConvexError("El chofer ya no está disponible.");
     }
     if (!hasYapeOrPlin(driver)) {
-      throw new Error(
+      throw new ConvexError(
         "Este chofer no tiene Yape ni Plin para el anticipo. Elige otra oferta.",
       );
     }
@@ -341,8 +354,8 @@ export const acceptOffer = mutation({
     const advanceAmount = computeClientAdvance(clientTotal);
     const balance = await getWalletBalance(ctx, driver._id);
     if (!balanceCoversCommission(balance, commission)) {
-      throw new Error(
-        insufficientBalanceMessage(balance, commission, commissionRate),
+      throw new ConvexError(
+        "Este chofer no puede tomar el viaje ahora. Elige otra oferta.",
       );
     }
 

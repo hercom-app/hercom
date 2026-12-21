@@ -5,7 +5,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -156,13 +155,6 @@ export function SignInScreen() {
               label="Continuar con Google"
               onError={(message) => setError(message)}
             />
-            <TouchableOpacity
-              accessibilityRole="button"
-              activeOpacity={0.85}
-              style={styles.phoneButton}
-            >
-              <Text style={styles.phoneButtonLabel}>Continuar con el teléfono</Text>
-            </TouchableOpacity>
           </View>
 
           {error !== null && (
@@ -239,21 +231,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.14,
     shadowRadius: 16,
     elevation: 6,
-  },
-  phoneButton: {
-    marginTop: 12,
-    height: 52,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: HERCOM_COLORS.primary,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  phoneButtonLabel: {
-    fontFamily: POPPINS.medium,
-    fontSize: 16,
-    color: HERCOM_COLORS.primary,
   },
   legalFooter: {
     fontFamily: POPPINS.regular,

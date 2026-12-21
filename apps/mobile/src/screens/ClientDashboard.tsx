@@ -424,6 +424,7 @@ function ClientServiceCard({
   );
   const [cancelling, setCancelling] = useState(false);
   const [acceptingOfferId, setAcceptingOfferId] = useState<string | null>(null);
+  const acceptLockRef = useRef(false);
   const [offerError, setOfferError] = useState<string | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<DriverOfferInfo | null>(null);
   const [payoutOpen, setPayoutOpen] = useState(false);
@@ -484,6 +485,18 @@ function ClientServiceCard({
 
   async function handleAcceptOffer() {
     if (selectedOffer === null) return;
+    if (!tryBeginExclusive(acceptLockRef)) {
+      return;
+    }
+    const liveOffer = offers?.find((offer) => offer._id === selectedOffer._id);
+    if (liveOffer !== undefined && liveOffer.canAccept === false) {
+      setOfferError(
+        liveOffer.unavailableReason ?? "El chofer ya no está disponible.",
+      );
+      setSelectedOffer(null);
+      endExclusive(acceptLockRef);
+      return;
+    }
     setAcceptingOfferId(selectedOffer._id);
     setOfferError(null);
     try {
@@ -494,10 +507,11 @@ function ClientServiceCard({
       setSelectedOffer(null);
     } catch (error) {
       setOfferError(
-        error instanceof Error ? error.message : "No se pudo aceptar la oferta.",
+        convexErrorMessage(error, "No se pudo aceptar la oferta."),
       );
     } finally {
       setAcceptingOfferId(null);
+      endExclusive(acceptLockRef);
     }
   }
 
@@ -1241,7 +1255,14 @@ function ClientServiceCard({
               .map((offer) => (
                 <TouchableOpacity
                   key={offer._id}
+                  disabled={offer.canAccept === false}
                   onPress={() => {
+                    if (offer.canAccept === false) {
+                      setOfferError(
+                        offer.unavailableReason ?? "El chofer ya no está disponible.",
+                      );
+                      return;
+                    }
                     setOfferError(null);
                     setSelectedOffer({
                       _id: offer._id,
@@ -1262,7 +1283,11 @@ function ClientServiceCard({
                     });
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`Revisar datos de ${offer.driverName} para elegirlo`}
+                  accessibilityLabel={
+                    offer.canAccept === false
+                      ? `${offer.driverName}. ${offer.unavailableReason ?? "El chofer ya no está disponible."}`
+                      : `Revisar datos de ${offer.driverName} para elegirlo`
+                  }
                   style={{
                     marginTop: 10,
                     padding: 12,
@@ -1273,6 +1298,7 @@ function ClientServiceCard({
                     flexDirection: "row",
                     alignItems: "center",
                     gap: 12,
+                    opacity: offer.canAccept === false ? 0.55 : 1,
                   }}
                 >
                   {offer.driverPhotoUrl !== null && offer.driverPhotoUrl !== "" ? (
@@ -1354,6 +1380,18 @@ function ClientServiceCard({
                         ? `${offer.driverRating.toFixed(1)} ★ · ${offer.driverTrips} viajes`
                         : `${offer.driverRating.toFixed(1)} ★`}
                     </Text>
+                    {offer.canAccept === false ? (
+                      <Text
+                        style={{
+                          fontFamily: POPPINS.medium,
+                          fontSize: 13,
+                          lineHeight: 18,
+                          color: HERCOM_COLORS.danger,
+                        }}
+                      >
+                        {offer.unavailableReason ?? "El chofer ya no está disponible."}
+                      </Text>
+                    ) : null}
                     {quoteOffer(offer.offeredPrice, service.discountRate).discounted ? (
                       <DiscountedPrice
                         price={quoteOffer(offer.offeredPrice, service.discountRate).clientPays}
@@ -1681,7 +1719,9 @@ function ServiceOfferStar({
   if (!pending || offers === undefined) {
     return null;
   }
-  const count = offers.filter((offer) => offer.status === "pending").length;
+  const count = offers.filter(
+    (offer) => offer.status === "pending" && offer.canAccept !== false,
+  ).length;
   if (count < 1) {
     return null;
   }

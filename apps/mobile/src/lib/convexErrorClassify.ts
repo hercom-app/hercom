@@ -12,6 +12,8 @@ export const KNOWN_SERVER_MESSAGES = [
   "Selecciona tu departamento",
   "Debes ser mayor de 18 años",
   "Faltan las 6 fotos del vehículo",
+  "Código de seguridad equivocado, intente nuevamente",
+  "Código de seguridad incorrecto",
 ] as const;
 
 export function isTechnicalServerError(text: string): boolean {
@@ -27,7 +29,12 @@ export function isTechnicalServerError(text: string): boolean {
 export function knownServerMessage(blob: string): string | null {
   for (const known of KNOWN_SERVER_MESSAGES) {
     if (blob.includes(known)) {
-      return known.endsWith(".") ? known : `${known}.`;
+      if (known === "Código de seguridad incorrecto") {
+        return "Código de seguridad equivocado, intente nuevamente";
+      }
+      return known.endsWith(".") || known.endsWith("nuevamente")
+        ? known
+        : `${known}.`;
     }
   }
   return null;
@@ -47,6 +54,25 @@ export function argumentValidationField(blob: string): string | null {
   }
   const extra = argLine.match(/unexpected field [`'"]([^`'"]+)[`'"]/i);
   return extra?.[1] ?? null;
+}
+
+/**
+ * Texto para la persona. Si Convex manda un mensaje de negocio dentro de
+ * un envoltorio técnico, se queda con el mensaje y no con «Server Error».
+ */
+export function userFacingConvexText(parts: {
+  structured: string | null;
+  raw: string;
+}): string | null {
+  const structured = parts.structured?.trim() ?? "";
+  if (structured !== "" && !isTechnicalServerError(structured)) {
+    return knownServerMessage(structured) ?? structured;
+  }
+  const known = knownServerMessage(parts.raw);
+  if (known !== null) {
+    return known;
+  }
+  return null;
 }
 
 export function shouldCaptureConvexError(blob: string): boolean {

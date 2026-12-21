@@ -92,12 +92,28 @@ export const deleteMyAccount = mutation({
         .unique();
       if (wallet !== null && (wallet.balance ?? 0) !== 0) {
         throw new Error(
-          "Tu billetera tiene saldo. Escríbenos a soporte para cerrarla antes de eliminar la cuenta.",
+          "Tu billetera tiene saldo. Pide el cierre en el chat de soporte de esta pantalla y, cuando el saldo quede en cero, vuelve a eliminar la cuenta.",
         );
       }
     }
 
     await deleteStorage(ctx, user.selfieStorageId);
+
+    for (const service of clientServices) {
+      await ctx.db.patch(service._id, {
+        passengerName: undefined,
+        passengerPhone: undefined,
+      });
+      const tracking = await ctx.db
+        .query("serviceTracking")
+        .withIndex("by_service", (q) => q.eq("serviceId", service._id))
+        .unique();
+      if (tracking !== null) {
+        await ctx.db.patch(tracking._id, {
+          shareToken: `deleted_${service._id}_${Date.now()}`,
+        });
+      }
+    }
 
     const places = await ctx.db
       .query("savedPlaces")
@@ -145,6 +161,7 @@ export const deleteMyAccount = mutation({
     }
 
     if (driver !== null) {
+      await deleteStorage(ctx, driver.publicPhotoStorageId);
       await ctx.db.patch(driver._id, {
         status: "offline",
         fullName: "Cuenta eliminada",
@@ -157,7 +174,17 @@ export const deleteMyAccount = mutation({
         lastLat: undefined,
         lastLng: undefined,
         lastLocationAt: undefined,
+        publicPhotoStorageId: undefined,
+        aboutMe: undefined,
       });
+    }
+
+    const errorReports = await ctx.db
+      .query("appErrorReports")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+    for (const report of errorReports) {
+      await ctx.db.delete(report._id);
     }
 
     await deleteAuthForUser(ctx, user._id);

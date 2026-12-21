@@ -301,6 +301,13 @@ Caracteristica: Codigo de seguridad para iniciar viaje
     Y existe un codigo de seguridad generado para el servicio
     Cuando el chofer valida el codigo correcto
     Entonces el servicio cambia a "in_progress"
+
+  Escenario: Codigo de seguridad equivocado
+    Dado que el servicio esta en estado "arrived_pickup"
+    Y existe un codigo de seguridad generado para el servicio
+    Cuando el chofer valida un codigo distinto
+    Entonces el servicio sigue en "arrived_pickup"
+    Y la app muestra "Código de seguridad equivocado, intente nuevamente"
 ```
 
 ```gherkin

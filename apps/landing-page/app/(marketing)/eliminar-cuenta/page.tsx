@@ -34,12 +34,14 @@ export default function EliminarCuentaPage() {
         Se cierra el acceso y se borran el perfil, las fotos, los lugares
         guardados y los chats de soporte. Las llamadas por internet no se
         graban ni se guardan. Los viajes ya hechos se conservan sin
-        tu nombre, durante el plazo legal indicado en la{" "}
+        tu nombre ni tu teléfono, durante el plazo legal indicado en la{" "}
         <NextLink className="text-[#0B70FE]" href="/politica-de-privacidad">
           política de privacidad
         </NextLink>
-        . Si hay un viaje activo o saldo en la billetera del chofer, hay que
-        cerrarlo antes.
+        . Si hay un viaje activo, hay que terminarlo o cancelarlo antes. Si la
+        billetera del chofer tiene saldo, en la misma pantalla de Eliminar
+        cuenta se abre el chat de soporte para pedir el cierre; cuando el saldo
+        queda en cero, se puede borrar la cuenta.
       </p>
     </main>
   );

@@ -161,7 +161,7 @@ export const ServiceCard = memo(function ServiceCard({
     try {
       await action();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : fallback);
+      setActionError(convexErrorMessage(error, fallback));
     } finally {
       setBusyAction(false);
     }
@@ -198,7 +198,9 @@ export const ServiceCard = memo(function ServiceCard({
       clearPickupCodeDraft(service._id);
       await openWazeNavigation(firstNavigationStop);
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "No se pudo iniciar el viaje.");
+      setActionError(
+        convexErrorMessage(error, "No se pudo iniciar el viaje."),
+      );
       setSlideResetCounter((prev) => prev + 1);
     } finally {
       setTripStarting(false);
@@ -212,7 +214,9 @@ export const ServiceCard = memo(function ServiceCard({
       await updateStatus({ serviceId: service._id, status: "finished" });
       onTripFinished?.(service._id);
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "No se pudo finalizar el viaje.");
+      setActionError(
+        convexErrorMessage(error, "No se pudo finalizar el viaje."),
+      );
       setSlideResetCounter((prev) => prev + 1);
     } finally {
       setFinishing(false);

@@ -1,4 +1,5 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { ConvexError } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import {
@@ -26,7 +27,7 @@ export async function getCurrentUser(ctx: QueryCtx): Promise<Doc<"users"> | null
 export async function requireUser(ctx: QueryCtx): Promise<Doc<"users">> {
   const user = await getCurrentUser(ctx);
   if (user === null) {
-    throw new Error("No autenticado: se requiere iniciar sesión.");
+    throw new ConvexError("No autenticado: se requiere iniciar sesión.");
   }
   return user;
 }

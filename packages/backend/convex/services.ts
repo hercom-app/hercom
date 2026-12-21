@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -76,6 +76,11 @@ import {
   MISSING_VEHICLE_PHOTOS_MESSAGE,
 } from "./lib/vehicleChecklistPhotos";
 import type { ServiceClosureReason } from "./lib/serviceClosure";
+
+/** Mensaje que la app sí puede mostrar. En producción Convex oculta `throw new Error`. */
+function userError(message: string): never {
+  throw new ConvexError(message);
+}
 
 function passengerFields(
   user: Doc<"users">,
@@ -767,24 +772,24 @@ export const confirmAdvanceReceived = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      userError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      userError("Este servicio no está asignado a ti.");
     }
     if (service.status !== "assigned") {
-      throw new Error("Solo puedes confirmar anticipo en servicios asignados.");
+      userError("Solo puedes confirmar anticipo en servicios asignados.");
     }
     if (service.advanceConfirmedAt !== undefined) {
       return service._id;
     }
     if (service.advanceSentAt === undefined) {
-      throw new Error(
+      userError(
         "El cliente aún no confirmó en la app que envió el adelanto. Pídele que lo marque tras transferir.",
       );
     }
     if (service.offeredPrice === undefined) {
-      throw new Error("Este servicio no tiene tarifa ofertada definida.");
+      userError("Este servicio no tiene tarifa ofertada definida.");
     }
 
     const advanceAmount =
@@ -820,22 +825,22 @@ export const updateStatus = mutation({
 
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      userError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      userError("Este servicio no está asignado a ti.");
     }
 
     const allowed = DRIVER_TRANSITIONS[service.status];
     if (!allowed.includes(args.status)) {
-      throw new Error(
+      userError(
         `Transición no permitida: ${service.status} -> ${args.status}.`,
       );
     }
 
     if (args.status === "in_progress") {
-      throw new Error(
-        "Para iniciar viaje debes validar el código de seguridad (startTripWithCode).",
+      userError(
+        "Para iniciar viaje debes validar el código de seguridad.",
       );
     }
 
@@ -846,7 +851,7 @@ export const updateStatus = mutation({
           (service.offeredPrice !== undefined
             ? computeClientAdvance(service.totalPrice)
             : 0);
-        throw new Error(
+        userError(
           `Debes confirmar que recibiste el anticipo del 25% (S/${advanceAmount.toFixed(2)}) antes de salir a recoger.`,
         );
       }
@@ -936,38 +941,38 @@ export const startTripWithCode = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      userError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      userError("Este servicio no está asignado a ti.");
     }
     if (service.status !== "arrived_pickup") {
-      throw new Error("El servicio aún no está listo para iniciar viaje.");
+      userError("El servicio aún no está listo para iniciar viaje.");
     }
     if (service.securityCode === undefined) {
-      throw new Error("Este servicio no tiene código de seguridad.");
+      userError("Este servicio no tiene código de seguridad.");
     }
     if (args.code.trim() !== service.securityCode) {
-      throw new Error("Código de seguridad incorrecto.");
+      userError("Código de seguridad equivocado, intente nuevamente");
     }
     const checklist = await ctx.db
       .query("serviceVehicleChecklists")
       .withIndex("by_service", (q) => q.eq("serviceId", service._id))
       .unique();
     if (checklist === null) {
-      throw new Error("Debes completar el checklist de recojo antes de iniciar.");
+      userError("Debes completar el checklist de recojo antes de iniciar.");
     }
     if (
       !checklist.hasPropertyCard ||
       !checklist.hasSoat ||
       checklist.hasTechnicalInspection !== true
     ) {
-      throw new Error(
+      userError(
         "Checklist incompleto: confirma Tarjeta de Propiedad, SOAT y Revisión técnica.",
       );
     }
     if (!hasRequiredVehiclePhotos(checklist.vehiclePhotos)) {
-      throw new Error(MISSING_VEHICLE_PHOTOS_MESSAGE);
+      userError(MISSING_VEHICLE_PHOTOS_MESSAGE);
     }
 
     const market = await getMarketByCountry(ctx, service.origin.countryCode);
@@ -1017,13 +1022,13 @@ export const arriveAtCurrentStop = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      userError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      userError("Este servicio no está asignado a ti.");
     }
     if (service.status !== "in_progress" && service.status !== "en_route") {
-      throw new Error("El viaje no está en curso.");
+      userError("El viaje no está en curso.");
     }
 
     const stops = getServiceStops(service);

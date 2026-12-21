@@ -61,7 +61,7 @@ const GENERAL_TERMS_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
-          text: "Puedes descargar la App en tu celular desde Google Play, App Store y AppGallery, de forma gratuita, o entrar desde www.hercom.pe. El horario de servicio es 24×7, los 365 días del año.",
+          text: "Puedes descargar la App en tu celular desde Google Play, de forma gratuita, o entrar desde www.hercom.pe. El horario de servicio es 24×7, los 365 días del año.",
         },
         { kind: "p", text: "Canales y redes sociales:" },
         { kind: "list", items: SOCIAL },
@@ -127,7 +127,7 @@ const GENERAL_TERMS_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
-          text: "Queremos que los precios sean lo más accesibles y justos del mercado. Todos los servicios se pueden pagar con billeteras digitales, transferencias bancarias o en efectivo. La información de la tarjeta se almacena una vez en la reserva y está protegida contra accesos no autorizados, mediante un proveedor de pagos certificado.",
+          text: "Queremos que los precios sean lo más accesibles y justos del mercado. El servicio se paga al chofer con billeteras digitales, transferencia bancaria o efectivo. Hercom no guarda el número de tarjeta del cliente. La recarga de la billetera de comisión del chofer se hace con Mercado Pago.",
         },
         {
           kind: "p",
@@ -272,11 +272,11 @@ export const PASSENGER_TERMS_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
-          text: "Es importante considerar que todos los choferes son registrados en una base de datos, la cual su información es corroborada y verificada por nuestro socio estratégico el estudio WHARON & ASOCIADOS, como también nuestros PARNERTS NACIONALES O PARNERTS INTERNACIOONALES de ser el caso; adicionalmente toda la información de los choferes se mantiene en constante actualización.",
+          text: "Todos los choferes quedan registrados en una base de datos. Hercom verifica su identidad y documentos, y mantiene esa información actualizada.",
         },
         {
           kind: "p",
-          text: "Los choferes son monitoreados, capacitados y evaluados por nuestro socio estratégico WHARON & ASOCIADOS, PARNERTS NACIONALES O PARNERTS INTERNACIOONALES, en determinadas fechas u operaciones a realizar.",
+          text: "Los choferes son evaluados por el servicio que prestan y por las calificaciones de los clientes.",
         },
       ],
     },
@@ -326,8 +326,8 @@ export const PASSENGER_TERMS_DOCUMENT: LegalDocument = {
             "El Chofer para remplazo, una vez instalado en su vehículo o camioneta, están prohibidos de bajarse a realizar cualquier tipo de compras. Si lo realizará estarían cometiendo una falta grave en su servicio.",
             "Si hubiera una falta grave o acciones indecorosas en el recorrido del servicio, el chofer le comunicará al usuario de manera preventiva dicha falta; si continúa y hace caso omiso a la recomendación del chofer, se le indicará de manera preventiva una segunda vez su falta; procediendo a un tercer anuncio donde se procede a estacionar el vehículo en el carril derecho inmediato y se cancelará el servicio; sin poder realizar ni un tipo de reclamo por la cancelación del mismo. Todos los gastos incurridos por el servicio truncado, por malas prácticas del usuario deberán ser reconocidas en un tiempo máximo de 24 horas o se procederá a las acciones légales pertinentes.",
             "En caso de una emergencia médica, nuestra app estará programada para iniciar el protocolo de llevar al cliente al centro médico más cercano.",
-            "Es recomendable por emergencias médicas, llenar los datos de uno o más números telefónicos de un familiar o de alguna persona de contacto como dato referencial al servicio para llamarlos.",
-            "En caso de que Ud. haya ingerido bebidas alcohólicas, o se encuentre delicado de salud le recomendamos ser acompañado por un familiar o una persona de su confianza que firmará los diferentes protocolos del servicio. Si se encontrará solo, se procederá a una grabación con algún tipo de instrumento (celular o cámara) que garantice la ejecución y la conformidad del servicio.",
+            "Durante el viaje puedes compartir la ruta en vivo con un familiar o una persona de confianza.",
+            "En caso de que Ud. haya ingerido bebidas alcohólicas, o se encuentre delicado de salud le recomendamos ser acompañado por un familiar o una persona de su confianza. El checklist y las fotos del vehículo dejan constancia del estado del auto al iniciar el servicio.",
             "Señores usuarios, La App HERCOM - Chofer para remplazo son sus amigos elegidos para llevarlo a su casa, al trabajo o al destino final en la comodidad de su vehículo, NOSOTROS seguiremos trabajando para mitigar riesgo de tránsito y de las consecuencias legales por el bien de su vida y la vida de los demás, antes de tomar el volante.",
             "Todos los choferes serán respetuosos con Uds., solicitamos que Uds. nos den el mismo respeto para seguir trasladándolos a su destino final con bien.",
             "Hercom - Chofer para Remplazo; Por seguridad mantendremos toda la información en nuestra base de datos de clientes y choferes en estado confidencial. De ser el caso de un incidente, falta grave o algún tipo de delito cometido, los documentos de los choferes o usuarios serán entregados formalmente mediante un certificado de denuncia policial o de una denuncia judicial. Siendo responsables de la reglamentación de la ley de protección de datos personales y de la confidencialidad de los mismos.",
@@ -357,7 +357,7 @@ export const PASSENGER_TERMS_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
-          text: "La aceptación del servicio de chofer compromete a Ud. a cumplir con el pago de todos los gastos ocasionados y estipulados en las políticas mencionadas en este documento, expresamente cualquier vinculación económica que en el desarrollo del servicio se acuerde; el usuario actuará en nombre propio al asumir obligaciones o al adquirir el crédito.",
+          text: "La aceptación del servicio de chofer compromete a Ud. a cumplir con el pago de todos los gastos ocasionados y estipulados en las políticas mencionadas en este documento. El usuario actúa en nombre propio al asumir esas obligaciones.",
         },
       ],
     },
@@ -468,7 +468,7 @@ export const DRIVER_TERMS_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
-          text: "Para que Ud. comience a recibir servicios en la opción del menú lista, tendrá que deslizar el botón azul a color verde; una vez que descargue la app en su celular, deberá vincular su tarjeta de crédito o realizar la copra de MEMBRESIAS; los montos según tarifarios y ofertas que podría recibir lo podrá visualizarlo en su billetera digital. A Mayor pago, Ud. Podrá contar con mayores promociones o sorteos que se realizarán cada cierto tiempo.",
+          text: "Para comenzar a recibir servicios, en el menú deslice el botón a disponible. La billetera de la app es el saldo de comisión del chofer: se recarga con Mercado Pago y se descuenta cuando toma un viaje. No hay membresía ni se pide vincular una tarjeta de crédito para operar.",
         },
         {
           kind: "p",
@@ -493,10 +493,10 @@ export const DRIVER_TERMS_DOCUMENT: LegalDocument = {
             "Todo Chofer para Remplazo deberá conducir el vehículo respetando las señales de tránsito dentro del marco de la ley.",
             "Si   el   VEHÍCULO   destinado   al servicio objeto sufriera un daño ocasionado   por   culpa   o negligencia debidamente comprobada del Chofer para Remplazo, éste se obliga a cubrir el 100% de los gastos de reparación de los mismos; igualmente, en caso de manejar a exceso de velocidad, o bajo el efecto de algún estupefaciente, el Chofer para Remplazo se obliga a cubrir el 100% de los daños ocasionados al VEHÍCULO; en los casos que aplique, será el 100%del deducible.",
             "Está prohibido hablar o contestar el teléfono personal en horario de servicio. Caso de emergencia estacionarse y realizar la llamada telefónica previa comunicación al usuario que adquirió el servicio.",
-            "Garantizar su higiene personal, como su vestimenta y sus valores al tomar contacto con cada uno de los usuarios que ha requerido un servicio. Todo los Choferes para Remplazo son calificados constantemente por el servicio realizado; pudiendo ser retirado de la base de datos de incumplir con dicha disposición. Se recomienda adquirir la compra de sus camisas, playeras u otros distintivos de servicios mínimo una vez a la semana. Consultar lugar de venta o concesionarios autorizados en la página web o en la misma app.",
+            "Garantizar su higiene personal, como su vestimenta y sus valores al tomar contacto con cada uno de los usuarios que ha requerido un servicio. Todo los Choferes para Remplazo son calificados constantemente por el servicio realizado; pudiendo ser retirado de la base de datos de incumplir con dicha disposición.",
             "Se encuentra prohibido conversar, escuchar o transmitir cualquier tipo de información personal, empresarial o del cliente en el vehículo. Nuestra misión es la máxima confidencialidad y concentración al volante.",
             "Prohibido ingerir bebidas alcohólicas en un plazo no menor de 48 horas anteriores al servicio. Si incumple con esta política será restringido de por vida de la base de datos de Choferes para Remplazo.",
-            "Prohibido el consumo de drogas o estupefaciente alguno antes de un servicio, en el servicio o después del servicio. Se considera falta muy grave y será expulsado del equipo de choferes. Se realizarán pruebas o exámenes medico cada cierto tiempo sin comunicado alguno.",
+            "Prohibido el consumo de drogas o estupefaciente alguno antes de un servicio, en el servicio o después del servicio. Se considera falta muy grave y será expulsado del equipo de choferes.",
             "Está prohibido tocar o mover cualquier tipo de objetos dentro del vehículo, salvo que el USUARIO le indique que se lo alcance; de preferencia estacionarse y que el propietario personalmente lo coja. Si en caso el chofer está solo en el vehículo, queda terminante prohibido tocar cualquier tipo de prenda u objeto. Se convierte en una falta muy grave donde será expulsado de la base de datos de por vida y se procederá a formalizar una denuncia penal en contra del chofer responsable.",
             "Por ineficiencia y/o falta de calidad en la prestación del servicio, comisión de actos fraudulentos o dolosos en nombre o contra HERCOM, será causal de retiro de la base de datos como Chofer para Remplazo.",
             "Si se encuentra solo en el vehículo, está prohibido fumar o encender la radio o cualquier tipo de objeto electrónico que genere distracción al conducir.",
@@ -504,7 +504,7 @@ export const DRIVER_TERMS_DOCUMENT: LegalDocument = {
             "El consumo de combustible, peajes u otros servicios, que acontecen en la ruta son asumidos por el propietario del vehículo. En caso de no tener dinero (caso extremo), será asumido por el chofer y rembolsado por Hercom previa verificación.",
             "En caso de falta indisciplinaría por parte del cliente, se tomará medidas preventivas que sustente dichos actos y comunicar a la central de riesgos para tomar acciones con el usuario solicitante.",
             "Por ni un motivo una vez recibido el vehículo deberá bajarse a realizar cualquier tipo de compras o encargos por el cliente. Chofer para Remplazo se caracteriza por conducir un vehículo de inicio al fin del servicio de manera segura.",
-            "Es falta muy grave cambiar las rutas que indique la App. Los tiempos y las distancias son monitoreadas y calculadas por la App con un margen mínimo de error. De caso contrario se activará el botón de emergencia en coordinación con la PNP.",
+            "Es falta muy grave cambiar las rutas del servicio. Los tiempos y las distancias se registran en la App para el seguimiento del viaje.",
             "Está prohibido ingerir cualquier tipo de comida o bebidas dentro del vehículo, considerado como una falta grave.",
             "Se recomienda conducir los vehículos a la defensiva, manteniendo el correcto reglamento de tránsito en lugares de alta concentración vehicular.",
             "Está prohibido solicitar o pedir trabajo al usuario como chofer o para algún familiar. Por ni un motivo se deberá entablar conversaciones generando incomodidad con el usuario; salvo sean propios del servicio como el Checklist.",
@@ -601,6 +601,10 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
+          text: "En la app, Hercom trata además: DNI, foto selfie, lugares guardados, direcciones de recojo y destino, mensajes del viaje y de soporte, valoraciones, fotos del checklist del vehículo y, si eres chofer, brevete, documentos de postulación, datos de cobro (Yape, Plin o cuenta bancaria) y el saldo de la billetera de comisión.",
+        },
+        {
+          kind: "p",
           text: "Visitar la web no obliga a facilitar datos personales. Si se facilitan, se tratan de forma lícita y con sujeción a los principios y derechos de la Ley N.° 29733.",
         },
       ],
@@ -643,7 +647,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         },
         {
           kind: "p",
-          text: "Gestionar el chat de atención al cliente. Para mejorar el servicio se registra el historial con fines de análisis. Esos registros se eliminan una vez evaluados y cumplido el plazo legal, con una duración mínima de 3 años. La base es el consentimiento para usar el servicio.",
+          text: "Gestionar el chat de atención al cliente. El historial se conserva mientras la cuenta exista y se borra al eliminar la cuenta. La base es el consentimiento para usar el servicio.",
         },
       ],
     },
@@ -653,7 +657,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       blocks: [
         {
           kind: "p",
-          text: "Los datos no se comunican ni se ceden a terceros, salvo obligación legal o prestadores vinculados al responsable que actúan como encargados del tratamiento.",
+          text: "Los datos no se comunican ni se ceden a terceros, salvo obligación legal o prestadores vinculados al responsable que actúan como encargados del tratamiento. Esos encargados incluyen el alojamiento de la base (Convex), el inicio de sesión, los mapas y las direcciones (Google), la consulta de DNI y brevete, las notificaciones del teléfono (Expo), el diagnóstico de fallos (Sentry) y, para recargar la billetera del chofer, Mercado Pago. El audio de la llamada por internet viaja entre los dos teléfonos. Hercom no lo graba ni lo guarda.",
         },
       ],
     },
@@ -689,15 +693,15 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
     },
     {
       id: "contrasenas",
-      title: "7. Contraseñas",
+      title: "7. Acceso a la cuenta",
       blocks: [
         {
           kind: "p",
-          text: "Para acceder al área privada, el usuario inicia sesión con el correo y la contraseña generada en el registro, según las reglas de complejidad vigentes.",
+          text: "En la app, el cliente y el chofer inician sesión con su cuenta de Google. El panel interno usa correo y contraseña. Hercom no pide una contraseña propia para entrar a la app.",
         },
         {
           kind: "p",
-          text: "El usuario custodia sus identificadores y contraseñas, no los cede y no permite el acceso de personas ajenas. Debe avisar de inmediato al responsable ante robo, extravío o acceso no autorizado, para cancelarlos.",
+          text: "El usuario custodia el acceso a su cuenta de Google, no lo cede y no permite el acceso de personas ajenas. Debe avisar de inmediato al responsable ante robo, extravío o acceso no autorizado, para cancelarlo.",
         },
       ],
     },
@@ -707,7 +711,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       blocks: [
         {
           kind: "p",
-          text: "Puede acceder a sus datos, obtener confirmación del tratamiento y una copia. Puede actualizarlos, pedir la rectificación de los inexactos y la supresión cuando ya no sean necesarios para la finalidad. Puede pedir la limitación, oponerse y revocar el consentimiento, y ejercer la portabilidad. También puede no ser objeto de decisiones basadas únicamente en un tratamiento automatizado. Puede eliminar su cuenta desde la app, en Mi información o en Perfil, o pedirlo en https://www.hercom.pe/eliminar-cuenta. Al eliminar la cuenta se cierra el acceso y se borran el perfil, las fotos, los lugares guardados y los chats de soporte. Las llamadas por internet no se graban ni se guardan. Los viajes ya hechos se conservan sin el nombre de la persona, durante el plazo legal.",
+          text: "Puede acceder a sus datos, obtener confirmación del tratamiento y una copia. Puede actualizarlos, pedir la rectificación de los inexactos y la supresión cuando ya no sean necesarios para la finalidad. Puede pedir la limitación, oponerse y revocar el consentimiento, y ejercer la portabilidad. También puede no ser objeto de decisiones basadas únicamente en un tratamiento automatizado. Puede eliminar su cuenta desde la app, en Mi información o en Perfil, o pedirlo en https://www.hercom.pe/eliminar-cuenta. Al eliminar la cuenta se cierra el acceso y se borran el perfil, las fotos, los lugares guardados, los chats de soporte y los reportes de error ligados a esa cuenta. También se quitan el nombre y el teléfono del pasajero en los viajes, y se corta el enlace para compartir la ruta. Las llamadas por internet no se graban ni se guardan. Los viajes ya hechos se conservan sin el nombre ni el teléfono de la persona, durante el plazo legal: direcciones, pagos, checklist, chat del viaje y valoraciones. La ruta GPS se conserva 90 días. Si hay un viaje activo, hay que terminarlo o cancelarlo antes. Si la billetera del chofer tiene saldo, primero se pide el cierre por el chat de soporte de la app.",
         },
       ],
     },
@@ -745,7 +749,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       blocks: [
         {
           kind: "p",
-          text: "La aplicación usa geolocalización para informar en tiempo real el estado del viaje, la hora estimada de llegada y la ubicación del Chofer para Remplazo. El cliente usa la ubicación precisa mientras la app está abierta, para completar el punto de recojo. Durante un viaje ya iniciado, el chofer comparte la ubicación precisa también cuando la app no está abierta o usa Waze, para que el cliente y soporte vean la ruta real. Ese registro empieza al iniciar el viaje y se detiene al terminarlo. No se usa para publicidad. Si el chofer no acepta la ubicación en segundo plano, la ruta solo se guarda con la app abierta.",
+          text: "La aplicación usa geolocalización para informar en tiempo real el estado del viaje, la hora estimada de llegada y la ubicación del Chofer para Remplazo. El cliente usa la ubicación precisa mientras la app está abierta, para completar el punto de recojo. Durante un viaje ya iniciado, el chofer comparte la ubicación precisa también cuando la app no está abierta o usa Waze, para que el cliente y soporte vean la ruta real. Ese registro empieza al iniciar el viaje y se detiene al terminarlo. El cliente puede compartir un enlace para que otra persona vea el viaje en vivo. La ruta GPS se conserva 90 días después de terminar el viaje. No se usa para publicidad. Si el chofer no acepta la ubicación en segundo plano, la ruta solo se guarda con la app abierta.",
         },
       ],
     },
@@ -756,6 +760,36 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         {
           kind: "p",
           text: "Hasta que el chofer llega al punto de recojo, el cliente y el chofer pueden llamarse por internet dentro de la app. Para eso Hercom usa el micrófono. El audio viaja en vivo entre los dos teléfonos. No se graba, no se guarda y no se usa para publicidad. Al iniciar el servicio la llamada se desactiva.",
+        },
+      ],
+    },
+    {
+      id: "camara",
+      title: "13. Cámara y fotos",
+      blocks: [
+        {
+          kind: "p",
+          text: "La app usa la cámara o las fotos del teléfono para la selfie de identidad, el brevete y los documentos del chofer, y las fotos del checklist del vehículo. Esas imágenes se guardan para verificar la cuenta y el estado del auto. No se usan para publicidad.",
+        },
+      ],
+    },
+    {
+      id: "pagos",
+      title: "14. Pagos y billetera",
+      blocks: [
+        {
+          kind: "p",
+          text: "El cliente paga el servicio al chofer por Yape, Plin, transferencia o efectivo. Hercom no almacena el número de tarjeta del cliente. El chofer puede registrar Yape, Plin o cuenta bancaria para cobrar. La billetera de la app es el saldo de comisión: el chofer la recarga con Mercado Pago y Hercom descuenta la comisión del viaje. Mercado Pago trata los datos del pago según su propia política.",
+        },
+      ],
+    },
+    {
+      id: "diagnostico",
+      title: "15. Notificaciones y diagnóstico",
+      blocks: [
+        {
+          kind: "p",
+          text: "Si aceptas las notificaciones, Hercom guarda un identificador de avisos del teléfono para enviar ofertas, mensajes y el estado del viaje. Para corregir cierres y fallos, la app envía reportes técnicos a Hercom y a Sentry: mensaje del error, pantalla, marca y modelo del teléfono, versión del sistema y un identificador del dispositivo. Esos reportes no se usan para publicidad. Al eliminar la cuenta se borran los reportes ligados a esa cuenta.",
         },
       ],
     },

@@ -1,11 +1,49 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import type { MutationCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 import { requireUser } from "./lib/auth";
 import { resolveSelectedTags } from "./ratingTags";
 
 function roundRating(average: number): number {
   return Math.round(average * 10) / 10;
+}
+
+function normalizeMoney(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+async function markDriverReceivedPayment(
+  ctx: MutationCtx,
+  service: Doc<"services">,
+  method: "cash" | "yape" | "plin" | "card",
+): Promise<void> {
+  const existing = await ctx.db
+    .query("payments")
+    .withIndex("by_service", (q) => q.eq("serviceId", service._id))
+    .unique();
+  const now = Date.now();
+  if (existing !== null) {
+    await ctx.db.patch(existing._id, {
+      method,
+      driverReceivedAt: now,
+      status: "paid",
+      paidAt: now,
+    });
+    return;
+  }
+  const advanceAmount = service.advanceAmount ?? 0;
+  const balanceDue = normalizeMoney(Math.max(service.totalPrice - advanceAmount, 0));
+  await ctx.db.insert("payments", {
+    serviceId: service._id,
+    clientId: service.clientId,
+    amount: balanceDue,
+    method,
+    status: "paid",
+    driverReceivedAt: now,
+    paidAt: now,
+  });
 }
 
 /**
@@ -21,21 +59,21 @@ export const rateService = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
     if (!Number.isInteger(args.score) || args.score < 1 || args.score > 5) {
-      throw new Error("La valoración debe ser entre 1 y 5 estrellas.");
+      throw new ConvexError("La valoración debe ser entre 1 y 5 estrellas.");
     }
 
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para valorar este servicio.");
+      throw new ConvexError("No autorizado para valorar este servicio.");
     }
     if (service.status !== "finished") {
-      throw new Error("Solo puedes valorar un viaje ya finalizado.");
+      throw new ConvexError("Solo puedes valorar un viaje ya finalizado.");
     }
     if (service.driverId === undefined) {
-      throw new Error("Este viaje no tiene chofer asignado.");
+      throw new ConvexError("Este viaje no tiene chofer asignado.");
     }
     const driverId = service.driverId;
 
@@ -44,7 +82,7 @@ export const rateService = mutation({
       .withIndex("by_service", (q) => q.eq("serviceId", service._id))
       .unique();
     if (existing !== null && existing.score !== undefined) {
-      throw new Error("Ya valoraste este viaje.");
+      return service._id;
     }
 
     const comment = args.comment?.trim();
@@ -107,22 +145,25 @@ export const rateClientAsDriver = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
     if (!Number.isInteger(args.score) || args.score < 1 || args.score > 5) {
-      throw new Error("La valoración debe ser entre 1 y 5 estrellas.");
+      throw new ConvexError("La valoración debe ser entre 1 y 5 estrellas.");
+    }
+    if (args.paymentMethod === undefined) {
+      throw new ConvexError("Indica cómo te pagó el cliente.");
     }
 
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.driverId === undefined) {
-      throw new Error("Este viaje no tiene chofer asignado.");
+      throw new ConvexError("Este viaje no tiene chofer asignado.");
     }
     const driver = await ctx.db.get(service.driverId);
     if (driver === null || driver.userId !== user._id) {
-      throw new Error("No autorizado para valorar este viaje.");
+      throw new ConvexError("No autorizado para valorar este viaje.");
     }
     if (service.status !== "finished") {
-      throw new Error("Solo puedes valorar un viaje ya finalizado.");
+      throw new ConvexError("Solo puedes valorar un viaje ya finalizado.");
     }
 
     const existing = await ctx.db
@@ -130,7 +171,7 @@ export const rateClientAsDriver = mutation({
       .withIndex("by_service", (q) => q.eq("serviceId", service._id))
       .unique();
     if (existing !== null && existing.driverScore !== undefined) {
-      throw new Error("Ya valoraste a este cliente en este viaje.");
+      return service._id;
     }
 
     const comment = args.comment?.trim();
@@ -160,21 +201,7 @@ export const rateClientAsDriver = mutation({
       });
     }
 
-    if (args.paymentMethod !== undefined) {
-      const payment = await ctx.db
-        .query("payments")
-        .withIndex("by_service", (q) => q.eq("serviceId", service._id))
-        .unique();
-      if (payment !== null) {
-        const now = Date.now();
-        await ctx.db.patch(payment._id, {
-          method: args.paymentMethod,
-          driverReceivedAt: now,
-          status: "paid",
-          paidAt: now,
-        });
-      }
-    }
+    await markDriverReceivedPayment(ctx, service, args.paymentMethod);
 
     return service._id;
   },

@@ -195,11 +195,11 @@ export function DriverProfileTab({
     setSigningOut(true);
     try {
       await signOut();
-    } catch (error) {
+    } catch {
       setSigningOut(false);
       Alert.alert(
         "No se cerró la sesión",
-        error instanceof Error ? error.message : "Inténtalo de nuevo.",
+        "No se pudo cerrar la sesión en este teléfono. Inténtalo de nuevo.",
       );
     }
   }

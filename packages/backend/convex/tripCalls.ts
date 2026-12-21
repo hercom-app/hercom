@@ -169,11 +169,16 @@ export const getIceServers = query({
       turnCredential !== undefined &&
       turnCredential !== ""
     ) {
-      servers.push({
-        urls: turnUrl,
-        username: turnUser,
-        credential: turnCredential,
-      });
+      for (const urls of turnUrl.split(",")) {
+        const trimmed = urls.trim();
+        if (trimmed !== "") {
+          servers.push({
+            urls: trimmed,
+            username: turnUser,
+            credential: turnCredential,
+          });
+        }
+      }
     }
     return servers;
   },

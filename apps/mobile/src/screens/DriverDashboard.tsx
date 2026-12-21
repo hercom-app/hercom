@@ -31,6 +31,7 @@ import { RatingScreenFrame } from "../components/RatingScreenFrame";
 import { TripSummaryModal } from "../components/TripSummaryModal";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { hasDriverOrdersReady } from "../lib/driverPayoutReady";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { DriverOrdersSheet } from "../components/driver/DriverOrdersSheet";
 import { DriverOrdersUnavailableBar } from "../components/driver/DriverOrdersUnavailableBar";
 import { BackgroundLocationDisclosure } from "../components/BackgroundLocationDisclosure";
@@ -135,7 +136,7 @@ export function DriverDashboard() {
       })
       .catch((error) => {
         setDriverRatingError(
-          error instanceof Error ? error.message : "No se pudo enviar la valoración.",
+          convexErrorMessage(error, "No se pudo enviar la valoración."),
         );
       })
       .finally(() => setDriverRatingSubmitting(false));

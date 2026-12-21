@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/react-native";
 import {
   argumentValidationField,
   isTechnicalServerError,
-  knownServerMessage,
+  userFacingConvexText,
 } from "./convexErrorClassify";
 
 /** Lo que ve la persona cuando el fallo es del servidor y no se puede explicar. */
@@ -20,9 +20,9 @@ export function convexErrorMessage(
   const fromStructured = readStructuredConvexError(error);
   const blob = [fromStructured, raw].filter((part) => part !== null && part !== "").join("\n");
 
-  const known = knownServerMessage(blob);
-  if (known !== null) {
-    return known;
+  const facing = userFacingConvexText({ structured: fromStructured, raw: blob });
+  if (facing !== null) {
+    return sanitizeUserMessage(facing);
   }
 
   if (blob.includes("drivingExperienceYears")) {
@@ -41,10 +41,6 @@ export function convexErrorMessage(
       Sentry.captureMessage(blob.slice(0, 500));
     }
     return APP_SUPPORT_ERROR;
-  }
-
-  if (fromStructured !== null && fromStructured.trim() !== "" && !isTechnicalServerError(fromStructured)) {
-    return sanitizeUserMessage(fromStructured);
   }
 
   const uncaught = raw.match(/Uncaught Error:\s*(.+?)(?:\n|$)/i);
@@ -128,18 +124,22 @@ function readStructuredConvexError(error: unknown): string | null {
     return null;
   }
   const record = error as Record<string, unknown>;
-  if (typeof record.message === "string" && record.message.trim() !== "") {
-    return record.message;
-  }
   const data = record.data;
   if (typeof data === "string" && data.trim() !== "") {
     return data;
   }
   if (data !== null && typeof data === "object") {
     const dataRecord = data as Record<string, unknown>;
-    if (typeof dataRecord.message === "string") {
+    if (typeof dataRecord.message === "string" && dataRecord.message.trim() !== "") {
       return dataRecord.message;
     }
+  }
+  if (
+    typeof record.message === "string" &&
+    record.message.trim() !== "" &&
+    !isTechnicalServerError(record.message)
+  ) {
+    return record.message;
   }
   return null;
 }

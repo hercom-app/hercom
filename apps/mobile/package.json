@@ -9,7 +9,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/withTimeout.test.ts src/lib/waitForAppActive.test.ts src/lib/driverRatingPrompt.test.ts src/lib/oauthReturnUrl.test.ts src/lib/radiusStops.test.ts src/lib/googleGeocodePayload.test.ts src/lib/convexErrorClassify.test.ts src/lib/googleFetch.test.ts src/lib/exclusiveAction.test.ts src/lib/pickupGpsTimeout.test.ts plugins/closeAppOnExit.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/withTimeout.test.ts src/lib/waitForAppActive.test.ts src/lib/driverRatingPrompt.test.ts src/lib/oauthReturnUrl.test.ts src/lib/radiusStops.test.ts src/lib/googleGeocodePayload.test.ts src/lib/convexErrorClassify.test.ts src/lib/convexErrorMessage.test.ts src/lib/googleFetch.test.ts src/lib/exclusiveAction.test.ts src/lib/pickupGpsTimeout.test.ts plugins/closeAppOnExit.test.ts",
     "update:preview": "npx eas-cli@^16.0.0 update --channel preview",
     "update:production": "npx eas-cli@^16.0.0 update --channel production"
   },

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   Text,
@@ -15,6 +15,7 @@ import { useAppTheme } from "../../contexts/ThemeContext";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 import { toPeopleAddress } from "../../lib/googleGeocoding";
 import { useDriverTopInset } from "./DriverShellInset";
+import { canUseTripChat } from "../../lib/tripCallWindow";
 
 export type ChatsSection =
   | "inbox"
@@ -208,11 +209,15 @@ export function DriverChatsTab({
   const latestHercom = hercomNotes[0];
   const tripChats = (services ?? []).filter(
     (service) =>
-      service.driverId !== undefined &&
-      service.status !== "finished" &&
-      service.status !== "cancelled" &&
-      service.status !== "unattended",
+      service.driverId !== undefined && canUseTripChat(service.status),
   );
+  const openTripChat = tripChats.find((service) => service._id === openServiceId);
+
+  useEffect(() => {
+    if (openServiceId !== null && openTripChat === undefined) {
+      setOpenServiceId(null);
+    }
+  }, [openServiceId, openTripChat]);
 
   function openSection(next: ChatsSection) {
     if (next === "hercom" && unreadNotifications > 0) {

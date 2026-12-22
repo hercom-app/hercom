@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { PlinMark, TransferenciaMark, YapeMark } from "./AdvanceMethodMark";
 
 export type DriverPayoutFields = {
   yape?: string;
@@ -10,7 +12,7 @@ export type DriverPayoutFields = {
   dni?: string;
 };
 
-function PayoutLine({ label, value }: { label: string; value: string }) {
+function PayoutLine({ label, value }: { label: ReactNode; value: string }) {
   const shown = value.trim() === "" ? "Sin registrar" : value.trim();
   return (
     <View
@@ -21,9 +23,7 @@ function PayoutLine({ label, value }: { label: string; value: string }) {
         borderTopColor: HERCOM_COLORS.border,
       }}
     >
-      <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
-        {label}
-      </Text>
+      <View style={{ minHeight: 20, justifyContent: "center" }}>{label}</View>
       <Text
         selectable
         style={{
@@ -72,16 +72,23 @@ export function DriverPayoutCard({
       >
         Para el anticipo, transfiere a estos medios.
       </Text>
-      <PayoutLine label="Yape" value={fields.yape ?? ""} />
-      <PayoutLine label="Plin" value={fields.plin ?? ""} />
-      <PayoutLine label="Cuenta" value={fields.bankAccount1 ?? ""} />
+      <PayoutLine label={<YapeMark height={32} />} value={fields.yape ?? ""} />
+      <PayoutLine label={<PlinMark height={32} />} value={fields.plin ?? ""} />
+      <PayoutLine label={<TransferenciaMark />} value={fields.bankAccount1 ?? ""} />
       {(fields.bankAccount2?.trim() ?? "") !== "" ? (
-        <PayoutLine label="Cuenta 2" value={fields.bankAccount2 ?? ""} />
+        <PayoutLine label={<TransferenciaMark />} value={fields.bankAccount2 ?? ""} />
       ) : null}
       {(fields.bankAccount3?.trim() ?? "") !== "" ? (
-        <PayoutLine label="Cuenta 3" value={fields.bankAccount3 ?? ""} />
+        <PayoutLine label={<TransferenciaMark />} value={fields.bankAccount3 ?? ""} />
       ) : null}
-      <PayoutLine label="DNI" value={fields.dni ?? ""} />
+      <PayoutLine
+        label={
+          <Text style={{ fontFamily: POPPINS.medium, fontSize: 13, color: HERCOM_COLORS.textMuted }}>
+            DNI
+          </Text>
+        }
+        value={fields.dni ?? ""}
+      />
     </View>
   );
 }

@@ -1,8 +1,9 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { requireUser } from "./lib/auth";
+import { canUseTripChat } from "./lib/tripCallWindow";
 import { createNotification } from "./notifications";
 
 async function assertTripParticipant(
@@ -54,14 +55,10 @@ export const send = mutation({
       args.serviceId,
     );
     if (service.status === "pending" || service.driverId === undefined) {
-      throw new Error("El chat se habilita cuando el viaje tiene chofer.");
+      throw new ConvexError("El chat se habilita cuando el viaje tiene chofer.");
     }
-    if (
-      service.status === "finished" ||
-      service.status === "cancelled" ||
-      service.status === "unattended"
-    ) {
-      throw new Error("El chat de este viaje ya no está activo.");
+    if (!canUseTripChat(service.status)) {
+      throw new ConvexError("El chat se cierra cuando empieza el viaje.");
     }
 
     await ctx.db.insert("serviceMessages", {

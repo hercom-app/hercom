@@ -49,7 +49,7 @@ import { EditTripLocationsModal } from "../components/EditTripLocationsModal";
 import { TripChatSheet } from "../components/TripChatSheet";
 import { TripCallRoundAction } from "../components/TripCallRoundAction";
 import { useTripCall } from "../components/TripCallHost";
-import { canPlaceTripCall } from "../lib/tripCallWindow";
+import { canPlaceTripCall, canUseTripChat } from "../lib/tripCallWindow";
 import { HamburgerButton } from "../components/HamburgerButton";
 import { HelpFab } from "../components/HelpFab";
 import { AdvanceDeadlineNotice } from "../components/AdvanceDeadlineNotice";
@@ -456,14 +456,15 @@ function ClientServiceCard({
   const balanceConfirmed = balancePayment?.clientPaidAt !== undefined;
   const atDestination = service.status === "arrived_destination";
   const canChat =
-    service.driverId !== undefined &&
-    !atDestination &&
-    service.status !== "pending" &&
-    service.status !== "finished" &&
-    service.status !== "cancelled" &&
-    service.status !== "unattended";
+    service.driverId !== undefined && canUseTripChat(service.status);
   const canShareTrip = canShareLiveTrip(service.status) && !atDestination;
   const canCall = canChat && canPlaceTripCall(service.status);
+
+  useEffect(() => {
+    if (!canChat) {
+      setChatOpen(false);
+    }
+  }, [canChat]);
 
   const canCancel =
     (service.status === "pending" && service.driverId === undefined) ||
@@ -1021,7 +1022,7 @@ function ClientServiceCard({
                 color: HERCOM_COLORS.textMuted,
               }}
             >
-              El anticipo es digital. Yape, Plin o tarjeta.
+              El anticipo es digital. TRANSFERENCIA, Yape o Plin.
             </Text>
             {(!advanceSent || editingAdvance) ? (
               <TripPaymentMethodPicker
@@ -1031,12 +1032,14 @@ function ClientServiceCard({
                 }
                 onChange={setAdvanceMethod}
                 exclude={["cash"]}
+                advance
               />
             ) : service.advancePaymentMethod !== undefined ? (
               <View>
                 <TripPaymentMethodPicker
                   value={service.advancePaymentMethod}
                   locked
+                  advance
                   exclude={service.advancePaymentMethod === "cash" ? [] : ["cash"]}
                 />
                 {!advanceConfirmed ? (

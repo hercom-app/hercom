@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
 import android.os.PowerManager
-import android.provider.Settings
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -18,23 +17,29 @@ class HercomSystemChecksModule : Module() {
 
     AsyncFunction("getSoundState") {
       val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      val audible =
+        audio.getStreamVolume(AudioManager.STREAM_RING)
+          .coerceAtLeast(audio.getStreamVolume(AudioManager.STREAM_NOTIFICATION))
       mapOf(
         "ringerNormal" to (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL),
-        "ringVolume" to audio.getStreamVolume(AudioManager.STREAM_RING),
+        "ringVolume" to audible,
       )
     }
 
     AsyncFunction("isDoNotDisturbActive") {
       val notifications =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-      notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+      when (notifications.currentInterruptionFilter) {
+        NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+        NotificationManager.INTERRUPTION_FILTER_NONE,
+        NotificationManager.INTERRUPTION_FILTER_ALARMS -> true
+        else -> false
+      }
     }
 
     AsyncFunction("isPowerSaveMode") {
       val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-      val lowPowerSetting =
-        Settings.Global.getInt(context.contentResolver, "low_power", 0) == 1
-      power.isPowerSaveMode || lowPowerSetting
+      power.isPowerSaveMode
     }
   }
 }

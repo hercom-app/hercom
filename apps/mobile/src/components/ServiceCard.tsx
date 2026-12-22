@@ -19,6 +19,7 @@ import {
 import { toPeopleAddress } from "../lib/googleGeocoding";
 import { openWazeNavigation } from "../lib/wazeNavigation";
 import { canShareLiveTrip } from "../lib/serviceStatus";
+import { canUseTripChat } from "../lib/tripCallWindow";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../constants/theme";
 import { driverFacingTripMoney } from "@proyecto/backend/driverFare";
@@ -123,13 +124,13 @@ export const ServiceCard = memo(function ServiceCard({
     service.status === "arrived_pickup";
   const hideCornerFare = isRunning || service.status === "arrived_destination";
   const canShareTrip = canShareLiveTrip(service.status);
-  const canChatWithClient =
-    service.status === "assigned" ||
-    service.status === "heading_to_pickup" ||
-    service.status === "arrived_pickup" ||
-    service.status === "in_progress" ||
-    service.status === "en_route" ||
-    service.status === "arrived_destination";
+  const canChatWithClient = canUseTripChat(service.status);
+
+  useEffect(() => {
+    if (!canChatWithClient) {
+      setChatOpen(false);
+    }
+  }, [canChatWithClient]);
   const navigationTarget =
     service.status === "heading_to_pickup" ||
     (service.status === "assigned" && advanceConfirmed)

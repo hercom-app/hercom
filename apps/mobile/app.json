@@ -129,6 +129,9 @@
         }
       ]
     ],
+    "autolinking": {
+      "nativeModulesDir": "./modules"
+    },
     "runtimeVersion": {
       "policy": "appVersion"
     },

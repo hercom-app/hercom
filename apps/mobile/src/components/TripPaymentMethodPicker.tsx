@@ -2,6 +2,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { TRIP_PAYMENT_OPTIONS, type TripPaymentMethod } from "../lib/tripPaymentMethods";
+import { PlinMark, TransferenciaMark, YapeMark } from "./AdvanceMethodMark";
 
 type TripPaymentMethodPickerProps = {
   value: TripPaymentMethod | null;
@@ -11,6 +12,8 @@ type TripPaymentMethodPickerProps = {
   label?: string;
   /** Medios que no aplican. El anticipo no admite efectivo. */
   exclude?: TripPaymentMethod[];
+  /** Adelanto: logos de Yape y Plin, e ícono de tarjeta con «TRANSFERENCIA». */
+  advance?: boolean;
 };
 
 export function TripPaymentMethodPicker({
@@ -19,6 +22,7 @@ export function TripPaymentMethodPicker({
   locked = false,
   label,
   exclude = [],
+  advance = false,
 }: TripPaymentMethodPickerProps) {
   const { colors } = useAppTheme();
   const allowed = TRIP_PAYMENT_OPTIONS.filter((item) => !exclude.includes(item.value));
@@ -37,6 +41,7 @@ export function TripPaymentMethodPicker({
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {options.map((option) => {
           const selected = value === option.value;
+          const markColor = selected ? HERCOM_COLORS.primary : colors.textStrong;
           return (
             <TouchableOpacity
               key={option.value}
@@ -44,25 +49,43 @@ export function TripPaymentMethodPicker({
               onPress={() => onChange?.(option.value)}
               activeOpacity={locked ? 1 : 0.85}
               accessibilityRole="radio"
+              accessibilityLabel={
+                option.value === "card" && advance ? "TRANSFERENCIA" : option.label
+              }
               accessibilityState={{ selected, disabled: locked }}
               style={{
-                paddingHorizontal: 16,
-                paddingVertical: 10,
+                minHeight: 48,
+                paddingHorizontal: advance ? 12 : 16,
+                paddingVertical: advance ? 6 : 10,
                 borderRadius: 999,
                 borderWidth: 1.5,
-                borderColor: selected ? HERCOM_COLORS.primaryDark : HERCOM_COLORS.border,
-                backgroundColor: selected ? HERCOM_COLORS.primaryDark : colors.surfaceSunken,
+                borderColor: selected ? HERCOM_COLORS.primary : HERCOM_COLORS.border,
+                backgroundColor: advance
+                  ? HERCOM_COLORS.white
+                  : selected
+                    ? HERCOM_COLORS.primarySoft
+                    : colors.surfaceSunken,
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              <Text
-                style={{
-                  fontFamily: POPPINS.semibold,
-                  fontSize: 15,
-                  color: selected ? HERCOM_COLORS.white : colors.textStrong,
-                }}
-              >
-                {locked && selected ? `✓ ${option.label}` : option.label}
-              </Text>
+              {advance && option.value === "yape" ? (
+                <YapeMark />
+              ) : advance && option.value === "plin" ? (
+                <PlinMark />
+              ) : advance && option.value === "card" ? (
+                <TransferenciaMark color={markColor} />
+              ) : (
+                <Text
+                  style={{
+                    fontFamily: POPPINS.semibold,
+                    fontSize: 15,
+                    color: selected ? HERCOM_COLORS.primary : colors.textStrong,
+                  }}
+                >
+                  {locked && selected ? `✓ ${option.label}` : option.label}
+                </Text>
+              )}
             </TouchableOpacity>
           );
         })}

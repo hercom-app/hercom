@@ -12,6 +12,7 @@ Documentos relacionados:
 | 1 | [docs/1 DICCIONARIO DATOS.md](1%20DICCIONARIO%20DATOS.md) | Tablas y campos |
 | 2 | [docs/2 INVENTARIO DE CODIGO.md](2%20INVENTARIO%20DE%20CODIGO.md) | Archivos y carpetas |
 | 3 | Este archivo | **Vistas** (UI visible) |
+| 4 | [docs/4 FLUJO TOTAL Y VISTAS.md](4%20FLUJO%20TOTAL%20Y%20VISTAS.md) | Flujo cliente y chofer, con permisos y vistas en paralelo |
 | — | [docs/vistas/README.md](vistas/README.md) | **Planos UI** (elementos numerados por pantalla) |
 
 ---
@@ -124,8 +125,8 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | --- | --- | --- |
 | M-C20 | Elegir oferta de chofer | [apps/mobile/src/components/DriverOfferModal.tsx](../apps/mobile/src/components/DriverOfferModal.tsx) |
 | M-C21 | Anticipo / cuenta chofer | [apps/mobile/src/components/AdvancePayoutModal.tsx](../apps/mobile/src/components/AdvancePayoutModal.tsx) |
-| M-C22 | Chat del viaje | [apps/mobile/src/components/TripChatSheet.tsx](../apps/mobile/src/components/TripChatSheet.tsx) |
-| M-C22b | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Solo hasta que el chofer llega. Aviso de micrófono: [MicrophoneDisclosure.tsx](../apps/mobile/src/components/MicrophoneDisclosure.tsx) |
+| M-C22 | Chat del viaje | [apps/mobile/src/components/TripChatSheet.tsx](../apps/mobile/src/components/TripChatSheet.tsx) | Desde `assigned` hasta `arrived_pickup`. Al iniciar el viaje se cierra. |
+| M-C22b | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Desde `assigned` hasta `arrived_pickup`. Al iniciar el viaje se cierra. Aviso de micrófono: [MicrophoneDisclosure.tsx](../apps/mobile/src/components/MicrophoneDisclosure.tsx) |
 | M-C23 | Editar ruta | [apps/mobile/src/components/EditTripLocationsModal.tsx](../apps/mobile/src/components/EditTripLocationsModal.tsx) |
 | M-C24 | Compartir vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) |
 | M-C25 | Resumen post-viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) |
@@ -209,7 +210,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-D24 | Banner pasajero | [apps/mobile/src/components/PassengerBanner.tsx](../apps/mobile/src/components/PassengerBanner.tsx) | Checklist y servicio |
 | M-D25 | Deslizar para iniciar | [apps/mobile/src/components/SlideToConfirm.tsx](../apps/mobile/src/components/SlideToConfirm.tsx) | |
 | M-D26 | Aviso de ubicación en segundo plano | [apps/mobile/src/components/BackgroundLocationDisclosure.tsx](../apps/mobile/src/components/BackgroundLocationDisclosure.tsx) | Antes del permiso del sistema, al iniciar el viaje |
-| M-D27 | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Solo hasta que el chofer llega |
+| M-D27 | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Desde `assigned` hasta `arrived_pickup`. Al iniciar el viaje se cierra. |
 
 | ID | Vista | Archivo |
 | --- | --- | --- |

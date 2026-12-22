@@ -66,7 +66,7 @@ function DrawerLine({
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <View style={[styles.line, last ? null : styles.lineDivider]}>
-        <Ionicons name={icon} size={20} color={UI.text} />
+        <Ionicons name={icon} size={20} color={HERCOM_COLORS.primary} />
         <Text style={styles.lineLabel}>{label}</Text>
         {badge !== undefined && badge > 0 ? (
           <UiBadge count={badge} />
@@ -153,7 +153,7 @@ export function SideDrawer({
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               style={styles.closeBtn}
             >
-              <DrawerIcon name="close" />
+              <DrawerIcon name="close" color={HERCOM_COLORS.primary} />
             </Pressable>
           </View>
 

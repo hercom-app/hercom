@@ -51,7 +51,7 @@ export function DriverTabBar({ active, onChange, badges = {} }: DriverTabBarProp
             style={{ flex: 1, alignItems: "center", paddingVertical: 4 }}
           >
             <View>
-              <DrawerIcon name={tab.icon} color={tint} size={24} />
+              <DrawerIcon name={tab.icon} color={HERCOM_COLORS.primary} size={24} />
               {badge > 0 && (
                 <View
                   style={{

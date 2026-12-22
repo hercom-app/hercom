@@ -76,11 +76,6 @@ function nativeChecks(): NativeSystemChecks | null {
   }
 }
 
-/** En un APK de Android, si falta el módulo nativo el chofer no puede operar. */
-function nativeChecksRequired(): boolean {
-  return Platform.OS === "android" && !isExpoGo;
-}
-
 function getNotifications(): NotificationsModule | null {
   if (isExpoGo) {
     return null;
@@ -158,12 +153,16 @@ async function readNotificationRow(): Promise<SystemRequirement> {
   }
 }
 
+/**
+ * Solo se muestra si este APK puede medirlo. Si el módulo nativo no está,
+ * no se inventa «Pendiente»: el teléfono no se leyó.
+ */
 async function readNativeRow(
   id: "sound" | "dnd" | "battery",
-): Promise<SystemRequirement> {
+): Promise<SystemRequirement | null> {
   const native = nativeChecks();
   if (native === null) {
-    return row(id, nativeChecksRequired() ? "missing" : "unavailable", "Ajustar");
+    return null;
   }
   try {
     if (id === "sound") {
@@ -178,11 +177,11 @@ async function readNativeRow(
     const saving = await native.isPowerSaveMode();
     return row("battery", saving ? "missing" : "ok", "Ajustar");
   } catch {
-    return row(id, nativeChecksRequired() ? "missing" : "unavailable", "Ajustar");
+    return null;
   }
 }
 
-/** `unavailable` no bloquea: Expo Go o iOS. En el APK de Android, sonido, No molestar y ahorro sí bloquean. */
+/** `unavailable` no bloquea. Una fila que no se pudo medir no entra en la lista. */
 export function requirementsAreSatisfied(items: SystemRequirement[]): boolean {
   return items.length > 0 && items.every((item) => item.status !== "missing");
 }
@@ -195,10 +194,14 @@ export async function readSystemRequirements(
     return locationRows;
   }
   const notifications = await readNotificationRow();
-  const sound = await readNativeRow("sound");
-  const dnd = await readNativeRow("dnd");
-  const battery = await readNativeRow("battery");
-  return [...locationRows, notifications, sound, dnd, battery];
+  const measured = (
+    await Promise.all([
+      readNativeRow("sound"),
+      readNativeRow("dnd"),
+      readNativeRow("battery"),
+    ])
+  ).filter((item): item is SystemRequirement => item !== null);
+  return [...locationRows, notifications, ...measured];
 }
 
 async function openAppSettings(): Promise<void> {

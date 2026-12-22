@@ -1,7 +1,7 @@
 import { Linking, Pressable, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { HERCOM_SOCIAL_ITEMS, type HercomSocialKey } from "@proyecto/brand";
-import { POPPINS, TYPE } from "../constants/theme";
+import { HERCOM_COLORS, POPPINS, TYPE } from "../constants/theme";
 import { useAppTheme } from "../contexts/ThemeContext";
 
 function SocialGlyph({
@@ -81,7 +81,7 @@ export function ClientSocialLinks() {
               backgroundColor: colors.surfaceSunken,
             }}
           >
-            <SocialGlyph name={item.key} color={colors.text} />
+            <SocialGlyph name={item.key} color={HERCOM_COLORS.primary} />
           </Pressable>
         ))}
       </View>

@@ -25,3 +25,4 @@ Reglas:
 7. Tus viajes: estado en píldora suave, ruta con los tokens de recojo y destino, y «Pedir otro servicio» fijo al pie respetando el área segura, con el CTA de la regla 3 y un `+`.
 8. Hoja del viaje en curso: en el primer vistazo van el estado, el código, el chofer, la ruta y **Chat**. Chat no queda bajo el scroll. Espaciado vertical corto, 8–12 px.
 9. `ClientRoutePoint`: riel de ancho fijo, punto centrado (verde recojo, azul destino), conector en el eje del riel, y etiqueta + dirección con el mismo borde izquierdo en cada fila.
+10. Volver: toda vista que se abre desde otra usa la misma flecha `chevron-back` de Ionicons, 26 px, color tinta, área 44×44, a la izquierda. El atrás nativo del teléfono hace lo mismo que esa flecha. No usar texto («Mensajes», «Cerrar») ni un carácter (`←`, `‹`) para regresar.

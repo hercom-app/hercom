@@ -210,6 +210,9 @@ export function DriverDashboard() {
     if (next !== "perfil") {
       setProfileSection("menu");
     }
+    if (next !== "chats") {
+      setChatsSection("inbox");
+    }
   }, []);
 
   const goToTopUp = useCallback(() => {
@@ -248,6 +251,10 @@ export function DriverDashboard() {
       setProfileSection("menu");
       return true;
     }
+    if (tab === "chats" && chatsSection !== "inbox") {
+      setChatsSection("inbox");
+      return true;
+    }
     if (tab !== "servicio") {
       goToTab("servicio");
       return true;
@@ -261,6 +268,7 @@ export function DriverDashboard() {
     moneyDayKey,
     ordersPrompt,
     profileSection,
+    chatsSection,
     goToTab,
   ]);
 

@@ -3235,15 +3235,7 @@ export function ClientDashboard({
                 accessibilityLabel="Volver a tus servicios"
                 onPress={() => setSelectedActiveServiceId(null)}
               >
-                <Text
-                  style={{
-                    fontFamily: MONO.bold,
-                    fontSize: 18,
-                    color: HERCOM_COLORS.text,
-                  }}
-                >
-                  ←
-                </Text>
+                <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
               </FloatingCircleButton>
               <View className="flex-1" />
               <HelpFab
@@ -3740,15 +3732,7 @@ export function ClientDashboard({
                 setError(null);
               }}
             >
-              <Text
-                style={{
-                  fontFamily: MONO.bold,
-                  fontSize: 18,
-                  color: HERCOM_COLORS.text,
-                }}
-              >
-                ←
-              </Text>
+              <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
             </FloatingCircleButton>
             <View className="flex-1" />
             <HelpFab

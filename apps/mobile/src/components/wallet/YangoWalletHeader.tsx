@@ -1,4 +1,5 @@
 import { Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WALLET_FONT, WALLET_TYPE, useWalletTheme } from "./walletUiTheme";
 
@@ -28,16 +29,7 @@ export function YangoWalletHeader({ title, onBack }: YangoWalletHeaderProps) {
           accessibilityLabel="Volver"
           className="h-11 w-11 items-center justify-center"
         >
-          <Text
-            style={{
-              fontFamily: WALLET_FONT.bold,
-              fontSize: 28,
-              color: wallet.text,
-              marginTop: -2,
-            }}
-          >
-            ‹
-          </Text>
+          <Ionicons name="chevron-back" size={26} color={wallet.text} />
         </TouchableOpacity>
         <Text
           numberOfLines={1}

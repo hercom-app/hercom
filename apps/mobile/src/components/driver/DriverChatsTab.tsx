@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ScrollView,
   Text,
@@ -16,6 +16,8 @@ import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 import { toPeopleAddress } from "../../lib/googleGeocoding";
 import { useDriverTopInset } from "./DriverShellInset";
 import { canUseTripChat } from "../../lib/tripCallWindow";
+import { AccountScreenHeader } from "../client/ClientAccountUi";
+import { useAndroidBackHandler } from "../../hooks/useAndroidBackHandler";
 
 export type ChatsSection =
   | "inbox"
@@ -219,6 +221,20 @@ export function DriverChatsTab({
     }
   }, [openServiceId, openTripChat]);
 
+  const handleAndroidBack = useCallback(() => {
+    if (openServiceId !== null) {
+      setOpenServiceId(null);
+      return true;
+    }
+    if (section !== "inbox") {
+      onSectionChange("inbox");
+      return true;
+    }
+    return false;
+  }, [openServiceId, section, onSectionChange]);
+
+  useAndroidBackHandler(handleAndroidBack);
+
   function openSection(next: ChatsSection) {
     if (next === "hercom" && unreadNotifications > 0) {
       void markAllNotificationsAsRead();
@@ -241,42 +257,33 @@ export function DriverChatsTab({
 
   return (
     <View style={{ flex: 1, backgroundColor: MOBILITY.canvas }}>
-      <View
-        style={{
-          paddingTop: topInset,
-          paddingHorizontal: 20,
-          paddingBottom: 8,
-          backgroundColor: MOBILITY.canvas,
-        }}
-      >
-        {section !== "inbox" ? (
-          <TouchableOpacity
-            onPress={() => onSectionChange("inbox")}
-            accessibilityRole="button"
-            accessibilityLabel="Volver a mensajes"
-            style={{ marginBottom: 8, alignSelf: "flex-start" }}
-          >
-            <Text
-              style={{
-                fontFamily: POPPINS.semibold,
-                fontSize: 15,
-                color: MOBILITY.accent,
-              }}
-            >
-              Mensajes
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-        <Text
+      {section !== "inbox" ? (
+        <View style={{ paddingTop: topInset, backgroundColor: MOBILITY.canvas }}>
+          <AccountScreenHeader
+            title={detailTitle}
+            onBack={() => onSectionChange("inbox")}
+          />
+        </View>
+      ) : (
+        <View
           style={{
-            fontFamily: POPPINS.bold,
-            fontSize: 32,
-            color: MOBILITY.ink,
+            paddingTop: topInset,
+            paddingHorizontal: 20,
+            paddingBottom: 8,
+            backgroundColor: MOBILITY.canvas,
           }}
         >
-          {detailTitle}
-        </Text>
-      </View>
+          <Text
+            style={{
+              fontFamily: POPPINS.bold,
+              fontSize: 32,
+              color: MOBILITY.ink,
+            }}
+          >
+            {detailTitle}
+          </Text>
+        </View>
+      )}
 
       {openServiceId !== null && (
         <TripChatSheet

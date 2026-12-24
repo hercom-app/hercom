@@ -6,6 +6,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import MapView, { PROVIDER_GOOGLE, type Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Locate } from "lucide-react-native";
@@ -208,15 +209,7 @@ export function PinPickerScreen({
         }}
       >
         <FloatingCircleButton accessibilityLabel="Volver" onPress={onCancel}>
-          <Text
-            style={{
-              fontFamily: POPPINS.bold,
-              fontSize: 20,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            ←
-          </Text>
+          <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
         </FloatingCircleButton>
       </View>
 

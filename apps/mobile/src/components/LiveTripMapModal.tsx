@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "convex/react";
@@ -15,7 +16,6 @@ import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import {
   HERCOM_COLORS,
-  MONO,
   TACTICAL_BORDER,
   TACTICAL_COLORS,
   TACTICAL_RADIUS,
@@ -179,15 +179,7 @@ export function LiveTripMapModal({
               borderColor: TACTICAL_BORDER,
             }}
           >
-            <Text
-              style={{
-                fontFamily: MONO.bold,
-                fontSize: 18,
-                color: TACTICAL_COLORS.accent,
-              }}
-            >
-              ←
-            </Text>
+            <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
           </TouchableOpacity>
           <View className="flex-1">
             <TacticalTitle size={17}>{title}</TacticalTitle>

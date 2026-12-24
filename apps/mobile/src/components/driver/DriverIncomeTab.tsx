@@ -11,6 +11,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import { Coins, Plus } from "lucide-react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { DrawerIcon } from "../DrawerIcons";
 import { AppIcon } from "../icons/AppIcon";
 import { DriverWalletTopUpView } from "../wallet/DriverWalletTopUpView";
@@ -361,10 +362,9 @@ function MoneyDayView({
           height: 48,
           alignItems: "center",
           justifyContent: "center",
-          transform: [{ rotate: "180deg" }],
         }}
       >
-        <DrawerIcon name="chevron" color={colors.textStrong} size={26} />
+        <Ionicons name="chevron-back" size={26} color={colors.textStrong} />
       </TouchableOpacity>
 
       <View style={{ alignItems: "center", paddingHorizontal: 20, marginTop: 4 }}>

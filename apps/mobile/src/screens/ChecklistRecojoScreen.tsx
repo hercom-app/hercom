@@ -19,7 +19,7 @@ import {
 } from "@proyecto/backend/vehicleChecklistPhotos";
 import { CarDamageCanvas, type DamageMark } from "../components/CarDamageCanvas";
 import { PassengerBanner } from "../components/PassengerBanner";
-import { DrawerIcon } from "../components/DrawerIcons";
+import { Ionicons } from "@expo/vector-icons";
 import {
   countFilledVehiclePhotos,
   VehicleChecklistPhotos,
@@ -314,10 +314,9 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
             height: 48,
             alignItems: "center",
             justifyContent: "center",
-            transform: [{ rotate: "180deg" }],
           }}
         >
-          <DrawerIcon name="chevron" color={colors.textStrong} size={26} />
+          <Ionicons name="chevron-back" size={26} color={colors.textStrong} />
         </TouchableOpacity>
       </View>
 

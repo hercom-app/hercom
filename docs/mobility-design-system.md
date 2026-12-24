@@ -167,6 +167,14 @@ Recojo y destino comparten el mismo eje. El marcador, el conector y el texto no 
 - La etiqueta y la dirección viven en la columna de texto, con el mismo borde izquierdo en cada fila. El punto se alinea con la primera línea de la etiqueta, no con el centro de toda la dirección.
 - Un `marginTop` distinto por fila, o un ancho de riel que cambia si hay badge «CAMBIADO», desplaza el eje y no cumple esta regla.
 
+### 4.8 Volver
+
+Toda vista que se abre desde otra —subchat, chat del viaje, datos, recarga, checklist, mapa— vuelve con la misma flecha.
+
+- La flecha es `chevron-back` de Ionicons, 26 px, color tinta `#0B0B0C`. Área de toque 44×44, a la izquierda. El título va centrado cuando la cabecera es de pantalla.
+- El atrás nativo del teléfono hace exactamente lo mismo que esa flecha: cierra el chat, sale del subchat a Mensajes, o regresa a la vista anterior. No salta a otra pestaña mientras quede un paso abierto.
+- No se usa un texto («Mensajes», «Cerrar») ni un carácter (`←`, `‹`) como control de regreso.
+
 ---
 
 ## 5. Checklist antes de merge UI pasajero
@@ -177,6 +185,7 @@ Recojo y destino comparten el mismo eje. El marcador, el conector y el texto no 
 - [ ] ¿CTA de acción con `HERCOM_COLORS.primary`, ícono blanco si lleva acción, presión visible y sombra suave?
 - [ ] En la hoja del viaje, ¿código, chofer, ruta y Chat se ven sin scroll?
 - [ ] ¿`ClientRoutePoint` mantiene el mismo eje en recojo y destino?
+- [ ] ¿Volver usa la misma flecha `chevron-back` y el atrás nativo del teléfono hace lo mismo?
 - [ ] En confirmar viaje, ¿fecha, hora, tiempo y para quién empiezan sin selección, y Buscar choferes sigue apagado hasta los cuatro?
 
 ---

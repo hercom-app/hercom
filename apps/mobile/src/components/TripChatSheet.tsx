@@ -4,19 +4,20 @@ import {
   Keyboard,
   Modal,
   Platform,
+  Pressable,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
-import { TacticalLabel } from "./tactical";
 
 type TripChatSheetProps = {
   visible: boolean;
@@ -97,27 +98,37 @@ export function TripChatSheet({ visible, serviceId, onClose }: TripChatSheetProp
           style={{
             flexDirection: "row",
             alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: 16,
-            paddingBottom: 12,
+            paddingHorizontal: 8,
+            paddingBottom: 8,
             borderBottomWidth: 1,
             borderBottomColor: HERCOM_COLORS.border,
           }}
         >
-          <Text style={{ fontFamily: POPPINS.bold, fontSize: 18, color: HERCOM_COLORS.text }}>
-            Chat del viaje
-          </Text>
-          <TouchableOpacity
+          <Pressable
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Cerrar chat"
-            hitSlop={12}
-            className="px-2 py-1"
+            accessibilityLabel="Volver"
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <TacticalLabel tone="accent" size={10}>
-              Cerrar
-            </TacticalLabel>
-          </TouchableOpacity>
+            <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
+          </Pressable>
+          <Text
+            style={{
+              flex: 1,
+              textAlign: "center",
+              fontFamily: POPPINS.semibold,
+              fontSize: 17,
+              color: HERCOM_COLORS.text,
+            }}
+          >
+            Chat del viaje
+          </Text>
+          <View style={{ width: 44, height: 44 }} />
         </View>
         <ScrollView
           ref={scrollRef}

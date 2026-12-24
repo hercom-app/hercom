@@ -328,7 +328,9 @@ export function NearbyHealthModal({
       } catch (error) {
         if (!cancelled) {
           setHealthError(
-            error instanceof Error
+            error instanceof Error &&
+              error.message ===
+                "Activa el GPS o define un origen para buscar cerca."
               ? error.message
               : "No se pudieron cargar hospitales o clínicas.",
           );

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import * as Device from "expo-device";
@@ -96,11 +96,32 @@ async function registerExpoPushToken(): Promise<string | null> {
  * avisos nuevos de Convex (ofertas, aceptación, etc.).
  * En Expo Go solo actualiza la lista in-app (sin push remoto).
  */
+async function syncAppIconBadge(count: number, clearTray: boolean) {
+  if (Notifications === null) {
+    return;
+  }
+  try {
+    await Notifications.setBadgeCountAsync(count);
+    if (clearTray || count === 0) {
+      await Notifications.dismissAllNotificationsAsync();
+    }
+  } catch {
+    /* El lanzador puede no admitir el número del ícono. */
+  }
+}
+
 export function NotificationBridge() {
   const notifications = useQuery(api.notifications.listMine, { limit: 20 });
+  const unreadNotifications = useQuery(api.notifications.getUnreadCount);
+  const supportUnread = useQuery(api.support.getMyUnreadCount);
   const saveExpoPushToken = useMutation(api.users.saveExpoPushToken);
   const seenIdsRef = useRef<Set<string>>(new Set());
   const primedRef = useRef(false);
+  const badgeCount =
+    unreadNotifications === undefined || supportUnread === undefined
+      ? null
+      : unreadNotifications + supportUnread;
+  const previousBadgeRef = useRef<number | null>(null);
 
   useEffect(() => {
     void loadNotificationsPaused();
@@ -129,6 +150,33 @@ export function NotificationBridge() {
       cancelled = true;
     };
   }, [saveExpoPushToken]);
+
+  useEffect(() => {
+    if (badgeCount === null) {
+      return;
+    }
+    const previous = previousBadgeRef.current;
+    previousBadgeRef.current = badgeCount;
+    const openedMessages = previous !== null && badgeCount < previous;
+    void syncAppIconBadge(badgeCount, openedMessages || badgeCount === 0);
+  }, [badgeCount]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && badgeCount !== null) {
+        void syncAppIconBadge(badgeCount, badgeCount === 0);
+      }
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, [badgeCount]);
+
+  useEffect(() => {
+    return () => {
+      void syncAppIconBadge(0, true);
+    };
+  }, []);
 
   useEffect(() => {
     if (notifications === undefined || Notifications === null) {

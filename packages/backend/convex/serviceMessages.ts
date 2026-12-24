@@ -13,14 +13,14 @@ async function assertTripParticipant(
   const user = await requireUser(ctx);
   const service = await ctx.db.get(serviceId);
   if (service === null) {
-    throw new Error("Servicio no encontrado.");
+    throw new ConvexError("Servicio no encontrado.");
   }
   const driver =
     service.driverId !== undefined ? await ctx.db.get(service.driverId) : null;
   const isClient = service.clientId === user._id;
   const isDriver = driver !== null && driver.userId === user._id;
   if (!isClient && !isDriver) {
-    throw new Error("No autorizado para este chat.");
+    throw new ConvexError("No autorizado para este chat.");
   }
   return { user, service, isClient, driver };
 }
@@ -48,7 +48,7 @@ export const send = mutation({
   handler: async (ctx, args) => {
     const body = args.body.trim();
     if (body.length < 1 || body.length > 1000) {
-      throw new Error("Escribe un mensaje de hasta 1000 caracteres.");
+      throw new ConvexError("Escribe un mensaje de hasta 1000 caracteres.");
     }
     const { user, service, isClient, driver } = await assertTripParticipant(
       ctx,

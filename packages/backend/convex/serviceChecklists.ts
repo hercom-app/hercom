@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
@@ -66,10 +66,10 @@ export const getForMyService = query({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
     const checklist = await ctx.db
       .query("serviceVehicleChecklists")
@@ -104,7 +104,7 @@ export const getForAdmin = query({
       !access.isFullAdmin &&
       !originMatchesDistrictScopes(service.origin, access.districtScopes)
     ) {
-      throw new Error("No autorizado para ver este servicio.");
+      throw new ConvexError("No autorizado para ver este servicio.");
     }
     const checklist = await ctx.db
       .query("serviceVehicleChecklists")
@@ -144,13 +144,15 @@ export const upsertPickupChecklist = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
     if (service.status !== "arrived_pickup") {
-      throw new Error("El checklist solo se registra en estado arrived_pickup.");
+      throw new ConvexError(
+        "El checklist se registra cuando el chofer ya llegó al punto de recojo.",
+      );
     }
 
     assertRequiredVehiclePhotos(args.vehiclePhotos);
@@ -159,7 +161,7 @@ export const upsertPickupChecklist = mutation({
     const hasMarks = marks.length > 0;
     const hasDamage = args.hasVehicleDamage || hasMarks;
     if (hasDamage && (args.damageNotes ?? "").trim() === "") {
-      throw new Error(
+      throw new ConvexError(
         "Si hay abolladuras marcadas, escribe observaciones del vehículo.",
       );
     }
@@ -236,13 +238,15 @@ export const savePickupDraft = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
     if (service.status !== "arrived_pickup") {
-      throw new Error("El checklist solo se registra en estado arrived_pickup.");
+      throw new ConvexError(
+        "El checklist se registra cuando el chofer ya llegó al punto de recojo.",
+      );
     }
 
     const existing = await ctx.db
@@ -312,7 +316,7 @@ export const markChecklistStarted = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null || service.driverId !== driver._id) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
     if (service.checklistStartedAt !== undefined) {
       return service.checklistStartedAt;

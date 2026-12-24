@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 
@@ -57,7 +58,7 @@ export function assertRequiredVehiclePhotos(
   photos: Array<{ slot: string }> | undefined,
 ): asserts photos is VehicleChecklistPhoto[] {
   if (!hasRequiredVehiclePhotos(photos)) {
-    throw new Error(MISSING_VEHICLE_PHOTOS_MESSAGE);
+    throw new ConvexError(MISSING_VEHICLE_PHOTOS_MESSAGE);
   }
 }
 

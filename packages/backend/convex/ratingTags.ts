@@ -142,7 +142,7 @@ async function assertUniqueLabel(
       tag._id !== exceptId && tag.label.toLocaleLowerCase("es") === needle,
   );
   if (clash !== undefined) {
-    throw new Error("Ya existe una etiqueta con ese texto para este lado.");
+    throw new ConvexError("Ya existe una etiqueta con ese texto para este lado.");
   }
 }
 
@@ -256,7 +256,7 @@ export const create = mutation({
     await requireRole(ctx, "superadmin");
     const label = normalizeLabel(args.label);
     if (label.length < 2 || label.length > MAX_LABEL_LENGTH) {
-      throw new Error("El comentario debe tener entre 2 y 40 caracteres.");
+      throw new ConvexError("El comentario debe tener entre 2 y 40 caracteres.");
     }
     await assertUniqueLabel(ctx, args.audience, label);
     const siblings = await ctx.db
@@ -291,7 +291,7 @@ export const update = mutation({
     await requireRole(ctx, "superadmin");
     const tag = await ctx.db.get(args.tagId);
     if (tag === null) {
-      throw new Error("Etiqueta no encontrada.");
+      throw new ConvexError("Etiqueta no encontrada.");
     }
     const patch: {
       label?: string;
@@ -303,7 +303,7 @@ export const update = mutation({
     if (args.label !== undefined) {
       const label = normalizeLabel(args.label);
       if (label.length < 2 || label.length > MAX_LABEL_LENGTH) {
-        throw new Error("El comentario debe tener entre 2 y 40 caracteres.");
+        throw new ConvexError("El comentario debe tener entre 2 y 40 caracteres.");
       }
       await assertUniqueLabel(ctx, tag.audience, label, tag._id);
       patch.label = label;
@@ -313,7 +313,7 @@ export const update = mutation({
     }
     if (args.sortOrder !== undefined) {
       if (!Number.isFinite(args.sortOrder)) {
-        throw new Error("El orden no es válido.");
+        throw new ConvexError("El orden no es válido.");
       }
       patch.sortOrder = Math.round(args.sortOrder);
     }

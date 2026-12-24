@@ -1,3 +1,5 @@
+import { ConvexError } from "convex/values";
+
 export const RENIEC_DRIVER_MAX_LOOKUPS = 2;
 export const RENIEC_DRIVER_BLOCK_MS = 8 * 60 * 60 * 1000;
 
@@ -30,10 +32,10 @@ export function assertReniecDriverLookupAllowed(
   now = Date.now(),
 ): void {
   if (blockedUntil !== undefined && now < blockedUntil) {
-    throw new Error(reniecDriverBlockMessage(blockedUntil, now));
+    throw new ConvexError(reniecDriverBlockMessage(blockedUntil, now));
   }
   if (count >= RENIEC_DRIVER_MAX_LOOKUPS) {
-    throw new Error(reniecDriverBlockMessage(now + RENIEC_DRIVER_BLOCK_MS, now));
+    throw new ConvexError(reniecDriverBlockMessage(now + RENIEC_DRIVER_BLOCK_MS, now));
   }
 }
 

@@ -203,7 +203,8 @@ export function DriverChatsTab({
   const topInset = useDriverTopInset(8);
   const supportUnread = useQuery(api.support.getMyUnreadCount) ?? 0;
   const supportThread = useQuery(api.support.getMine);
-  const markAllNotificationsAsRead = useMutation(api.notifications.markAllAsRead);
+  const markTypesAsRead = useMutation(api.notifications.markTypesAsRead);
+  const markServiceChatRead = useMutation(api.notifications.markServiceChatRead);
   const [openServiceId, setOpenServiceId] = useState<Id<"services"> | null>(null);
   const list = notifications ?? [];
   const hercomNotes = list.filter((item) => HERCOM_TYPES.has(item.type));
@@ -221,6 +222,13 @@ export function DriverChatsTab({
     }
   }, [openServiceId, openTripChat]);
 
+  useEffect(() => {
+    if (openServiceId === null) {
+      return;
+    }
+    void markServiceChatRead({ serviceId: openServiceId });
+  }, [markServiceChatRead, openServiceId]);
+
   const handleAndroidBack = useCallback(() => {
     if (openServiceId !== null) {
       setOpenServiceId(null);
@@ -237,7 +245,7 @@ export function DriverChatsTab({
 
   function openSection(next: ChatsSection) {
     if (next === "hercom" && unreadNotifications > 0) {
-      void markAllNotificationsAsRead();
+      void markTypesAsRead({ types: [...HERCOM_TYPES] });
     }
     onSectionChange(next);
   }

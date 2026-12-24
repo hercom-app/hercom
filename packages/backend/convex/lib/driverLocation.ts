@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import {
@@ -12,7 +13,7 @@ export async function persistDriverLocation(
   lng: number,
 ): Promise<void> {
   if (!isValidGeoPoint(lat, lng)) {
-    throw new Error("Ubicación GPS no válida.");
+    throw new ConvexError("Ubicación GPS no válida.");
   }
   await ctx.db.patch(driverId, {
     lastLat: lat,

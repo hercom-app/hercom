@@ -2,6 +2,7 @@ import { OUTSIDE_OPERATION_MESSAGE } from "@proyecto/backend/limaZones";
 
 export const KNOWN_SERVER_MESSAGES = [
   OUTSIDE_OPERATION_MESSAGE,
+  "Hercom todavía no opera fuera de Lima Metropolitana (provincia de Lima) y el Callao.",
   "Este DNI ya está registrado",
   "Indica tus años de experiencia manejando",
   "DNI inválido",
@@ -12,6 +13,7 @@ export const KNOWN_SERVER_MESSAGES = [
   "Selecciona tu departamento",
   "Debes ser mayor de 18 años",
   "Faltan las 6 fotos del vehículo",
+  "Puedes editar partida o destino solo antes de enviar el anticipo.",
   "Código de seguridad equivocado, intente nuevamente",
   "Código de seguridad incorrecto",
 ] as const;
@@ -31,6 +33,12 @@ export function knownServerMessage(blob: string): string | null {
     if (blob.includes(known)) {
       if (known === "Código de seguridad incorrecto") {
         return "Código de seguridad equivocado, intente nuevamente";
+      }
+      if (
+        known ===
+        "Hercom todavía no opera fuera de Lima Metropolitana (provincia de Lima) y el Callao."
+      ) {
+        return OUTSIDE_OPERATION_MESSAGE;
       }
       return known.endsWith(".") || known.endsWith("nuevamente")
         ? known

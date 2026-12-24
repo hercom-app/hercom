@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -23,7 +23,6 @@ function normalizeMoney(amount: number): number {
 const EXTENDABLE_STATUSES = new Set<Doc<"services">["status"]>([
   "in_progress",
   "en_route",
-  "arrived_destination",
 ]);
 
 async function applyAcceptedExtension(
@@ -52,7 +51,7 @@ async function applyAcceptedExtension(
     const balance = await getWalletBalance(ctx, service.driverId);
     const deltaCommission = normalizeMoney(newCommission - service.driverCommission);
     if (deltaCommission > 0 && !balanceCoversCommission(balance, deltaCommission)) {
-      throw new Error(
+      throw new ConvexError(
         insufficientBalanceMessage(balance, deltaCommission, commissionRate),
       );
     }
@@ -142,18 +141,18 @@ export const requestExtension = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null || service.clientId !== user._id) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
     if (service.driverId === undefined) {
-      throw new Error("Este viaje no tiene chofer.");
+      throw new ConvexError("Este viaje no tiene chofer.");
     }
     if (!EXTENDABLE_STATUSES.has(service.status)) {
-      throw new Error("Solo puedes extender un viaje en curso.");
+      throw new ConvexError("Solo puedes extender un viaje en curso.");
     }
     const extraHours = Math.min(12, Math.max(1, Math.round(args.extraHours)));
     const clientAmount = normalizeMoney(Math.max(args.clientAmount, 0));
     if (clientAmount <= 0) {
-      throw new Error("Indica un monto válido para la extensión.");
+      throw new ConvexError("Indica un monto válido para la extensión.");
     }
 
     const existing = await ctx.db
@@ -169,7 +168,7 @@ export const requestExtension = mutation({
       )
       .collect();
     if (existing.length > 0 || existingCounter.length > 0) {
-      throw new Error("Ya hay una propuesta de extensión en curso.");
+      throw new ConvexError("Ya hay una propuesta de extensión en curso.");
     }
 
     const requestId = await ctx.db.insert("serviceExtensionRequests", {
@@ -207,14 +206,14 @@ export const respondAsDriver = mutation({
     const { driver } = await requireDriver(ctx);
     const request = await ctx.db.get(args.requestId);
     if (request === null || request.driverId !== driver._id) {
-      throw new Error("Solicitud no encontrada.");
+      throw new ConvexError("Solicitud no encontrada.");
     }
     if (request.status !== "pending_driver") {
-      throw new Error("Esta solicitud ya fue respondida.");
+      throw new ConvexError("Esta solicitud ya fue respondida.");
     }
     const service = await ctx.db.get(request.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
 
     const now = Date.now();
@@ -233,7 +232,7 @@ export const respondAsDriver = mutation({
     if (args.action === "counter") {
       const counterAmount = normalizeMoney(args.counterAmount ?? 0);
       if (counterAmount <= 0) {
-        throw new Error("Indica un monto para la contraoferta.");
+        throw new ConvexError("Indica un monto para la contraoferta.");
       }
       await ctx.db.patch(request._id, {
         status: "countered",
@@ -286,14 +285,14 @@ export const acceptCounterAsClient = mutation({
     const user = await requireUser(ctx);
     const request = await ctx.db.get(args.requestId);
     if (request === null || request.clientId !== user._id) {
-      throw new Error("Solicitud no encontrada.");
+      throw new ConvexError("Solicitud no encontrada.");
     }
     if (request.status !== "countered" || request.driverAmount === undefined) {
-      throw new Error("No hay contraoferta para aceptar.");
+      throw new ConvexError("No hay contraoferta para aceptar.");
     }
     const service = await ctx.db.get(request.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     const hourly =
       service.hourlyRateSnapshot ??
@@ -339,10 +338,10 @@ export const rejectCounterAsClient = mutation({
     const user = await requireUser(ctx);
     const request = await ctx.db.get(args.requestId);
     if (request === null || request.clientId !== user._id) {
-      throw new Error("Solicitud no encontrada.");
+      throw new ConvexError("Solicitud no encontrada.");
     }
     if (request.status !== "countered") {
-      throw new Error("No hay contraoferta abierta.");
+      throw new ConvexError("No hay contraoferta abierta.");
     }
     await ctx.db.patch(request._id, {
       status: "rejected",

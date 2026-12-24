@@ -21,8 +21,8 @@ Tres niveles. No se introducen otros grises de fondo.
 3. **Jerarquía sobria:** títulos centrados cuando son pantallas secundarias; texto `#0B0B0C`; secundarios `#5E6066`.
 4. **Azul institucional como único acento:** switches activos, cámara, CTA y links de acción. No usar verde neón/lima.
 5. **Contenido comercial auténtico:** reutilizar las fotografías y encuadres de `hercom.pe`; `resizeMode="cover"` y escala proporcional, sin reinterpretar la imagen.
-6. **Acciones con verbos directos:** «Ir», «Guardar cambios», «Pedir un servicio». No mostrar nombres de proveedores externos como CTA cuando la intención del usuario es la acción.
-7. **Menú lateral como centro de navegación:** perfil arriba; servicios agrupados; Soporte y Seguridad agrupados; cerrar sesión; **Síguenos siempre al final**. Sin interruptor de modo oscuro.
+6. **Acciones con verbos directos:** «Navegación», «Guardar cambios», «Pedir un servicio». No mostrar nombres de proveedores externos como CTA cuando la intención del usuario es la acción.
+7. **Menú lateral como centro de navegación:** perfil arriba; servicios agrupados; Preguntas frecuentes, Soporte y Seguridad agrupados; cerrar sesión; **Síguenos siempre al final**. Sin interruptor de modo oscuro.
 8. **Mi información directa:** no hay pantalla Configuración intermedia. La tarjeta de perfil abre nombres, apellido paterno, apellido materno y correo; no hay campo «Usuario».
 
 ---
@@ -113,7 +113,7 @@ Una sola paleta. No introducir canvases, radios ni jerarquías paralelos.
 El primario no es un bloque estático. Sigue siendo una sola pieza azul, con respuesta al toque.
 
 - Altura ≥ 52, fondo `HERCOM_COLORS.primary` `#0B70FE`, texto `HERCOM_COLORS.white`.
-- El texto puede ir con un ícono de la misma acción, en blanco y a la izquierda: `+` en «Pedir otro servicio», flecha en «Ir» o continuar. El ícono no cambia de color ni compite con la etiqueta.
+- El texto puede ir con un ícono de la misma acción, en blanco y a la izquierda: `+` en «Pedir otro servicio», flecha en «Navegación» o continuar. El ícono no cambia de color ni compite con la etiqueta.
 - Al presionar: `activeOpacity` cerca de `0.85` y, en `pressIn`, una compresión leve (escala `0.98`) o el tono `HERCOM_COLORS.primaryDark` `#0959CC`. Una sola de las dos respuestas de tono; no las dos a la vez si el resultado se ve oscuro y encogido.
 - Sombra suave, la de `ELEVATION.card`: el botón se separa del lienzo sin parecer un bloque pesado. Sin sombra negra fuerte ni un segundo color de marca.
 - Primario: fondo `#0B70FE` y letra blanca. Nunca letra negra sobre el azul institucional.
@@ -125,6 +125,7 @@ El primario no es un bloque estático. Sigue siendo una sola pieza azul, con res
 | Vista | Archivo | Notas |
 | --- | --- | --- |
 | Menú lateral | `SideDrawer.tsx` | Tarjetas claras |
+| M-C04b Preguntas frecuentes | `ClientFaqScreen.tsx` | Lista acordeón; el servicio sin pasajero abre la web premium |
 | M-C06 Mi información | `ClientSettingsScreen.tsx` | Nombres, dos apellidos, correo |
 | Chofer · Perfil / datos | `DriverProfileTab.tsx`, `DriverMyData.tsx` | Héroe compacto (foto derecha, lápiz → edición); filas con ícono vista previa |
 | Chofer · Aviso cobro | `DriverOrdersUnavailableBar.tsx` | Mapa + perfil: «Pedidos no disponibles: complete datos» |
@@ -195,7 +196,7 @@ Toda vista que se abre desde otra —subchat, chat del viaje, datos, recarga, ch
 El pedido tiene tres pasos. El cliente no salta de uno a otro solo.
 
 1. **Dashboard.** El recuadro dice «¿Dónde te llevará tu chofer para remplazo?». Al tocarlo abre el paso 2.
-2. **Introduce tu ruta.** Modal blanco que sube desde abajo, sobre el mapa. Solo **De** y **A**, para que las sugerencias quepan. La dirección visible no trae el código de provincia. **Continuar** es la única forma de seguir. Al pulsarlo no se muestra el dashboard de por medio.
+2. **Introduce tu ruta.** Modal blanco que sube desde abajo, sobre el mapa. Solo **De** y **A**, para que las sugerencias quepan. La dirección visible no trae el código de provincia. **Continuar** es la única forma de seguir. Al pulsarlo no se muestra el dashboard de por medio. **De** y **A** usan los mismos avisos. Si busca por texto, no se recomiendan lugares fuera de Lima y el Callao, y el aviso dice «No hay sugerencia en la provincia de Lima.» Si elige una sugerencia y no se puede confirmar la zona, el aviso escrito es el mismo. La provincia queda como la nombró Google: Cañete sigue siendo Cañete. Si elige en el mapa un punto fuera, se muestra «Hercom todavía no opera Fuera de las provincias de Lima y el Callao.» Casa, favorito y destino reciente se confirman por coordenadas: si el punto está fuera, usan ese mismo aviso; si está dentro, el pedido guarda departamento y provincia. **Continuar** pide origen y destino con dirección, coordenadas, departamento y provincia. Un borrador viejo confirma la zona por coordenadas antes de seguir.
 3. **Confirmar viaje.** Recojo, destino, hora, tiempo, para quién y **Buscar choferes**.
 
 ### Hora, tiempo y para quién
@@ -207,7 +208,7 @@ Ninguno viene marcado.
 - **Tiempo.** Los chips de horas empiezan todos sin selección. Hay que elegir uno.
 - **Para quién.** Ni «Para mí» ni «Otra persona» vienen activos. Nombre y teléfono solo aparecen después de elegir «Otra persona».
 
-**Buscar choferes** permanece apagado hasta que fecha, hora, tiempo y para quién estén elegidos. No se puede pulsar antes.
+**Buscar choferes** permanece apagado hasta que fecha, hora, tiempo y para quién estén elegidos. Si elige «Otra persona», también pide nombre y teléfono. No se puede pulsar antes.
 
 ### Tarifa
 
@@ -216,6 +217,8 @@ La tarifa nocturna se escribe `Tarifa nocturna; S/.{importe} x h`. No hay subtí
 ### Ruta
 
 Recojo y destino en confirmar viaje usan `ClientRoutePoint`: recojo `HERCOM_COLORS.success`, destino `HERCOM_COLORS.primary`.
+
+Con el viaje asignado y antes del anticipo, el cliente puede pulsar **Editar ruta**. Partida y destino se eligen por texto o en el mapa, con los mismos avisos de **Introduce tu ruta**. Al pulsar **Confirmo anticipo** sale **Revisa el punto de partida**, con el aviso «Hercom no se responsabiliza por ingresar mal el dato de punto de partida.»
 
 ### Historial de servicios
 

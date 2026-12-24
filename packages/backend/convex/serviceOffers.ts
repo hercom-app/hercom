@@ -179,7 +179,7 @@ export const getOfferLimitsForService = query({
     await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     return resolveOfferLimits(ctx, service);
   },
@@ -214,10 +214,10 @@ export const listForServiceAsClient = query({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para ver ofertas de este servicio.");
+      throw new ConvexError("No autorizado para ver ofertas de este servicio.");
     }
     const offers = await ctx.db
       .query("serviceOffers")

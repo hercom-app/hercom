@@ -10,6 +10,7 @@ import {
   formatRemainingTime,
   msUntilServiceEnd,
 } from "../lib/tripExtension";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 
 type Props = {
   service: Doc<"services">;
@@ -68,7 +69,7 @@ export function ExtendTripPanel({ service }: Props) {
         clientAmount,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo enviar la propuesta.");
+      setError(convexErrorMessage(err, "No se pudo enviar la propuesta."));
     } finally {
       setLoading(false);
     }
@@ -103,13 +104,17 @@ export function ExtendTripPanel({ service }: Props) {
             setLoading(true);
             setError(null);
             void acceptCounter({ requestId: active._id })
-              .catch((err) => setError(err instanceof Error ? err.message : "Error"))
+              .catch((err) =>
+                setError(convexErrorMessage(err, "No se pudo responder la contraoferta.")),
+              )
               .finally(() => setLoading(false));
           }}
           onReject={() => {
             setLoading(true);
             void rejectCounter({ requestId: active._id })
-              .catch((err) => setError(err instanceof Error ? err.message : "Error"))
+              .catch((err) =>
+                setError(convexErrorMessage(err, "No se pudo responder la contraoferta.")),
+              )
               .finally(() => setLoading(false));
           }}
         />

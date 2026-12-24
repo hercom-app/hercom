@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -22,10 +22,10 @@ function previewOf(body: string): string {
 function normalizeBody(raw: string): string {
   const body = raw.trim();
   if (body === "") {
-    throw new Error("Escribe un mensaje.");
+    throw new ConvexError("Escribe un mensaje.");
   }
   if (body.length > MAX_BODY_LENGTH) {
-    throw new Error(`El mensaje no puede superar ${MAX_BODY_LENGTH} caracteres.`);
+    throw new ConvexError(`El mensaje no puede superar ${MAX_BODY_LENGTH} caracteres.`);
   }
   return body;
 }
@@ -60,7 +60,7 @@ async function getOrCreateThread(
   });
   const created = await ctx.db.get(threadId);
   if (created === null) {
-    throw new Error("No se pudo abrir el hilo de ayuda.");
+    throw new ConvexError("No se pudo abrir el hilo de ayuda.");
   }
   return created;
 }
@@ -231,7 +231,7 @@ export const listMessagesForAdmin = query({
     const staff = await requireStaff(ctx);
     const thread = await ctx.db.get(args.threadId);
     if (thread === null) {
-      throw new Error("Hilo no encontrado.");
+      throw new ConvexError("Hilo no encontrado.");
     }
     const user = await ctx.db.get(thread.userId);
     const messages = await ctx.db
@@ -269,7 +269,7 @@ export const sendFromAdmin = mutation({
     const body = normalizeBody(args.body);
     const thread = await ctx.db.get(args.threadId);
     if (thread === null) {
-      throw new Error("Hilo no encontrado.");
+      throw new ConvexError("Hilo no encontrado.");
     }
     const now = Date.now();
     await ctx.db.insert("supportMessages", {
@@ -304,7 +304,7 @@ export const markAdminRead = mutation({
     await requireStaff(ctx);
     const thread = await ctx.db.get(args.threadId);
     if (thread === null) {
-      throw new Error("Hilo no encontrado.");
+      throw new ConvexError("Hilo no encontrado.");
     }
     if (thread.unreadForAdmin === 0) {
       return false;

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -111,19 +111,19 @@ function validateOperatingRegion(args: {
   const province = args.province.trim();
   const district = args.district.trim();
   if (department === "") {
-    throw new Error("Selecciona tu departamento (nivel 1).");
+    throw new ConvexError("Selecciona tu departamento (nivel 1).");
   }
   if (province === "") {
-    throw new Error("Selecciona tu provincia (nivel 2).");
+    throw new ConvexError("Selecciona tu provincia (nivel 2).");
   }
   if (district === "") {
-    throw new Error("Selecciona tu distrito (nivel 3).");
+    throw new ConvexError("Selecciona tu distrito (nivel 3).");
   }
   if (
     !isDriverRegistrationRegion(department, province) ||
     !isOperationalDistrict(department, province, district)
   ) {
-    throw new Error(OUTSIDE_OPERATION_MESSAGE);
+    throw new ConvexError(OUTSIDE_OPERATION_MESSAGE);
   }
   return { countryCode, department, province, district };
 }
@@ -192,7 +192,7 @@ export const submit = mutation({
 
     const dni = args.dni.trim();
     if (!/^\d{8}$/.test(dni)) {
-      throw new Error("DNI inválido.");
+      throw new ConvexError("DNI inválido.");
     }
     const drivingExperienceYears = Math.floor(args.drivingExperienceYears ?? 0);
     if (
@@ -201,22 +201,22 @@ export const submit = mutation({
         drivingExperienceYears < 0 ||
         drivingExperienceYears > 60)
     ) {
-      throw new Error("Indica tus años de experiencia manejando (0–60).");
+      throw new ConvexError("Indica tus años de experiencia manejando (0–60).");
     }
     const licenseFormat = args.licenseFormat ?? "physical";
     if (licenseFormat === "digital") {
       const hasDigitalFile =
         args.licensePdfId !== undefined || args.licensePhotoIds.length >= 2;
       if (!hasDigitalFile) {
-        throw new Error(
+        throw new ConvexError(
           "Sube el brevete digital (PDF o imagen) y la selfie con el documento.",
         );
       }
       if (args.licensePhotoIds.length < 1) {
-        throw new Error("Sube la selfie sosteniendo el brevete impreso.");
+        throw new ConvexError("Sube la selfie sosteniendo el brevete impreso.");
       }
     } else if (args.licensePhotoIds.length < 3) {
-      throw new Error(
+      throw new ConvexError(
         "Sube las 3 fotos del brevete físico: anverso, reverso y selfie con el documento.",
       );
     }
@@ -244,7 +244,7 @@ export const submit = mutation({
 
     const consentText = args.personalDataConsentText.trim();
     if (consentText.length < 20) {
-      throw new Error(
+      throw new ConvexError(
         "Debes firmar digitalmente la autorización de datos personales.",
       );
     }
@@ -381,7 +381,7 @@ export const approve = mutation({
     const application = await ctx.db.get(args.applicationId);
     if (application === null) {
       console.error("driverApplications.approve: solicitud no encontrada", args.applicationId);
-      throw new Error("Solicitud no encontrada.");
+      throw new ConvexError("Solicitud no encontrada.");
     }
     try {
       await requireDriverApplicationReviewer(ctx);
@@ -399,12 +399,12 @@ export const approve = mutation({
         applicationId: args.applicationId,
         status: application.status,
       });
-      throw new Error("Solo se pueden aprobar solicitudes pendientes.");
+      throw new ConvexError("Solo se pueden aprobar solicitudes pendientes.");
     }
 
     const ageBlock = getDriverApprovalAgeBlock(application.birthDate);
     if (ageBlock !== null) {
-      throw new Error(ageBlock);
+      throw new ConvexError(ageBlock);
     }
 
     const existingDriver = await ctx.db
@@ -416,7 +416,7 @@ export const approve = mutation({
         applicationId: args.applicationId,
         userId: application.userId,
       });
-      throw new Error("Este usuario ya tiene perfil de chofer.");
+      throw new ConvexError("Este usuario ya tiene perfil de chofer.");
     }
 
     const driverId = await createDriverFromApplication(ctx, application);
@@ -441,14 +441,14 @@ export const updateHrProfileExtras = mutation({
   handler: async (ctx, args) => {
     const staff = await requireStaff(ctx);
     if (!isHrRole(staff.role) && staff.role !== "superadmin") {
-      throw new Error(
+      throw new ConvexError(
         "No autorizado: solo RR.HH. o superadmin puede editar la ficha RR.HH.",
       );
     }
 
     const application = await ctx.db.get(args.applicationId);
     if (application === null) {
-      throw new Error("Solicitud no encontrada.");
+      throw new ConvexError("Solicitud no encontrada.");
     }
     await requireStaffForRegion(ctx, application);
 
@@ -487,7 +487,7 @@ export const updateServiceAttributes = mutation({
     if (args.applicationId !== undefined) {
       const application = await ctx.db.get(args.applicationId);
       if (application === null) {
-        throw new Error("Solicitud no encontrada.");
+        throw new ConvexError("Solicitud no encontrada.");
       }
       await requireStaffForRegion(ctx, application);
       await ctx.db.patch(application._id, { serviceAttributes: unique });
@@ -502,11 +502,11 @@ export const updateServiceAttributes = mutation({
     }
 
     if (args.driverId === undefined) {
-      throw new Error("Indica la solicitud o el chofer.");
+      throw new ConvexError("Indica la solicitud o el chofer.");
     }
     const driver = await ctx.db.get(args.driverId);
     if (driver === null) {
-      throw new Error("Chofer no encontrado.");
+      throw new ConvexError("Chofer no encontrado.");
     }
     await requireStaffForRegion(ctx, driver);
     await ctx.db.patch(driver._id, { serviceAttributes: unique });
@@ -537,7 +537,7 @@ export const reject = mutation({
     const application = await ctx.db.get(args.applicationId);
     if (application === null) {
       console.error("driverApplications.reject: solicitud no encontrada", args.applicationId);
-      throw new Error("Solicitud no encontrada.");
+      throw new ConvexError("Solicitud no encontrada.");
     }
     try {
       await requireDriverApplicationReviewer(ctx);
@@ -551,7 +551,7 @@ export const reject = mutation({
       throw error;
     }
     if (application.status !== "pending") {
-      throw new Error("Solo se pueden rechazar solicitudes pendientes.");
+      throw new ConvexError("Solo se pueden rechazar solicitudes pendientes.");
     }
     await ctx.db.patch(application._id, {
       status: "rejected",

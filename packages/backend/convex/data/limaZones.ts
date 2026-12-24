@@ -4,6 +4,8 @@
  * en alguno de sus distritos. Los nombres deben coincidir con `PERU_DISTRICTS`
  * ("Lima|Lima") porque así se guardan en la inscripción del chofer.
  */
+import { ConvexError } from "convex/values";
+
 export type LimaZoneKey = "norte" | "sur" | "este" | "centro_oeste";
 export type AdminZoneKey = LimaZoneKey | "callao";
 
@@ -173,7 +175,7 @@ export const OPERATIONAL_BOUNDS = {
 } as const;
 
 export const OUTSIDE_OPERATION_MESSAGE =
-  "Hercom todavía no opera fuera de Lima Metropolitana (provincia de Lima) y el Callao.";
+  "Hercom todavía no opera Fuera de las provincias de Lima y el Callao.";
 
 /** Inscripción de choferes: las mismas regiones donde hay operación. */
 export const DRIVER_REGISTRATION_REGIONS = OPERATIONAL_REGIONS;
@@ -235,10 +237,10 @@ export function assertOperationalLocation(location: {
   const province = location.province?.trim() ?? "";
   const district = location.district?.trim() ?? "";
   if (!isOperationalRegion(department, province)) {
-    throw new Error(OUTSIDE_OPERATION_MESSAGE);
+    throw new ConvexError(OUTSIDE_OPERATION_MESSAGE);
   }
   if (district !== "" && !isOperationalDistrict(department, province, district)) {
-    throw new Error(OUTSIDE_OPERATION_MESSAGE);
+    throw new ConvexError(OUTSIDE_OPERATION_MESSAGE);
   }
 }
 

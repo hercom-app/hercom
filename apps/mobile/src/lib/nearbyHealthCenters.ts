@@ -149,9 +149,7 @@ async function searchNearbyHospitals(
 
   if (!response.ok) {
     const data = (await response.json()) as PlacesResponse;
-    throw new Error(
-      data.error?.message ?? `Nearby Search falló (${response.status}).`,
-    );
+    throw new Error("No se pudieron cargar hospitales o clínicas.");
   }
 
   const data = (await response.json()) as PlacesResponse;

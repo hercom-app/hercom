@@ -46,6 +46,7 @@ import {
   quoteOffer,
 } from "../components/FirstTripsFare";
 import { EditTripLocationsModal } from "../components/EditTripLocationsModal";
+import { PickupReviewModal } from "../components/PickupReviewModal";
 import { TripChatSheet } from "../components/TripChatSheet";
 import { TripCallRoundAction } from "../components/TripCallRoundAction";
 import { useTripCall } from "../components/TripCallHost";
@@ -55,6 +56,7 @@ import { HelpFab } from "../components/HelpFab";
 import { AdvanceDeadlineNotice } from "../components/AdvanceDeadlineNotice";
 import { RateServiceStars } from "../components/RateServiceStars";
 import { SideDrawer } from "../components/SideDrawer";
+import { ClientFaqScreen } from "./ClientFaqScreen";
 import { ClientSecurityScreen } from "./ClientSecurityScreen";
 import { ClientSettingsScreen } from "./ClientSettingsScreen";
 import { SupportChatScreen } from "./SupportChatScreen";
@@ -100,6 +102,9 @@ import {
 import {
   addressDraftFromText,
   addressDraftFromPinResult,
+  destinationDraftHasRegion,
+  destinationDraftNeedsRegion,
+  originDraftNeedsRegion,
   addressDraftFromPlace,
   createEmptyAddressDraft,
   toServiceLocation,
@@ -112,7 +117,11 @@ import {
   saveClientRequestDraft,
 } from "../lib/clientRequestDraft";
 import { toPeopleAddress } from "../lib/googleGeocoding";
-import type { SelectedPlace } from "../lib/googlePlaces";
+import {
+  placeIsInsideOperation,
+  type SelectedPlace,
+} from "../lib/googlePlaces";
+import { OUTSIDE_OPERATION_MESSAGE } from "@proyecto/backend/limaZones";
 import {
   applyPickupLocationResult,
   detectPickupLocation,
@@ -121,6 +130,7 @@ import {
   openDeviceLocationSettings,
   readPickupCoordinates,
   resolvePickupAddress,
+  reverseGeocodePoint,
   type PickupLocationResult,
 } from "../lib/pickupLocation";
 import {
@@ -173,6 +183,45 @@ function mapRegionForCenter(
     latitudeDelta: delta,
     longitudeDelta: delta,
   };
+}
+
+function draftRouteNeedsConfirm(draft: {
+  origin: string;
+  originLat: number | null;
+  originLng: number | null;
+  department: string;
+  province: string;
+  district: string;
+  destination: AddressDraft;
+  extraDestinations: AddressDraft[];
+}): boolean {
+  if (
+    originDraftNeedsRegion(draft) ||
+    destinationDraftNeedsRegion(draft.destination) ||
+    draft.extraDestinations.some((stop) => destinationDraftNeedsRegion(stop))
+  ) {
+    return true;
+  }
+  if (
+    draft.department.trim() !== "" &&
+    draft.province.trim() !== "" &&
+    !placeIsInsideOperation({
+      department: draft.department,
+      province: draft.province,
+      district: draft.district,
+    })
+  ) {
+    return true;
+  }
+  if (
+    destinationDraftHasRegion(draft.destination) &&
+    !placeIsInsideOperation(draft.destination)
+  ) {
+    return true;
+  }
+  return draft.extraDestinations.some(
+    (stop) => destinationDraftHasRegion(stop) && !placeIsInsideOperation(stop),
+  );
 }
 
 function MapPositionLoadingOverlay({ visible }: { visible: boolean }) {
@@ -392,6 +441,7 @@ function formatDriverDistance(km: number | null | undefined): string | null {
 function ClientServiceCard({
   service,
   embedInTripSheet = false,
+  userLocation = null,
 }: {
   service: Doc<"services"> & {
     driverName?: string;
@@ -402,6 +452,7 @@ function ClientServiceCard({
   };
   /** Oculta bloques ya mostrados en ClientActiveTripSheet. */
   embedInTripSheet?: boolean;
+  userLocation?: { lat: number; lng: number } | null;
 }) {
   const cancelService = useMutation(api.services.cancelService);
   const confirmAdvanceSent = useMutation(api.services.confirmAdvanceSent);
@@ -430,7 +481,9 @@ function ClientServiceCard({
   const [payoutOpen, setPayoutOpen] = useState(false);
   const [offerProfile, setOfferProfile] = useState<DriverProfileDetails | null>(null);
   const [editRouteOpen, setEditRouteOpen] = useState(false);
+  const [pickupReviewOpen, setPickupReviewOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const markServiceChatRead = useMutation(api.notifications.markServiceChatRead);
   const { startCall } = useTripCall();
   const [savingRoute, setSavingRoute] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
@@ -466,9 +519,17 @@ function ClientServiceCard({
     }
   }, [canChat]);
 
+  useEffect(() => {
+    if (!chatOpen) {
+      return;
+    }
+    void markServiceChatRead({ serviceId: service._id });
+  }, [chatOpen, markServiceChatRead, service._id]);
+
   const canCancel =
     (service.status === "pending" && service.driverId === undefined) ||
     (service.status === "assigned" && !advanceSent);
+  const canEditRoute = service.status === "assigned" && !advanceSent;
 
   async function handleCancel() {
     setCancelling(true);
@@ -711,6 +772,37 @@ function ClientServiceCard({
           ]}
         />
       </View>
+      {canEditRoute ? (
+        <TouchableOpacity
+          onPress={() => {
+            setRouteError(null);
+            setEditRouteOpen(true);
+          }}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Editar ruta"
+          style={{
+            marginTop: 10,
+            minHeight: 44,
+            borderRadius: MOBILITY.radius.control,
+            borderWidth: 1.5,
+            borderColor: HERCOM_COLORS.primary,
+            backgroundColor: HERCOM_COLORS.surface,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: 15,
+              color: HERCOM_COLORS.primary,
+            }}
+          >
+            Editar ruta
+          </Text>
+        </TouchableOpacity>
+      ) : null}
       {embedInTripSheet && canChat ? (
         <View style={{ marginTop: 8, gap: 8 }}>
           <TouchableOpacity
@@ -1090,19 +1182,16 @@ function ClientServiceCard({
                   if (advanceMethod === null || advanceMethod === "cash") {
                     return;
                   }
+                  if (!(editingAdvance && advanceSent)) {
+                    setPickupReviewOpen(true);
+                    return;
+                  }
                   setAdvanceSending(true);
                   setPaymentError(null);
-                  const action =
-                    editingAdvance && advanceSent
-                      ? updateAdvanceSent({
-                          serviceId: service._id,
-                          paymentMethod: advanceMethod,
-                        })
-                      : confirmAdvanceSent({
-                          serviceId: service._id,
-                          paymentMethod: advanceMethod,
-                        });
-                  void action
+                  void updateAdvanceSent({
+                    serviceId: service._id,
+                    paymentMethod: advanceMethod,
+                  })
                     .then(() => {
                       setEditingAdvance(false);
                     })
@@ -1615,10 +1704,45 @@ function ClientServiceCard({
         serviceId={service._id}
         onClose={() => setChatOpen(false)}
       />
+      <PickupReviewModal
+        visible={pickupReviewOpen}
+        pickupAddress={toPeopleAddress(service.origin.address)}
+        destinationAddress={toPeopleAddress(service.destination.address)}
+        confirming={advanceSending}
+        onClose={() => setPickupReviewOpen(false)}
+        onEditRoute={() => {
+          setPickupReviewOpen(false);
+          setRouteError(null);
+          setEditRouteOpen(true);
+        }}
+        onConfirm={() => {
+          if (advanceMethod === null || advanceMethod === "cash") {
+            return;
+          }
+          setAdvanceSending(true);
+          setPaymentError(null);
+          void confirmAdvanceSent({
+            serviceId: service._id,
+            paymentMethod: advanceMethod,
+          })
+            .then(() => {
+              setPickupReviewOpen(false);
+              setEditingAdvance(false);
+            })
+            .catch((error) => {
+              setPickupReviewOpen(false);
+              setPaymentError(
+                convexErrorMessage(error, "No se pudo registrar el adelanto."),
+              );
+            })
+            .finally(() => setAdvanceSending(false));
+        }}
+      />
       <EditTripLocationsModal
         visible={editRouteOpen}
         origin={service.origin}
         destination={service.destination}
+        userLocation={userLocation}
         saving={savingRoute}
         error={routeError}
         onClose={() => setEditRouteOpen(false)}
@@ -1632,9 +1756,7 @@ function ClientServiceCard({
             .then(() => setEditRouteOpen(false))
             .catch((error) =>
               setRouteError(
-                error instanceof Error
-                  ? error.message
-                  : "No se pudo actualizar la ruta.",
+                convexErrorMessage(error, "No se pudo actualizar la ruta."),
               ),
             )
             .finally(() => setSavingRoute(false));
@@ -1805,9 +1927,16 @@ export function ClientDashboard({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuSection, setMenuSection] = useState(initialMenuSection);
-  const [flowStep, setFlowStep] = useState<"compose" | "confirm">(
-    () => peekClientRequestDraft()?.flowStep ?? "compose",
-  );
+  const [flowStep, setFlowStep] = useState<"compose" | "confirm">(() => {
+    const draft = peekClientRequestDraft();
+    if (draft === null) {
+      return "compose";
+    }
+    if (draftRouteNeedsConfirm(draft)) {
+      return "compose";
+    }
+    return draft.flowStep;
+  });
   const [editingFromConfirm, setEditingFromConfirm] = useState(false);
   /** null = landing; al abrir búsqueda no se enfoca un TextInput que luego pierda el foco por el layout. */
   const [addressSearchField, setAddressSearchField] = useState<
@@ -1870,6 +1999,8 @@ export function ClientDashboard({
   const requestPromptOpenRef = useRef(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [pickupResolving, setPickupResolving] = useState(true);
+  const [destinationResolving, setDestinationResolving] = useState(false);
+  const [originResolving, setOriginResolving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [userCoords, setUserCoords] = useState<{
@@ -1923,7 +2054,21 @@ export function ClientDashboard({
       setPassengerPhone(draft.passengerPhone);
       setPickupDay(explicit ? draft.pickupDay : null);
       setScheduledPickupAt(explicit ? draft.scheduledPickupAt : null);
-      setFlowStep(draft.flowStep);
+      const needsConfirm = draftRouteNeedsConfirm(draft);
+      setFlowStep(needsConfirm ? "compose" : draft.flowStep);
+      if (
+        originDraftNeedsRegion(draft) ||
+        destinationDraftNeedsRegion(draft.destination) ||
+        draft.extraDestinations.some((stop) => destinationDraftNeedsRegion(stop))
+      ) {
+        void repairDraftRegions(
+          draft,
+          draft.destination,
+          draft.extraDestinations,
+        );
+      } else if (needsConfirm) {
+        setError(OUTSIDE_OPERATION_MESSAGE);
+      }
     });
     return () => {
       cancelled = true;
@@ -2010,11 +2155,6 @@ export function ClientDashboard({
         text: `Tarifa nocturna; ${currencySymbol}.${effectiveHourlyRate} x h`,
       }
     : null;
-  const canSearchDrivers =
-    pickupDay !== null &&
-    scheduledPickupAt !== null &&
-    serviceHours !== null &&
-    forSelf !== null;
   const addressRegion = {
     department,
     ...(province !== "" ? { province } : {}),
@@ -2042,9 +2182,25 @@ export function ClientDashboard({
     originLat !== null &&
     originLng !== null &&
     department.trim() !== "" &&
-    destination.address.trim() !== "" &&
-    destination.lat !== null &&
-    destination.lng !== null;
+    province.trim() !== "" &&
+    placeIsInsideOperation({ department, province, district }) &&
+    destinationDraftHasRegion(destination) &&
+    placeIsInsideOperation(destination) &&
+    extraDestinations.every(
+      (stop) =>
+        stop.address.trim() === "" ||
+        (destinationDraftHasRegion(stop) && placeIsInsideOperation(stop)),
+    );
+
+  const canSearchDrivers =
+    pickupDay !== null &&
+    scheduledPickupAt !== null &&
+    serviceHours !== null &&
+    forSelf !== null &&
+    canContinue &&
+    (forSelf === true ||
+      (passengerName.trim().length >= 2 &&
+        passengerPhone.replace(/\D/g, "").length >= 6));
 
   const confirmMapRegion =
     originLat !== null &&
@@ -2231,6 +2387,10 @@ export function ClientDashboard({
     setUserCoords({ lat: result.lat, lng: result.lng });
     setShowsBlueDot(true);
     if (originValueRef.current.trim() !== "") {
+      return;
+    }
+    if (!placeIsInsideOperation(result)) {
+      setError(OUTSIDE_OPERATION_MESSAGE);
       return;
     }
     applyPickupLocationResult(result, {
@@ -2572,7 +2732,128 @@ export function ClientDashboard({
     }
   }
 
+  async function fillDraftRegion(draft: AddressDraft): Promise<AddressDraft | null> {
+    if (draft.lat === null || draft.lng === null) {
+      return null;
+    }
+    const region = await reverseGeocodePoint(draft.lat, draft.lng);
+    if (!placeIsInsideOperation(region)) {
+      setError(OUTSIDE_OPERATION_MESSAGE);
+      return null;
+    }
+    return addressDraftFromPinResult({
+      address: draft.address,
+      lat: draft.lat,
+      lng: draft.lng,
+      department: region.department,
+      ...(region.province !== undefined ? { province: region.province } : {}),
+      ...(region.district !== undefined ? { district: region.district } : {}),
+    });
+  }
+
+  async function repairDraftRegions(
+    savedDraft: {
+      origin: string;
+      originLat: number | null;
+      originLng: number | null;
+      department: string;
+      province: string;
+    },
+    savedDestination: AddressDraft,
+    savedStops: AddressDraft[],
+  ) {
+    const destinationNeedsRegion =
+      destinationDraftNeedsRegion(savedDestination) ||
+      savedStops.some((stop) => destinationDraftNeedsRegion(stop));
+    if (destinationNeedsRegion) {
+      setDestinationResolving(true);
+    }
+    setError(null);
+    try {
+      if (
+        originDraftNeedsRegion(savedDraft) &&
+        savedDraft.originLat !== null &&
+        savedDraft.originLng !== null
+      ) {
+        setOriginResolving(true);
+        const region = await reverseGeocodePoint(
+          savedDraft.originLat,
+          savedDraft.originLng,
+        );
+        if (!placeIsInsideOperation(region)) {
+          setError(OUTSIDE_OPERATION_MESSAGE);
+          return;
+        }
+        setDepartment(region.department);
+        setProvince(region.province ?? "");
+        setDistrict(region.district ?? "");
+        setOriginResolving(false);
+      }
+      if (destinationDraftNeedsRegion(savedDestination)) {
+        const nextDestination = await fillDraftRegion(savedDestination);
+        if (nextDestination === null) {
+          return;
+        }
+        setDestination(nextDestination);
+      }
+      if (savedStops.some((stop) => destinationDraftNeedsRegion(stop))) {
+        const nextStops: AddressDraft[] = [];
+        for (const stop of savedStops) {
+          if (!destinationDraftNeedsRegion(stop)) {
+            nextStops.push(stop);
+            continue;
+          }
+          const nextStop = await fillDraftRegion(stop);
+          if (nextStop === null) {
+            return;
+          }
+          nextStops.push(nextStop);
+        }
+        setExtraDestinations(nextStops);
+      }
+    } catch {
+      setError("Mueve el mapa hasta una dirección reconocible.");
+    } finally {
+      setOriginResolving(false);
+      setDestinationResolving(false);
+    }
+  }
+
+  function selectSavedDestination(place: {
+    address: string;
+    lat: number;
+    lng: number;
+  }) {
+    setError(null);
+    void reverseGeocodePoint(place.lat, place.lng)
+      .then((region) => {
+        if (!placeIsInsideOperation(region)) {
+          setError(OUTSIDE_OPERATION_MESSAGE);
+          return;
+        }
+        setDestination(
+          addressDraftFromPinResult({
+            address: place.address,
+            lat: place.lat,
+            lng: place.lng,
+            department: region.department,
+            ...(region.province !== undefined ? { province: region.province } : {}),
+            ...(region.district !== undefined ? { district: region.district } : {}),
+          }),
+        );
+        setRouteAutofocus(false);
+        setAddressSearchField("destination");
+      })
+      .catch(() => {
+        setError("Mueve el mapa hasta una dirección reconocible.");
+      });
+  }
+
   function applyPinResult(result: PickupLocationResult) {
+    if (!placeIsInsideOperation(result)) {
+      setError(OUTSIDE_OPERATION_MESSAGE);
+      return;
+    }
     if (pinField === "origin") {
       applyPickupLocationResult(result, {
         setOrigin,
@@ -2683,8 +2964,17 @@ export function ClientDashboard({
       department === "" ||
       originLat === null ||
       originLng === null ||
+      province === "" ||
+      !placeIsInsideOperation({ department, province, district }) ||
       destination.lat === null ||
       destination.lng === null ||
+      !destinationDraftHasRegion(destination) ||
+      !placeIsInsideOperation(destination) ||
+      extraDestinations.some(
+        (stop) =>
+          stop.address.trim() !== "" &&
+          (!destinationDraftHasRegion(stop) || !placeIsInsideOperation(stop)),
+      ) ||
       pickupDay === null ||
       scheduledPickupAt === null ||
       serviceHours === null ||
@@ -2695,10 +2985,15 @@ export function ClientDashboard({
           passengerPhone.replace(/\D/g, "").length < 6))
     ) {
       setError(
-        department === ""
+        department === "" || province === ""
           ? "Espera a que cargue tu dirección de recojo o elígela en el mapa."
-          : destination.lat === null || destination.lng === null
-            ? "Elige el destino desde la lista de sugerencias o el mapa."
+          : !placeIsInsideOperation({ department, province, district })
+            ? OUTSIDE_OPERATION_MESSAGE
+            : destination.lat === null ||
+                destination.lng === null ||
+                !destinationDraftHasRegion(destination) ||
+                !placeIsInsideOperation(destination)
+              ? "Elige el destino desde la lista de sugerencias o el mapa."
             : pickupDay === null
               ? "Elige la fecha del servicio."
               : scheduledPickupAt === null
@@ -2738,7 +3033,7 @@ export function ClientDashboard({
           lng: originLng ?? 0,
           countryCode,
           department,
-          ...(province !== "" ? { province } : {}),
+          province,
           ...(district !== "" ? { district } : {}),
         },
         destination: toServiceLocation(destination),
@@ -2790,6 +3085,18 @@ export function ClientDashboard({
       }}
     />
   );
+
+  if (menuSection === "preguntas") {
+    return (
+      <View className="flex-1">
+        <ClientFaqScreen
+          onOpenMenu={() => setMenuOpen(true)}
+          onOpenSupport={() => setMenuSection("ayuda")}
+        />
+        {drawer}
+      </View>
+    );
+  }
 
   if (menuSection === "ayuda") {
     return (
@@ -2953,7 +3260,11 @@ export function ClientDashboard({
           ) : (
             <>
               {finishedClientServices.map((service) => (
-                <ClientServiceCard key={service._id} service={service} />
+                <ClientServiceCard
+                  key={service._id}
+                  service={service}
+                  userLocation={userCoords}
+                />
               ))}
             </>
           )}
@@ -3252,7 +3563,11 @@ export function ClientDashboard({
               service={selectedActiveService}
               sheetHeight={homeSheetHeight}
             >
-              <ClientServiceCard service={selectedActiveService} embedInTripSheet />
+              <ClientServiceCard
+                service={selectedActiveService}
+                embedInTripSheet
+                userLocation={userCoords}
+              />
             </ClientActiveTripSheet>
           }
         />
@@ -3413,12 +3728,13 @@ export function ClientDashboard({
                     placeholder="Tu ubicación"
                     region={addressRegion}
                     gpsCenter={gpsBias}
-                    disabled={submitting || locationLoading}
+                    disabled={submitting || locationLoading || originResolving}
                     selectedPlaceId={originPlaceId}
                     resolvingLocation={
-                      pickupResolving &&
-                      origin.trim() === "" &&
-                      originLat === null
+                      originResolving ||
+                      (pickupResolving &&
+                        origin.trim() === "" &&
+                        originLat === null)
                     }
                     routeChrome={{
                       caption: "De",
@@ -3471,8 +3787,9 @@ export function ClientDashboard({
                     placeholder="A"
                     region={addressRegion}
                     gpsCenter={gpsBias}
-                    disabled={submitting}
+                    disabled={submitting || destinationResolving}
                     selectedPlaceId={destination.placeId}
+                    resolvingLocation={destinationResolving}
                     routeSuggestions
                     regionMatchMode="destination"
                     pickupRegion={{
@@ -3490,6 +3807,20 @@ export function ClientDashboard({
                 </View>
 
           </ScrollView>
+          {error !== null && !destinationResolving ? (
+            <Text
+              style={{
+                paddingHorizontal: 16,
+                paddingTop: 8,
+                textAlign: "center",
+                fontFamily: POPPINS.medium,
+                fontSize: 13,
+                color: HERCOM_COLORS.danger,
+              }}
+            >
+              {error}
+            </Text>
+          ) : null}
           {canContinue ? (
             <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
               <TouchableOpacity
@@ -3649,17 +3980,7 @@ export function ClientDashboard({
                       "No se pudo quitar el lugar.",
                     )
                   }
-                  onSelectRecent={(place) => {
-                    setDestination({
-                      address: place.address,
-                      lat: place.lat,
-                      lng: place.lng,
-                      placeId: null,
-                    });
-                    setError(null);
-                    setRouteAutofocus(false);
-                    setAddressSearchField("destination");
-                  }}
+                  onSelectRecent={selectSavedDestination}
                 />
             }
           />

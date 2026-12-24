@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
 export const DRIVER_TOP_UP_PACKAGE_IDS = [
   "trips_1",
@@ -32,7 +32,7 @@ export function getDriverTopUpPackage(
 ): DriverTopUpPackage {
   const pkg = DRIVER_TOP_UP_PACKAGES.find((p) => p.id === id);
   if (!pkg) {
-    throw new Error("Paquete de recarga inválido.");
+    throw new ConvexError("Paquete de recarga inválido.");
   }
   return pkg;
 }

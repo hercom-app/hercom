@@ -1,3 +1,5 @@
+import { ConvexError } from "convex/values";
+
 /** Fecha de nacimiento en formato ISO `YYYY-MM-DD`. */
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -37,10 +39,10 @@ export function isAtLeast18(isoDate: string, now = new Date()): boolean {
 export function requireAdultBirthDate(value: string): string {
   const iso = value.trim();
   if (parseIsoDate(iso) === null) {
-    throw new Error("Ingresa una fecha de nacimiento válida.");
+    throw new ConvexError("Ingresa una fecha de nacimiento válida.");
   }
   if (!isAtLeast18(iso)) {
-    throw new Error("Debes ser mayor de 18 años para registrarte como chofer.");
+    throw new ConvexError("Debes ser mayor de 18 años para registrarte como chofer.");
   }
   return iso;
 }

@@ -10,7 +10,9 @@ import { Ionicons } from "@expo/vector-icons";
 import MapView, { PROVIDER_GOOGLE, type Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Locate } from "lucide-react-native";
+import { OUTSIDE_OPERATION_MESSAGE } from "@proyecto/backend/limaZones";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
+import { placeIsInsideOperation } from "../../lib/googlePlaces";
 import {
   reverseGeocodePoint,
   type PickupLocationResult,
@@ -71,7 +73,9 @@ export function PinPickerScreen({
             return;
           }
           setDraft(result);
-          setPinError(null);
+          setPinError(
+            placeIsInsideOperation(result) ? null : OUTSIDE_OPERATION_MESSAGE,
+          );
         })
         .catch(() => {
           if (requestRef.current !== requestId) {
@@ -94,6 +98,8 @@ export function PinPickerScreen({
 
   const pinColor =
     point === "origin" ? HERCOM_COLORS.success : HERCOM_COLORS.primary;
+  const pinInsideOperation = draft !== null && placeIsInsideOperation(draft);
+  const canConfirm = pinInsideOperation && !resolving;
 
   function recenterOnUser() {
     if (userLocation === null) {
@@ -253,18 +259,18 @@ export function PinPickerScreen({
         )}
         <Pressable
           onPress={() => {
-            if (draft !== null) {
+            if (draft !== null && placeIsInsideOperation(draft)) {
               onConfirm(draft);
             }
           }}
-          disabled={draft === null || resolving}
+          disabled={!canConfirm}
           style={{
             height: 56,
             borderRadius: 16,
             backgroundColor: HERCOM_COLORS.primary,
             alignItems: "center",
             justifyContent: "center",
-            opacity: draft === null || resolving ? 0.55 : 1,
+            opacity: canConfirm ? 1 : 0.55,
           }}
         >
           {resolving ? (

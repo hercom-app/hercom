@@ -1,5 +1,5 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -41,10 +41,10 @@ function normalizePen(amount: number): number {
 function assertTopUpAmount(amountPen: number): number {
   const amount = normalizePen(amountPen);
   if (!Number.isFinite(amount) || amount < WALLET_TOP_UP_MIN_PEN) {
-    throw new Error(`El monto mínimo de recarga es S/${WALLET_TOP_UP_MIN_PEN}.`);
+    throw new ConvexError(`El monto mínimo de recarga es S/${WALLET_TOP_UP_MIN_PEN}.`);
   }
   if (amount > WALLET_TOP_UP_MAX_PEN) {
-    throw new Error(`El monto máximo de recarga es S/${WALLET_TOP_UP_MAX_PEN}.`);
+    throw new ConvexError(`El monto máximo de recarga es S/${WALLET_TOP_UP_MAX_PEN}.`);
   }
   return amount;
 }
@@ -57,11 +57,11 @@ export const beginTopUp = action({
   handler: async (ctx, args): Promise<BeginTopUpResult> => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) {
-      throw new Error("Inicia sesión como chofer.");
+      throw new ConvexError("Inicia sesión como chofer.");
     }
     const ctxDriver = await ctx.runQuery(internal.walletTopUpOrders.getDriverByUser, { userId });
     if (ctxDriver === null) {
-      throw new Error("Solo los choferes pueden recargar saldo.");
+      throw new ConvexError("Solo los choferes pueden recargar saldo.");
     }
     const amountPen = assertTopUpAmount(args.amountPen);
     const externalOrderId = newWalletTopUpExternalId();
@@ -100,18 +100,18 @@ export const fulfillTopUp = action({
   handler: async (ctx, args): Promise<FulfillTopUpResult> => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) {
-      throw new Error("Inicia sesión como chofer.");
+      throw new ConvexError("Inicia sesión como chofer.");
     }
     const ctxDriver = await ctx.runQuery(internal.walletTopUpOrders.getDriverByUser, { userId });
     if (ctxDriver === null) {
-      throw new Error("Solo los choferes pueden recargar saldo.");
+      throw new ConvexError("Solo los choferes pueden recargar saldo.");
     }
     const order = await ctx.runQuery(internal.walletTopUpOrders.getOrderForDriver, {
       orderDocId: args.orderDocId,
       driverId: ctxDriver.driver._id,
     });
     if (order === null) {
-      throw new Error("Orden de recarga no encontrada.");
+      throw new ConvexError("Orden de recarga no encontrada.");
     }
     if (order.status === "paid") {
       const paidAlready = await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {
@@ -131,7 +131,7 @@ export const fulfillTopUp = action({
         driverId: ctxDriver.driver._id,
       });
       if (refreshed === null) {
-        throw new Error("Orden de recarga no encontrada.");
+        throw new ConvexError("Orden de recarga no encontrada.");
       }
       if (refreshed.status === "paid") {
         const paidAlready = await ctx.runMutation(internal.walletTopUpOrders.applyPaidOrder, {

@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import { mutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -63,7 +64,7 @@ export const deleteMyAccount = mutation({
   handler: async (ctx) => {
     const user = await requireUser(ctx);
     if (user.role !== "client" && user.role !== "driver") {
-      throw new Error("Esta cuenta se elimina desde el panel interno.");
+      throw new ConvexError("Esta cuenta se elimina desde el panel interno.");
     }
 
     const clientServices = await ctx.db
@@ -71,7 +72,7 @@ export const deleteMyAccount = mutation({
       .withIndex("by_client", (q) => q.eq("clientId", user._id))
       .collect();
     if (clientServices.some((service) => ACTIVE_STATUSES.has(service.status))) {
-      throw new Error("Termina o cancela el viaje activo antes de eliminar la cuenta.");
+      throw new ConvexError("Termina o cancela el viaje activo antes de eliminar la cuenta.");
     }
 
     const driver = await ctx.db
@@ -84,14 +85,14 @@ export const deleteMyAccount = mutation({
         .withIndex("by_driver", (q) => q.eq("driverId", driver._id))
         .collect();
       if (driverServices.some((service) => ACTIVE_STATUSES.has(service.status))) {
-        throw new Error("Termina el viaje activo antes de eliminar la cuenta.");
+        throw new ConvexError("Termina el viaje activo antes de eliminar la cuenta.");
       }
       const wallet = await ctx.db
         .query("driverWallets")
         .withIndex("by_driver", (q) => q.eq("driverId", driver._id))
         .unique();
       if (wallet !== null && (wallet.balance ?? 0) !== 0) {
-        throw new Error(
+        throw new ConvexError(
           "Tu billetera tiene saldo. Pide el cierre en el chat de soporte de esta pantalla y, cuando el saldo quede en cero, vuelve a eliminar la cuenta.",
         );
       }

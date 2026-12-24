@@ -49,6 +49,7 @@ export function SupportChatScreen({
   const messages = useQuery(api.support.listMyMessages);
   const sendMine = useMutation(api.support.sendMine);
   const markMineRead = useMutation(api.support.markMineRead);
+  const markTypesAsRead = useMutation(api.notifications.markTypesAsRead);
   const [draft, setDraft] = useState(initialDraft);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +57,8 @@ export function SupportChatScreen({
 
   useEffect(() => {
     void markMineRead();
-  }, [markMineRead, messages?.length]);
+    void markTypesAsRead({ types: ["support_reply"] });
+  }, [markMineRead, markTypesAsRead, messages?.length]);
 
   async function handleSend() {
     const body = draft.trim();

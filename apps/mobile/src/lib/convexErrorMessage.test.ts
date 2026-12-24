@@ -43,6 +43,49 @@ test("la tarjeta del viaje no pinta error.message", () => {
   );
 });
 
+test("editar la ruta no pinta error.message", () => {
+  const client = readFileSync(new URL("../screens/ClientDashboard.tsx", import.meta.url), "utf8");
+  assert.equal(client.includes("error.message"), false);
+  assert.equal(
+    client.includes('convexErrorMessage(error, "No se pudo actualizar la ruta.")'),
+    true,
+  );
+  assert.equal(client.includes("setEditRouteOpen(true)"), true);
+  assert.equal(client.includes("PickupReviewModal"), true);
+  const edit = readFileSync(
+    new URL("../components/EditTripLocationsModal.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.equal(edit.includes("PinPickerScreen"), true);
+  assert.equal(edit.includes("Elegir en el mapa"), true);
+  assert.equal(edit.includes("placeIsInsideOperation"), true);
+  const review = readFileSync(
+    new URL("../components/PickupReviewModal.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.equal(
+    review.includes(
+      "Hercom no se responsabiliza por ingresar mal el dato de punto de partida.",
+    ),
+    true,
+  );
+});
+
+test("el aviso del micrófono dura hasta que inicia el viaje", () => {
+  const disclosure = readFileSync(
+    new URL("../components/MicrophoneDisclosure.tsx", import.meta.url),
+    "utf8",
+  );
+  const permission = readFileSync(
+    new URL("./microphonePermission.ts", import.meta.url),
+    "utf8",
+  );
+  assert.equal(disclosure.includes("hasta que el chofer llega"), false);
+  assert.equal(permission.includes("hasta que el chofer llega"), false);
+  assert.equal(disclosure.includes("inicia el viaje"), true);
+  assert.equal(permission.includes("hasta que inicia el viaje"), true);
+});
+
 test("aceptar oferta, valorar y cerrar sesión no pintan error.message", () => {
   const client = readFileSync(new URL("../screens/ClientDashboard.tsx", import.meta.url), "utf8");
   const driver = readFileSync(new URL("../screens/DriverDashboard.tsx", import.meta.url), "utf8");

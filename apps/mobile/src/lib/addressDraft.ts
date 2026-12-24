@@ -69,6 +69,42 @@ export function addressDraftFromPinResult(result: {
   };
 }
 
+/** El servidor exige departamento y provincia. Sin eso el destino no puede seguir. */
+export function destinationDraftHasRegion(draft: AddressDraft): boolean {
+  return (
+    draft.address.trim() !== "" &&
+    draft.lat !== null &&
+    draft.lng !== null &&
+    (draft.department?.trim() ?? "") !== "" &&
+    (draft.province?.trim() ?? "") !== ""
+  );
+}
+
+export function destinationDraftNeedsRegion(draft: AddressDraft): boolean {
+  return (
+    draft.address.trim() !== "" &&
+    draft.lat !== null &&
+    draft.lng !== null &&
+    !destinationDraftHasRegion(draft)
+  );
+}
+
+/** El servidor exige departamento y provincia también en el recojo. */
+export function originDraftNeedsRegion(draft: {
+  origin: string;
+  originLat: number | null;
+  originLng: number | null;
+  department: string;
+  province: string;
+}): boolean {
+  return (
+    draft.origin.trim() !== "" &&
+    draft.originLat !== null &&
+    draft.originLng !== null &&
+    (draft.department.trim() === "" || draft.province.trim() === "")
+  );
+}
+
 export function toServiceLocation(draft: AddressDraft): {
   address: string;
   lat: number;

@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
@@ -68,13 +69,13 @@ export async function assertDniAvailable(
 ): Promise<void> {
   const ownerId = await findDniOwnerUserId(ctx, dni);
   if (ownerId !== null && ownerId !== currentUserId) {
-    throw new Error(DNI_TAKEN_MESSAGE);
+    throw new ConvexError(DNI_TAKEN_MESSAGE);
   }
 }
 
 export function requireClientIdentity(user: Doc<"users">): void {
   if (!isClientIdentityComplete(user)) {
-    throw new Error(
+    throw new ConvexError(
       "Completa tu DNI, nombres y selfie en Mi Información antes de pedir un servicio.",
     );
   }

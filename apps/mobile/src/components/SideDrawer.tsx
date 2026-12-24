@@ -206,6 +206,11 @@ export function SideDrawer({
 
             <View style={styles.card}>
               <DrawerLine
+                icon="help-circle-outline"
+                label="Preguntas frecuentes"
+                onPress={() => handleSelect("preguntas")}
+              />
+              <DrawerLine
                 icon="chatbubble-ellipses-outline"
                 label="Soporte"
                 onPress={() => handleSelect("ayuda")}

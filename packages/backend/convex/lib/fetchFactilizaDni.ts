@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import type { DniLookupResult } from "./dniLookupTypes";
 import { isFactilizaSuccess } from "./factilizaResponse";
 import {
@@ -70,12 +71,12 @@ export async function fetchDniFromFactiliza(dni: string): Promise<DniLookupResul
     if (isIdentityServiceUnavailableStatus(response.status)) {
       throw new IdentityServiceUnavailableError();
     }
-    throw new Error(`Error Factiliza DNI (${response.status}).`);
+    throw new ConvexError("No se pudo validar el DNI. Inténtalo de nuevo.");
   }
 
   if (!isFactilizaSuccess(response.status, payload) || payload.data === undefined) {
     if (response.status === 404) {
-      throw new Error("DNI no encontrado.");
+      throw new ConvexError("DNI no encontrado.");
     }
     if (
       response.status === 429 ||
@@ -89,11 +90,7 @@ export async function fetchDniFromFactiliza(dni: string): Promise<DniLookupResul
     if (isIdentityServiceUnavailableStatus(response.status)) {
       throw new IdentityServiceUnavailableError();
     }
-    throw new Error(
-      payload.message?.trim() !== ""
-        ? payload.message!
-        : `Error Factiliza DNI (${response.status}).`,
-    );
+    throw new ConvexError("No se pudo validar el DNI. Inténtalo de nuevo.");
   }
 
   return mapFactilizaDni(payload.data);

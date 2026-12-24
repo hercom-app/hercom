@@ -82,7 +82,7 @@ export function PillButton({
   );
 }
 
-/** Acción circular con etiqueta (Waze, compartir…). */
+/** Acción circular con etiqueta (Navegación, compartir…). */
 export function RoundAction({
   icon,
   label,
@@ -99,7 +99,7 @@ export function RoundAction({
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ alignItems: "center", width: 84 }}
+      style={{ alignItems: "center", width: 92 }}
     >
       <View
         style={{

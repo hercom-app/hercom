@@ -114,11 +114,11 @@ function passengerFields(
   const passengerName = args.passengerName?.trim() ?? "";
   const passengerPhone = args.passengerPhone?.trim() ?? "";
   if (passengerName.length < 2) {
-    throw new Error("Indica el nombre de quien va a usar el servicio.");
+    throw new ConvexError("Indica el nombre de quien va a usar el servicio.");
   }
   const digits = passengerPhone.replace(/\D/g, "");
   if (digits.length < 6) {
-    throw new Error("Indica el teléfono de quien va a usar el servicio.");
+    throw new ConvexError("Indica el teléfono de quien va a usar el servicio.");
   }
   return { forSelf: false, passengerName, passengerPhone };
 }
@@ -156,7 +156,7 @@ export const createService = mutation({
     if (args.scheduledPickupAt !== undefined) {
       const minPickupAt = Date.now() + 60 * 60 * 1000 - 60_000;
       if (args.scheduledPickupAt < minPickupAt) {
-        throw new Error(
+        throw new ConvexError(
           "La hora del servicio debe ser al menos 1 hora después de ahora.",
         );
       }
@@ -171,7 +171,7 @@ export const createService = mutation({
         args.serviceHours < market.minServiceHours ||
         args.serviceHours > 24
       ) {
-        throw new Error(
+        throw new ConvexError(
           `Las horas del servicio deben ser un entero entre ${market.minServiceHours} y 24.`,
         );
       }
@@ -182,7 +182,7 @@ export const createService = mutation({
         args.serviceHours,
       );
       if (args.basePrice + 0.01 < quote.listPrice) {
-        throw new Error(
+        throw new ConvexError(
           `La tarifa ${quote.isNight ? "nocturna" : "de día"} es ${market.currencySymbol}${quote.hourlyRate}/hora. Actualiza la app y vuelve a solicitar.`,
         );
       }
@@ -193,7 +193,7 @@ export const createService = mutation({
         hourlyRate: quote.hourlyRate,
       };
     } else if (args.basePrice < market.minServicePrice) {
-      throw new Error(
+      throw new ConvexError(
         `La tarifa base mínima es ${market.currencySymbol}${market.minServicePrice} (${market.currencySymbol}${market.hourlyRate}/hora × ${market.minServiceHours}h mínimas).`,
       );
     }
@@ -260,7 +260,7 @@ export const createPremiumServiceAsAdmin = mutation({
     await requireFullAdmin(ctx);
     const client = await ctx.db.get(args.clientId);
     if (client === null) {
-      throw new Error("Cliente no encontrado.");
+      throw new ConvexError("Cliente no encontrado.");
     }
     const origin = normalizeServiceLocation(args.origin);
     const destination = normalizeServiceLocation(args.destination);
@@ -268,7 +268,7 @@ export const createPremiumServiceAsAdmin = mutation({
     assertOperationalLocation(destination);
     const market = await getMarketByCountry(ctx, origin.countryCode);
     if (args.basePrice < market.minServicePrice) {
-      throw new Error(
+      throw new ConvexError(
         `La tarifa base mínima es ${market.currencySymbol}${market.minServicePrice} (${market.currencySymbol}${market.hourlyRate}/hora × ${market.minServiceHours}h mínimas).`,
       );
     }
@@ -312,21 +312,21 @@ export const assignDriver = mutation({
 
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.status !== "pending") {
-      throw new Error("Solo se pueden asignar servicios pendientes.");
+      throw new ConvexError("Solo se pueden asignar servicios pendientes.");
     }
 
     const driver = await ctx.db.get(args.driverId);
     if (driver === null) {
-      throw new Error("Chofer no encontrado.");
+      throw new ConvexError("Chofer no encontrado.");
     }
     if (driver.status !== "available") {
-      throw new Error("El chofer no está disponible.");
+      throw new ConvexError("El chofer no está disponible.");
     }
     if (!hasYapeOrPlin(driver)) {
-      throw new Error(
+      throw new ConvexError(
         "El chofer no tiene Yape ni Plin. No se le asigna un viaje hasta que cargue un medio para el anticipo.",
       );
     }
@@ -352,7 +352,7 @@ export const assignDriver = mutation({
     );
     const balance = await getWalletBalance(ctx, driver._id);
     if (!balanceCoversCommission(balance, commission)) {
-      throw new Error(
+      throw new ConvexError(
         insufficientBalanceMessage(balance, commission, commissionRate),
       );
     }
@@ -689,19 +689,19 @@ export const confirmAdvanceSent = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para este servicio.");
+      throw new ConvexError("No autorizado para este servicio.");
     }
     if (service.status !== "assigned") {
-      throw new Error("Solo puedes confirmar adelanto en servicios asignados.");
+      throw new ConvexError("Solo puedes confirmar adelanto en servicios asignados.");
     }
     if (service.offeredPrice === undefined) {
-      throw new Error("Este servicio no tiene tarifa ofertada definida.");
+      throw new ConvexError("Este servicio no tiene tarifa ofertada definida.");
     }
     if (args.paymentMethod === "cash") {
-      throw new Error("El anticipo se paga por Yape, Plin o tarjeta.");
+      throw new ConvexError("El anticipo se paga por Yape, Plin o tarjeta.");
     }
     if (service.advanceSentAt !== undefined) {
       return service._id;
@@ -742,16 +742,16 @@ export const updateAdvanceSent = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null || service.clientId !== user._id) {
-      throw new Error("No autorizado para este servicio.");
+      throw new ConvexError("No autorizado para este servicio.");
     }
     if (service.status !== "assigned" || service.advanceSentAt === undefined) {
-      throw new Error("Aún no hay adelanto registrado para corregir.");
+      throw new ConvexError("Aún no hay adelanto registrado para corregir.");
     }
     if (service.advanceConfirmedAt !== undefined) {
-      throw new Error("El chofer ya confirmó el adelanto; no se puede cambiar.");
+      throw new ConvexError("El chofer ya confirmó el adelanto; no se puede cambiar.");
     }
     if (args.paymentMethod === "cash") {
-      throw new Error("El anticipo se paga por Yape, Plin o tarjeta.");
+      throw new ConvexError("El anticipo se paga por Yape, Plin o tarjeta.");
     }
     await ctx.db.patch(service._id, {
       advancePaymentMethod: args.paymentMethod,
@@ -833,9 +833,7 @@ export const updateStatus = mutation({
 
     const allowed = DRIVER_TRANSITIONS[service.status];
     if (!allowed.includes(args.status)) {
-      userError(
-        `Transición no permitida: ${service.status} -> ${args.status}.`,
-      );
+      userError("Esa acción no corresponde al momento actual del viaje.");
     }
 
     if (args.status === "in_progress") {
@@ -1005,7 +1003,7 @@ export const startTripWithCode = mutation({
 export const extendService = mutation({
   args: { serviceId: v.id("services") },
   handler: async () => {
-    throw new Error(
+    throw new ConvexError(
       "Actualiza la app: la extensión se acuerda con el chofer (horas y monto).",
     );
   },
@@ -1063,7 +1061,7 @@ export const cancelService = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
 
     const isOwner = service.clientId === user._id;
@@ -1075,15 +1073,15 @@ export const cancelService = mutation({
       (access.isFullAdmin ||
         originMatchesDistrictScopes(service.origin, access.districtScopes));
     if (!isOwner && !isAdmin) {
-      throw new Error("No autorizado para cancelar este servicio.");
+      throw new ConvexError("No autorizado para cancelar este servicio.");
     }
     if (isTerminalServiceStatus(service.status)) {
-      throw new Error("El servicio ya está cerrado.");
+      throw new ConvexError("El servicio ya está cerrado.");
     }
     if (isOwner && !isAdmin) {
       const block = clientCancelBlockReason(service);
       if (block !== null) {
-        throw new Error(block);
+        throw new ConvexError(block);
       }
     }
 
@@ -1185,8 +1183,8 @@ export const listForClient = query({
 });
 
 /**
- * Cliente edita origen y/o destino con el viaje aceptado o ya en curso.
- * El chofer recibe un aviso para revisar la ruta y, si aún no salió, la tarifa.
+ * Cliente edita origen y/o destino solo con el viaje asignado y antes del anticipo.
+ * El chofer recibe un aviso para revisar la ruta.
  */
 export const updateTripLocations = mutation({
   args: {
@@ -1198,18 +1196,18 @@ export const updateTripLocations = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para editar este viaje.");
+      throw new ConvexError("No autorizado para editar este viaje.");
     }
-    if (service.status !== "assigned" && service.status !== "in_progress") {
-      throw new Error(
-        "Puedes editar partida o destino cuando el viaje está aceptado o en curso.",
+    if (service.status !== "assigned" || service.advanceSentAt !== undefined) {
+      throw new ConvexError(
+        "Puedes editar partida o destino solo antes de enviar el anticipo.",
       );
     }
     if (args.origin === undefined && args.destination === undefined) {
-      throw new Error("Indica el nuevo punto de partida o destino.");
+      throw new ConvexError("Indica el nuevo punto de partida o destino.");
     }
 
     const origin =
@@ -1218,6 +1216,12 @@ export const updateTripLocations = mutation({
       args.destination !== undefined
         ? normalizeLocation(args.destination)
         : undefined;
+    if (origin !== undefined) {
+      assertOperationalLocation(origin);
+    }
+    if (destination !== undefined) {
+      assertOperationalLocation(destination);
+    }
 
     const originChanged =
       origin !== undefined &&
@@ -1267,20 +1271,20 @@ export const updateAssignedHours = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para editar este viaje.");
+      throw new ConvexError("No autorizado para editar este viaje.");
     }
     if (service.status !== "assigned") {
-      throw new Error("Solo puedes cambiar el tiempo antes de que el chofer salga.");
+      throw new ConvexError("Solo puedes cambiar el tiempo antes de que el chofer salga.");
     }
     if (
       !Number.isInteger(args.serviceHours) ||
       args.serviceHours < 2 ||
       args.serviceHours > 24
     ) {
-      throw new Error("El tiempo mínimo es 2 horas y el máximo 24.");
+      throw new ConvexError("El tiempo mínimo es 2 horas y el máximo 24.");
     }
 
     await ctx.db.patch(service._id, { serviceHours: args.serviceHours });
@@ -1314,13 +1318,13 @@ export const reviseAssignedFare = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null || service.driverId !== driver._id) {
-      throw new Error("No autorizado para cambiar esta tarifa.");
+      throw new ConvexError("No autorizado para cambiar esta tarifa.");
     }
     if (service.status !== "assigned") {
-      throw new Error("Solo puedes cambiar la tarifa antes de salir a recoger.");
+      throw new ConvexError("Solo puedes cambiar la tarifa antes de salir a recoger.");
     }
     if (service.advanceConfirmedAt !== undefined) {
-      throw new Error("El anticipo ya fue confirmado. La tarifa queda fija.");
+      throw new ConvexError("El anticipo ya fue confirmado. La tarifa queda fija.");
     }
 
     const limits = await resolveOfferLimits(ctx, {
@@ -1332,7 +1336,7 @@ export const reviseAssignedFare = mutation({
     });
     const offeredPrice = Math.round(args.offeredPrice * 100) / 100;
     if (offeredPrice < limits.minOfferPrice || offeredPrice > limits.maxOfferPrice) {
-      throw new Error(
+      throw new ConvexError(
         `La tarifa debe estar entre S/${limits.minOfferPrice.toFixed(2)} y S/${limits.maxOfferPrice.toFixed(2)}.`,
       );
     }
@@ -1348,7 +1352,7 @@ export const reviseAssignedFare = mutation({
     );
     const balance = await getWalletBalance(ctx, driver._id);
     if (!balanceCoversCommission(balance, commission)) {
-      throw new Error(
+      throw new ConvexError(
         insufficientBalanceMessage(balance, commission, commissionRate),
       );
     }
@@ -1490,7 +1494,7 @@ export const getById = query({
     if (driver !== null && service.driverId === driver._id) {
       return service;
     }
-    throw new Error("No autorizado para ver este servicio.");
+    throw new ConvexError("No autorizado para ver este servicio.");
   },
 });
 
@@ -1632,7 +1636,7 @@ export const getReviewForAdmin = query({
       !access.isFullAdmin &&
       !originMatchesDistrictScopes(service.origin, access.districtScopes)
     ) {
-      throw new Error("No autorizado para ver este servicio.");
+      throw new ConvexError("No autorizado para ver este servicio.");
     }
     return await loadServiceReview(ctx, service);
   },
@@ -1841,7 +1845,7 @@ function resolveServiceClassification(
 ): ServiceClassification {
   if (requestChannel === "phone") {
     if (userRole !== "admin" && userRole !== "superadmin") {
-      throw new Error(
+      throw new ConvexError(
         "Solo un administrador puede registrar solicitudes premium por teléfono.",
       );
     }

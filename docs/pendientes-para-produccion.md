@@ -22,7 +22,7 @@ Ubicación en segundo plano (`ACCESS_BACKGROUND_LOCATION`): durante un viaje ya 
 
 Servicio en primer plano de ubicación: el mismo viaje muestra la notificación «Viaje en curso» mientras se guarda el recorrido. Si el sistema retrasa o corta esa tarea, el cliente deja de ver la ruta en vivo.
 
-Micrófono (`RECORD_AUDIO`): el cliente y el chofer se llaman por internet dentro de la app, solo hasta que el chofer llega al punto de recojo. El audio no se graba ni se guarda. No se usa el marcador del teléfono.
+Micrófono (`RECORD_AUDIO`): el cliente y el chofer se llaman por internet dentro de la app, desde que el viaje queda asignado hasta que inicia el viaje. El audio no se graba ni se guarda. No se usa el marcador del teléfono.
 
 Seguridad de los datos:
 - Ubicación precisa: recojo del cliente y ruta del viaje. No se usa para publicidad.
@@ -41,12 +41,16 @@ URLs para la ficha:
 - Privacidad: `https://www.hercom.pe/politica-de-privacidad`
 - Eliminar cuenta: `https://www.hercom.pe/eliminar-cuenta`
 
+## App — omitido en esta prueba
+
+El cliente puede pedir un viaje sin DNI, nombres ni selfie. `requireClientIdentity` existe y no se usa. Queda documentado; no se exige ahora.
+
 ## App — lado chofer
 
 | Momento | Mensaje | Qué validar |
 | --- | --- | --- |
-| Inicio de servicio | «Aun no haz llegado al punto de partida» | La ubicación del chofer tiene que coincidir con el punto de inicio. |
-| Fin de servicio | «Aun no haz llegado al punto de llegada» | La ubicación del chofer tiene que coincidir con el punto de llegada. |
+| Inicio de servicio | «Aun no haz llegado al punto de partida» | La ubicación del chofer tiene que coincidir con el punto de inicio. Omitido mientras dura esta prueba. |
+| Fin de servicio | «Aun no haz llegado al punto de llegada» | La ubicación del chofer tiene que coincidir con el punto de llegada. Omitido mientras dura esta prueba. |
 
 ## Mercado Pago
 

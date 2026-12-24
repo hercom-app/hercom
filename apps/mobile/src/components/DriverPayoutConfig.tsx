@@ -10,6 +10,7 @@ import {
   AccountTextInput,
 } from "./client/ClientAccountUi";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 
 type DriverPayoutFields = {
   fullName?: string;
@@ -85,7 +86,7 @@ export function DriverPayoutConfig({
       setMessage("Datos de cobro guardados.");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron guardar los datos.",
+        convexErrorMessage(err, "No se pudieron guardar los datos."),
       );
     } finally {
       setSaving(false);

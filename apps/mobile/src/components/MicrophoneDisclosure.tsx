@@ -53,8 +53,8 @@ export function MicrophoneDisclosure({
             }}
           >
             Hercom usa el micrófono solo para la llamada por internet entre el
-            cliente y el chofer, hasta que el chofer llega al punto de recojo. El
-            audio no se graba ni se guarda.
+            cliente y el chofer, desde que el viaje queda asignado hasta que
+            inicia el viaje. El audio no se graba ni se guarda.
           </Text>
           <Pressable
             onPress={onAccept}

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { action, query } from "./_generated/server";
 import { internal } from "./_generated/api";
@@ -46,12 +46,12 @@ export const lookupDniForDriverApp = action({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) {
-      throw new Error("No autenticado: se requiere iniciar sesión.");
+      throw new ConvexError("No autenticado: se requiere iniciar sesión.");
     }
 
     const dni = args.dni.trim();
     if (!/^\d{8}$/.test(dni)) {
-      throw new Error("El DNI debe tener exactamente 8 dígitos.");
+      throw new ConvexError("El DNI debe tener exactamente 8 dígitos.");
     }
 
     const quotaBefore = await ctx.runQuery(
@@ -94,7 +94,10 @@ export const lookupDniForDriverApp = action({
           message: error.message,
         };
       }
-      throw error;
+      if (error instanceof ConvexError) {
+        throw error;
+      }
+      throw new ConvexError("No se pudo consultar RENIEC.");
     }
   },
 });

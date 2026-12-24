@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireUser } from "./lib/auth";
 
@@ -21,10 +21,10 @@ function sameAddress(left: string, right: string): boolean {
 function normalizeAddress(raw: string): string {
   const address = raw.trim();
   if (address === "") {
-    throw new Error("Elige una dirección.");
+    throw new ConvexError("Elige una dirección.");
   }
   if (address.length > MAX_ADDRESS_LENGTH) {
-    throw new Error("La dirección es demasiado larga.");
+    throw new ConvexError("La dirección es demasiado larga.");
   }
   return address;
 }
@@ -50,7 +50,7 @@ function assertCoordinates(lat: number, lng: number): void {
     lng > 180 ||
     (lat === 0 && lng === 0)
   ) {
-    throw new Error("Elige un lugar en el mapa.");
+    throw new ConvexError("Elige un lugar en el mapa.");
   }
 }
 
@@ -146,7 +146,7 @@ export const saveFavorite = mutation({
       .collect();
 
     if (rows.some((row) => row.kind === "home" && sameAddress(row.address, address))) {
-      throw new Error("Esa dirección ya es tu casa.");
+      throw new ConvexError("Esa dirección ya es tu casa.");
     }
 
     const existing = rows.find(
@@ -165,7 +165,7 @@ export const saveFavorite = mutation({
 
     const favoriteCount = rows.filter((row) => row.kind === "favorite").length;
     if (favoriteCount >= MAX_FAVORITES) {
-      throw new Error(
+      throw new ConvexError(
         "Puedes guardar hasta 4 favoritos. Quita uno para agregar otro.",
       );
     }
@@ -190,7 +190,7 @@ export const remove = mutation({
     const user = await requireUser(ctx);
     const place = await ctx.db.get(args.placeId);
     if (place === null || place.userId !== user._id) {
-      throw new Error("No encontramos ese lugar.");
+      throw new ConvexError("No encontramos ese lugar.");
     }
     await ctx.db.delete(place._id);
   },

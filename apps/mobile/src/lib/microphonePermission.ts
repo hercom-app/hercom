@@ -16,7 +16,7 @@ export async function ensureMicrophonePermission(): Promise<boolean> {
     {
       title: "Micrófono para la llamada",
       message:
-        "Hercom usa el micrófono solo para la llamada por internet con el cliente o el chofer, hasta que el chofer llega. El audio no se graba.",
+        "Hercom usa el micrófono solo para la llamada por internet con el cliente o el chofer, hasta que inicia el viaje. El audio no se graba.",
       buttonPositive: "Permitir",
       buttonNegative: "Ahora no",
     },

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { driverStatusValidator } from "./schema";
 import { getCurrentUser, requireDriver, requireFullAdmin, requireStaff, requireUser } from "./lib/auth";
@@ -129,10 +129,10 @@ export const setStatus = mutation({
     const { driver } = await requireDriver(ctx);
     if (args.status === "available") {
       if (!canDriverTakeOrders(driver)) {
-        throw new Error(MISSING_PAYOUT_OFFER_MESSAGE);
+        throw new ConvexError(MISSING_PAYOUT_OFFER_MESSAGE);
       }
       if (args.lat === undefined || args.lng === undefined) {
-        throw new Error(
+        throw new ConvexError(
           "Comparte tu ubicación para activarte y ver solicitudes cercanas.",
         );
       }
@@ -152,7 +152,7 @@ export const updateMyLocation = mutation({
   handler: async (ctx, args) => {
     const { driver } = await requireDriver(ctx);
     if (!isValidGeoPoint(args.lat, args.lng)) {
-      throw new Error("Ubicación GPS no válida.");
+      throw new ConvexError("Ubicación GPS no válida.");
     }
     await persistDriverLocation(ctx, driver._id, args.lat, args.lng);
     return { ok: true as const };
@@ -177,7 +177,7 @@ export const setMyOfferRadius = mutation({
   handler: async (ctx, args) => {
     const { driver } = await requireDriver(ctx);
     if (!Number.isFinite(args.radiusKm)) {
-      throw new Error("Radio no válido.");
+      throw new ConvexError("Radio no válido.");
     }
     const marketMaxKm = await resolveMaxDriverOfferDistanceKm(
       ctx,
@@ -196,7 +196,7 @@ export const ensureDemoDriverProfile = mutation({
   args: {},
   handler: async (ctx) => {
     await requireUser(ctx);
-    throw new Error(
+    throw new ConvexError(
       "Debes completar el registro de chofer y esperar la validación de Hercom.",
     );
   },
@@ -239,7 +239,7 @@ export const updateMyPublicCard = mutation({
     const { driver } = await requireDriver(ctx);
     const aboutMe = args.aboutMe.trim();
     if (aboutMe.length > 280) {
-      throw new Error("El texto puede tener hasta 280 caracteres.");
+      throw new ConvexError("El texto puede tener hasta 280 caracteres.");
     }
     await ctx.db.patch(driver._id, {
       aboutMe: aboutMe === "" ? undefined : aboutMe,
@@ -269,10 +269,10 @@ export const updateMyPayoutProfile = mutation({
     const fullName = normalizePersonNamePart(args.fullName);
     const dni = args.dni.trim();
     if (fullName.length < 3) {
-      throw new Error("Ingresa tus nombres completos.");
+      throw new ConvexError("Ingresa tus nombres completos.");
     }
     if (!/^\d{8}$/.test(dni)) {
-      throw new Error("El DNI debe tener 8 dígitos.");
+      throw new ConvexError("El DNI debe tener 8 dígitos.");
     }
     const optional = (value: string | undefined) => {
       const trimmed = value?.trim() ?? "";
@@ -281,7 +281,7 @@ export const updateMyPayoutProfile = mutation({
     const yape = optional(args.yape);
     const plin = optional(args.plin);
     if (yape === undefined && plin === undefined) {
-      throw new Error(
+      throw new ConvexError(
         "Ingresa Yape o Plin. Con uno de los dos el cliente puede adelantarte el anticipo.",
       );
     }

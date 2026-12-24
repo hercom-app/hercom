@@ -1,5 +1,5 @@
 import { createAccount, modifyAccountCredentials } from "@convex-dev/auth/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { districtScopeValidator, userRoleValidator } from "./schema";
 import {
@@ -232,13 +232,13 @@ export const submitIdentity = mutation({
     const user = await requireUser(ctx);
     const dni = normalizeDni(args.dni);
     if (!isValidDni(dni)) {
-      throw new Error("El DNI debe tener exactamente 8 dígitos.");
+      throw new ConvexError("El DNI debe tener exactamente 8 dígitos.");
     }
     const firstName = normalizePersonNamePart(args.firstName);
     const firstLastName = normalizePersonNamePart(args.firstLastName);
     const secondLastName = normalizePersonNamePart(args.secondLastName);
     if (firstName === "" || firstLastName === "" || secondLastName === "") {
-      throw new Error("Ingresa tus nombres y apellidos.");
+      throw new ConvexError("Ingresa tus nombres y apellidos.");
     }
     await assertDniAvailable(ctx, dni, user._id);
     const fullName = formatPeruPersonFullName({
@@ -270,7 +270,7 @@ export const saveExpoPushToken = mutation({
     const user = await requireUser(ctx);
     const token = args.token.trim();
     if (token === "") {
-      throw new Error("Token de notificaciones inválido.");
+      throw new ConvexError("Token de notificaciones inválido.");
     }
     if (user.expoPushToken === token) {
       return user._id;

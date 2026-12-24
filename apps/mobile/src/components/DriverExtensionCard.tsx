@@ -5,6 +5,7 @@ import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../constants/theme";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 
 export function DriverExtensionCard({ service }: { service: Doc<"services"> }) {
   const { colors, border } = useAppTheme();
@@ -71,7 +72,9 @@ export function DriverExtensionCard({ service }: { service: Doc<"services"> }) {
                 action: "counter",
                 counterAmount,
               })
-                .catch((err) => setError(err instanceof Error ? err.message : "Error"))
+                .catch((err) =>
+                  setError(convexErrorMessage(err, "No se pudo responder la extensión.")),
+                )
                 .finally(() => setLoading(false));
             }}
             style={{
@@ -97,7 +100,9 @@ export function DriverExtensionCard({ service }: { service: Doc<"services"> }) {
                 requestId: active._id as Id<"serviceExtensionRequests">,
                 action: "accept",
               })
-                .catch((err) => setError(err instanceof Error ? err.message : "Error"))
+                .catch((err) =>
+                  setError(convexErrorMessage(err, "No se pudo responder la extensión.")),
+                )
                 .finally(() => setLoading(false));
             }}
             style={{

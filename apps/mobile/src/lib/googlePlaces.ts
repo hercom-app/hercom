@@ -8,8 +8,11 @@ import {
   matchDepartment,
   matchProvince,
   resolvePeruRegionFromGoogleComponents,
-  type PeruRegionMatch,
 } from "@proyecto/backend/peruLocations";
+import {
+  NO_TEXT_SUGGESTION_MESSAGE,
+  suggestionLooksOutsideOperation,
+} from "./placeSuggestionFilter";
 import { toPeopleAddress } from "./googleGeocoding";
 import {
   isGoogleMapsApiKeyConfigured,
@@ -141,10 +144,6 @@ function coordinateInsideOperation(lat: number, lng: number): boolean {
   );
 }
 
-/** Ciudades donde Hercom no opera: se descartan aunque Google las devuelva. */
-const OUTSIDE_SUGGESTION =
-  /\b(arequipa|cusco|cuzco|trujillo|piura|chiclayo|iquitos|huancayo|tacna|puno|cajamarca|chimbote|huaraz|ica|ayacucho|pucallpa|huánuco|huanuco|tarapoto|tumbes)\b/i;
-
 function getComponent(
   components: PlacesNewAddressComponent[],
   ...types: string[]
@@ -178,24 +177,14 @@ function resolveRegionFromPlaceComponents(
   });
 
   if (region === null) {
-    throw new Error(
-      "La dirección seleccionada no pertenece a una región reconocida de Perú.",
-    );
+    throw new Error(NO_TEXT_SUGGESTION_MESSAGE);
   }
 
   return region;
 }
 
-async function parsePlacesError(response: Response): Promise<string> {
-  try {
-    const data = (await response.json()) as PlacesNewAutocompleteResponse;
-    return (
-      data.error?.message ??
-      `Google Places respondió con error (${response.status}).`
-    );
-  } catch {
-    return `Google Places respondió con error (${response.status}).`;
-  }
+async function parsePlacesError(_response: Response): Promise<string> {
+  return "No se pudieron cargar las direcciones.";
 }
 
 export function isGooglePlacesConfigured(): boolean {
@@ -235,37 +224,9 @@ export function placeIsInsideOperation(place: {
 
 export function selectedPlaceMatchesRegion(
   place: SelectedPlace,
-  region: AddressRegionFilter,
+  _region: AddressRegionFilter,
 ): boolean {
-  const insideMetro = coordinateInsideOperation(place.lat, place.lng);
-  if (
-    insideMetro &&
-    (region.department === "" || region.department === "Lima" || region.department === "Callao")
-  ) {
-    return true;
-  }
-
-  if (!placeIsInsideOperation(place)) {
-    return false;
-  }
-
-  if (region.department === "") {
-    return true;
-  }
-
-  const placeDepartment = matchDepartment(place.department);
-  if (placeDepartment !== region.department) {
-    return false;
-  }
-
-  if (region.province !== undefined && region.province !== "") {
-    const placeProvince = matchProvince(region.department, place.province);
-    if (placeProvince !== region.province) {
-      return false;
-    }
-  }
-
-  return true;
+  return placeIsInsideOperation(place);
 }
 
 /**
@@ -285,35 +246,12 @@ function formatAdjacentDepartmentsLabel(originDepartment: string): string {
   return `${originDepartment} o ${neighbors.join(", ")}`;
 }
 
-/** Destino: mismo departamento del recojo o departamento aledaño permitido. */
+/** Destino: solo provincia de Lima o Callao, con el nombre que trajo Google. */
 export function selectedPlaceMatchesDestinationRegion(
   place: SelectedPlace,
-  pickupRegion: AddressRegionFilter,
+  _pickupRegion: AddressRegionFilter,
 ): boolean {
-  if (coordinateInsideOperation(place.lat, place.lng)) {
-    return true;
-  }
-
-  const placeDepartment = matchDepartment(place.department);
-  if (placeDepartment === undefined) {
-    return false;
-  }
-
-  if (!placeIsInsideOperation(place)) {
-    return false;
-  }
-
-  if (pickupRegion.department === "") {
-    return true;
-  }
-
-  const originDepartment = pickupRegion.department;
-  if (placeDepartment === originDepartment) {
-    return true;
-  }
-
-  const neighbors = ADJACENT_PERU_DEPARTMENTS[originDepartment];
-  return neighbors?.includes(placeDepartment) ?? false;
+  return placeIsInsideOperation(place);
 }
 
 export function destinationRegionMismatchMessage(
@@ -441,7 +379,7 @@ export async function fetchPlaceSuggestions(
     .filter((item): item is PlaceSuggestion => item !== null)
     .filter(
       (item) =>
-        !OUTSIDE_SUGGESTION.test(
+        !suggestionLooksOutsideOperation(
           `${item.description} ${item.secondaryText ?? ""}`,
         ),
     );
@@ -479,18 +417,12 @@ export async function fetchPlaceDetails(
     data.location.longitude === undefined ||
     data.addressComponents === undefined
   ) {
-    throw new Error(
-      data.error?.message ?? "Google Places no devolvió el detalle del lugar.",
-    );
+    throw new Error("No se pudo validar la dirección seleccionada.");
   }
 
   const lat = data.location.latitude;
   const lng = data.location.longitude;
-  const region = coerceOperationalRegion(
-    resolveRegionFromPlaceComponents(data.addressComponents),
-    lat,
-    lng,
-  );
+  const region = resolveRegionFromPlaceComponents(data.addressComponents);
 
   return {
     placeId,
@@ -501,32 +433,6 @@ export async function fetchPlaceDetails(
     ...(region.district !== undefined ? { district: region.district } : {}),
     department: region.department,
   };
-}
-
-/** Si el pin está en Lima o el Callao, no guardes otra provincia por un nombre mal leído. */
-function coerceOperationalRegion(
-  region: PeruRegionMatch,
-  lat: number,
-  lng: number,
-): PeruRegionMatch {
-  if (!coordinateInsideOperation(lat, lng)) {
-    return region;
-  }
-  const province = region.province ?? "";
-  const district = region.district ?? "";
-  const namedOperational =
-    isOperationalRegion(region.department, province) &&
-    (district === "" || isOperationalDistrict(region.department, province, district));
-  if (namedOperational) {
-    return region;
-  }
-  if (district !== "" && isOperationalDistrict("Callao", "Callao", district)) {
-    return { department: "Callao", province: "Callao", district };
-  }
-  if (district !== "" && isOperationalDistrict("Lima", "Lima", district)) {
-    return { department: "Lima", province: "Lima", district };
-  }
-  return { department: "Lima", province: "Lima" };
 }
 
 export function createPlacesSessionToken(): string {

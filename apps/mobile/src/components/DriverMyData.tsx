@@ -13,6 +13,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { uploadToConvex } from "../lib/driverRegistration";
+import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { promptProfilePhoto, useRecoveredLocalPhoto } from "../lib/pickProfilePhoto";
 import { DriverPayoutConfig } from "./DriverPayoutConfig";
 import {
@@ -129,7 +130,7 @@ function PublicCardEditor({
         setPhotoUri(null);
         setSaved(true);
       } catch (saveError) {
-        setError(saveError instanceof Error ? saveError.message : "No se pudo guardar la foto.");
+        setError(convexErrorMessage(saveError, "No se pudo guardar la foto."));
       } finally {
         setSaving(false);
       }
@@ -199,7 +200,7 @@ function PublicCardEditor({
       setSaved(true);
     } catch (saveError) {
       setError(
-        saveError instanceof Error ? saveError.message : "No se pudo guardar.",
+        convexErrorMessage(saveError, "No se pudo guardar."),
       );
     } finally {
       setSaving(false);

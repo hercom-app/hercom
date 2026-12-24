@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { paymentStatusValidator, tripPaymentMethodValidator } from "./schema";
 import { computeClientAdvance } from "./lib/constants";
@@ -20,7 +20,7 @@ export const markPaid = mutation({
     await requireFullAdmin(ctx);
     const payment = await ctx.db.get(args.paymentId);
     if (payment === null) {
-      throw new Error("Pago no encontrado.");
+      throw new ConvexError("Pago no encontrado.");
     }
     if (payment.status === "paid") {
       return payment._id;
@@ -129,20 +129,20 @@ export const confirmBalancePaid = mutation({
     const user = await requireUser(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.clientId !== user._id) {
-      throw new Error("No autorizado para este servicio.");
+      throw new ConvexError("No autorizado para este servicio.");
     }
     if (service.status !== "finished") {
-      throw new Error("Solo puedes registrar el saldo cuando el viaje ya finalizó.");
+      throw new ConvexError("Solo puedes registrar el saldo cuando el viaje ya finalizó.");
     }
     const payment = await ctx.db
       .query("payments")
       .withIndex("by_service", (q) => q.eq("serviceId", service._id))
       .unique();
     if (payment === null) {
-      throw new Error("Aún no hay registro de saldo para este viaje.");
+      throw new ConvexError("Aún no hay registro de saldo para este viaje.");
     }
     if (payment.clientPaidAt !== undefined) {
       return payment._id;

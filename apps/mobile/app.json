@@ -21,7 +21,7 @@
           "location"
         ],
         "NSCameraUsageDescription": "Hercom necesita la cámara para la foto selfie de tu identidad.",
-        "NSMicrophoneUsageDescription": "Hercom usa el micrófono solo para la llamada por internet entre el cliente y el chofer, hasta que el chofer llega. El audio no se graba.",
+        "NSMicrophoneUsageDescription": "Hercom usa el micrófono solo para la llamada por internet entre el cliente y el chofer, hasta que inicia el viaje. El audio no se graba.",
         "LSApplicationQueriesSchemes": [
           "waze"
         ]
@@ -90,7 +90,7 @@
         {
           "photosPermission": "Hercom necesita acceso a fotos para subir imágenes del brevete.",
           "cameraPermission": "Hercom necesita la cámara para la foto selfie de tu identidad.",
-          "microphonePermission": "Hercom usa el micrófono solo para la llamada por internet entre el cliente y el chofer, hasta que el chofer llega. El audio no se graba."
+          "microphonePermission": "Hercom usa el micrófono solo para la llamada por internet entre el cliente y el chofer, hasta que inicia el viaje. El audio no se graba.",
         }
       ],
       [
@@ -115,7 +115,7 @@
         "@config-plugins/react-native-webrtc",
         {
           "cameraPermission": "Hercom necesita la cámara para la foto selfie de tu identidad.",
-          "microphonePermission": "Hercom usa el micrófono solo para la llamada por internet entre el cliente y el chofer, hasta que el chofer llega. El audio no se graba."
+          "microphonePermission": "Hercom usa el micrófono solo para la llamada por internet entre el cliente y el chofer, hasta que inicia el viaje. El audio no se graba.",
         }
       ],
       "expo-font",

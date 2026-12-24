@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AddressAutocomplete } from "../AddressAutocomplete";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
+import { convexErrorMessage } from "../../lib/convexErrorMessage";
 import type { AddressRegionFilter } from "../../lib/googlePlaces";
 import type { RecentDestination } from "../../lib/recentDestinations";
 import { ClockGlyph, HomeGlyph, StarGlyph } from "./RouteIcons";
@@ -22,10 +23,7 @@ export type PlaceDraft = {
 };
 
 function saveErrorMessage(error: unknown): string {
-  if (error instanceof Error && error.message.trim() !== "") {
-    return error.message;
-  }
-  return "No se pudo guardar el lugar.";
+  return convexErrorMessage(error, "No se pudo guardar el lugar.");
 }
 
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {

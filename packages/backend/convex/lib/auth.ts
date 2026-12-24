@@ -132,7 +132,7 @@ export async function requireDriver(
     .withIndex("by_user", (q) => q.eq("userId", user._id))
     .unique();
   if (driver === null) {
-    throw new Error("No autorizado: el usuario no tiene perfil de chofer.");
+    throw new ConvexError("No autorizado: el usuario no tiene perfil de chofer.");
   }
   return { user, driver };
 }

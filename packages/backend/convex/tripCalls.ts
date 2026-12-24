@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import {
   internalMutation,
   mutation,
@@ -23,17 +23,17 @@ async function assertTripParticipant(
   const user = await requireUser(ctx);
   const service = await ctx.db.get(serviceId);
   if (service === null) {
-    throw new Error("Servicio no encontrado.");
+    throw new ConvexError("Servicio no encontrado.");
   }
   const driver =
     service.driverId !== undefined ? await ctx.db.get(service.driverId) : null;
   const isClient = service.clientId === user._id;
   const isDriver = driver !== null && driver.userId === user._id;
   if (!isClient && !isDriver) {
-    throw new Error("No autorizado para esta llamada.");
+    throw new ConvexError("No autorizado para esta llamada.");
   }
   if (driver === null) {
-    throw new Error("La llamada se habilita cuando el viaje tiene chofer.");
+    throw new ConvexError("La llamada se habilita cuando el viaje tiene chofer.");
   }
   return { user, service, isClient, driver };
 }
@@ -195,7 +195,7 @@ export const listSignals = query({
       return [];
     }
     if (call.callerUserId !== user._id && call.calleeUserId !== user._id) {
-      throw new Error("No autorizado para esta llamada.");
+      throw new ConvexError("No autorizado para esta llamada.");
     }
     return await ctx.db
       .query("serviceCallSignals")
@@ -215,11 +215,11 @@ export const start = mutation({
       args.serviceId,
     );
     if (!canPlaceTripCall(service.status)) {
-      throw new Error("La llamada solo está disponible hasta que el chofer llega.");
+      throw new ConvexError("La llamada se cierra cuando empieza el viaje.");
     }
     const open = await openCallsForService(ctx, service._id);
     if (open.length > 0) {
-      throw new Error("Ya hay una llamada en este viaje.");
+      throw new ConvexError("Ya hay una llamada en este viaje.");
     }
     const calleeUserId = isClient ? driver.userId : service.clientId;
     const callId = await ctx.db.insert("serviceCalls", {
@@ -254,18 +254,18 @@ export const accept = mutation({
     const user = await requireUser(ctx);
     const call = await ctx.db.get(args.callId);
     if (call === null) {
-      throw new Error("Llamada no encontrada.");
+      throw new ConvexError("Llamada no encontrada.");
     }
     if (call.calleeUserId !== user._id) {
-      throw new Error("No autorizado para esta llamada.");
+      throw new ConvexError("No autorizado para esta llamada.");
     }
     if (call.status !== "ringing") {
-      throw new Error("Esta llamada ya no está disponible.");
+      throw new ConvexError("Esta llamada ya no está disponible.");
     }
     const service = await ctx.db.get(call.serviceId);
     if (service === null || !canPlaceTripCall(service.status)) {
       await endCall(ctx, call, "trip_started");
-      throw new Error("La llamada solo está disponible hasta que el chofer llega.");
+      throw new ConvexError("La llamada se cierra cuando empieza el viaje.");
     }
     await ctx.db.patch(call._id, {
       status: "active",
@@ -286,7 +286,7 @@ export const reject = mutation({
       return null;
     }
     if (call.calleeUserId !== user._id) {
-      throw new Error("No autorizado para esta llamada.");
+      throw new ConvexError("No autorizado para esta llamada.");
     }
     await endCall(ctx, call, "rejected");
     return call._id;
@@ -304,7 +304,7 @@ export const hangup = mutation({
       return null;
     }
     if (call.callerUserId !== user._id && call.calleeUserId !== user._id) {
-      throw new Error("No autorizado para esta llamada.");
+      throw new ConvexError("No autorizado para esta llamada.");
     }
     await endCall(
       ctx,
@@ -327,13 +327,13 @@ export const sendSignal = mutation({
     const user = await requireUser(ctx);
     const call = await ctx.db.get(args.callId);
     if (call === null || call.status === "ended") {
-      throw new Error("Esta llamada ya no está disponible.");
+      throw new ConvexError("Esta llamada ya no está disponible.");
     }
     if (call.callerUserId !== user._id && call.calleeUserId !== user._id) {
-      throw new Error("No autorizado para esta llamada.");
+      throw new ConvexError("No autorizado para esta llamada.");
     }
     if (args.payload.length < 2 || args.payload.length > 20_000) {
-      throw new Error("No se pudo conectar la llamada.");
+      throw new ConvexError("No se pudo conectar la llamada.");
     }
     await ctx.db.insert("serviceCallSignals", {
       callId: call._id,

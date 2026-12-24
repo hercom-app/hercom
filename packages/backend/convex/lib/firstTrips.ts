@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
@@ -42,7 +43,7 @@ export async function loadFirstTripsDiscountForWrite(
 ): Promise<FirstTripsDiscountState> {
   const user = await ctx.db.get(clientId);
   if (user === null) {
-    throw new Error("Cliente no encontrado.");
+    throw new ConvexError("Cliente no encontrado.");
   }
   const limit = user.firstTripsDiscountLimit ?? DEFAULT_FIRST_TRIPS_DISCOUNT_LIMIT;
   const rate = user.firstTripsDiscountRate ?? DEFAULT_FIRST_TRIPS_DISCOUNT_RATE;
@@ -69,7 +70,7 @@ export async function readFirstTripsDiscount(
 ): Promise<FirstTripsDiscountState> {
   const user = await ctx.db.get(clientId);
   if (user === null) {
-    throw new Error("Cliente no encontrado.");
+    throw new ConvexError("Cliente no encontrado.");
   }
   const limit = user.firstTripsDiscountLimit ?? DEFAULT_FIRST_TRIPS_DISCOUNT_LIMIT;
   const rate = user.firstTripsDiscountRate ?? DEFAULT_FIRST_TRIPS_DISCOUNT_RATE;

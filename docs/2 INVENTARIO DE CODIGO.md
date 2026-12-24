@@ -240,7 +240,7 @@ Entra por `index.html` → `src/main.tsx` → `src/App.tsx`. `App.tsx` decide la
 
 Arranque: `index.ts` → `App.tsx`. La configuración de Expo está en `app.json` y `app.config.js`. El build de tienda está en `eas.json`.
 
-Pantallas: `HomeScreen` (entrada), `SignInScreen`, `ClientDashboard` (pedir y seguir un viaje), `ClientIdentityForm`, `ClientSecurityScreen`, `ClientSettingsScreen`, `DriverRegisterScreen`, `DriverDashboard`, `ChecklistRecojoScreen`, `SupportChatScreen`.
+Pantallas: `HomeScreen` (entrada), `SignInScreen`, `ClientDashboard` (pedir y seguir un viaje), `ClientFaqScreen`, `ClientIdentityForm`, `ClientSecurityScreen`, `ClientSettingsScreen`, `DriverRegisterScreen`, `DriverDashboard`, `ChecklistRecojoScreen`, `SupportChatScreen`.
 
 El pedido del cliente está en `src/components/request/` (hoja de inicio, mapa, pin, horario, lugares guardados). El chofer está en `src/components/driver/` (pestañas de pedidos, ingresos, perfil, radio). La billetera está en `src/components/wallet/` (saldo, recarga Mercado Pago). El viaje en curso estilo mapa está en `src/components/uber/`.
 

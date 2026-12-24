@@ -19,10 +19,9 @@ import {
   createPlacesSessionToken,
   fetchPlaceDetails,
   fetchPlaceSuggestions,
-  formatRegionScopeLabel,
   formatSuggestionDistance,
   isGooglePlacesConfigured,
-  destinationRegionMismatchMessage,
+  placeIsInsideOperation,
   selectedPlaceMatchesDestinationRegion,
   selectedPlaceMatchesRegion,
   type AddressRegionFilter,
@@ -30,6 +29,7 @@ import {
   type SelectedPlace,
 } from "../lib/googlePlaces";
 import { dropAdminCodeSegments } from "../lib/googleGeocoding";
+import { NO_TEXT_SUGGESTION_MESSAGE } from "../lib/placeSuggestionFilter";
 import { TacticalLabel, TacticalText } from "./tactical";
 import {
   HERCOM_COLORS,
@@ -76,8 +76,8 @@ type AddressAutocompleteProps = {
   /** Lista con pin y distancia (modal Introduce tu ruta). */
   routeSuggestions?: boolean;
   /**
-   * pickup: valida dept/provincia del recojo.
-   * destination: solo departamento (si hay), no exige misma provincia.
+   * pickup y destination: el lugar tiene que estar en Lima o el Callao.
+   * El aviso escrito es el mismo en De y en A.
    */
   regionMatchMode?: "pickup" | "destination";
   /** Región del recojo (De) — para validar destinos en dept. aledaños. */
@@ -86,15 +86,14 @@ type AddressAutocompleteProps = {
 
 const DEBOUNCE_MS = 320;
 const LIST_MAX_HEIGHT = 280;
-const LIST_MAX_HEIGHT_EXPANDED = 420;
 
-function hasGpsCenter(center?: { lat: number; lng: number }): boolean {
-  return (
-    center !== undefined &&
-    Number.isFinite(center.lat) &&
-    Number.isFinite(center.lng)
-  );
+function writtenSearchErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message === NO_TEXT_SUGGESTION_MESSAGE) {
+    return NO_TEXT_SUGGESTION_MESSAGE;
+  }
+  return fallback;
 }
+const LIST_MAX_HEIGHT_EXPANDED = 420;
 
 function buildHighlightRanges(
   mainText: string,
@@ -214,14 +213,12 @@ export function AddressAutocomplete({
   const placesEnabled = isGooglePlacesConfigured();
   const canSearch = placesEnabled;
 
-  const routeNeedsGps = routeSuggestions && !hasGpsCenter(gpsCenter);
   const showSuggestions =
     searchActive &&
     !suppressSearchRef.current &&
     suggestions.length > 0 &&
     !disabled &&
-    !loading &&
-    !routeNeedsGps;
+    !loading;
 
   useEffect(() => {
     return () => {
@@ -297,13 +294,6 @@ export function AddressAutocomplete({
       return;
     }
 
-    if (routeSuggestions && !hasGpsCenter(gpsCenter)) {
-      setSuggestions([]);
-      setLoading(true);
-      setSearchError(null);
-      return;
-    }
-
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
     setSuggestions([]);
@@ -323,11 +313,7 @@ export function AddressAutocomplete({
           }
           setSuggestions(nextSuggestions);
           if (nextSuggestions.length === 0) {
-            setSearchError(
-              region.department === ""
-                ? "No hay sugerencias cerca. Prueba con más detalle (ej. «Mall del Sur»)."
-                : `No hay sugerencias en ${formatRegionScopeLabel(region)}. Prueba con más detalle.`,
-            );
+            setSearchError(NO_TEXT_SUGGESTION_MESSAGE);
           }
         } catch (error) {
           if (requestIdRef.current !== requestId) {
@@ -335,9 +321,10 @@ export function AddressAutocomplete({
           }
           setSuggestions([]);
           setSearchError(
-            error instanceof Error
-              ? error.message
-              : "No se pudieron cargar sugerencias.",
+            writtenSearchErrorMessage(
+              error,
+              "No se pudieron cargar sugerencias.",
+            ),
           );
         } finally {
           if (requestIdRef.current === requestId) {
@@ -399,14 +386,8 @@ export function AddressAutocomplete({
         regionMatchMode === "destination"
           ? selectedPlaceMatchesDestinationRegion(place, pickup)
           : selectedPlaceMatchesRegion(place, region);
-      if (!placeAccepted) {
-        throw new Error(
-          regionMatchMode === "destination"
-            ? destinationRegionMismatchMessage(pickup)
-              : region.department === ""
-              ? "Hercom todavía no opera fuera de Lima Metropolitana (provincia de Lima) y el Callao."
-              : `La dirección está fuera de ${formatRegionScopeLabel(region)}.`,
-        );
+      if (!placeAccepted || !placeIsInsideOperation(place)) {
+        throw new Error(NO_TEXT_SUGGESTION_MESSAGE);
       }
       onChangeText(place.address);
       onPlaceSelected(place);
@@ -420,9 +401,10 @@ export function AddressAutocomplete({
       suppressSearchRef.current = false;
       setSearchActive(true);
       setSearchError(
-        error instanceof Error
-          ? error.message
-          : "No se pudo validar la dirección seleccionada.",
+        writtenSearchErrorMessage(
+          error,
+          "No se pudo validar la dirección seleccionada.",
+        ),
       );
     } finally {
       setLoading(false);
@@ -531,7 +513,7 @@ export function AddressAutocomplete({
                 A
               </Text>
             )}
-            {resolvingLocation && routeChrome.caption === "De" ? (
+            {resolvingLocation && routeChrome !== undefined ? (
               <View
                 style={{
                   flexDirection: "row",
@@ -552,7 +534,9 @@ export function AddressAutocomplete({
                     color: HERCOM_COLORS.textMuted,
                   }}
                 >
-                  Obteniendo tu ubicación…
+                  {routeChrome?.caption === "De"
+                    ? "Obteniendo tu ubicación…"
+                    : "Confirmando dirección…"}
                 </Text>
               </View>
             ) : (
@@ -642,13 +626,7 @@ export function AddressAutocomplete({
       {loading && searchActive && selectedPlaceId === null && (
         <View className="mt-2 flex-row items-center gap-2">
           <ActivityIndicator color={TACTICAL_COLORS.accent} size="small" />
-          <TacticalLabel>
-            {routeNeedsGps
-              ? "Esperando tu ubicación…"
-              : routeSuggestions
-                ? "Buscando destinos cerca de ti…"
-                : "Buscando direcciones..."}
-          </TacticalLabel>
+          <TacticalLabel>Buscando direcciones...</TacticalLabel>
         </View>
       )}
 

@@ -13,7 +13,7 @@ type AccountScreenShellProps = {
   variant?: "light" | "tactical" | "passenger";
 };
 
-/** Cabecera limpia + contenido — Ayuda, Seguridad, Mi Información. */
+/** Cabecera limpia + contenido — Ayuda, Preguntas frecuentes, Seguridad, Mi Información. */
 export function AccountScreenShell({
   title,
   subtitle,

@@ -486,7 +486,13 @@ export function DriverRegisterScreen({
       }
       onPicked(photo);
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "No se pudo abrir la foto.");
+      setFormError(
+        error instanceof Error &&
+          (error.message === "Necesitamos la cámara para la foto." ||
+            error.message === "Necesitamos acceso a la galería.")
+          ? error.message
+          : "No se pudo abrir la foto.",
+      );
     }
   }
 

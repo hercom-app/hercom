@@ -21,7 +21,7 @@ Documentos relacionados:
 
 | Pregunta | Respuesta corta |
 | --- | --- |
-| ¿Dónde **pide el viaje el cliente**? | Orquestador: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx). Hoja «¿A dónde?»: [apps/mobile/src/components/request/HomeRequestSheet.tsx](../apps/mobile/src/components/request/HomeRequestSheet.tsx). Envío: mutación `api.services.createService` en [packages/backend/convex/services.ts](../packages/backend/convex/services.ts). |
+| ¿Dónde **pide el viaje el cliente**? | Orquestador: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx). Hoja «¿Dónde te llevará tu chofer para remplazo?»: [apps/mobile/src/components/request/HomeRequestSheet.tsx](../apps/mobile/src/components/request/HomeRequestSheet.tsx). Envío: mutación `api.services.createService` en [packages/backend/convex/services.ts](../packages/backend/convex/services.ts). |
 | ¿Hay `RequestTripScreen`? | **No.** La app no usa rutas URL; cambia con estado (`menuSection`, `flowStep`, modales). |
 | ¿Entrada de la app? | [apps/mobile/App.tsx](../apps/mobile/App.tsx) → [apps/mobile/src/screens/HomeScreen.tsx](../apps/mobile/src/screens/HomeScreen.tsx) |
 | ¿Panel interno? | [apps/web-admin/src/App.tsx](../apps/web-admin/src/App.tsx) + sidebar (`AdminSection` en [apps/web-admin/src/components/AdminNav.tsx](../apps/web-admin/src/components/AdminNav.tsx)) |
@@ -62,6 +62,7 @@ No hay árbol de rutas URL. Árbol lógico (archivos enlazados):
 | M-C02 | Mis servicios | `historial` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) (`ClientServiceCard` ~L274) |
 | M-C03 | Notificaciones | `notificaciones` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) |
 | M-C04 | Ayuda (chat soporte) | `ayuda` | [apps/mobile/src/screens/SupportChatScreen.tsx](../apps/mobile/src/screens/SupportChatScreen.tsx) |
+| M-C04b | Preguntas frecuentes | `preguntas` | [apps/mobile/src/screens/ClientFaqScreen.tsx](../apps/mobile/src/screens/ClientFaqScreen.tsx) |
 | M-C05 | Seguridad | `seguridad` | [apps/mobile/src/screens/ClientSecurityScreen.tsx](../apps/mobile/src/screens/ClientSecurityScreen.tsx) |
 | M-C06 | Mi información | `configuracion` | [apps/mobile/src/screens/ClientSettingsScreen.tsx](../apps/mobile/src/screens/ClientSettingsScreen.tsx) o [apps/mobile/src/screens/ClientIdentityForm.tsx](../apps/mobile/src/screens/ClientIdentityForm.tsx) |
 
@@ -95,9 +96,9 @@ flowchart TD
 
 | ID | Paso / pantalla | Archivo (ruta completa) | Notas |
 | --- | --- | --- | --- |
-| M-C10 | Home: mapa + hoja «¿A dónde?» | [apps/mobile/src/components/request/HomeRequestSheet.tsx](../apps/mobile/src/components/request/HomeRequestSheet.tsx) | Layout: [apps/mobile/src/components/uber/MapScreenLayout.tsx](../apps/mobile/src/components/uber/MapScreenLayout.tsx) |
-| M-C11 | Búsqueda de dirección | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) + [apps/mobile/src/components/AddressAutocomplete.tsx](../apps/mobile/src/components/AddressAutocomplete.tsx) | `addressSearchField !== null` |
-| M-C12 | Pin en el mapa | [apps/mobile/src/components/request/PinPickerScreen.tsx](../apps/mobile/src/components/request/PinPickerScreen.tsx) | `pinField !== null` |
+| M-C10 | Home: mapa + hoja «¿Dónde te llevará tu chofer para remplazo?» | [apps/mobile/src/components/request/HomeRequestSheet.tsx](../apps/mobile/src/components/request/HomeRequestSheet.tsx) | Layout: [apps/mobile/src/components/uber/MapScreenLayout.tsx](../apps/mobile/src/components/uber/MapScreenLayout.tsx) |
+| M-C11 | Búsqueda de dirección | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) + [apps/mobile/src/components/AddressAutocomplete.tsx](../apps/mobile/src/components/AddressAutocomplete.tsx) | `addressSearchField !== null`. De y A: «No hay sugerencia en la provincia de Lima.» Si Google no confirma la zona, el mismo aviso. |
+| M-C12 | Pin en el mapa | [apps/mobile/src/components/request/PinPickerScreen.tsx](../apps/mobile/src/components/request/PinPickerScreen.tsx) | `pinField !== null`. De y A: «Hercom todavía no opera Fuera de las provincias de Lima y el Callao.» |
 | M-C13 | Permiso GPS | [apps/mobile/src/components/request/LocationAccessPrompt.tsx](../apps/mobile/src/components/request/LocationAccessPrompt.tsx) | Overlay |
 | M-C14 | Confirmar horas / tarifa / pasajero | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | [apps/mobile/src/components/request/ServiceSchedulePicker.tsx](../apps/mobile/src/components/request/ServiceSchedulePicker.tsx), [apps/mobile/src/components/ServiceScheduleNotice.tsx](../apps/mobile/src/components/ServiceScheduleNotice.tsx), borrador [apps/mobile/src/lib/clientRequestDraft.ts](../apps/mobile/src/lib/clientRequestDraft.ts) |
 | M-C15 | Enviar solicitud | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) | `api.services.createService` → [packages/backend/convex/services.ts](../packages/backend/convex/services.ts) |
@@ -109,7 +110,7 @@ flowchart TD
 | Archivo | Rol |
 | --- | --- |
 | [apps/mobile/src/components/request/HomeScrollSheet.tsx](../apps/mobile/src/components/request/HomeScrollSheet.tsx) | Animación hoja |
-| [apps/mobile/src/components/request/HomeTripCard.tsx](../apps/mobile/src/components/request/HomeTripCard.tsx) | Tarjeta «¿A dónde?» |
+| [apps/mobile/src/components/request/HomeTripCard.tsx](../apps/mobile/src/components/request/HomeTripCard.tsx) | Tarjeta «¿Dónde te llevará tu chofer para remplazo?» |
 | [apps/mobile/src/components/request/HomeServicesRail.tsx](../apps/mobile/src/components/request/HomeServicesRail.tsx) | Carril accesos rápidos |
 | [apps/mobile/src/components/request/HomePlaceModals.tsx](../apps/mobile/src/components/request/HomePlaceModals.tsx) | Casa / favoritos |
 | [apps/mobile/src/components/request/HomeSafetySection.tsx](../apps/mobile/src/components/request/HomeSafetySection.tsx) | Enlaces seguridad |
@@ -127,10 +128,11 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-C21 | Anticipo / cuenta chofer | [apps/mobile/src/components/AdvancePayoutModal.tsx](../apps/mobile/src/components/AdvancePayoutModal.tsx) |
 | M-C22 | Chat del viaje | [apps/mobile/src/components/TripChatSheet.tsx](../apps/mobile/src/components/TripChatSheet.tsx) | Desde `assigned` hasta `arrived_pickup`. Al iniciar el viaje se cierra. |
 | M-C22b | Llamada por internet | [apps/mobile/src/components/TripCallHost.tsx](../apps/mobile/src/components/TripCallHost.tsx) | Desde `assigned` hasta `arrived_pickup`. Al iniciar el viaje se cierra. Aviso de micrófono: [MicrophoneDisclosure.tsx](../apps/mobile/src/components/MicrophoneDisclosure.tsx) |
-| M-C23 | Editar ruta | [apps/mobile/src/components/EditTripLocationsModal.tsx](../apps/mobile/src/components/EditTripLocationsModal.tsx) |
+| M-C23 | Editar ruta | [apps/mobile/src/components/EditTripLocationsModal.tsx](../apps/mobile/src/components/EditTripLocationsModal.tsx) | Solo con el viaje asignado y antes del anticipo. Partida y destino se eligen por texto o en el mapa, con los mismos avisos del pedido. |
+| M-C23b | Revisa el punto de partida | [apps/mobile/src/components/PickupReviewModal.tsx](../apps/mobile/src/components/PickupReviewModal.tsx) | Sale al pulsar **Confirmo anticipo**. |
 | M-C24 | Compartir vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) |
 | M-C25 | Resumen post-viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) |
-| M-C26 | Extender horas | [apps/mobile/src/components/ExtendTripPanel.tsx](../apps/mobile/src/components/ExtendTripPanel.tsx) |
+| M-C26 | Extender horas | [apps/mobile/src/components/ExtendTripPanel.tsx](../apps/mobile/src/components/ExtendTripPanel.tsx) | Solo con el viaje en curso. Al llegar al destino ya no aparece. |
 | M-C27 | Pago / saldo | [apps/mobile/src/components/TripPaymentMethodPicker.tsx](../apps/mobile/src/components/TripPaymentMethodPicker.tsx), [apps/mobile/src/components/ClientTripPaymentBreakdown.tsx](../apps/mobile/src/components/ClientTripPaymentBreakdown.tsx) |
 | M-C28 | Cierre y valoración | [apps/mobile/src/components/RatingScreenFrame.tsx](../apps/mobile/src/components/RatingScreenFrame.tsx) + [apps/mobile/src/components/RateServiceStars.tsx](../apps/mobile/src/components/RateServiceStars.tsx) | Pie fijo: «Enviar valoración» |
 | M-C29 | Cuenta regresiva del anticipo | [apps/mobile/src/components/AdvanceDeadlineNotice.tsx](../apps/mobile/src/components/AdvanceDeadlineNotice.tsx) | En la tarjeta del viaje asignado, mientras no hay anticipo |
@@ -145,6 +147,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-C32 | Términos / privacidad (modal) | [apps/mobile/src/components/LegalDocumentModal.tsx](../apps/mobile/src/components/LegalDocumentModal.tsx) |
 | M-C33 | Centro seguridad | [apps/mobile/src/screens/ClientSecurityScreen.tsx](../apps/mobile/src/screens/ClientSecurityScreen.tsx) |
 | M-C34 | Chat ayuda | [apps/mobile/src/screens/SupportChatScreen.tsx](../apps/mobile/src/screens/SupportChatScreen.tsx) |
+| M-C34b | Preguntas frecuentes | [apps/mobile/src/screens/ClientFaqScreen.tsx](../apps/mobile/src/screens/ClientFaqScreen.tsx) |
 | M-C35 | Shell cuenta (header menú) | [apps/mobile/src/components/AccountScreenShell.tsx](../apps/mobile/src/components/AccountScreenShell.tsx) |
 
 ### 3.5 Global cliente
@@ -184,7 +187,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 
 | ID | Tab | Archivo | Qué es |
 | --- | --- | --- | --- |
-| M-D01 | Servicio | [apps/mobile/src/components/driver/DriverServiceHome.tsx](../apps/mobile/src/components/driver/DriverServiceHome.tsx) | Mapa + [apps/mobile/src/components/ServiceCard.tsx](../apps/mobile/src/components/ServiceCard.tsx) |
+| M-D01 | Servicio | [apps/mobile/src/components/driver/DriverServiceHome.tsx](../apps/mobile/src/components/driver/DriverServiceHome.tsx) | Mapa + [apps/mobile/src/components/ServiceCard.tsx](../apps/mobile/src/components/ServiceCard.tsx). El botón de navegación dice **Navegación**. |
 | M-D02 | Lista | [apps/mobile/src/components/driver/DriverRequestsTab.tsx](../apps/mobile/src/components/driver/DriverRequestsTab.tsx) | Ofertas / abiertos |
 | M-D03 | Dinero | [apps/mobile/src/components/driver/DriverIncomeTab.tsx](../apps/mobile/src/components/driver/DriverIncomeTab.tsx) | Balance |
 | M-D03b | Recarga MP | [apps/mobile/src/components/wallet/DriverWalletTopUpView.tsx](../apps/mobile/src/components/wallet/DriverWalletTopUpView.tsx) | `walletFlow === topup` |

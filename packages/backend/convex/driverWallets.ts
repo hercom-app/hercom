@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -301,11 +301,11 @@ async function creditBalance(
 ): Promise<Doc<"driverWallets">> {
   const driver = await ctx.db.get(args.driverId);
   if (driver === null) {
-    throw new Error("Chofer no encontrado.");
+    throw new ConvexError("Chofer no encontrado.");
   }
   const amount = normalizePen(args.amount);
   if (amount <= 0) {
-    throw new Error("La recarga debe ser mayor a 0.");
+    throw new ConvexError("La recarga debe ser mayor a 0.");
   }
   const txId = await ctx.db.insert("walletTransactions", {
     driverId: args.driverId,

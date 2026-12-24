@@ -115,8 +115,7 @@ export const ServiceCard = memo(function ServiceCard({
   const firstNavigationStop = serviceStops[0]!;
   const totalStops = serviceStops.length;
   const isRunning = service.status === "in_progress" || service.status === "en_route";
-  const atFinalStop =
-    service.status === "arrived_destination" || service.status === "en_route";
+  const atFinalStop = service.status === "arrived_destination";
   const balanceDue = clientBalanceDue(service);
   const beforePickup =
     service.status === "assigned" ||
@@ -279,7 +278,7 @@ export const ServiceCard = memo(function ServiceCard({
           {navigationTarget !== null && (
             <RoundAction
               icon="navigate"
-              label="Waze"
+              label="Navegación"
               onPress={() => void openWazeNavigation(navigationTarget)}
             />
           )}

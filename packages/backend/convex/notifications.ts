@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import {
   internalAction,
   internalQuery,
@@ -9,6 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { getCurrentUser, requireUser } from "./lib/auth";
+import { notificationTypeValidator } from "./schema";
 
 /**
  * Lista notificaciones del usuario autenticado.
@@ -60,16 +61,72 @@ export const markAsRead = mutation({
     const user = await requireUser(ctx);
     const notification = await ctx.db.get(args.notificationId);
     if (notification === null) {
-      throw new Error("Notificación no encontrada.");
+      throw new ConvexError("Notificación no encontrada.");
     }
     if (notification.userId !== user._id) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
     if (notification.readAt !== undefined) {
       return notification._id;
     }
     await ctx.db.patch(notification._id, { readAt: Date.now() });
     return notification._id;
+  },
+});
+
+/**
+ * Marca como leídos los avisos de los tipos que la persona acaba de abrir.
+ */
+export const markTypesAsRead = mutation({
+  args: {
+    types: v.array(notificationTypeValidator),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    if (args.types.length === 0) {
+      return 0;
+    }
+    const wanted = new Set(args.types);
+    const notifications = await ctx.db
+      .query("notifications")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+    const unread = notifications.filter(
+      (notification) =>
+        notification.readAt === undefined && wanted.has(notification.type),
+    );
+    const readAt = Date.now();
+    await Promise.all(
+      unread.map((notification) => ctx.db.patch(notification._id, { readAt })),
+    );
+    return unread.length;
+  },
+});
+
+/**
+ * Marca como leídos el chat y la llamada de un viaje.
+ */
+export const markServiceChatRead = mutation({
+  args: {
+    serviceId: v.id("services"),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    const notifications = await ctx.db
+      .query("notifications")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+    const unread = notifications.filter(
+      (notification) =>
+        notification.readAt === undefined &&
+        notification.serviceId === args.serviceId &&
+        (notification.type === "service_message" || notification.type === "trip_call"),
+    );
+    const readAt = Date.now();
+    await Promise.all(
+      unread.map((notification) => ctx.db.patch(notification._id, { readAt })),
+    );
+    return unread.length;
   },
 });
 

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -73,10 +73,10 @@ export const ensureForMyService = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      throw new ConvexError("Este servicio no está asignado a ti.");
     }
     const trackingId = await ensureServiceTracking(ctx, args.serviceId);
     const tracking = await ctx.db.get(trackingId);
@@ -102,10 +102,10 @@ export const updateMyLiveLocation = mutation({
     const { driver } = await requireDriver(ctx);
     const service = await ctx.db.get(args.serviceId);
     if (service === null) {
-      throw new Error("Servicio no encontrado.");
+      throw new ConvexError("Servicio no encontrado.");
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      throw new ConvexError("Este servicio no está asignado a ti.");
     }
     if (!SHARE_LIVE_STATUSES.has(service.status)) {
       return { ok: false as const, reason: "not_live" };
@@ -116,13 +116,13 @@ export const updateMyLiveLocation = mutation({
       Math.abs(args.lat) > 90 ||
       Math.abs(args.lng) > 180
     ) {
-      throw new Error("Coordenadas inválidas.");
+      throw new ConvexError("Coordenadas inválidas.");
     }
 
     const trackingId = await ensureServiceTracking(ctx, args.serviceId);
     const tracking = await ctx.db.get(trackingId);
     if (tracking === null) {
-      throw new Error("Tracking no encontrado.");
+      throw new ConvexError("Tracking no encontrado.");
     }
     if (tracking.trailFrozen === true) {
       return { ok: false as const, reason: "trail_frozen" };
@@ -192,7 +192,7 @@ export const appendMyLocationBatch = mutation({
       return { ok: false as const, reason: "not_found", accepted: 0 };
     }
     if (service.driverId !== driver._id) {
-      throw new Error("Este servicio no está asignado a ti.");
+      throw new ConvexError("Este servicio no está asignado a ti.");
     }
 
     const now = Date.now();
@@ -228,7 +228,7 @@ export const appendMyLocationBatch = mutation({
     const trackingId = await ensureServiceTracking(ctx, args.serviceId);
     const tracking = await ctx.db.get(trackingId);
     if (tracking === null) {
-      throw new Error("Tracking no encontrado.");
+      throw new ConvexError("Tracking no encontrado.");
     }
 
     const lastKnown = tracking.trail[tracking.trail.length - 1];
@@ -302,7 +302,7 @@ export const getForService = query({
     const isClient = service.clientId === user._id;
     const isDriver = driver !== null && driver.userId === user._id;
     if (!isClient && !isDriver) {
-      throw new Error("No autorizado.");
+      throw new ConvexError("No autorizado.");
     }
 
     const tracking = await ctx.db
@@ -407,7 +407,7 @@ export const getForAdmin = query({
       !access.isFullAdmin &&
       !originMatchesDistrictScopes(service.origin, access.districtScopes)
     ) {
-      throw new Error("No autorizado para ver este servicio.");
+      throw new ConvexError("No autorizado para ver este servicio.");
     }
     const tracking = await ctx.db
       .query("serviceTracking")

@@ -133,18 +133,27 @@ flowchart TB
 
 | Estado | Cliente ve | Chofer ve |
 | --- | --- | --- |
-| Antes de pedir | M-C10 Home y hoja «¿A dónde?» · [HomeRequestSheet.tsx](../apps/mobile/src/components/request/HomeRequestSheet.tsx) | M-D02 Lista · [DriverRequestsTab.tsx](../apps/mobile/src/components/driver/DriverRequestsTab.tsx) |
-| `pending` | Ofertas en la tarjeta · M-C20 [DriverOfferModal.tsx](../apps/mobile/src/components/DriverOfferModal.tsx) | Oferta enviada, espera la elección |
-| `assigned` | Código, anticipo 25%, chat y llamada · M-C21 [AdvancePayoutModal.tsx](../apps/mobile/src/components/AdvancePayoutModal.tsx) · M-C29 [AdvanceDeadlineNotice.tsx](../apps/mobile/src/components/AdvanceDeadlineNotice.tsx) | Anticipo y «Salir a recoger». Chat y llamada · [ServiceCard.tsx](../apps/mobile/src/components/ServiceCard.tsx) |
-| `heading_to_pickup` | Chofer en camino. Chat y llamada · M-C17 [ClientActiveTripSheet.tsx](../apps/mobile/src/components/uber/ClientActiveTripSheet.tsx) | «Llegué al punto de recojo». Waze hacia el origen. Chat y llamada |
-| `arrived_pickup` | Código de seguridad. Chat y llamada hasta que inicia el viaje · [TripSecurityPin.tsx](../apps/mobile/src/components/uber/TripSecurityPin.tsx) | Código, M-D10 [ChecklistRecojoScreen.tsx](../apps/mobile/src/screens/ChecklistRecojoScreen.tsx), deslizar para iniciar. Chat y llamada hasta iniciar |
-| `in_progress` | Ruta en vivo. Sin chat ni llamada con el chofer · M-C24 [LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) | Viaje en curso. Waze hacia el destino. Sin chat ni llamada con el cliente |
-| `arrived_destination` | Llegada | Finalizar |
+| Antes de pedir | M-C10 Home. Recojo, «¿Dónde te llevará tu chofer para remplazo?», Casa, favoritos y más. Luego «Introduce tu ruta»: De, A, **Continuar**. De y A usan el mismo aviso escrito «No hay sugerencia en la provincia de Lima.» y el mismo aviso de mapa «Hercom todavía no opera Fuera de las provincias de Lima y el Callao.» **Continuar** pide origen y destino con departamento y provincia. Luego **Buscar choferes**. Si elige «Otra persona», también pide nombre y teléfono · [HomeRequestSheet.tsx](../apps/mobile/src/components/request/HomeRequestSheet.tsx) | M-D02 Lista · [DriverRequestsTab.tsx](../apps/mobile/src/components/driver/DriverRequestsTab.tsx) |
+| `pending` | Ofertas en la tarjeta. **Cancelar solicitud** · M-C20 [DriverOfferModal.tsx](../apps/mobile/src/components/DriverOfferModal.tsx) | Oferta enviada, espera la elección |
+| `assigned` | Código, **Editar ruta** solo antes del anticipo, **Confirmo anticipo**, **Chat**, **Llamar**. Al anticipar sale **Revisa el punto de partida**. **Cancelar viaje** solo si aún no marcó el anticipo · M-C21 [AdvancePayoutModal.tsx](../apps/mobile/src/components/AdvancePayoutModal.tsx) · M-C23 [EditTripLocationsModal.tsx](../apps/mobile/src/components/EditTripLocationsModal.tsx) · M-C29 [AdvanceDeadlineNotice.tsx](../apps/mobile/src/components/AdvanceDeadlineNotice.tsx) | **Recibí** el anticipo y **Salir a recoger**. Cuando el anticipo ya está confirmado, también **Navegación**. Chat y llamada · [ServiceCard.tsx](../apps/mobile/src/components/ServiceCard.tsx) |
+| `heading_to_pickup` | Chofer en camino. **Chat** y **Llamar** · M-C17 [ClientActiveTripSheet.tsx](../apps/mobile/src/components/uber/ClientActiveTripSheet.tsx) | **Llegué al punto de recojo**. **Navegación** hacia el origen. Chat y llamada |
+| `arrived_pickup` | Código de seguridad. Chat y llamada hasta que inicia el viaje · [TripSecurityPin.tsx](../apps/mobile/src/components/uber/TripSecurityPin.tsx) | Código, M-D10 [ChecklistRecojoScreen.tsx](../apps/mobile/src/screens/ChecklistRecojoScreen.tsx), **Desliza para iniciar**. Chat y llamada hasta iniciar |
+| `in_progress` | Ruta en vivo. **Compartir**. **Extender el servicio**. Sin chat ni llamada con el chofer · M-C24 [LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) · M-C26 [ExtendTripPanel.tsx](../apps/mobile/src/components/ExtendTripPanel.tsx) | Viaje en curso. **Navegación** hacia el destino. **Llegué al destino final**. Si hay propuesta, **Propuesta de extensión**. Sin chat ni llamada con el cliente |
+| `arrived_destination` | Llegada. **Falta pagar**. Ya no se puede extender | **Desliza para finalizar** |
 | `finished` | Saldo y M-C28 valoración · [ClientPendingRating.tsx](../apps/mobile/src/components/ClientPendingRating.tsx) | M-D14 «Cierre del viaje» y M-D15 [TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) |
 
 El chat (M-C22) y la llamada (M-C22b / M-D27) van juntos: se abren cuando el viaje queda `assigned`, siguen mientras el chofer sale a recoger (`heading_to_pickup`) y mientras se juntan en el recojo (`arrived_pickup`). Cuando el chofer termina el checklist e inicia el viaje (`in_progress`), ya no hay chat ni llamada entre cliente y chofer. El micrófono pide el aviso de Hercom y después el permiso del sistema, la primera vez que alguien llama.
 
 Si nadie toma el viaje, el servicio pasa a `unattended`. Si se cancela, pasa a `cancelled`.
+
+**Editar ruta** solo aparece con el viaje asignado y antes del anticipo. Partida y destino se eligen por texto o en el mapa, con los mismos avisos del pedido. Cuando el chofer ya salió, la ruta queda fija. Al pulsar **Confirmo anticipo**, el cliente revisa el punto de partida. El aviso dice «Hercom no se responsabiliza por ingresar mal el dato de punto de partida.»
+
+### Omitido en esta prueba
+
+Estas dos reglas quedan escritas y no se implementan ahora.
+
+- El cliente puede pedir un viaje sin DNI, nombres ni selfie. `requireClientIdentity` existe y no se usa.
+- El chofer puede marcar llegada al recojo, a una parada o al destino sin estar cerca. El pendiente de producción pide «Aun no haz llegado al punto de partida» y «Aun no haz llegado al punto de llegada».
 
 ---
 
@@ -153,7 +162,7 @@ Si nadie toma el viaje, el servicio pasa a `unattended`. Si se cancela, pasa a `
 | Momento | Cliente | Chofer |
 | --- | --- | --- |
 | Cuenta | M-C31 Mi información · M-C31b Eliminar cuenta | M-D05 Perfil · Eliminar cuenta |
-| Ayuda | M-C04 / M-C34 chat de soporte | M-D04 Chats |
+| Ayuda | M-C04b preguntas frecuentes · M-C04 / M-C34 chat de soporte | M-D04 Chats |
 | Seguridad | M-C05 / M-C33 | M-D12 centro de seguridad |
 | Dinero | Saldo del viaje en la tarjeta | M-D03 Dinero · M-D03b recarga |
 | Cambio de modo | M-C44 | M-D23 |

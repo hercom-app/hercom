@@ -1,3 +1,5 @@
+import { ConvexError } from "convex/values";
+
 export type MpPreferenceResponse = {
   id?: string;
   init_point?: string;
@@ -14,7 +16,7 @@ export type MpPayment = {
 function mpAccessToken(): string {
   const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (token === undefined || token === "") {
-    throw new Error("Falta MERCADOPAGO_ACCESS_TOKEN en el entorno de Convex.");
+    throw new ConvexError("No se pudo iniciar la recarga. Inténtalo de nuevo.");
   }
   return token;
 }
@@ -24,7 +26,7 @@ export function convexPublicSiteUrl(): string {
     process.env.CONVEX_SITE_URL?.replace(/\/$/, "") ??
     process.env.SITE_URL?.replace(/\/$/, "");
   if (siteUrl === undefined || siteUrl === "") {
-    throw new Error("Configura CONVEX_SITE_URL o SITE_URL en Convex.");
+    throw new ConvexError("No se pudo iniciar la recarga. Inténtalo de nuevo.");
   }
   return siteUrl;
 }
@@ -42,9 +44,9 @@ async function mpFetch(url: string, init?: RequestInit): Promise<Response> {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("Mercado Pago no respondió a tiempo. Inténtalo de nuevo.");
+      throw new ConvexError("Mercado Pago no respondió a tiempo. Inténtalo de nuevo.");
     }
-    throw error;
+    throw new ConvexError("No se pudo conectar con Mercado Pago. Inténtalo de nuevo.");
   } finally {
     clearTimeout(timer);
   }
@@ -95,7 +97,7 @@ export async function mpCreateCheckoutPreference(args: {
 
   const json = (await response.json()) as MpPreferenceResponse & { message?: string };
   if (!response.ok) {
-    throw new Error(`Mercado Pago (preferencia): ${json.message ?? response.statusText}`);
+    throw new ConvexError("No se pudo iniciar la recarga. Inténtalo de nuevo.");
   }
 
   const preferSandbox =
@@ -106,7 +108,7 @@ export async function mpCreateCheckoutPreference(args: {
     : (json.init_point ?? json.sandbox_init_point);
 
   if (json.id === undefined || json.id === "" || checkoutUrl === undefined || checkoutUrl === "") {
-    throw new Error("Mercado Pago no devolvió enlace de pago.");
+    throw new ConvexError("Mercado Pago no devolvió enlace de pago.");
   }
 
   return { preferenceId: json.id, checkoutUrl };
@@ -118,7 +120,7 @@ export async function mpGetPayment(paymentId: string): Promise<MpPayment> {
   });
   const json = (await response.json()) as MpPayment & { message?: string };
   if (!response.ok) {
-    throw new Error(`Mercado Pago (pago): ${json.message ?? response.statusText}`);
+    throw new ConvexError("No se pudo confirmar el pago. Inténtalo de nuevo.");
   }
   return json;
 }
@@ -139,7 +141,7 @@ async function mpSearchPaymentsByExternalReference(
     message?: string;
   };
   if (!response.ok) {
-    throw new Error(`Mercado Pago (búsqueda): ${json.message ?? response.statusText}`);
+    throw new ConvexError("No se pudo confirmar el pago. Inténtalo de nuevo.");
   }
   return json.results ?? [];
 }

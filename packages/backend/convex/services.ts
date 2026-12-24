@@ -19,6 +19,12 @@ import {
   PENDING_SERVICE_TTL_MS,
 } from "./lib/constants";
 import { scheduleAdvanceDeadline } from "./lib/advanceDeadline";
+import {
+  canLeaveForPickupAt,
+  PICKUP_LEAVE_TOO_EARLY_MESSAGE,
+  PICKUP_REMINDER_2H_MS,
+  PICKUP_REMINDER_3H_MS,
+} from "./lib/pickupLeaveWindow";
 import { endOpenCallsForService } from "./tripCalls";
 import { getMarketByCountry } from "./lib/markets";
 import type { MarketPricing } from "./lib/markets";
@@ -664,6 +670,84 @@ export const sweepUnpaidAdvances = internalMutation({
   },
 });
 
+async function remindPickupIfNeeded(
+  ctx: MutationCtx,
+  service: Doc<"services">,
+  now: number,
+): Promise<boolean> {
+  if (
+    service.status !== "assigned" ||
+    service.scheduledPickupAt === undefined ||
+    service.driverId === undefined
+  ) {
+    return false;
+  }
+  const untilPickup = service.scheduledPickupAt - now;
+  if (untilPickup <= 0) {
+    return false;
+  }
+  const driver = await ctx.db.get(service.driverId);
+  if (driver === null) {
+    return false;
+  }
+
+  if (
+    untilPickup <= PICKUP_REMINDER_2H_MS &&
+    service.pickupReminder2hSentAt === undefined
+  ) {
+    await ctx.db.patch(service._id, { pickupReminder2hSentAt: now });
+    await createNotification(ctx, {
+      userId: driver.userId,
+      type: "pickup_reminder_2h",
+      title: untilPickup > 90 * 60 * 1000 ? "Servicio en 2 horas" : "Servicio pronto",
+      message:
+        untilPickup > 90 * 60 * 1000
+          ? "Faltan 2 horas para el servicio. Revisa el punto de recojo."
+          : "Tu servicio empieza pronto. Revisa el punto de recojo.",
+      serviceId: service._id,
+    });
+    return true;
+  }
+
+  if (
+    untilPickup <= PICKUP_REMINDER_3H_MS &&
+    untilPickup > PICKUP_REMINDER_2H_MS &&
+    service.pickupReminder3hSentAt === undefined
+  ) {
+    await ctx.db.patch(service._id, { pickupReminder3hSentAt: now });
+    await createNotification(ctx, {
+      userId: driver.userId,
+      type: "pickup_reminder_3h",
+      title: "Servicio en 3 horas",
+      message:
+        "Faltan 3 horas para el servicio. Ya puedes salir a recoger cuando hayas confirmado el anticipo.",
+      serviceId: service._id,
+    });
+    return true;
+  }
+
+  return false;
+}
+
+/** Recuerda al chofer el servicio 3 y 2 horas antes del inicio. */
+export const sweepPickupReminders = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const assigned = await ctx.db
+      .query("services")
+      .withIndex("by_status", (q) => q.eq("status", "assigned"))
+      .collect();
+    const now = Date.now();
+    let reminded = 0;
+    for (const service of assigned) {
+      if (await remindPickupIfNeeded(ctx, service, now)) {
+        reminded += 1;
+      }
+    }
+    return { reminded };
+  },
+});
+
 const DRIVER_TRANSITIONS: Record<Doc<"services">["status"], Doc<"services">["status"][]> = {
   pending: [],
   assigned: ["heading_to_pickup", "cancelled"],
@@ -852,6 +936,9 @@ export const updateStatus = mutation({
         userError(
           `Debes confirmar que recibiste el anticipo del 25% (S/${advanceAmount.toFixed(2)}) antes de salir a recoger.`,
         );
+      }
+      if (!canLeaveForPickupAt(service.scheduledPickupAt, Date.now())) {
+        userError(PICKUP_LEAVE_TOO_EARLY_MESSAGE);
       }
       await ctx.db.patch(service._id, {
         status: "heading_to_pickup",

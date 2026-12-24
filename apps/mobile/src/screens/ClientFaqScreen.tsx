@@ -61,7 +61,7 @@ const FAQ_ITEMS: FaqItem[] = [
     id: "pago",
     question: "¿Cómo pago?",
     answer:
-      "Cuando eliges chofer, le pagas un anticipo del 25% con Yape, Plin o a su cuenta. El chofer confirma el anticipo y sale a recogerte. Al terminar el viaje pagas el saldo al chofer.",
+      "Cuando eliges chofer, le pagas un anticipo del 25% con Yape, Plin o a su cuenta. El chofer confirma el anticipo y sale a recogerte desde 3 horas antes del servicio. Al terminar el viaje pagas el saldo al chofer. El chofer confirma cómo le pagaste.",
   },
   {
     id: "codigo",

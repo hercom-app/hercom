@@ -219,6 +219,8 @@ export async function createNotification(
       | "advance_sent"
       | "advance_reminder"
       | "advance_timeout"
+      | "pickup_reminder_3h"
+      | "pickup_reminder_2h"
       | "trip_route_updated"
       | "trip_extended"
       | "extension_requested"

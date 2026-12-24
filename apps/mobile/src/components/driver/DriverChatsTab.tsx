@@ -46,6 +46,8 @@ const HERCOM_TYPES = new Set<Doc<"notifications">["type"]>([
   "advance_confirmed",
   "advance_sent",
   "advance_timeout",
+  "pickup_reminder_3h",
+  "pickup_reminder_2h",
   "trip_route_updated",
   "trip_extended",
   "extension_requested",

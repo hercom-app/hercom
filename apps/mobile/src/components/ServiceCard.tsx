@@ -28,6 +28,12 @@ import { DriverExtensionCard } from "./DriverExtensionCard";
 import { ServiceScheduleNotice } from "./ServiceScheduleNotice";
 import { clientAdvanceAmount, clientBalanceDue } from "../lib/clientServiceMoney";
 import {
+  canLeaveForPickupAt,
+  PICKUP_LEAVE_LEAD_MS,
+  PICKUP_LEAVE_TOO_EARLY_MESSAGE,
+} from "../lib/pickupLeaveWindow";
+import { formatScheduledPickup } from "../lib/scheduledPickup";
+import {
   clearPickupCodeDraft,
   readPickupCodeDraft,
   writePickupCodeDraft,
@@ -82,6 +88,7 @@ export const ServiceCard = memo(function ServiceCard({
   const [busyAction, setBusyAction] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [slideResetCounter, setSlideResetCounter] = useState(0);
+  const [now, setNow] = useState(Date.now());
 
   const updateStatus = useMutation(api.services.updateStatus);
   const confirmAdvanceReceived = useMutation(api.services.confirmAdvanceReceived);
@@ -108,7 +115,10 @@ export const ServiceCard = memo(function ServiceCard({
   const advanceAmount = clientAdvanceAmount(service);
   const advanceSentByClient = service.advanceSentAt !== undefined;
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
-  const canLeaveForPickup = advanceConfirmed && !advanceConfirming;
+  const leaveWindowOpen = canLeaveForPickupAt(service.scheduledPickupAt, now);
+  const canLeaveForPickup =
+    advanceConfirmed && !advanceConfirming && leaveWindowOpen;
+  const waitingForLeaveWindow = advanceConfirmed && !leaveWindowOpen;
   const serviceStops = [service.destination, ...(service.extraDestinations ?? [])];
   const currentStopIndex = service.currentStopIndex ?? 0;
   const currentStop = serviceStops[Math.min(currentStopIndex, serviceStops.length - 1)]!;
@@ -130,18 +140,32 @@ export const ServiceCard = memo(function ServiceCard({
       setChatOpen(false);
     }
   }, [canChatWithClient]);
+  useEffect(() => {
+    if (service.status !== "assigned" || service.scheduledPickupAt === undefined) {
+      return;
+    }
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, [service.status, service.scheduledPickupAt]);
   const navigationTarget =
-    service.status === "heading_to_pickup" ||
-    (service.status === "assigned" && advanceConfirmed)
+    service.status === "heading_to_pickup"
       ? service.origin
       : isRunning
         ? currentStop
         : null;
 
+  const leaveOpensAt =
+    service.scheduledPickupAt !== undefined
+      ? service.scheduledPickupAt - PICKUP_LEAVE_LEAD_MS
+      : undefined;
   const subtitle =
     service.status === "assigned"
       ? advanceConfirmed
-        ? "Anticipo recibido. Ya puedes salir."
+        ? waitingForLeaveWindow
+          ? leaveOpensAt !== undefined
+            ? `Anticipo recibido. Salir a recoger se abre el ${formatScheduledPickup(leaveOpensAt)}.`
+            : `Anticipo recibido. ${PICKUP_LEAVE_TOO_EARLY_MESSAGE}`
+          : "Anticipo recibido. Ya puedes salir."
         : advanceSentByClient
           ? `Cobra ${soles(advanceAmount)} y pulsa Recibí antes de salir.`
           : "Espera a que el cliente confirme el anticipo en su app."
@@ -362,6 +386,13 @@ export const ServiceCard = memo(function ServiceCard({
                 disabled={!advanceSentByClient}
               />
             </>
+          )}
+          {waitingForLeaveWindow && (
+            <SoftGroup style={{ paddingVertical: 12 }}>
+              <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: colors.steel }}>
+                {PICKUP_LEAVE_TOO_EARLY_MESSAGE}
+              </Text>
+            </SoftGroup>
           )}
           {canLeaveForPickup && (
             <PillButton

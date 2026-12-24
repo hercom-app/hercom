@@ -117,6 +117,8 @@ export const notificationTypeValidator = v.union(
   v.literal("advance_sent"),
   v.literal("advance_reminder"),
   v.literal("advance_timeout"),
+  v.literal("pickup_reminder_3h"),
+  v.literal("pickup_reminder_2h"),
   v.literal("trip_route_updated"),
   v.literal("trip_extended"),
   v.literal("extension_requested"),
@@ -424,6 +426,8 @@ export default defineSchema({
     passengerPhone: v.optional(v.string()),
     /** Inicio deseado del servicio (ms), indicado por el cliente al pedir. */
     scheduledPickupAt: v.optional(v.number()),
+    pickupReminder3hSentAt: v.optional(v.number()),
+    pickupReminder2hSentAt: v.optional(v.number()),
     requestedAt: v.number(),
     assignedAt: v.optional(v.number()),
     headingToPickupAt: v.optional(v.number()),

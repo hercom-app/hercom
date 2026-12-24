@@ -457,7 +457,6 @@ function ClientServiceCard({
   const cancelService = useMutation(api.services.cancelService);
   const confirmAdvanceSent = useMutation(api.services.confirmAdvanceSent);
   const updateAdvanceSent = useMutation(api.services.updateAdvanceSent);
-  const confirmBalancePaid = useMutation(api.payments.confirmBalancePaid);
   const acceptOffer = useMutation(api.serviceOffers.acceptOffer);
   const updateTripLocations = useMutation(api.services.updateTripLocations);
   const rateService = useMutation(api.serviceRatings.rateService);
@@ -493,7 +492,6 @@ function ClientServiceCard({
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [advanceMethod, setAdvanceMethod] = useState<TripPaymentMethod | null>(null);
   const [advanceSending, setAdvanceSending] = useState(false);
-  const [balanceMethod, setBalanceMethod] = useState<TripPaymentMethod | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [editingAdvance, setEditingAdvance] = useState(false);
 
@@ -506,7 +504,7 @@ function ClientServiceCard({
   const advanceSent = service.advanceSentAt !== undefined;
   const advanceConfirmed = service.advanceConfirmedAt !== undefined;
   const balanceDue = clientBalanceDue(service);
-  const balanceConfirmed = balancePayment?.clientPaidAt !== undefined;
+  const balanceReceived = balancePayment?.driverReceivedAt !== undefined;
   const atDestination = service.status === "arrived_destination";
   const canChat =
     service.driverId !== undefined && canUseTripChat(service.status);
@@ -1517,7 +1515,7 @@ function ClientServiceCard({
           )}
         </View>
       )}
-      {service.status === "finished" && balanceDue > 0.01 && !balanceConfirmed && (
+      {service.status === "finished" && balanceDue > 0.01 && !balanceReceived && (
         <View
           style={{
             marginTop: 12,
@@ -1576,25 +1574,6 @@ function ClientServiceCard({
               {`Total S/ ${service.totalPrice.toFixed(2)} · adelanto S/ ${advanceAmount.toFixed(2)}`}
             </Text>
           </View>
-          <Text
-            style={{
-              marginTop: 14,
-              marginBottom: 10,
-              fontFamily: POPPINS.semibold,
-              fontSize: 15,
-              lineHeight: 20,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            ¿Con qué lo pagaste?
-          </Text>
-          <TripPaymentMethodPicker
-            value={balanceMethod}
-            onChange={(method) => {
-              setBalanceMethod(method);
-              setRatingError(null);
-            }}
-          />
         </View>
       )}
       {service.status === "finished" && service.clientRating === undefined && (
@@ -1605,17 +1584,9 @@ function ClientServiceCard({
           submitting={ratingSubmitting}
           error={ratingError}
           onSubmit={(score, comment, tagIds) => {
-            const needsBalance = balanceDue > 0.01 && !balanceConfirmed;
-            if (needsBalance && balanceMethod === null) {
-              setRatingError("Elige cómo pagaste el saldo.");
-              return;
-            }
             setRatingSubmitting(true);
             setRatingError(null);
             const send = async () => {
-              if (needsBalance && balanceMethod !== null) {
-                await confirmBalancePaid({ serviceId: service._id, method: balanceMethod });
-              }
               await rateService({
                 serviceId: service._id,
                 score,

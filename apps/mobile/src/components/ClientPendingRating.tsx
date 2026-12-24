@@ -6,21 +6,17 @@ import type { Id } from "@proyecto/backend/dataModel";
 import { RateServiceStars } from "./RateServiceStars";
 import { RatingScreenFrame } from "./RatingScreenFrame";
 import { TripSummaryModal } from "./TripSummaryModal";
-import { TripPaymentMethodPicker } from "./TripPaymentMethodPicker";
 import { BLUE_ROLES, HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
-import type { TripPaymentMethod } from "../lib/tripPaymentMethods";
 
 /** Si el cliente cerró la app sin valorar, la valoración vuelve a aparecer. */
 export function ClientPendingRating() {
   const pending = useQuery(api.serviceRatings.pendingForMe, {});
   const rateService = useMutation(api.serviceRatings.rateService);
-  const confirmBalancePaid = useMutation(api.payments.confirmBalancePaid);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ratedId, setRatedId] = useState<string | null>(null);
   const [summaryId, setSummaryId] = useState<Id<"services"> | null>(null);
-  const [balanceMethod, setBalanceMethod] = useState<TripPaymentMethod | null>(null);
   const [ratingScore, setRatingScore] = useState(0);
   const [ratingComment, setRatingComment] = useState("");
   const [ratingTagIds, setRatingTagIds] = useState<Id<"ratingTags">[]>([]);
@@ -32,8 +28,10 @@ export function ClientPendingRating() {
     serviceId !== null ? { serviceId: serviceId as Id<"services"> } : "skip",
   );
   const balanceDue = balanceContext?.balanceDue ?? 0;
-  const balanceConfirmed = balanceContext?.clientPaidAt != null;
-  const needsBalance = balanceContext !== undefined && balanceDue > 0.01 && !balanceConfirmed;
+  const showBalance =
+    balanceContext !== undefined &&
+    balanceDue > 0.01 &&
+    balanceContext?.driverReceivedAt == null;
 
   useEffect(() => {
     if (serviceId === null) {
@@ -42,16 +40,11 @@ export function ClientPendingRating() {
     setRatingScore(0);
     setRatingComment("");
     setRatingTagIds([]);
-    setBalanceMethod(null);
     setError(null);
   }, [serviceId]);
 
   const submitRating = () => {
     if (serviceId === null || submitting) {
-      return;
-    }
-    if (needsBalance && balanceMethod === null) {
-      setError("Elige cómo pagaste el saldo.");
       return;
     }
     if (ratingScore < 1) {
@@ -61,21 +54,12 @@ export function ClientPendingRating() {
     const trimmed = ratingComment.trim();
     setSubmitting(true);
     setError(null);
-    const send = async () => {
-      if (needsBalance && balanceMethod !== null) {
-        await confirmBalancePaid({
-          serviceId: serviceId as Id<"services">,
-          method: balanceMethod,
-        });
-      }
-      await rateService({
-        serviceId: serviceId as Id<"services">,
-        score: ratingScore,
-        ...(trimmed !== "" ? { comment: trimmed } : {}),
-        ...(ratingTagIds.length > 0 ? { tagIds: ratingTagIds } : {}),
-      });
-    };
-    void send()
+    void rateService({
+      serviceId: serviceId as Id<"services">,
+      score: ratingScore,
+      ...(trimmed !== "" ? { comment: trimmed } : {}),
+      ...(ratingTagIds.length > 0 ? { tagIds: ratingTagIds } : {}),
+    })
       .then(() => {
         setRatedId(serviceId);
         setSummaryId(serviceId as Id<"services">);
@@ -89,11 +73,9 @@ export function ClientPendingRating() {
   const notice =
     error !== null
       ? { text: error, tone: "danger" as const }
-      : needsBalance && balanceMethod === null
-        ? { text: "Elige cómo pagaste el saldo.", tone: "muted" as const }
-        : ratingScore < 1
-          ? { text: "Toca las estrellas para calificar.", tone: "muted" as const }
-          : null;
+      : ratingScore < 1
+        ? { text: "Toca las estrellas para calificar.", tone: "muted" as const }
+        : null;
 
   return (
     <>
@@ -109,7 +91,7 @@ export function ClientPendingRating() {
           onSubmit={submitRating}
           notice={notice}
         >
-              {needsBalance && (
+              {showBalance && (
                 <View
                   style={{
                     marginBottom: 4,
@@ -171,28 +153,6 @@ export function ClientPendingRating() {
                         {`Total S/ ${balanceContext.serviceTotal.toFixed(2)} · adelanto S/ ${balanceContext.advanceAmount.toFixed(2)}`}
                       </Text>
                     )}
-                  </View>
-                  <Text
-                    style={{
-                      alignSelf: "stretch",
-                      marginTop: 16,
-                      marginBottom: 10,
-                      fontFamily: POPPINS.semibold,
-                      fontSize: 15,
-                      lineHeight: 20,
-                      color: MOBILITY.ink,
-                    }}
-                  >
-                    ¿Con qué lo pagaste?
-                  </Text>
-                  <View style={{ alignSelf: "stretch" }}>
-                    <TripPaymentMethodPicker
-                      value={balanceMethod}
-                      onChange={(method) => {
-                        setBalanceMethod(method);
-                        setError(null);
-                      }}
-                    />
                   </View>
                 </View>
               )}

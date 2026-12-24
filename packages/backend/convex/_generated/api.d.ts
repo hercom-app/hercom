@@ -61,6 +61,7 @@ import type * as lib_offerRadiusOptions from "../lib/offerRadiusOptions.js";
 import type * as lib_parsePeruBirthDate from "../lib/parsePeruBirthDate.js";
 import type * as lib_personName from "../lib/personName.js";
 import type * as lib_pickApiString from "../lib/pickApiString.js";
+import type * as lib_pickupLeaveWindow from "../lib/pickupLeaveWindow.js";
 import type * as lib_pricing from "../lib/pricing.js";
 import type * as lib_promotions from "../lib/promotions.js";
 import type * as lib_quoteIdentity from "../lib/quoteIdentity.js";
@@ -161,6 +162,7 @@ declare const fullApi: ApiFromModules<{
   "lib/parsePeruBirthDate": typeof lib_parsePeruBirthDate;
   "lib/personName": typeof lib_personName;
   "lib/pickApiString": typeof lib_pickApiString;
+  "lib/pickupLeaveWindow": typeof lib_pickupLeaveWindow;
   "lib/pricing": typeof lib_pricing;
   "lib/promotions": typeof lib_promotions;
   "lib/quoteIdentity": typeof lib_quoteIdentity;

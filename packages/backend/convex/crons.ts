@@ -16,6 +16,12 @@ crons.interval(
 );
 
 crons.interval(
+  "pickup reminders",
+  { minutes: 1 },
+  internal.services.sweepPickupReminders,
+);
+
+crons.interval(
   "expire unanswered trip calls",
   { minutes: 1 },
   internal.tripCalls.sweepStaleCalls,

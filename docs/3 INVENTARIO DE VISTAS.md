@@ -133,7 +133,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-C24 | Compartir vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) |
 | M-C25 | Resumen post-viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) |
 | M-C26 | Extender horas | [apps/mobile/src/components/ExtendTripPanel.tsx](../apps/mobile/src/components/ExtendTripPanel.tsx) | Solo con el viaje en curso. Al llegar al destino ya no aparece. |
-| M-C27 | Pago / saldo | [apps/mobile/src/components/TripPaymentMethodPicker.tsx](../apps/mobile/src/components/TripPaymentMethodPicker.tsx), [apps/mobile/src/components/ClientTripPaymentBreakdown.tsx](../apps/mobile/src/components/ClientTripPaymentBreakdown.tsx) |
+| M-C27 | Pago / saldo | [apps/mobile/src/components/TripPaymentMethodPicker.tsx](../apps/mobile/src/components/TripPaymentMethodPicker.tsx), [apps/mobile/src/components/ClientTripPaymentBreakdown.tsx](../apps/mobile/src/components/ClientTripPaymentBreakdown.tsx) | El cliente ve el saldo. El medio de pago del saldo lo confirma el chofer. |
 | M-C28 | Cierre y valoración | [apps/mobile/src/components/RatingScreenFrame.tsx](../apps/mobile/src/components/RatingScreenFrame.tsx) + [apps/mobile/src/components/RateServiceStars.tsx](../apps/mobile/src/components/RateServiceStars.tsx) | Pie fijo: «Enviar valoración» |
 | M-C29 | Cuenta regresiva del anticipo | [apps/mobile/src/components/AdvanceDeadlineNotice.tsx](../apps/mobile/src/components/AdvanceDeadlineNotice.tsx) | En la tarjeta del viaje asignado, mientras no hay anticipo |
 
@@ -187,7 +187,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 
 | ID | Tab | Archivo | Qué es |
 | --- | --- | --- | --- |
-| M-D01 | Servicio | [apps/mobile/src/components/driver/DriverServiceHome.tsx](../apps/mobile/src/components/driver/DriverServiceHome.tsx) | Mapa + [apps/mobile/src/components/ServiceCard.tsx](../apps/mobile/src/components/ServiceCard.tsx). El botón de navegación dice **Navegación**. |
+| M-D01 | Servicio | [apps/mobile/src/components/driver/DriverServiceHome.tsx](../apps/mobile/src/components/driver/DriverServiceHome.tsx) | Mapa + [apps/mobile/src/components/ServiceCard.tsx](../apps/mobile/src/components/ServiceCard.tsx). **Navegación** aparece después de **Salir a recoger**. **Salir a recoger** se abre 3 horas antes del servicio. |
 | M-D02 | Lista | [apps/mobile/src/components/driver/DriverRequestsTab.tsx](../apps/mobile/src/components/driver/DriverRequestsTab.tsx) | Ofertas / abiertos |
 | M-D03 | Dinero | [apps/mobile/src/components/driver/DriverIncomeTab.tsx](../apps/mobile/src/components/driver/DriverIncomeTab.tsx) | Balance |
 | M-D03b | Recarga MP | [apps/mobile/src/components/wallet/DriverWalletTopUpView.tsx](../apps/mobile/src/components/wallet/DriverWalletTopUpView.tsx) | `walletFlow === topup` |
@@ -202,7 +202,7 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 | M-D11 | Radio ofertas | [apps/mobile/src/components/driver/DriverRadiusSheet.tsx](../apps/mobile/src/components/driver/DriverRadiusSheet.tsx) | |
 | M-D12 | Seguridad chofer | [apps/mobile/src/components/driver/DriverSafetyCenterSheet.tsx](../apps/mobile/src/components/driver/DriverSafetyCenterSheet.tsx) | |
 | M-D13 | Mapa vivo | [apps/mobile/src/components/LiveTripMapModal.tsx](../apps/mobile/src/components/LiveTripMapModal.tsx) | |
-| M-D14 | Valorar cliente (modal) | [apps/mobile/src/screens/DriverDashboard.tsx](../apps/mobile/src/screens/DriverDashboard.tsx) + [apps/mobile/src/components/RatingScreenFrame.tsx](../apps/mobile/src/components/RatingScreenFrame.tsx) | |
+| M-D14 | Valorar cliente (modal) | [apps/mobile/src/screens/DriverDashboard.tsx](../apps/mobile/src/screens/DriverDashboard.tsx) + [apps/mobile/src/components/RatingScreenFrame.tsx](../apps/mobile/src/components/RatingScreenFrame.tsx) | El chofer indica cómo le pagó el cliente el saldo. |
 | M-D15 | Resumen viaje | [apps/mobile/src/components/TripSummaryModal.tsx](../apps/mobile/src/components/TripSummaryModal.tsx) | |
 | M-D16 | Toggle disponible | [apps/mobile/src/components/AvailabilityToggle.tsx](../apps/mobile/src/components/AvailabilityToggle.tsx) | |
 | M-D17 | Config cobro chofer | [apps/mobile/src/components/DriverPayoutConfig.tsx](../apps/mobile/src/components/DriverPayoutConfig.tsx) | |

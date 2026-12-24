@@ -88,7 +88,7 @@ export const getForMyService = query({
   },
 });
 
-/** Saldo pendiente de registrar por el cliente tras finalizar. */
+/** Saldo del viaje finalizado, para mostrarlo al cliente. */
 export const balanceContextForMyService = query({
   args: { serviceId: v.id("services") },
   handler: async (ctx, args) => {
@@ -118,7 +118,8 @@ export const balanceContextForMyService = query({
 });
 
 /**
- * Cliente confirma el pago del saldo restante al chofer.
+ * El medio de pago del saldo lo confirma el chofer al cerrar el viaje.
+ * Se deja la mutación para APKs viejas, sin registrar el medio.
  */
 export const confirmBalancePaid = mutation({
   args: {
@@ -144,19 +145,7 @@ export const confirmBalancePaid = mutation({
     if (payment === null) {
       throw new ConvexError("Aún no hay registro de saldo para este viaje.");
     }
-    if (payment.clientPaidAt !== undefined) {
-      return payment._id;
-    }
-    const now = Date.now();
-    const sameMethodAsAdvance =
-      service.advancePaymentMethod !== undefined
-        ? service.advancePaymentMethod === args.method
-        : undefined;
-    await ctx.db.patch(payment._id, {
-      method: args.method,
-      clientPaidAt: now,
-      ...(sameMethodAsAdvance !== undefined ? { sameMethodAsAdvance } : {}),
-    });
+    void args.method;
     return payment._id;
   },
 });

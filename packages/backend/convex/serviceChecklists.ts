@@ -6,7 +6,6 @@ import { requireDriver, requireStaff } from "./lib/auth";
 import { getAccessContext, originMatchesDistrictScopes } from "./lib/adminAccess";
 import { vehicleChecklistPhotoValidator } from "./schema";
 import {
-  assertRequiredVehiclePhotos,
   hasRequiredVehiclePhotos,
   replaceVehicleChecklistPhotos,
 } from "./lib/vehicleChecklistPhotos";
@@ -155,16 +154,9 @@ export const upsertPickupChecklist = mutation({
       );
     }
 
-    assertRequiredVehiclePhotos(args.vehiclePhotos);
-
     const marks = args.damageMarks ?? [];
     const hasMarks = marks.length > 0;
     const hasDamage = args.hasVehicleDamage || hasMarks;
-    if (hasDamage && (args.damageNotes ?? "").trim() === "") {
-      throw new ConvexError(
-        "Si hay abolladuras marcadas, escribe observaciones del vehículo.",
-      );
-    }
 
     const existing = await ctx.db
       .query("serviceVehicleChecklists")

@@ -24,6 +24,7 @@ import {
   PICKUP_LEAVE_TOO_EARLY_MESSAGE,
   PICKUP_REMINDER_2H_MS,
   PICKUP_REMINDER_3H_MS,
+  pickupServiceBillingStartMs,
 } from "./lib/pickupLeaveWindow";
 import { endOpenCallsForService } from "./tripCalls";
 import { getMarketByCountry } from "./lib/markets";
@@ -77,10 +78,6 @@ import {
   formatPeruPersonFullName,
 } from "./lib/personName";
 import { estimateRoadLeg, isWithinDriverServiceRadius } from "./lib/geoDistance";
-import {
-  hasRequiredVehiclePhotos,
-  MISSING_VEHICLE_PHOTOS_MESSAGE,
-} from "./lib/vehicleChecklistPhotos";
 import type { ServiceClosureReason } from "./lib/serviceClosure";
 
 /** Mensaje que la app sí puede mostrar. En producción Convex oculta `throw new Error`. */
@@ -1056,19 +1053,23 @@ export const startTripWithCode = mutation({
         "Checklist incompleto: confirma Tarjeta de Propiedad, SOAT y Revisión técnica.",
       );
     }
-    if (!hasRequiredVehiclePhotos(checklist.vehiclePhotos)) {
-      userError(MISSING_VEHICLE_PHOTOS_MESSAGE);
+    if (service.arrivedPickupAt === undefined) {
+      userError("Falta registrar la llegada al punto de recojo.");
     }
 
     const market = await getMarketByCountry(ctx, service.origin.countryCode);
-    const startedAt = Date.now();
+    const departedAt = Date.now();
+    const billingStart = pickupServiceBillingStartMs(
+      service.arrivedPickupAt,
+      departedAt,
+    );
     const hours = service.serviceHours ?? market.minServiceHours;
     const hourly = service.hourlyRateSnapshot ?? market.hourlyRate;
-    const serviceEndsAt = computeServiceEndsAt(startedAt, hours);
+    const serviceEndsAt = computeServiceEndsAt(billingStart, hours);
 
     await ctx.db.patch(service._id, {
       status: "in_progress",
-      departedWithClientAt: startedAt,
+      departedWithClientAt: departedAt,
       currentStopIndex: 0,
       serviceHours: hours,
       hourlyRateSnapshot: hourly,

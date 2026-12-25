@@ -29,9 +29,12 @@ import { ServiceScheduleNotice } from "./ServiceScheduleNotice";
 import { clientAdvanceAmount, clientBalanceDue } from "../lib/clientServiceMoney";
 import {
   canLeaveForPickupAt,
+  formatPickupGraceCountdown,
+  formatPickupGraceMinutes,
+  getPickupGraceState,
   PICKUP_LEAVE_LEAD_MS,
-  PICKUP_LEAVE_TOO_EARLY_MESSAGE,
 } from "../lib/pickupLeaveWindow";
+import { PickupLeaveWindowNotice } from "./PickupLeaveWindowNotice";
 import { formatScheduledPickup } from "../lib/scheduledPickup";
 import {
   clearPickupCodeDraft,
@@ -105,10 +108,7 @@ export const ServiceCard = memo(function ServiceCard({
     pickupChecklist !== undefined &&
     pickupChecklist.hasPropertyCard &&
     pickupChecklist.hasSoat &&
-    pickupChecklist.hasTechnicalInspection === true &&
-    pickupChecklist.photosComplete === true &&
-    (!pickupChecklist.hasVehicleDamage ||
-      (pickupChecklist.damageNotes ?? "").trim().length > 0);
+    pickupChecklist.hasTechnicalInspection === true;
 
   const price = service.offeredPrice ?? service.totalPrice;
   const fare = driverFacingTripMoney(service);
@@ -147,6 +147,13 @@ export const ServiceCard = memo(function ServiceCard({
     const timer = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(timer);
   }, [service.status, service.scheduledPickupAt]);
+  useEffect(() => {
+    if (service.status !== "arrived_pickup" || service.arrivedPickupAt === undefined) {
+      return;
+    }
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [service.status, service.arrivedPickupAt]);
   const navigationTarget =
     service.status === "heading_to_pickup"
       ? service.origin
@@ -162,9 +169,7 @@ export const ServiceCard = memo(function ServiceCard({
     service.status === "assigned"
       ? advanceConfirmed
         ? waitingForLeaveWindow
-          ? leaveOpensAt !== undefined
-            ? `Anticipo recibido. Salir a recoger se abre el ${formatScheduledPickup(leaveOpensAt)}.`
-            : `Anticipo recibido. ${PICKUP_LEAVE_TOO_EARLY_MESSAGE}`
+          ? "Anticipo recibido."
           : "Anticipo recibido. Ya puedes salir."
         : advanceSentByClient
           ? `Cobra ${soles(advanceAmount)} y pulsa Recibí antes de salir.`
@@ -172,7 +177,14 @@ export const ServiceCard = memo(function ServiceCard({
       : service.status === "heading_to_pickup"
         ? "Confirma al llegar al punto de recojo."
         : service.status === "arrived_pickup"
-          ? ""
+          ? service.arrivedPickupAt !== undefined
+            ? (() => {
+                const grace = getPickupGraceState(service.arrivedPickupAt, now);
+                return grace.phase === "grace"
+                  ? `Espera del cliente: ${formatPickupGraceMinutes(grace.graceRemainingMs)} (${formatPickupGraceCountdown(grace.graceRemainingMs)}).`
+                  : `Tiempo de servicio en curso desde hace ${formatPickupGraceCountdown(grace.serviceElapsedMs)}.`;
+              })()
+            : "Completa el checklist y el código del cliente."
           : isRunning
             ? `Parada ${currentStopIndex + 1} de ${totalStops}`
             : service.status === "arrived_destination"
@@ -387,13 +399,9 @@ export const ServiceCard = memo(function ServiceCard({
               />
             </>
           )}
-          {waitingForLeaveWindow && (
-            <SoftGroup style={{ paddingVertical: 12 }}>
-              <Text style={{ fontFamily: POPPINS.regular, fontSize: 14, color: colors.steel }}>
-                {PICKUP_LEAVE_TOO_EARLY_MESSAGE}
-              </Text>
-            </SoftGroup>
-          )}
+          {waitingForLeaveWindow ? (
+            <PickupLeaveWindowNotice leaveOpensAt={leaveOpensAt} />
+          ) : null}
           {canLeaveForPickup && (
             <PillButton
               label="Salir a recoger"

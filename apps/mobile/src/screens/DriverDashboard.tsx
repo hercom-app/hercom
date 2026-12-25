@@ -516,6 +516,7 @@ export function DriverDashboard() {
                   setPaymentMethod(method);
                   setDriverRatingError(null);
                 }}
+                advance
               />
             </View>
           </View>

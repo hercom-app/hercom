@@ -2,7 +2,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { TRIP_PAYMENT_OPTIONS, type TripPaymentMethod } from "../lib/tripPaymentMethods";
-import { PlinMark, TransferenciaMark, YapeMark } from "./AdvanceMethodMark";
+import { EfectivoMark, PlinMark, TransferenciaMark, YapeMark } from "./AdvanceMethodMark";
 
 type TripPaymentMethodPickerProps = {
   value: TripPaymentMethod | null;
@@ -12,7 +12,10 @@ type TripPaymentMethodPickerProps = {
   label?: string;
   /** Medios que no aplican. El anticipo no admite efectivo. */
   exclude?: TripPaymentMethod[];
-  /** Adelanto: logos de Yape y Plin, e ícono de tarjeta con «TRANSFERENCIA». */
+  /**
+   * Muestra marcas visuales (Yape morado, Plin, TRANSFERENCIA y, si aplica, Efectivo).
+   * Anticipo del cliente y saldo del chofer usan el mismo aspecto.
+   */
   advance?: boolean;
 };
 
@@ -75,6 +78,8 @@ export function TripPaymentMethodPicker({
                 <PlinMark />
               ) : advance && option.value === "card" ? (
                 <TransferenciaMark color={markColor} />
+              ) : advance && option.value === "cash" ? (
+                <EfectivoMark color={markColor} />
               ) : (
                 <Text
                   style={{

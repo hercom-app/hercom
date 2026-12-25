@@ -12,6 +12,7 @@ import {
   canPlaceTripCall,
   TRIP_CALL_RING_MS,
 } from "./lib/tripCallWindow";
+import { driverPhotoUrl } from "./lib/driverPublicPhoto";
 import { createNotification } from "./notifications";
 
 type CallEndReason = NonNullable<Doc<"serviceCalls">["endReason"]>;
@@ -96,6 +97,27 @@ async function peerName(
   return name !== undefined && name !== "" ? name : "Hercom";
 }
 
+async function peerPhotoUrl(
+  ctx: QueryCtx,
+  serviceId: Id<"services">,
+  peerUserId: Id<"users">,
+): Promise<string | null> {
+  const service = await ctx.db.get(serviceId);
+  if (service === null) {
+    return null;
+  }
+  const peerUser = await ctx.db.get(peerUserId);
+  const driver =
+    service.driverId !== undefined ? await ctx.db.get(service.driverId) : null;
+  if (driver !== null && driver.userId === peerUserId) {
+    return driverPhotoUrl(ctx, driver, peerUser);
+  }
+  if (peerUser?.selfieStorageId !== undefined) {
+    return await ctx.storage.getUrl(peerUser.selfieStorageId);
+  }
+  return null;
+}
+
 export const getMineActive = query({
   args: {},
   handler: async (ctx) => {
@@ -140,6 +162,7 @@ export const getMineActive = query({
       status: call.status,
       role: mineIsCaller ? ("caller" as const) : ("callee" as const),
       peerName: await peerName(ctx, peerUserId),
+      peerPhotoUrl: await peerPhotoUrl(ctx, call.serviceId, peerUserId),
       createdAt: call.createdAt,
       answeredAt: call.answeredAt,
     };

@@ -21,7 +21,6 @@ import { CarDamageCanvas, type DamageMark } from "../components/CarDamageCanvas"
 import { PassengerBanner } from "../components/PassengerBanner";
 import { Ionicons } from "@expo/vector-icons";
 import {
-  countFilledVehiclePhotos,
   VehicleChecklistPhotos,
   type VehiclePhotoDraft,
 } from "../components/VehicleChecklistPhotos";
@@ -216,29 +215,19 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
 
   const docsDone = [hasPropertyCard, hasSoat, hasTechnicalInspection].filter(Boolean).length;
   const docsOk = docsDone === 3;
-  const photosDone = countFilledVehiclePhotos(vehiclePhotos);
-  const photosOk = photosDone === VEHICLE_PHOTO_SLOT_COUNT;
-  const hasMarks = damageMarks.length > 0;
-  const notesOk = !hasMarks || damageNotes.trim().length > 0;
-  const canSave = docsOk && photosOk && notesOk;
-  const requiredTotal = VEHICLE_PHOTO_SLOT_COUNT + (hasMarks ? 4 : 3);
-  const requiredDone = docsDone + photosDone + (hasMarks && notesOk ? 1 : 0);
+  const canSave = docsOk;
+  const requiredTotal = 3;
+  const requiredDone = docsDone;
 
   async function handleSave() {
     if (!canSave) {
-      setError(
-        !docsOk
-          ? "Verifica tarjeta de propiedad, SOAT y revisión técnica."
-          : !photosOk
-            ? "Toma las 6 fotos del vehículo (frente, posterior, laterales, interior y kilometraje)."
-            : "Describe las abolladuras que marcaste.",
-      );
+      setError("Verifica tarjeta de propiedad, SOAT y revisión técnica.");
       return;
     }
     setError(null);
     setSaving(true);
     try {
-      const uploadedPhotos = [];
+      const uploadedPhotos: Array<{ slot: VehiclePhotoSlot; storageId: Id<"_storage"> }> = [];
       for (const slot of VEHICLE_PHOTO_SLOTS) {
         const draft = vehiclePhotos[slot];
         if (draft?.local !== undefined) {
@@ -255,11 +244,7 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
             slot,
             storageId: draft.storageId,
           });
-          continue;
         }
-        throw new Error(
-          "Toma las 6 fotos del vehículo (frente, posterior, laterales, interior y kilometraje).",
-        );
       }
       const yearNum = Number(vehicleYear);
       await upsert({
@@ -389,7 +374,7 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
           </SoftGroup>
         </Section>
 
-        <Section title="Fotos del vehículo">
+        <Section title="Fotos del vehículo" optional>
           <VehicleChecklistPhotos
             photos={vehiclePhotos}
             onCaptured={(slot, photo) => {
@@ -471,21 +456,17 @@ export function ChecklistRecojoScreen({ serviceId, onBack }: Props) {
           />
         </Section>
 
-        <Section title="Observaciones" optional={!hasMarks}>
+        <Section title="Observaciones" optional>
           <FilledInput
             value={damageNotes}
             onChangeText={(value) => {
               setDamageNotes(value);
               queueDraft({ damageNotes: value });
             }}
-            placeholder={hasMarks ? "Describe las marcas que señalaste" : "Estado general del vehículo"}
+            placeholder="Estado general del vehículo o daños que quieras anotar"
             multiline
             textAlignVertical="top"
-            style={{
-              minHeight: 96,
-              borderWidth: hasMarks && !notesOk ? 2 : 0,
-              borderColor: HERCOM_COLORS.warning,
-            }}
+            style={{ minHeight: 96 }}
           />
         </Section>
 

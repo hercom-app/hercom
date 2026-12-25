@@ -52,6 +52,7 @@ import { TripCallRoundAction } from "../components/TripCallRoundAction";
 import { useTripCall } from "../components/TripCallHost";
 import { canPlaceTripCall, canUseTripChat } from "../lib/tripCallWindow";
 import { HamburgerButton } from "../components/HamburgerButton";
+import { ClientDriverArrivedView } from "../components/client/ClientDriverArrivedView";
 import { HelpFab } from "../components/HelpFab";
 import { AdvanceDeadlineNotice } from "../components/AdvanceDeadlineNotice";
 import { RateServiceStars } from "../components/RateServiceStars";
@@ -1962,6 +1963,7 @@ export function ClientDashboard({
   const draftHydrated = useRef(peekClientRequestDraft() !== null);
   const [selectedActiveServiceId, setSelectedActiveServiceId] =
     useState<Id<"services"> | null>(null);
+  const [arrivedShareOpen, setArrivedShareOpen] = useState(false);
   const [requestingAnother, setRequestingAnother] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submitLockRef = useRef(false);
@@ -3482,6 +3484,31 @@ export function ClientDashboard({
             </Text>
           </TouchableOpacity>
         </View>
+        {drawer}
+      </View>
+    );
+  }
+
+  if (
+    menuSection === "ciudad" &&
+    selectedActiveService !== undefined &&
+    selectedActiveService.status === "arrived_pickup" &&
+    flowStep === "compose" &&
+    !addressSearchActive
+  ) {
+    return (
+      <View className="flex-1">
+        <ClientDriverArrivedView
+          service={selectedActiveService}
+          onBack={() => setSelectedActiveServiceId(null)}
+          onShareArrival={() => setArrivedShareOpen(true)}
+        />
+        <LiveTripMapModal
+          visible={arrivedShareOpen}
+          serviceId={selectedActiveService._id}
+          onClose={() => setArrivedShareOpen(false)}
+          title="Compartir llegada"
+        />
         {drawer}
       </View>
     );

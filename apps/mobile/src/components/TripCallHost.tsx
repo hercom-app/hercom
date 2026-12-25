@@ -8,8 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Alert, Modal, Pressable, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, Modal } from "react-native";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
@@ -19,9 +18,13 @@ import {
   startTripCallRtc,
   type TripCallSignal,
 } from "../lib/tripCallRtc";
-import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import {
+  prepareTripCallAudio,
+  resetTripCallAudio,
+  setTripCallSpeaker,
+} from "../lib/tripCallSpeaker";
 import { MicrophoneDisclosure } from "./MicrophoneDisclosure";
-import { DrawerIcon } from "./DrawerIcons";
+import { TripCallScreen } from "./TripCallScreen";
 
 type TripCallContextValue = {
   startCall: (serviceId: Id<"services">) => Promise<void>;
@@ -38,7 +41,6 @@ export function useTripCall(): TripCallContextValue {
 }
 
 export function TripCallProvider({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets();
   const me = useQuery(api.users.getMe);
   const active = useQuery(api.tripCalls.getMineActive);
   const iceServers = useQuery(
@@ -56,6 +58,7 @@ export function TripCallProvider({ children }: { children: ReactNode }) {
   const sendSignal = useMutation(api.tripCalls.sendSignal);
 
   const [disclosureOpen, setDisclosureOpen] = useState(false);
+  const [speakerOn, setSpeakerOn] = useState(false);
   const pendingAction = useRef<(() => Promise<void>) | null>(null);
   const sessionRef = useRef<Awaited<ReturnType<typeof startTripCallRtc>> | null>(
     null,
@@ -66,6 +69,8 @@ export function TripCallProvider({ children }: { children: ReactNode }) {
     sessionRef.current?.close();
     sessionRef.current = null;
     startingRtc.current = false;
+    setSpeakerOn(false);
+    void resetTripCallAudio();
   }, []);
 
   const callId = active?.callId;
@@ -140,6 +145,7 @@ export function TripCallProvider({ children }: { children: ReactNode }) {
           return;
         }
         sessionRef.current = session;
+        await prepareTripCallAudio();
       } catch (error) {
         startingRtc.current = false;
         Alert.alert(
@@ -192,6 +198,23 @@ export function TripCallProvider({ children }: { children: ReactNode }) {
   const ringingOut = active?.status === "ringing" && active.role === "caller";
   const inCall = active?.status === "active";
 
+  const dismissCall = useCallback(() => {
+    if (active === null || active === undefined) {
+      return;
+    }
+    if (active.status === "ringing" && active.role === "callee") {
+      void reject({ callId: active.callId });
+      return;
+    }
+    void hangup({ callId: active.callId });
+  }, [active, hangup, reject]);
+
+  const callPhase = ringingIn
+    ? ("ringing_in" as const)
+    : ringingOut
+      ? ("ringing_out" as const)
+      : ("active" as const);
+
   return (
     <TripCallContext.Provider value={value}>
       {children}
@@ -220,126 +243,24 @@ export function TripCallProvider({ children }: { children: ReactNode }) {
           pendingAction.current = null;
         }}
       />
-      <Modal visible={visible} animationType="slide" onRequestClose={() => {
-        if (active === null || active === undefined) {
-          return;
-        }
-        if (active.status === "ringing" && active.role === "callee") {
-          void reject({ callId: active.callId });
-          return;
-        }
-        void hangup({ callId: active.callId });
-      }}>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: HERCOM_COLORS.canvas,
-            paddingTop: Math.max(insets.top, 24),
-            paddingBottom: Math.max(insets.bottom, 24),
-            paddingHorizontal: 24,
-            justifyContent: "space-between",
+      <Modal visible={visible} animationType="slide" onRequestClose={dismissCall}>
+        <TripCallScreen
+          peerName={active?.peerName ?? "Hercom"}
+          peerPhotoUrl={active?.peerPhotoUrl ?? null}
+          phase={callPhase}
+          timerAnchorMs={
+            inCall ? (active?.answeredAt ?? active?.createdAt ?? null) : null
+          }
+          speakerOn={speakerOn}
+          onSpeakerToggle={() => {
+            const next = !speakerOn;
+            setSpeakerOn(next);
+            void setTripCallSpeaker(next);
           }}
-        >
-          <View style={{ alignItems: "center", marginTop: 48 }}>
-            <View
-              style={{
-                width: 88,
-                height: 88,
-                borderRadius: 44,
-                backgroundColor: HERCOM_COLORS.primarySoft,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <DrawerIcon name="phone" color={HERCOM_COLORS.primary} size={36} />
-            </View>
-            <Text
-              style={{
-                marginTop: 20,
-                fontFamily: POPPINS.bold,
-                fontSize: 26,
-                color: HERCOM_COLORS.text,
-                textAlign: "center",
-              }}
-            >
-              {active?.peerName ?? "Hercom"}
-            </Text>
-            <Text
-              style={{
-                marginTop: 8,
-                fontFamily: POPPINS.regular,
-                fontSize: 16,
-                color: HERCOM_COLORS.textMuted,
-                textAlign: "center",
-              }}
-            >
-              {ringingIn
-                ? "Llamada por internet"
-                : ringingOut
-                  ? "Llamando…"
-                  : inCall
-                    ? "Llamada en curso"
-                    : ""}
-            </Text>
-          </View>
-          <View style={{ gap: 12 }}>
-            {ringingIn ? (
-              <Pressable
-                onPress={() => void answerCall()}
-                accessibilityRole="button"
-                accessibilityLabel="Contestar"
-                style={{
-                  height: 52,
-                  borderRadius: MOBILITY.radius.control,
-                  backgroundColor: HERCOM_COLORS.primary,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: POPPINS.bold,
-                    fontSize: 17,
-                    color: HERCOM_COLORS.white,
-                  }}
-                >
-                  Contestar
-                </Text>
-              </Pressable>
-            ) : null}
-            <Pressable
-              onPress={() => {
-                if (active === null || active === undefined) {
-                  return;
-                }
-                if (ringingIn) {
-                  void reject({ callId: active.callId });
-                  return;
-                }
-                void hangup({ callId: active.callId });
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={ringingIn ? "Rechazar" : "Colgar"}
-              style={{
-                height: 52,
-                borderRadius: MOBILITY.radius.control,
-                backgroundColor: HERCOM_COLORS.danger,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: POPPINS.bold,
-                  fontSize: 17,
-                  color: HERCOM_COLORS.white,
-                }}
-              >
-                {ringingIn ? "Rechazar" : "Colgar"}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+          onHangUp={dismissCall}
+          onAnswer={ringingIn ? () => void answerCall() : undefined}
+          onBack={dismissCall}
+        />
       </Modal>
     </TripCallContext.Provider>
   );

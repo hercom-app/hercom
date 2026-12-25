@@ -41,5 +41,22 @@ class HercomSystemChecksModule : Module() {
       val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
       power.isPowerSaveMode
     }
+
+    AsyncFunction("prepareCallAudio") {
+      val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      audio.mode = AudioManager.MODE_IN_COMMUNICATION
+    }
+
+    AsyncFunction("setSpeakerphoneOn") { enabled: Boolean ->
+      val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      audio.mode = AudioManager.MODE_IN_COMMUNICATION
+      audio.isSpeakerphoneOn = enabled
+    }
+
+    AsyncFunction("resetCallAudio") {
+      val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      audio.isSpeakerphoneOn = false
+      audio.mode = AudioManager.MODE_NORMAL
+    }
   }
 }

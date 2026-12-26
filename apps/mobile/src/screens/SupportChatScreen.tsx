@@ -18,6 +18,7 @@ import { MOBILITY, POPPINS } from "../constants/theme";
 
 type SupportChatScreenProps = {
   onOpenMenu?: () => void;
+  onBack?: () => void;
   /** Sin cabecera propia: la pone la pestaña que lo contiene. */
   embedded?: boolean;
   /** Texto con el que arranca la caja de mensaje. */
@@ -42,6 +43,7 @@ function formatTime(timestamp: number): string {
 /** Chat de operaciones: el mensaje llega al panel interno de Hercom. */
 export function SupportChatScreen({
   onOpenMenu,
+  onBack,
   embedded = false,
   initialDraft = "",
 }: SupportChatScreenProps) {
@@ -185,7 +187,8 @@ export function SupportChatScreen({
           gap: 8,
           paddingHorizontal: 12,
           paddingTop: 10,
-          paddingBottom: embedded ? 10 : Math.max(insets.bottom, 10),
+          paddingBottom:
+            embedded || onBack !== undefined ? 10 : Math.max(insets.bottom, 10),
           borderTopWidth: 1,
           borderTopColor: MOBILITY.border,
           backgroundColor: MOBILITY.surface,
@@ -249,7 +252,12 @@ export function SupportChatScreen({
   }
 
   return (
-    <AccountScreenShell variant="passenger" title="Soporte" onOpenMenu={onOpenMenu}>
+    <AccountScreenShell
+      variant="passenger"
+      title="Soporte"
+      onOpenMenu={onOpenMenu}
+      onBack={onBack}
+    >
       {body}
     </AccountScreenShell>
   );

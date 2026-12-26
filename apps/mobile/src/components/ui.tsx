@@ -14,13 +14,10 @@ import { useAppTheme } from "../contexts/ThemeContext";
 import {
   ELEVATION,
   HERCOM_COLORS,
+  LIGHT_COLORS,
   MOBILITY,
   POPPINS,
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
   TYPE,
-  UBER_RADIUS,
 } from "../constants/theme";
 
 /**
@@ -47,11 +44,11 @@ export const FILLED_INPUT_CLASS = "px-4 py-4 text-xl";
 
 export function getFilledInputStyle() {
   return {
-    backgroundColor: TACTICAL_COLORS.surface,
-    borderRadius: TACTICAL_RADIUS.sharp,
+    backgroundColor: LIGHT_COLORS.surface,
+    borderRadius: MOBILITY.radius.control,
     borderWidth: 1,
-    borderColor: TACTICAL_BORDER,
-    color: TACTICAL_COLORS.textStrong,
+    borderColor: HERCOM_COLORS.border,
+    color: LIGHT_COLORS.textStrong,
     fontFamily: POPPINS.regular,
   };
 }
@@ -59,7 +56,7 @@ export function getFilledInputStyle() {
 /** @deprecated Usa getFilledInputStyle() — el valor estático no sigue el tema. */
 export const FILLED_INPUT_STYLE = {
   backgroundColor: "#FFFFFF",
-  borderRadius: TACTICAL_RADIUS.sharp,
+  borderRadius: MOBILITY.radius.control,
   borderWidth: 1,
   borderColor: "rgba(27, 44, 74, 0.14)",
   color: "#0F172A",
@@ -112,7 +109,7 @@ export function UiButton({
           justifyContent: "center",
           paddingHorizontal: 16,
           backgroundColor: background,
-          borderRadius: isPrimary ? UBER_RADIUS.button : TACTICAL_RADIUS.panel,
+          borderRadius: isPrimary ? MOBILITY.radius.control : MOBILITY.radius.card,
           borderWidth: isPrimary || isGhost ? 0 : 1.5,
           borderColor,
           opacity: disabled || loading ? 0.45 : isPrimary && isPressed ? 0.85 : 1,
@@ -168,7 +165,7 @@ export function UiCard({ children, className = "", style }: UiCardProps) {
       style={[
         {
           backgroundColor: colors.surface,
-          borderRadius: TACTICAL_RADIUS.panel,
+          borderRadius: MOBILITY.radius.card,
           borderWidth: 1,
           borderColor: border,
         },
@@ -202,7 +199,7 @@ export function UiChip({
     <View
       className="px-3.5 py-2"
       style={{
-        borderRadius: account ? MOBILITY.radius.control : TACTICAL_RADIUS.sharp,
+        borderRadius: account ? MOBILITY.radius.control : MOBILITY.radius.control,
         borderWidth: invalid ? 2 : 1,
         borderColor: invalid
           ? colors.danger
@@ -263,7 +260,7 @@ export function UiBadge({ count }: UiBadgeProps) {
       className="min-w-[20px] items-center px-1.5 py-0.5"
       style={{
         backgroundColor: colors.accent,
-        borderRadius: TACTICAL_RADIUS.sharp,
+        borderRadius: MOBILITY.radius.control,
       }}
     >
       <Text
@@ -323,7 +320,7 @@ export function UiInput({
       style={[
         {
           backgroundColor: colors.surface,
-          borderRadius: TACTICAL_RADIUS.sharp,
+          borderRadius: MOBILITY.radius.control,
           borderWidth: invalid ? 2 : 1,
           borderColor: invalid ? colors.danger : border,
           color: colors.textStrong,
@@ -385,7 +382,7 @@ export function UiEmpty({
         borderWidth: 1,
         borderColor: borderSoft,
         borderStyle: "dashed",
-        borderRadius: TACTICAL_RADIUS.panel,
+        borderRadius: MOBILITY.radius.card,
       }}
     >
       <Text

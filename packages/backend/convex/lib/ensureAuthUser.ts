@@ -33,7 +33,8 @@ function profileFields(profile: AuthProfile): {
   emailVerificationTime?: number;
 } {
   const name = text(profile.name);
-  const email = text(profile.email);
+  const emailRaw = text(profile.email);
+  const email = emailRaw !== undefined ? emailRaw.toLowerCase() : undefined;
   const phone = text(profile.phone);
   const image = text(profile.image);
   return {
@@ -68,18 +69,22 @@ export async function ensureAuthUser(
     }
   }
 
-  const email = text(args.profile.email);
-  if (email !== undefined) {
-    const matches = await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
-      .take(2);
-    const only = matches.length === 1 ? matches[0] : undefined;
-    if (only !== undefined) {
-      if (Object.keys(fields).length > 0) {
-        await ctx.db.patch(only._id, fields);
+  const emailRaw = text(args.profile.email);
+  if (emailRaw !== undefined) {
+    const email = emailRaw.toLowerCase();
+    const lookups = emailRaw === email ? [email] : [emailRaw, email];
+    for (const candidate of lookups) {
+      const matches = await ctx.db
+        .query("users")
+        .withIndex("email", (q) => q.eq("email", candidate))
+        .take(2);
+      const only = matches.length === 1 ? matches[0] : undefined;
+      if (only !== undefined) {
+        if (Object.keys(fields).length > 0) {
+          await ctx.db.patch(only._id, fields);
+        }
+        return only._id;
       }
-      return only._id;
     }
   }
 

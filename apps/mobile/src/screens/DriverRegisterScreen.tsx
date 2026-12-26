@@ -42,7 +42,7 @@ import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import {
   MOBILITY,
   POPPINS,
-  TACTICAL_COLORS,
+  LIGHT_COLORS,
 } from "../constants/theme";
 
 const fieldLabelStyle = {
@@ -1205,7 +1205,7 @@ export function DriverRegisterScreen({
               <TacticalText
                 size={12}
                 className="mb-2"
-                style={{ color: TACTICAL_COLORS.danger }}
+                style={{ color: LIGHT_COLORS.danger }}
               >
                 Este DNI ya está registrado en otra cuenta. Usa otro DNI o
                 contacta a soporte.
@@ -1254,7 +1254,7 @@ export function DriverRegisterScreen({
               <TacticalText
                 size={12}
                 className="mb-3"
-                style={{ color: TACTICAL_COLORS.warning }}
+                style={{ color: LIGHT_COLORS.warning }}
               >
                 {reniecManualMessage}
               </TacticalText>
@@ -1352,7 +1352,7 @@ export function DriverRegisterScreen({
               <TacticalText
                 size={12}
                 className="mb-4"
-                style={{ color: TACTICAL_COLORS.danger }}
+                style={{ color: LIGHT_COLORS.danger }}
               >
                 Debes ser mayor de 18 años.
               </TacticalText>

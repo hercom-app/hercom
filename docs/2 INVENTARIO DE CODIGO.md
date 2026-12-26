@@ -253,7 +253,7 @@ Cada archivo es un módulo de Convex. La app llama a estas funciones. No hay scr
 | Archivo | Qué hace |
 | --- | --- |
 | `schema.ts` | Las 33 tablas y sus campos. |
-| `auth.ts` y `auth.config.ts` | Login con correo y contraseña. |
+| `auth.ts` y `auth.config.ts` | Login con Google, correo y código de 6 dígitos, o correo y contraseña (panel). |
 | `users.ts` | Perfil, rol y contexto del panel (`canManageMasters`). |
 | `drivers.ts` | Perfil operativo del chofer. |
 | `driverApplications.ts` | Postulación. Rechaza regiones fuera de Lima y Callao. |

@@ -4,6 +4,7 @@ Rutas base:
 
 - Repo: `c:\hercom`
 - Mobile + OTA: `c:\hercom\apps\mobile`
+- HTML para Figma: `c:\hercom\apps\design-html`
 - Convex prod: `c:\hercom\packages\backend`
 
 En PowerShell no uses `&&`; encadena con `;` y revisa `$LASTEXITCODE` si hace falta.
@@ -92,6 +93,19 @@ npx convex deploy --yes
 Dashboard: https://dashboard.convex.dev/t/hercom-app/hercom/lovable-kudu-343
 
 **No** dejar `npx convex logs` corriendo; una lectura y cerrar el proceso.
+
+---
+
+## HTML para Figma
+
+Vistas estáticas 390×844. No es Expo web.
+
+```powershell
+cd c:\hercom
+pnpm --filter @proyecto/design-html start
+```
+
+Abre http://localhost:4173. Para importar una pantalla: `...#solo` y el plugin html.to.design. Comparación: `/compare/`. Proto inversores: `/proto/`.
 
 ---
 

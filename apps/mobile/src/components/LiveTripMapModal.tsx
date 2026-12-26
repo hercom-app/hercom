@@ -16,9 +16,8 @@ import { api } from "@proyecto/backend";
 import type { Id } from "@proyecto/backend/dataModel";
 import {
   HERCOM_COLORS,
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
+  LIGHT_COLORS,
+  MOBILITY,
 } from "../constants/theme";
 import { HelpFab } from "./HelpFab";
 import { TacticalLabel, TacticalText, TacticalTitle } from "./tactical";
@@ -159,24 +158,24 @@ export function LiveTripMapModal({
     >
       <View
         className="flex-1"
-        style={{ backgroundColor: TACTICAL_COLORS.base, paddingTop: insets.top }}
+        style={{ backgroundColor: LIGHT_COLORS.base, paddingTop: insets.top }}
       >
         <View
           className="flex-row items-center gap-3 px-4 pb-3"
           style={{
             borderBottomWidth: 1,
-            borderBottomColor: TACTICAL_BORDER,
-            backgroundColor: TACTICAL_COLORS.baseElevated,
+            borderBottomColor: HERCOM_COLORS.border,
+            backgroundColor: LIGHT_COLORS.baseElevated,
           }}
         >
           <TouchableOpacity
             onPress={onClose}
             className="h-11 w-11 items-center justify-center"
             style={{
-              backgroundColor: TACTICAL_COLORS.surface,
-              borderRadius: TACTICAL_RADIUS.sharp,
+              backgroundColor: LIGHT_COLORS.surface,
+              borderRadius: MOBILITY.radius.control,
               borderWidth: 1,
-              borderColor: TACTICAL_BORDER,
+              borderColor: HERCOM_COLORS.border,
             }}
           >
             <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
@@ -197,11 +196,11 @@ export function LiveTripMapModal({
                 onPress={() => void handleShare()}
                 className="px-3 py-2"
                 style={{
-                  backgroundColor: TACTICAL_COLORS.accent,
-                  borderRadius: TACTICAL_RADIUS.sharp,
+                  backgroundColor: LIGHT_COLORS.accent,
+                  borderRadius: MOBILITY.radius.control,
                 }}
               >
-                <TacticalLabel style={{ color: TACTICAL_COLORS.onAccent }}>
+                <TacticalLabel style={{ color: LIGHT_COLORS.onAccent }}>
                   Compartir
                 </TacticalLabel>
               </TouchableOpacity>
@@ -210,7 +209,7 @@ export function LiveTripMapModal({
 
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={TACTICAL_COLORS.accent} />
+            <ActivityIndicator color={LIGHT_COLORS.accent} />
             <TacticalText size={13} className="mt-3">
               Cargando ubicación…
             </TacticalText>
@@ -289,9 +288,9 @@ export function LiveTripMapModal({
               className="px-4 pt-3"
               style={{
                 paddingBottom: insets.bottom + 12,
-                backgroundColor: TACTICAL_COLORS.baseElevated,
+                backgroundColor: LIGHT_COLORS.baseElevated,
                 borderTopWidth: 1,
-                borderTopColor: TACTICAL_BORDER,
+                borderTopColor: HERCOM_COLORS.border,
               }}
             >
               {!live.isLive && (

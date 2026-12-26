@@ -33,12 +33,10 @@ import { NO_TEXT_SUGGESTION_MESSAGE } from "../lib/placeSuggestionFilter";
 import { TacticalLabel, TacticalText } from "./tactical";
 import {
   HERCOM_COLORS,
+  LIGHT_COLORS,
+  MOBILITY,
   MONO,
   POPPINS,
-  TACTICAL_BORDER,
-  TACTICAL_BORDER_SOFT,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
 } from "../constants/theme";
 
 type AddressAutocompleteProps = {
@@ -494,7 +492,7 @@ export function AddressAutocomplete({
                 style={{
                   fontFamily: POPPINS.medium,
                   fontSize: 12,
-                  color: TACTICAL_COLORS.steel,
+                  color: LIGHT_COLORS.steel,
                   marginBottom: 1,
                 }}
               >
@@ -506,7 +504,7 @@ export function AddressAutocomplete({
                 style={{
                   fontFamily: POPPINS.medium,
                   fontSize: 12,
-                  color: TACTICAL_COLORS.steel,
+                  color: LIGHT_COLORS.steel,
                   marginBottom: 1,
                 }}
               >
@@ -557,8 +555,8 @@ export function AddressAutocomplete({
                   fontFamily: POPPINS.medium,
                   fontSize: 16,
                   color: disabled
-                    ? TACTICAL_COLORS.steel
-                    : TACTICAL_COLORS.textStrong,
+                    ? LIGHT_COLORS.steel
+                    : LIGHT_COLORS.textStrong,
                 }}
               />
             )}
@@ -598,18 +596,18 @@ export function AddressAutocomplete({
       <TextInput
         {...inputHandlers}
         style={{
-          backgroundColor: TACTICAL_COLORS.surfaceSunken,
-          borderRadius: TACTICAL_RADIUS.sharp,
+          backgroundColor: LIGHT_COLORS.surfaceSunken,
+          borderRadius: MOBILITY.radius.control,
           borderWidth: 1,
           borderColor:
-            selectedPlaceId !== null ? TACTICAL_COLORS.accent : TACTICAL_BORDER,
+            selectedPlaceId !== null ? LIGHT_COLORS.accent : HERCOM_COLORS.border,
           paddingHorizontal: 14,
           paddingVertical: 12,
           fontFamily: POPPINS.regular,
           fontSize: 15,
           color: disabled
-            ? TACTICAL_COLORS.steel
-            : TACTICAL_COLORS.textStrong,
+            ? LIGHT_COLORS.steel
+            : LIGHT_COLORS.textStrong,
         }}
       />
       )}
@@ -617,7 +615,7 @@ export function AddressAutocomplete({
       {!placesEnabled && (
         <Text
           className="mt-1.5 text-[11px]"
-          style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.warning }}
+          style={{ fontFamily: MONO.medium, color: LIGHT_COLORS.warning }}
         >
           Sin API key de Google: puedes escribir la dirección manualmente.
         </Text>
@@ -625,14 +623,14 @@ export function AddressAutocomplete({
 
       {loading && searchActive && selectedPlaceId === null && (
         <View className="mt-2 flex-row items-center gap-2">
-          <ActivityIndicator color={TACTICAL_COLORS.accent} size="small" />
+          <ActivityIndicator color={LIGHT_COLORS.accent} size="small" />
           <TacticalLabel>Buscando direcciones...</TacticalLabel>
         </View>
       )}
 
       {loading && !searchActive && selectedPlaceId === null && (
         <View className="mt-2 flex-row items-center gap-2">
-          <ActivityIndicator color={TACTICAL_COLORS.accent} size="small" />
+          <ActivityIndicator color={LIGHT_COLORS.accent} size="small" />
           <TacticalLabel>Confirmando dirección…</TacticalLabel>
         </View>
       )}
@@ -640,7 +638,7 @@ export function AddressAutocomplete({
       {searchError !== null && !loading && searchActive && (
         <Text
           className="mt-1.5 text-[11px]"
-          style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.warning }}
+          style={{ fontFamily: MONO.medium, color: LIGHT_COLORS.warning }}
         >
           {searchError}
         </Text>
@@ -653,10 +651,10 @@ export function AddressAutocomplete({
             routeSuggestions
               ? undefined
               : {
-                  backgroundColor: TACTICAL_COLORS.surface,
-                  borderRadius: TACTICAL_RADIUS.panel,
+                  backgroundColor: LIGHT_COLORS.surface,
+                  borderRadius: MOBILITY.radius.card,
                   borderWidth: 1,
-                  borderColor: TACTICAL_BORDER,
+                  borderColor: HERCOM_COLORS.border,
                 }
           }
           onTouchStart={() => {
@@ -702,7 +700,7 @@ export function AddressAutocomplete({
                     paddingHorizontal: routeSuggestions ? 0 : 14,
                     borderBottomWidth:
                       index < suggestions.length - 1 ? 1 : 0,
-                    borderBottomColor: TACTICAL_BORDER_SOFT,
+                    borderBottomColor: HERCOM_COLORS.border,
                     backgroundColor: pressed
                       ? "rgba(11, 112, 254, 0.06)"
                       : "transparent",
@@ -761,7 +759,7 @@ export function AddressAutocomplete({
                             lineHeight: 18,
                             color: routeSuggestions
                               ? HERCOM_COLORS.textMuted
-                              : TACTICAL_COLORS.text,
+                              : LIGHT_COLORS.text,
                           }}
                         >
                           {dropAdminCodeSegments(suggestion.secondaryText)}

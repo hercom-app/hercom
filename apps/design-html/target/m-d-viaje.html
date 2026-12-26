@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · Viaje chofer</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .sheet { height: 360px; bottom: 72px; }
+      h1 { margin: 0 0 8px; font-size: 24px; }
+      .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; display: flex; border-top: 1px solid var(--border); }
+      .tabs div { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); }
+      .tabs .on { color: var(--ink); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/index.html">← Comparación</a><span>C · Viaje chofer</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="map"><div class="gps-dot"></div></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <h1>En camino al recojo</h1>
+          <div class="row"><div class="well">M</div><div><strong>María Fernanda</strong><small>Pasajera · 4.8</small></div></div>
+          <div class="row"><div class="well">●</div><div><strong>Av. Arequipa 2450, Lince</strong><small>Recojo</small></div></div>
+          <div class="cta" style="margin-top:12px">Navegación</div>
+        </div>
+        <nav class="tabs"><div class="on">Servicio</div><div>Lista</div><div>Dinero</div><div>Chats</div><div>Perfil</div></nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

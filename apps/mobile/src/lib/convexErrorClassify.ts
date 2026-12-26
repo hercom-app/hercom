@@ -16,6 +16,9 @@ export const KNOWN_SERVER_MESSAGES = [
   "Puedes editar partida o destino solo antes de enviar el anticipo.",
   "Código de seguridad equivocado, intente nuevamente",
   "Código de seguridad incorrecto",
+  "Escribe un correo válido.",
+  "No pudimos enviar el código. Intenta de nuevo.",
+  "No pudimos enviar el código. Intenta más tarde.",
 ] as const;
 
 export function isTechnicalServerError(text: string): boolean {

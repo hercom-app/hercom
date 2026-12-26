@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-C14 Confirmar viaje · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .confirm-sheet { height: 560px; padding: 8px 16px 16px; overflow: hidden; }
+      .confirm-sheet h1 { margin: 4px 0 12px; font-size: 18px; }
+      .route-card { padding: 14px; margin-bottom: 16px; }
+      .pt { display: flex; gap: 10px; }
+      .dot { width: 12px; height: 12px; border-radius: 6px; margin-top: 4px; }
+      .pt small { display: block; font-size: 12px; color: var(--muted); }
+      .pt strong { font-size: 14px; }
+      .conn { width: 2px; height: 16px; background: var(--border-strong); margin: 4px 0 4px 5px; }
+      .pick { display: flex; gap: 8px; margin-bottom: 16px; }
+      .pick div { flex: 1; min-height: 52px; border-radius: 16px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--muted); }
+      h2 { margin: 0 0 12px; font-size: 16px; }
+      .hours { display: flex; gap: 8px; overflow: hidden; margin-bottom: 16px; }
+      .hours div { min-width: 72px; border-radius: 16px; background: #f3f4f6; padding: 12px 16px; text-align: center; }
+      .hours b { display: block; font-size: 16px; }
+      .hours small { color: var(--muted); font-size: 13px; }
+      .who { display: flex; gap: 8px; margin-bottom: 16px; }
+      .who div { flex: 1; border-radius: 16px; background: #f3f4f6; padding: 12px; text-align: center; font-weight: 600; }
+      .fare { background: var(--primary-soft); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; }
+      .fare small { color: var(--secondary); font-size: 13px; }
+      .fare strong { display: block; margin-top: 2px; font-size: 16px; color: var(--muted); }
+      .cta { opacity: 0.55; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-C14 · Confirmar viaje</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="map">
+          <div class="map-road h" style="top:22%"></div>
+          <div class="gps-dot" style="top:24%"></div>
+        </div>
+        <div class="top-scrim"></div>
+        <div class="top-bar">
+          <div class="fab"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="fab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/></svg></div>
+        </div>
+        <div class="sheet confirm-sheet">
+          <div class="handle"></div>
+          <h1>Confirmar viaje</h1>
+          <div class="card route-card">
+            <div class="pt"><div class="dot" style="background:#15803d"></div><div><small>Recojo</small><strong>Av. Arequipa 2450, Lince</strong></div></div>
+            <div class="conn"></div>
+            <div class="pt"><div class="dot" style="background:var(--primary)"></div><div><small>Destino</small><strong>Av. Larco 123, Miraflores</strong></div></div>
+          </div>
+          <div class="pick"><div>Elige el día</div><div>Elige la hora</div></div>
+          <h2>¿Cuánto tiempo necesitas?</h2>
+          <div class="hours">
+            <div><b>2h</b><small>S/ —</small></div>
+            <div><b>3h</b><small>S/ —</small></div>
+            <div><b>4h</b><small>S/ —</small></div>
+            <div><b>5h</b><small>S/ —</small></div>
+          </div>
+          <h2>¿Para quién es el servicio?</h2>
+          <div class="who"><div>Para mí</div><div>Otra persona</div></div>
+          <div class="fare">
+            <small>Tarifa estimada</small>
+            <strong>Elige la fecha, la hora y el tiempo</strong>
+          </div>
+          <div class="cta">Buscar choferes</div>
+        </div>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

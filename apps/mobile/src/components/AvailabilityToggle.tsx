@@ -9,7 +9,7 @@ import {
   HERCOM_COLORS,
   MONO,
   POPPINS,
-  TACTICAL_COLORS,
+  LIGHT_COLORS,
 } from "../constants/theme";
 
 type DriverStatus = "available" | "busy" | "offline";
@@ -126,10 +126,10 @@ export function AvailabilityToggle({
       ? "rgba(58, 60, 64, 0.12)"
       : "rgba(161, 196, 253, 0.14)";
   const trackBorder = busy
-    ? TACTICAL_COLORS.steel
+    ? LIGHT_COLORS.steel
     : isAvailable
       ? CONNECTED_GRAY
-      : TACTICAL_COLORS.accent;
+      : LIGHT_COLORS.accent;
 
   if (variant === "pill") {
     const pillBg = busy
@@ -252,7 +252,7 @@ export function AvailabilityToggle({
             paddingRight: INSET,
             fontFamily: MONO.medium,
             fontSize: 16,
-            color: busy ? TACTICAL_COLORS.steel : TACTICAL_COLORS.text,
+            color: busy ? LIGHT_COLORS.steel : LIGHT_COLORS.text,
           }}
         >
           {slideLabel}
@@ -268,7 +268,7 @@ export function AvailabilityToggle({
               height: THUMB,
               left: INSET + thumbX,
               top: INSET,
-              backgroundColor: isAvailable ? CONNECTED_GRAY : TACTICAL_COLORS.accent,
+              backgroundColor: isAvailable ? CONNECTED_GRAY : LIGHT_COLORS.accent,
               borderRadius: 999,
               shadowColor: "#0F172A",
               shadowOpacity: 0.15,

@@ -3,12 +3,12 @@ import { View } from "react-native";
 import * as Sentry from "@sentry/react-native";
 import { reportAppError } from "../lib/appErrorReporter";
 import {
-  TacticalButton,
   TacticalPanel,
   TacticalScreen,
   TacticalText,
   TacticalTitle,
 } from "./tactical";
+import { MobilityCtaButton } from "./MobilityCtaButton";
 
 type AppErrorBoundaryProps = {
   children: ReactNode;
@@ -59,7 +59,7 @@ export class AppErrorBoundary extends Component<
             Comunícate con Soporte.
           </TacticalText>
           <View className="mt-5">
-            <TacticalButton label="Reintentar" onPress={this.handleRetry} />
+            <MobilityCtaButton label="Reintentar" onPress={this.handleRetry} />
           </View>
         </TacticalPanel>
       </TacticalScreen>

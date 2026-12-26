@@ -4,11 +4,10 @@ import { useAppTheme } from "../contexts/ThemeContext";
 import {
   HERCOM_COLORS,
   ICON,
-  TACTICAL_BORDER,
-  TACTICAL_RADIUS,
+  MOBILITY,
 } from "../constants/theme";
 import { AppIcon } from "./icons/AppIcon";
-import { FloatingCircleButton } from "./uber/FloatingCircleButton";
+import { FloatingCircleButton } from "./mobility/FloatingCircleButton";
 
 type HamburgerButtonProps = {
   onPress: () => void;
@@ -53,9 +52,9 @@ export function HamburgerButton({
       className="h-11 w-11 items-center justify-center"
       style={{
         backgroundColor: colors.surface,
-        borderRadius: TACTICAL_RADIUS.sharp,
+        borderRadius: MOBILITY.radius.control,
         borderWidth: 1,
-        borderColor: TACTICAL_BORDER,
+        borderColor: HERCOM_COLORS.border,
       }}
     >
       <AppIcon icon={Menu} size={ICON.size.lg} color={colors.accent} />

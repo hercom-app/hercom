@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@proyecto/backend";
-import { TacticalButton } from "../tactical";
+import { MobilityCtaButton } from "../MobilityCtaButton";
 import { DrawerIcon } from "../DrawerIcons";
 import { DriverSheet } from "./DriverSheet";
 import { useAppTheme } from "../../contexts/ThemeContext";
@@ -629,7 +629,7 @@ function OfferSheet({
         {`Entre ${soles(floor)} y ${soles(max)}`}
       </Text>
 
-      <TacticalButton
+      <MobilityCtaButton
         label={`Ofertar ${soles(price)}`}
         onPress={onSubmit}
         loading={submitting}

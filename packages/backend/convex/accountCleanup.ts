@@ -5,6 +5,26 @@ import { internalMutation } from "./_generated/server";
 
 const ORPHAN_USER_ID = "m570dw24bqm9yvgyscmrvzxc6x8g4ks9";
 
+async function deleteCallsForService(
+  ctx: MutationCtx,
+  serviceId: Id<"services">,
+) {
+  const calls = await ctx.db
+    .query("serviceCalls")
+    .withIndex("by_service", (q) => q.eq("serviceId", serviceId))
+    .collect();
+  for (const call of calls) {
+    const signals = await ctx.db
+      .query("serviceCallSignals")
+      .withIndex("by_call", (q) => q.eq("callId", call._id))
+      .collect();
+    for (const signal of signals) {
+      await ctx.db.delete(signal._id);
+    }
+    await ctx.db.delete(call._id);
+  }
+}
+
 async function deleteByService(ctx: MutationCtx, serviceId: Id<"services">) {
   const offers = await ctx.db
     .query("serviceOffers")
@@ -64,6 +84,46 @@ async function deleteByService(ctx: MutationCtx, serviceId: Id<"services">) {
   }
   await ctx.db.delete(serviceId);
 }
+
+/**
+ * Borra todos los viajes y deja a los choferes en `available`.
+ * `npx convex run accountCleanup:resetAllTrips '{"confirm":"RESET_ALL_TRIPS_HERCOM"}' --prod`
+ */
+export const resetAllTrips = internalMutation({
+  args: { confirm: v.literal("RESET_ALL_TRIPS_HERCOM") },
+  handler: async (ctx) => {
+    const services = await ctx.db.query("services").collect();
+    for (const service of services) {
+      await deleteCallsForService(ctx, service._id);
+      await deleteByService(ctx, service._id);
+    }
+
+    const drivers = await ctx.db.query("drivers").collect();
+    let driversSetAvailable = 0;
+    for (const driver of drivers) {
+      if (driver.status !== "available") {
+        await ctx.db.patch(driver._id, { status: "available" });
+        driversSetAvailable += 1;
+      }
+    }
+
+    const notifications = await ctx.db.query("notifications").collect();
+    let deletedNotifications = 0;
+    for (const note of notifications) {
+      if (note.serviceId !== undefined) {
+        await ctx.db.delete(note._id);
+        deletedNotifications += 1;
+      }
+    }
+
+    return {
+      deletedServices: services.length,
+      driversTotal: drivers.length,
+      driversSetAvailable,
+      deletedNotifications,
+    };
+  },
+});
 
 /**
  * Borra a una persona de prueba y la cuenta de Google huérfana

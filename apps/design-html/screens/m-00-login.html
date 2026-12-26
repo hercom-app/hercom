@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-00 Login · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .login-band {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 46%;
+        overflow: hidden;
+        border-radius: 0 0 24px 24px;
+        background: #0b70fe;
+      }
+      .login-band img.map {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 120%;
+        width: auto;
+        min-width: 140%;
+        object-fit: cover;
+        object-position: top right;
+      }
+      .login-mark {
+        position: absolute;
+        left: 50%;
+        top: 54%;
+        transform: translate(-50%, -50%);
+        width: 132px;
+      }
+      .login-bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 46%;
+        bottom: 0;
+        background: #e5e5e5;
+        padding: 0 18px;
+      }
+      .login-card {
+        margin-top: -28px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 28px 20px 22px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+        text-align: center;
+      }
+      .login-card h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 32px;
+        font-weight: 700;
+      }
+      .login-card p {
+        margin: 8px 0 24px;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--muted);
+      }
+      .google {
+        height: 56px;
+        border-radius: 16px;
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .google-glyph {
+        width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+        position: relative;
+        display: grid;
+        grid-template-columns: 12px 12px;
+        grid-template-rows: 12px 12px;
+        flex: none;
+      }
+      .google-glyph i {
+        display: block;
+      }
+      .google-glyph b {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .legal {
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 20px;
+        text-align: center;
+        font-size: 12px;
+        line-height: 17px;
+        color: var(--secondary);
+      }
+      .legal u {
+        font-weight: 500;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-00 · Login</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone">
+        <div class="status light"><span>9:41</span><span>LTE</span></div>
+        <div class="login-band">
+          <img class="map" src="../assets/login-map-blue.jpg" alt="" />
+          <img class="login-mark" src="../assets/hercom-mark.png" alt="Hercom" />
+        </div>
+        <div class="login-bottom">
+          <div class="login-card">
+            <h1>Cuidamos de ti y de tu familia</h1>
+            <p>Un chofer para remplazo cuando más lo necesites</p>
+            <div class="google">
+              <span class="google-glyph" aria-hidden="true">
+                <i style="background:#ea4335"></i>
+                <i style="background:#fbbc05"></i>
+                <i style="background:#34a853"></i>
+                <i style="background:#4285f4"></i>
+                <b>G</b>
+              </span>
+              Continuar con Google
+            </div>
+          </div>
+        </div>
+        <p class="legal">
+          Al unirte a nuestra aplicación, aceptas nuestros <u>Términos de Uso</u> y
+          <u>Política de Privacidad</u>.
+        </p>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

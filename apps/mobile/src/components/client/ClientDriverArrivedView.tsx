@@ -14,9 +14,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "@proyecto/backend";
 import type { Doc } from "@proyecto/backend/dataModel";
 import { AdvancePayoutModal } from "../AdvancePayoutModal";
-import { TripSecurityPin } from "../uber/TripSecurityPin";
-import { FloatingCircleButton } from "../uber/FloatingCircleButton";
-import { DriverInfoCard } from "../uber/DriverInfoCard";
+import { TripSecurityPin } from "../mobility/TripSecurityPin";
+import { FloatingCircleButton } from "../mobility/FloatingCircleButton";
+import { DriverInfoCard } from "../mobility/DriverInfoCard";
 import { ELEVATION, HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 import {
   formatPickupGraceCountdown,

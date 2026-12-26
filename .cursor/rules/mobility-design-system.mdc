@@ -6,23 +6,24 @@ alwaysApply: false
 
 # Mobility design system
 
-La app mobile usa un solo sistema visual. Mandan `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`, y [docs/mobility-design-system.md](../../docs/mobility-design-system.md). Esas dos fuentes ganan sobre cualquier referencia externa heredada.
+La forma sale del Figma Mobility. La marca y el flujo son Hercom. Mandan `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`, y [docs/mobility-design-system.md](../../docs/mobility-design-system.md).
 
 Superficies, solo tres:
 
-1. Lienzo `#F4F6F9` (`canvas`, `well`, `surfaceMuted`): pantallas con tarjetas y menú.
+1. Lienzo `#F4F6F9` (`canvas`, `well`, `surfaceMuted`).
 2. Superficie elevada `#FFFFFF` (`surface`): tarjetas, modales y bottom sheets.
-3. Tinte de marca `#EEF4FE` (`primarySoft`): badges, códigos, avatares y estados activos.
+3. Tinte de marca `#EEF4FE` (`primarySoft`).
 
 Reglas:
 
-1. Tema claro por defecto. El único acento interactivo es `HERCOM_COLORS.primary`; no usar lima.
-2. Tarjeta radio 20, control 16, pozo de ícono 12. Borde de tarjeta `#E6E6E1`.
-3. CTA primario: `#0B70FE`, texto blanco, altura mínima 52. Puede llevar un ícono blanco de la acción (`+` o flecha). Al presionar: opacidad ~0.85 y una compresión a 0.98 o el tono `primaryDark`, más sombra suave. No es un bloque plano.
-4. Drawer: perfil arriba; servicios; Preguntas frecuentes/Soporte/Seguridad; cierre de sesión; Síguenos al final.
-5. Mi información abre directo y muestra nombres, apellido paterno, apellido materno y correo; no «Usuario».
-6. Acciones externas describen la intención («Ir»), no el proveedor («Waze»).
-7. Tus viajes: estado en píldora suave, ruta con los tokens de recojo y destino, y «Pedir otro servicio» fijo al pie respetando el área segura, con el CTA de la regla 3 y un `+`.
-8. Hoja del viaje en curso: en el primer vistazo van el estado, el código, el chofer, la ruta y **Chat**. Chat no queda bajo el scroll. Espaciado vertical corto, 8–12 px.
-9. `ClientRoutePoint`: riel de ancho fijo, punto centrado (verde recojo, azul destino), conector en el eje del riel, y etiqueta + dirección con el mismo borde izquierdo en cada fila.
-10. Volver: toda vista que se abre desde otra usa la misma flecha `chevron-back` de Ionicons, 26 px, color tinta, área 44×44, a la izquierda. El atrás nativo del teléfono hace lo mismo que esa flecha. No usar texto («Mensajes», «Cerrar») ni un carácter (`←`, `‹`) para regresar.
+1. Tema claro. El único acento interactivo es `HERCOM_COLORS.primary`. El lima del kit no entra.
+2. Tarjeta radio 20, control 16, pozo 12, hoja 28. Borde `#E6E6E1`. Margen de pantalla 20.
+3. CTA primario: `#0B70FE`, texto blanco, altura mínima 56, radio 16. Puede llevar ícono blanco (`+` o flecha). Al presionar: opacidad ~0.85 y escala 0.98, más sombra suave.
+4. Header de pantalla secundaria: `chevron-back` 26 px, tinta, área 44×44, título centrado. El atrás nativo hace lo mismo.
+5. Drawer: perfil arriba; servicios; Preguntas frecuentes/Soporte/Seguridad; cierre de sesión; Síguenos al final.
+6. Mi información: nombres, apellido paterno, apellido materno y correo. No «Usuario».
+7. Pedido: el recuadro dice «¿Dónde te llevará tu chofer para remplazo?». Fecha, hora, tiempo y para quién empiezan vacíos. Buscar choferes sigue apagado hasta los cuatro.
+8. Hoja del viaje: estado, código, chofer, ruta y Chat en el primer vistazo.
+9. `ClientRoutePoint`: riel fijo, recojo verde, destino azul, mismo eje.
+10. Primitivos en `apps/mobile/src/components/mobility/`. No reintroducir `TACTICAL_*`, `UBER_RADIUS` ni nombres Uber en componentes nuevos.
+11. En textos visibles: **remplazo**, con una e.

@@ -7,7 +7,7 @@ import {
   type VehiclePhotoSlot,
 } from "@proyecto/backend/vehicleChecklistPhotos";
 import { useAppTheme } from "../contexts/ThemeContext";
-import { HERCOM_COLORS, POPPINS, UBER_RADIUS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 export type LocalVehiclePhoto = {
   uri: string;
@@ -82,7 +82,7 @@ export function VehicleChecklistPhotos({ photos, onCaptured, onError }: Props) {
               style={{
                 width: tileWidth,
                 aspectRatio: 4 / 3,
-                borderRadius: UBER_RADIUS.card,
+                borderRadius: MOBILITY.radius.card,
                 overflow: "hidden",
                 backgroundColor: colors.surfaceSunken,
                 borderWidth: taken ? 0 : 1.5,

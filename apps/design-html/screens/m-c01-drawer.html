@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-C01 Menú · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .scrim { position: absolute; inset: 0; background: rgba(17, 22, 34, 0.72); z-index: 20; }
+      .drawer {
+        position: absolute; top: 0; bottom: 0; left: 0; width: 343px;
+        background: var(--drawer-canvas); z-index: 21; display: flex; flex-direction: column;
+        padding: 52px 0 20px;
+      }
+      .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 8px; }
+      .drawer-head h1 { margin: 0; font-size: 20px; font-weight: 600; color: var(--drawer-text); }
+      .close { width: 40px; height: 40px; border-radius: 20px; background: #fff; border: 1px solid var(--drawer-border); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 20px; }
+      .drawer-body { flex: 1; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+      .dcard { background: #fff; border: 1px solid var(--drawer-border); border-radius: 18px; overflow: hidden; }
+      .profile { display: flex; align-items: center; gap: 12px; padding: 14px; }
+      .avatar { width: 48px; height: 48px; border-radius: 24px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+      .profile strong { display: block; font-size: 16px; color: var(--drawer-text); }
+      .profile small { color: var(--drawer-muted); font-size: 13px; }
+      .line { min-height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--drawer-divider); font-size: 15px; font-weight: 500; color: var(--drawer-text); }
+      .line:last-child { border-bottom: 0; }
+      .line i { width: 20px; color: var(--primary); font-style: normal; }
+      .line span { flex: 1; }
+      .line em { color: #9ca3af; font-style: normal; }
+      .footer { padding: 8px 14px 0; border-top: 1px solid var(--drawer-divider); }
+      .logout { min-height: 52px; border-radius: 16px; background: var(--drawer-danger-soft); border: 1px solid #fecaca; color: var(--drawer-danger); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+      .follow { margin-top: 12px; }
+      .follow p { margin: 0 0 10px; font-size: 17px; font-weight: 600; color: #64748b; }
+      .socials { display: flex; gap: 12px; }
+      .socials b { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--drawer-border); background: var(--canvas); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-C01 · Menú lateral</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone">
+        <div class="map"></div>
+        <div class="scrim"></div>
+        <aside class="drawer">
+          <div class="drawer-head">
+            <h1>Menú</h1>
+            <div class="close">×</div>
+          </div>
+          <div class="drawer-body">
+            <div class="dcard profile">
+              <div class="avatar">M</div>
+              <div style="flex:1">
+                <strong>María</strong>
+                <small>maria@correo.pe</small>
+              </div>
+              <em style="color:#9ca3af">›</em>
+            </div>
+            <div class="dcard">
+              <div class="line"><i>⌖</i><span>Pedir un servicio</span><em>›</em></div>
+              <div class="line"><i>◷</i><span>Historial de servicios</span><em>›</em></div>
+            </div>
+            <div class="dcard">
+              <div class="line"><i>?</i><span>Preguntas frecuentes</span><em>›</em></div>
+              <div class="line"><i>✉</i><span>Soporte</span><em>›</em></div>
+              <div class="line"><i>⛨</i><span>Seguridad</span><em>›</em></div>
+            </div>
+            <div class="dcard">
+              <div class="line"><i>☰</i><span>Términos de uso</span><em>›</em></div>
+              <div class="line"><i>⛨</i><span>Políticas de privacidad</span><em>›</em></div>
+            </div>
+          </div>
+          <div class="footer">
+            <div class="logout">Cerrar sesión</div>
+            <div class="follow">
+              <p>Síguenos</p>
+              <div class="socials"><b>f</b><b>ig</b><b>tt</b></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-C10 Home expandido · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .home-sheet {
+        top: 108px;
+        height: auto;
+        bottom: 72px;
+        overflow: hidden;
+        padding: 0 16px 24px;
+      }
+      .trip-card { padding: 14px; }
+      .origin-row, .dest-row { display: flex; gap: 10px; }
+      .rail { width: 24px; display: flex; flex-direction: column; align-items: center; }
+      .origin-dot { width: 22px; height: 22px; border-radius: 11px; background: var(--primary); display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+      .origin-dot i { width: 8px; height: 8px; border-radius: 4px; background: #fff; display: block; }
+      .rail-line { width: 2px; flex: 1; background: var(--border-strong); margin-top: 4px; }
+      .origin-copy { flex: 1; padding-bottom: 12px; }
+      .origin-copy small { display: block; font-size: 12px; color: var(--muted); }
+      .origin-copy strong { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }
+      .dest-dot { width: 10px; height: 10px; border-radius: 5px; background: var(--icon-muted); }
+      .dest-box { flex: 1; min-height: 54px; display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 14px; border-radius: 14px; background: var(--canvas); }
+      .dest-box span { flex: 1; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--muted); }
+      .go { width: 40px; height: 40px; border-radius: 20px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+      .shortcuts { display: flex; gap: 8px; margin-top: 12px; }
+      .chip { flex: 1; min-width: 0; height: 44px; border-radius: 14px; border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 4px; }
+      .chip.more { width: 48px; flex: none; }
+      h2.block { margin: 26px 0 12px; font-size: 18px; }
+      .rail-services { display: flex; gap: 12px; overflow: hidden; }
+      .svc { width: 164px; flex: none; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: #fff; }
+      .svc img { width: 100%; height: 123px; object-fit: cover; display: block; }
+      .svc footer { min-height: 58px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+      .svc .mini { width: 32px; height: 32px; border-radius: 16px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; margin-left: auto; }
+      .safety { margin: 26px -16px 0; padding: 20px 16px 22px; background: var(--canvas); border-top: 1px solid var(--border); }
+      .safety h2 { margin: 0 0 14px; font-size: 24px; letter-spacing: -0.5px; }
+      .bento { border-radius: 24px; overflow: hidden; color: #fff; padding: 18px; margin-bottom: 14px; }
+      .bento.red { background: linear-gradient(135deg, #b91c1c, #5c1111 55%, #1a0909); }
+      .bento.blue { background: linear-gradient(160deg, #070b14, #111e42 45%, #1d4ed8); }
+      .giant { font-size: 64px; font-weight: 700; line-height: 1; }
+      .bento h3 { margin: 8px 0 4px; font-size: 20px; }
+      .bento p { margin: 0 0 14px; opacity: 0.86; }
+      .glass { height: 40px; border-radius: 12px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 13px; font-weight: 600; }
+      .metrics { display: flex; gap: 14px; margin: 14px 0; }
+      .metrics small { display: block; font-size: 11px; letter-spacing: 0.4px; opacity: 0.8; }
+      .metrics strong { font-size: 28px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .cell { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px; font-size: 12px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-C10 · Home expandido</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone has-tabs">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="map"></div>
+        <div class="top-scrim"></div>
+        <div class="top-bar">
+          <div></div>
+          <div class="fab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/></svg></div>
+        </div>
+        <div class="sheet home-sheet">
+          <div class="handle"></div>
+          <div class="card trip-card">
+            <div class="origin-row">
+              <div class="rail"><div class="origin-dot"><i></i></div><div class="rail-line"></div></div>
+              <div class="origin-copy"><small>Punto de recojo</small><strong>Tu ubicación actual ›</strong></div>
+            </div>
+            <div class="dest-row">
+              <div class="rail" style="justify-content:center"><div class="dest-dot"></div></div>
+              <div class="dest-box"><span>¿Dónde te llevará tu chofer para remplazo?</span><div class="go">→</div></div>
+            </div>
+            <div class="shortcuts">
+              <div class="chip">Casa</div>
+              <div class="chip">Favorito 1</div>
+              <div class="chip">Favorito 2</div>
+              <div class="chip more">···</div>
+            </div>
+          </div>
+          <h2 class="block">Nuestros servicios</h2>
+          <div class="rail-services">
+            <article class="svc"><img src="../assets/services/chofer-premium.jpg" alt="" /><footer>Chofer Premium <span class="mini">→</span></footer></article>
+            <article class="svc"><img src="../assets/services/chofer-corporativo.jpg" alt="" /><footer>Chofer Corporativo <span class="mini">→</span></footer></article>
+          </div>
+          <div class="safety">
+            <h2>Cuidamos de ti y de tu familia</h2>
+            <div class="bento red">
+              <div class="giant">8</div>
+              <h3>muertes diarias</h3>
+              <p>Piensa antes de tomar el volante</p>
+              <div class="glass">Ver campaña Cuidando Vidas <span>›</span></div>
+            </div>
+            <div class="bento blue">
+              <strong>TU VIAJE SEGURO ES NUESTRA PRIORIDAD</strong>
+              <div class="metrics">
+                <div><small>FALLECIDOS 2025</small><strong>2,979</strong></div>
+                <div><small>FALLECIDOS 2026</small><strong>2,664</strong></div>
+              </div>
+              <div class="grid2">
+                <div class="cell">Retención de tu vehículo</div>
+                <div class="cell">Suspensión de brevete</div>
+                <div class="cell">Multa hasta S/ 5,500</div>
+                <div class="cell">Cárcel por muchos años</div>
+              </div>
+              <div class="glass">Infórmame más <span>›</span></div>
+            </div>
+          </div>
+        </div>
+        <nav class="client-tabs" aria-label="Menú cliente">
+          <div class="on">Pedir</div>
+          <div>Servicios</div>
+          <div>Ayuda</div>
+          <div>Perfil</div>
+        </nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

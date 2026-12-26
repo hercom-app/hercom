@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · M-00 Login</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .band { position: absolute; inset: 0 0 54%; background: #0b70fe; overflow: hidden; border-radius: 0 0 28px 28px; }
+      .band img.map { position: absolute; right: 0; top: 0; height: 120%; min-width: 140%; object-fit: cover; }
+      .mark { position: absolute; left: 50%; top: 54%; transform: translate(-50%,-50%); width: 132px; }
+      .bottom { position: absolute; left: 0; right: 0; top: 46%; bottom: 0; background: var(--canvas); padding: 0 20px; }
+      .card { margin-top: -28px; padding: 28px 20px 22px; text-align: center; border: 0; box-shadow: 0 8px 24px rgba(15,23,42,.1); }
+      .card h1 { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -.4px; }
+      .card p { margin: 10px 0 24px; font-size: 15px; line-height: 22px; color: var(--muted); }
+      .google { height: 56px; border-radius: 16px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 17px; font-weight: 700; }
+      .glyph { width: 24px; height: 24px; border-radius: 12px; background: #fff; display: grid; grid-template-columns: 12px 12px; position: relative; overflow: hidden; }
+      .glyph b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #1e293b; font-size: 13px; }
+      .legal { position: absolute; left: 22px; right: 22px; bottom: 20px; text-align: center; font-size: 12px; line-height: 17px; color: var(--secondary); }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/m-00.html">← Comparación</a><span>C · M-00 Login</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone">
+        <div class="status light"><span>9:41</span><span>LTE</span></div>
+        <div class="band">
+          <img class="map" src="../assets/login-map-blue.jpg" alt="" />
+          <img class="mark" src="../assets/hercom-mark.png" alt="Hercom" />
+        </div>
+        <div class="bottom">
+          <div class="card">
+            <h1>Cuidamos de ti y de tu familia</h1>
+            <p>Un chofer para remplazo cuando más lo necesites</p>
+            <div class="google">
+              <span class="glyph"><i style="background:#ea4335"></i><i style="background:#fbbc05"></i><i style="background:#34a853"></i><i style="background:#4285f4"></i><b>G</b></span>
+              Continuar con Google
+            </div>
+          </div>
+        </div>
+        <p class="legal">Al unirte a nuestra aplicación, aceptas nuestros <u>Términos de Uso</u> y <u>Política de Privacidad</u>.</p>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

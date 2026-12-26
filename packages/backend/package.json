@@ -69,7 +69,7 @@
     "dev": "convex dev",
     "deploy": "convex deploy",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test convex/lib/googleUserProfile.test.ts convex/lib/offerRadiusOptions.test.ts convex/lib/quoteIdentity.test.ts convex/lib/tripCallWindow.test.ts convex/lib/flowUserErrors.test.ts convex/lib/pickupLeaveWindow.test.ts convex/data/peruLocations.test.ts"
+    "test": "node --experimental-strip-types --test convex/lib/googleUserProfile.test.ts convex/lib/emailOtp.test.ts convex/lib/offerRadiusOptions.test.ts convex/lib/quoteIdentity.test.ts convex/lib/tripCallWindow.test.ts convex/lib/flowUserErrors.test.ts convex/lib/pickupLeaveWindow.test.ts convex/data/peruLocations.test.ts"
   },
   "dependencies": {
     "@auth/core": "0.37.0",

@@ -8,7 +8,7 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import { SHEET_SHADOW } from "../ui";
-import { HERCOM_COLORS, UBER_RADIUS } from "../../constants/theme";
+import { HERCOM_COLORS, MOBILITY } from "../../constants/theme";
 
 type HomeScrollSheetProps = {
   /** Alto visible al abrir la pantalla; el resto del mapa queda libre. */
@@ -73,8 +73,8 @@ export function HomeScrollSheet({
         {
           height: fullHeight,
           backgroundColor: HERCOM_COLORS.white,
-          borderTopLeftRadius: UBER_RADIUS.sheet,
-          borderTopRightRadius: UBER_RADIUS.sheet,
+          borderTopLeftRadius: MOBILITY.radius.sheet,
+          borderTopRightRadius: MOBILITY.radius.sheet,
           overflow: "hidden",
           transform: [{ translateY: sheetTranslate }],
         },

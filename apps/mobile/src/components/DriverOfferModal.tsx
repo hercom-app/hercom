@@ -14,7 +14,7 @@ import type { Id } from "@proyecto/backend/dataModel";
 import { DiscountedPrice, DiscountTag, quoteOffer } from "./FirstTripsFare";
 import { DriverPayoutCard } from "./DriverPayoutCard";
 import { DrawerIcon } from "./DrawerIcons";
-import { FloatingCircleButton } from "./uber/FloatingCircleButton";
+import { FloatingCircleButton } from "./mobility/FloatingCircleButton";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 export type DriverOfferInfo = {

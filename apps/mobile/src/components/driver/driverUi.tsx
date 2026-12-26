@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { DrawerIcon, type DrawerIconName } from "../DrawerIcons";
 import { useAppTheme } from "../../contexts/ThemeContext";
-import { HERCOM_COLORS, POPPINS, UBER_RADIUS } from "../../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 
 /** Primitivos del flujo chofer (lenguaje Yango: píldoras, grises suaves, títulos grandes). */
 
@@ -153,7 +153,7 @@ export function SoftGroup({
       style={[
         {
           backgroundColor: colors.surfaceSunken,
-          borderRadius: UBER_RADIUS.card,
+          borderRadius: MOBILITY.radius.card,
           paddingHorizontal: 16,
         },
         style,

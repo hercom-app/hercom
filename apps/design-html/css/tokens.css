@@ -1,0 +1,34 @@
+:root {
+  --primary: #0b70fe;
+  --primary-dark: #0959cc;
+  --primary-soft: #eef4fe;
+  --white: #ffffff;
+  --canvas: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #0b0b0c;
+  --muted: #5e6066;
+  --secondary: #3a3c40;
+  --border: #e6e6e1;
+  --border-strong: #cbd5e1;
+  --icon-muted: #94a3b8;
+  --success: #15803d;
+  --success-soft: #e7f6ec;
+  --danger: #c2272d;
+  --danger-soft: #fee2e2;
+  --map: #e8eef5;
+  --login-gray: #e5e5e5;
+  --drawer-canvas: #f7f8fa;
+  --drawer-border: #e5e7eb;
+  --drawer-divider: #f0f0f0;
+  --drawer-text: #111827;
+  --drawer-muted: #6b7280;
+  --drawer-danger: #dc2626;
+  --drawer-danger-soft: #fef2f2;
+  --phone-w: 390px;
+  --phone-h: 844px;
+  --radius-card: 20px;
+  --radius-control: 16px;
+  --radius-well: 12px;
+  --radius-sheet: 28px;
+  --font: "Plus Jakarta Sans", system-ui, sans-serif;
+}

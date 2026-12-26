@@ -18,7 +18,7 @@ import {
   type PickupLocationResult,
 } from "../../lib/pickupLocation";
 import { AppIcon } from "../icons/AppIcon";
-import { FloatingCircleButton } from "../uber/FloatingCircleButton";
+import { FloatingCircleButton } from "../mobility/FloatingCircleButton";
 import { UserLocationDot } from "./UserLocationDot";
 import { PinGlyph } from "./RouteIcons";
 

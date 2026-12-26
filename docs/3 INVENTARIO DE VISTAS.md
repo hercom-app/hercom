@@ -52,19 +52,20 @@ No hay árbol de rutas URL. Árbol lógico (archivos enlazados):
 
 **Contenedor:** [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx)
 
-**Menú hamburguesa:** [apps/mobile/src/components/SideDrawer.tsx](../apps/mobile/src/components/SideDrawer.tsx) (estado `menuSection` en `ClientDashboard`)
+**Barra inferior:** [apps/mobile/src/components/client/ClientTabBar.tsx](../apps/mobile/src/components/client/ClientTabBar.tsx) (estado `menuSection` en `ClientDashboard`)
 
-### 3.1 Menú lateral (drawer)
+### 3.1 Barra inferior del cliente
 
 | ID | Lo que ve el usuario | `menuSection` | Archivo |
 | --- | --- | --- | --- |
-| M-C01 | Pedir un servicio (home) | `ciudad` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) (§3.2) |
-| M-C02 | Mis servicios | `historial` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) (`ClientServiceCard` ~L274) |
-| M-C03 | Notificaciones | `notificaciones` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) |
+| M-C01 | Pedir | `ciudad` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) (§3.2) |
+| M-C02 | Servicios (activos e historial) | `historial` | [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) (`ClientServiceCard` ~L274) |
+| M-C03 | Notificaciones | `notificaciones` | Desde Perfil. [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/screens/ClientDashboard.tsx) |
+| M-C04a | Ayuda | `ayuda-hub` | [apps/mobile/src/screens/ClientHelpHubScreen.tsx](../apps/mobile/src/screens/ClientHelpHubScreen.tsx) |
 | M-C04 | Ayuda (chat soporte) | `ayuda` | [apps/mobile/src/screens/SupportChatScreen.tsx](../apps/mobile/src/screens/SupportChatScreen.tsx) |
 | M-C04b | Preguntas frecuentes | `preguntas` | [apps/mobile/src/screens/ClientFaqScreen.tsx](../apps/mobile/src/screens/ClientFaqScreen.tsx) |
 | M-C05 | Seguridad | `seguridad` | [apps/mobile/src/screens/ClientSecurityScreen.tsx](../apps/mobile/src/screens/ClientSecurityScreen.tsx) |
-| M-C06 | Mi información | `configuracion` | [apps/mobile/src/screens/ClientSettingsScreen.tsx](../apps/mobile/src/screens/ClientSettingsScreen.tsx) o [apps/mobile/src/screens/ClientIdentityForm.tsx](../apps/mobile/src/screens/ClientIdentityForm.tsx) |
+| M-C06 | Perfil / Mi información | `configuracion` | [apps/mobile/src/screens/ClientSettingsScreen.tsx](../apps/mobile/src/screens/ClientSettingsScreen.tsx) o [apps/mobile/src/screens/ClientIdentityForm.tsx](../apps/mobile/src/screens/ClientIdentityForm.tsx) |
 
 ### 3.2 Flujo «pedir un servicio» (`menuSection === ciudad`)
 
@@ -166,7 +167,8 @@ Definición: [apps/mobile/src/screens/ClientDashboard.tsx](../apps/mobile/src/sc
 
 | ID | Vista | Archivo | Cuándo |
 | --- | --- | --- | --- |
-| M-00 | Login Google | [apps/mobile/src/screens/SignInScreen.tsx](../apps/mobile/src/screens/SignInScreen.tsx) | [apps/mobile/App.tsx](../apps/mobile/App.tsx) `Unauthenticated` |
+| M-00 | Login correo o Google | [apps/mobile/src/screens/SignInScreen.tsx](../apps/mobile/src/screens/SignInScreen.tsx) | [apps/mobile/App.tsx](../apps/mobile/App.tsx) `Unauthenticated` |
+| M-00a | Correo y código de 6 dígitos | [apps/mobile/src/components/EmailSignInForm.tsx](../apps/mobile/src/components/EmailSignInForm.tsx) | |
 | M-00b | Botón Google | [apps/mobile/src/components/GoogleSignInButton.tsx](../apps/mobile/src/components/GoogleSignInButton.tsx) | |
 | M-00c | Fondo login | [apps/mobile/src/components/SignInScreenBackground.tsx](../apps/mobile/src/components/SignInScreenBackground.tsx) | |
 | M-01 | Registro chofer pendiente (post-OAuth) | [apps/mobile/src/components/PendingRegistrationSubmit.tsx](../apps/mobile/src/components/PendingRegistrationSubmit.tsx) | Envuelve `HomeScreen` |

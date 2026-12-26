@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · M-C10 Home</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .sheet { height: 468px; }
+      h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -.4px; }
+      .lead { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+      .search { min-height: 56px; border-radius: 16px; background: var(--canvas); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; }
+      .search span { flex: 1; color: var(--muted); font-weight: 500; }
+      .go { width: 40px; height: 40px; border-radius: 20px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+      .places { margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/m-c10.html">← Comparación</a><span>C · M-C10 Home</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone has-tabs">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="map"><div class="gps-dot"></div></div>
+        <div class="top-bar"><div></div><div class="fab">⛨</div></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <h1>¿A dónde vas?</h1>
+          <p class="lead">Un chofer para remplazo, cuando lo necesites.</p>
+          <div class="search"><span>¿Dónde te llevará tu chofer para remplazo?</span><div class="go">→</div></div>
+          <div class="places">
+            <div class="row"><div class="well">⌂</div><div style="flex:1"><strong>Casa</strong><small>Guardar o usar tu casa</small></div><span class="muted">›</span></div>
+            <div class="row"><div class="well">★</div><div style="flex:1"><strong>Favorito 1</strong><small>Toca para usar este destino</small></div><span class="muted">›</span></div>
+            <div class="row"><div class="well">★</div><div style="flex:1"><strong>Favorito 2</strong><small>Toca para usar este destino</small></div><span class="muted">›</span></div>
+          </div>
+        </div>
+        <nav class="client-tabs"><div class="on">Pedir</div><div>Servicios</div><div>Ayuda</div><div>Perfil</div></nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

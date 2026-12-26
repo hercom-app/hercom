@@ -26,7 +26,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react-native";
-import { TACTICAL_COLORS } from "../constants/theme";
+import { LIGHT_COLORS } from "../constants/theme";
 import { AppIcon } from "./icons/AppIcon";
 
 export type DrawerIconName =
@@ -99,7 +99,7 @@ export function DrawerIcon({
   color,
   size = 22,
 }: DrawerIconProps) {
-  const stroke = color ?? (selected ? TACTICAL_COLORS.accent : TACTICAL_COLORS.steel);
+  const stroke = color ?? (selected ? LIGHT_COLORS.accent : LIGHT_COLORS.steel);
   // Cerrar y chevron son glifos de apoyo: más pequeños que el icono de fila.
   const glyphSize = (name === "close" || name === "chevron") && size === 22 ? 18 : size;
   return <AppIcon icon={DRAWER_ICONS[name]} size={glyphSize} color={stroke} />;

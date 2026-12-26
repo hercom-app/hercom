@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · M-D03 Dinero</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .body { padding: 56px 20px 88px; }
+      .saldo { padding: 20px; margin-bottom: 16px; }
+      .saldo strong { display: block; font-size: 34px; margin-top: 4px; }
+      .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; display: flex; border-top: 1px solid var(--border); }
+      .tabs div { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); }
+      .tabs .on { color: var(--ink); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/index.html">← Comparación</a><span>C · M-D03</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="body">
+          <h1 class="title-xl">Dinero</h1>
+          <div class="card saldo"><small class="muted">Saldo disponible</small><strong>S/ 86.00</strong></div>
+          <div class="cta">Recargar</div>
+          <div class="card" style="margin-top:16px;padding:0 16px">
+            <div class="row"><div class="well">↓</div><div style="flex:1"><strong>Viaje Lince</strong><small>Hoy · comisión</small></div><strong>− S/ 8.00</strong></div>
+            <div class="row"><div class="well">↑</div><div style="flex:1"><strong>Recarga</strong><small>Ayer</small></div><strong>+ S/ 50.00</strong></div>
+          </div>
+        </div>
+        <nav class="tabs"><div>Servicio</div><div>Lista</div><div class="on">Dinero</div><div>Chats</div><div>Perfil</div></nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

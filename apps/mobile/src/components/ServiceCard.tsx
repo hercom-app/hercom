@@ -5,7 +5,7 @@ import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { PassengerBanner } from "./PassengerBanner";
 import { SlideToConfirm } from "./SlideToConfirm";
-import { TripSecurityPin } from "./uber/TripSecurityPin";
+import { TripSecurityPin } from "./mobility/TripSecurityPin";
 import { TripChatSheet } from "./TripChatSheet";
 import { TripCallRoundAction } from "./TripCallRoundAction";
 import { DrawerIcon } from "./DrawerIcons";

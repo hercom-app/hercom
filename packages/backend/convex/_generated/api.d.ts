@@ -8,11 +8,13 @@
  * @module
  */
 
+import type * as HercomEmailOtp from "../HercomEmailOtp.js";
 import type * as accountCleanup from "../accountCleanup.js";
 import type * as accountDeletion from "../accountDeletion.js";
 import type * as adminLogs from "../adminLogs.js";
 import type * as appErrors from "../appErrors.js";
 import type * as auth from "../auth.js";
+import type * as authOtpMail from "../authOtpMail.js";
 import type * as corporateQuotes from "../corporateQuotes.js";
 import type * as crons from "../crons.js";
 import type * as data_countryCatalog from "../data/countryCatalog.js";
@@ -39,6 +41,7 @@ import type * as lib_driverOfferDiscovery from "../lib/driverOfferDiscovery.js";
 import type * as lib_driverPayout from "../lib/driverPayout.js";
 import type * as lib_driverPublicPhoto from "../lib/driverPublicPhoto.js";
 import type * as lib_driverTopUpPackages from "../lib/driverTopUpPackages.js";
+import type * as lib_emailOtp from "../lib/emailOtp.js";
 import type * as lib_ensureAuthUser from "../lib/ensureAuthUser.js";
 import type * as lib_factilizaResponse from "../lib/factilizaResponse.js";
 import type * as lib_fetchFactilizaDni from "../lib/fetchFactilizaDni.js";
@@ -47,6 +50,7 @@ import type * as lib_fetchVerificaPeDni from "../lib/fetchVerificaPeDni.js";
 import type * as lib_fetchVerificaPeLicense from "../lib/fetchVerificaPeLicense.js";
 import type * as lib_firstTrips from "../lib/firstTrips.js";
 import type * as lib_geoDistance from "../lib/geoDistance.js";
+import type * as lib_gmailSmtp from "../lib/gmailSmtp.js";
 import type * as lib_googleUserProfile from "../lib/googleUserProfile.js";
 import type * as lib_identity from "../lib/identity.js";
 import type * as lib_identityServiceErrors from "../lib/identityServiceErrors.js";
@@ -109,11 +113,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  HercomEmailOtp: typeof HercomEmailOtp;
   accountCleanup: typeof accountCleanup;
   accountDeletion: typeof accountDeletion;
   adminLogs: typeof adminLogs;
   appErrors: typeof appErrors;
   auth: typeof auth;
+  authOtpMail: typeof authOtpMail;
   corporateQuotes: typeof corporateQuotes;
   crons: typeof crons;
   "data/countryCatalog": typeof data_countryCatalog;
@@ -140,6 +146,7 @@ declare const fullApi: ApiFromModules<{
   "lib/driverPayout": typeof lib_driverPayout;
   "lib/driverPublicPhoto": typeof lib_driverPublicPhoto;
   "lib/driverTopUpPackages": typeof lib_driverTopUpPackages;
+  "lib/emailOtp": typeof lib_emailOtp;
   "lib/ensureAuthUser": typeof lib_ensureAuthUser;
   "lib/factilizaResponse": typeof lib_factilizaResponse;
   "lib/fetchFactilizaDni": typeof lib_fetchFactilizaDni;
@@ -148,6 +155,7 @@ declare const fullApi: ApiFromModules<{
   "lib/fetchVerificaPeLicense": typeof lib_fetchVerificaPeLicense;
   "lib/firstTrips": typeof lib_firstTrips;
   "lib/geoDistance": typeof lib_geoDistance;
+  "lib/gmailSmtp": typeof lib_gmailSmtp;
   "lib/googleUserProfile": typeof lib_googleUserProfile;
   "lib/identity": typeof lib_identity;
   "lib/identityServiceErrors": typeof lib_identityServiceErrors;

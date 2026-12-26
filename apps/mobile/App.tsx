@@ -14,11 +14,11 @@ import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import * as SecureStore from "expo-secure-store";
 import {
   useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from "@expo-google-fonts/plus-jakarta-sans";
 import { AppErrorBoundary } from "./src/components/AppErrorBoundary";
 import { AppErrorBridge } from "./src/components/AppErrorBridge";
 import { BrandSplash } from "./src/components/BrandSplash";
@@ -85,10 +85,10 @@ function App() {
   useEasUpdate();
   const nativeSplashHidden = useRef(false);
   const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
   });
 
   const onBrandSplashPainted = useCallback(() => {
@@ -197,7 +197,7 @@ function AuthChrome() {
       ) : null}
       <PhotoSourceHost />
       <StatusBar
-        style={onBrandSplash || scheme === "dark" ? "light" : "dark"}
+        style={onBrandSplash ? "light" : "dark"}
       />
     </SafeAreaView>
   );

@@ -3,7 +3,7 @@ import { Linking, ScrollView, View } from "react-native";
 import type { Doc } from "@proyecto/backend/dataModel";
 import { DriverSheet, DriverSheetRow } from "./DriverSheet";
 import { NearbyHealthModal } from "../HelpFab";
-import { TripSecurityPin } from "../uber/TripSecurityPin";
+import { TripSecurityPin } from "../mobility/TripSecurityPin";
 import { HELP_CONTACTS } from "../../constants/helpContacts";
 import { canShareLiveTrip } from "../../lib/serviceStatus";
 

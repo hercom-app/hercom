@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useAppTheme } from "../contexts/ThemeContext";
 import { CLIENT_ACCOUNT_CANVAS } from "./client/ClientAccountUi";
-import { UberScreenHeader } from "./uber/UberScreenHeader";
+import { MobilityHeader } from "./mobility/MobilityHeader";
 
 type AccountScreenShellProps = {
   title: string;
   subtitle?: string;
   onOpenMenu?: () => void;
+  onBack?: () => void;
   children: ReactNode;
   /** `passenger` = canvas Mobility/Figma (Mi Información). `tactical` = legado. */
   variant?: "light" | "tactical" | "passenger";
@@ -18,6 +19,7 @@ export function AccountScreenShell({
   title,
   subtitle,
   onOpenMenu,
+  onBack,
   children,
   variant = "light",
 }: AccountScreenShellProps) {
@@ -30,10 +32,11 @@ export function AccountScreenShell({
         backgroundColor: passenger ? CLIENT_ACCOUNT_CANVAS : colors.base,
       }}
     >
-      <UberScreenHeader
+      <MobilityHeader
         title={title}
         subtitle={subtitle}
         onOpenMenu={onOpenMenu}
+        onBack={onBack}
         variant="stack"
         {...(passenger
           ? {

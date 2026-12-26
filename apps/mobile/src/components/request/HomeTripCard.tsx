@@ -245,14 +245,14 @@ export function HomeTripCard({
         >
           <View
             style={{
-              minHeight: 54,
+              minHeight: 56,
               flexDirection: "row",
               alignItems: "center",
               gap: 10,
               paddingLeft: 14,
               paddingRight: 7,
               paddingVertical: 7,
-              borderRadius: RADIUS.control,
+              borderRadius: 16,
               backgroundColor: HERCOM_COLORS.surfaceMuted,
             }}
           >

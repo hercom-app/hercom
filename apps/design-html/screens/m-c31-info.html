@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-C31 Mi información · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .phone { background: var(--drawer-canvas); }
+      .avatar-wrap { width: 112px; height: 112px; margin: 12px auto 22px; position: relative; }
+      .avatar { width: 112px; height: 112px; border-radius: 56px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; }
+      .cam { position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; border-radius: 17px; background: var(--primary); color: #fff; border: 3px solid var(--drawer-canvas); display: flex; align-items: center; justify-content: center; }
+      .fields { margin: 0 16px; background: #fff; border: 1px solid var(--drawer-border); border-radius: 18px; overflow: hidden; }
+      .row { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--drawer-divider); }
+      .row:last-child { border-bottom: 0; }
+      .row span { color: var(--drawer-muted); font-size: 14px; max-width: 42%; }
+      .row strong { flex: 1; text-align: right; font-size: 14px; font-weight: 500; color: var(--drawer-text); }
+      .save { margin: 18px 16px 0; }
+      .mode { margin: 16px 16px 0; min-height: 52px; border-radius: 16px; border: 1.5px solid var(--primary); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; }
+      .del { margin-top: 18px; text-align: center; color: #dc2626; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-C31 · Mi información</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone has-tabs">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <header class="account-header">
+          <div class="back-hit"></div>
+          <h1>Mi información</h1>
+          <div class="back-hit"></div>
+        </header>
+        <div class="avatar-wrap">
+          <div class="avatar">M</div>
+          <div class="cam">◉</div>
+        </div>
+        <div class="fields">
+          <div class="row"><span>Nombres</span><strong>María Fernanda</strong></div>
+          <div class="row"><span>Apellido paterno</span><strong>Quispe</strong></div>
+          <div class="row"><span>Apellido materno</span><strong>Rojas</strong></div>
+          <div class="row"><span>Correo</span><strong>maria@correo.pe</strong></div>
+        </div>
+        <div class="save cta">Guardar cambios</div>
+        <div class="mode">Modo conductor</div>
+        <div class="del">Eliminar cuenta</div>
+        <nav class="client-tabs" aria-label="Menú cliente">
+          <div>Pedir</div>
+          <div>Servicios</div>
+          <div>Ayuda</div>
+          <div class="on">Perfil</div>
+        </nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

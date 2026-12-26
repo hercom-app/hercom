@@ -12,8 +12,8 @@ import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { AvailabilityToggle } from "../AvailabilityToggle";
 import { DrawerIcon } from "../DrawerIcons";
 import { ServiceCard } from "../ServiceCard";
-import { MapScreenLayout } from "../uber/MapScreenLayout";
-import { UberBottomSheet } from "../uber/UberBottomSheet";
+import { MapScreenLayout } from "../mobility/MapScreenLayout";
+import { MobilitySheet } from "../mobility/MobilitySheet";
 import { formatWalletBalance } from "../../lib/driverWalletDisplay";
 import { useDriverTopInset } from "./DriverShellInset";
 import { HERCOM_COLORS, POPPINS, TABULAR } from "../../constants/theme";
@@ -170,7 +170,7 @@ export function DriverServiceHome({
 
   const sheet =
     activeService !== undefined ? (
-      <UberBottomSheet
+      <MobilitySheet
         height={Math.round(Dimensions.get("window").height * 0.58)}
         style={{ paddingBottom: 8 }}
       >
@@ -197,10 +197,10 @@ export function DriverServiceHome({
             </View>
           ))}
         </ScrollView>
-      </UberBottomSheet>
+      </MobilitySheet>
     ) : (
-      <UberBottomSheet style={{ paddingBottom: 12 }}>
-        <View style={{ paddingHorizontal: 16, gap: 12 }}>
+      <MobilitySheet style={{ paddingBottom: 12 }}>
+        <View style={{ paddingHorizontal: 20, gap: 12 }}>
           <View
             style={{
               flexDirection: "row",
@@ -264,7 +264,7 @@ export function DriverServiceHome({
             onConnectBlocked={onConnectBlocked}
           />
         </View>
-      </UberBottomSheet>
+      </MobilitySheet>
     );
 
   return (

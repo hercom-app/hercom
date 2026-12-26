@@ -1,0 +1,8 @@
+{
+  "name": "@proyecto/design-html",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve -l 4173 ."
+  }
+}

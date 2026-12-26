@@ -51,13 +51,13 @@ import { TripChatSheet } from "../components/TripChatSheet";
 import { TripCallRoundAction } from "../components/TripCallRoundAction";
 import { useTripCall } from "../components/TripCallHost";
 import { canPlaceTripCall, canUseTripChat } from "../lib/tripCallWindow";
-import { HamburgerButton } from "../components/HamburgerButton";
 import { ClientDriverArrivedView } from "../components/client/ClientDriverArrivedView";
+import { ClientTabBar, type ClientTab } from "../components/client/ClientTabBar";
 import { HelpFab } from "../components/HelpFab";
 import { AdvanceDeadlineNotice } from "../components/AdvanceDeadlineNotice";
 import { RateServiceStars } from "../components/RateServiceStars";
-import { SideDrawer } from "../components/SideDrawer";
 import { ClientFaqScreen } from "./ClientFaqScreen";
+import { ClientHelpHubScreen } from "./ClientHelpHubScreen";
 import { ClientSecurityScreen } from "./ClientSecurityScreen";
 import { ClientSettingsScreen } from "./ClientSettingsScreen";
 import { SupportChatScreen } from "./SupportChatScreen";
@@ -68,11 +68,10 @@ import {
   LocationChip,
   MapScreenLayout,
   TripSecurityPin,
-  UberBottomSheet,
-  UberScreenHeader,
-} from "../components/uber";
+  MobilitySheet,
+  MobilityHeader,
+} from "../components/mobility";
 import {
-  TacticalButton,
   TacticalInput,
   TacticalLabel,
   TacticalStatus,
@@ -143,8 +142,7 @@ import { ExtendTripPanel } from "../components/ExtendTripPanel";
 import { ServiceScheduleNotice } from "../components/ServiceScheduleNotice";
 import { canClientExtendTrip } from "../lib/tripExtension";
 import { formatServiceStopsLabel } from "../lib/wazeNavigation";
-import { useAppMode } from "../contexts/AppModeContext";
-import { HERCOM_COLORS, MOBILITY, TACTICAL_BORDER, TACTICAL_COLORS, TACTICAL_RADIUS, MONO, POPPINS } from "../constants/theme";
+import { HERCOM_COLORS, LIGHT_COLORS, MOBILITY, MONO, POPPINS } from "../constants/theme";
 import { useAndroidBackHandler } from "../hooks/useAndroidBackHandler";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { endExclusive, tryBeginExclusive } from "../lib/exclusiveAction";
@@ -1509,7 +1507,7 @@ function ClientServiceCard({
           {offerError !== null && selectedOffer === null && (
             <Text
               className="mt-1 text-xs"
-              style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.danger }}
+              style={{ fontFamily: MONO.medium, color: LIGHT_COLORS.danger }}
             >
               {offerError}
             </Text>
@@ -1863,7 +1861,6 @@ export function ClientDashboard({
   initialMenuSection?: string;
 } = {}) {
   const insets = useSafeAreaInsets();
-  const { userName } = useAppMode();
   const meQuery = useQuery(api.users.getMe);
   const meCache = useRef<typeof meQuery>(undefined);
   if (meQuery !== undefined) {
@@ -1897,8 +1894,8 @@ export function ClientDashboard({
   };
   const countryCode = market?.countryCode ?? DEFAULT_COUNTRY_CODE;
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [menuSection, setMenuSection] = useState(initialMenuSection);
+  const supportUnread = useQuery(api.support.getMyUnreadCount) ?? 0;
   const [flowStep, setFlowStep] = useState<"compose" | "confirm">(() => {
     const draft = peekClientRequestDraft();
     if (draft === null) {
@@ -2628,10 +2625,6 @@ export function ClientDashboard({
   }, [requestInProgress, requestClock]);
 
   const handleAndroidBack = useCallback(() => {
-    if (menuOpen) {
-      setMenuOpen(false);
-      return true;
-    }
     if (pinField !== null) {
       setPinField(null);
       return true;
@@ -2652,10 +2645,23 @@ export function ClientDashboard({
     }
     if (selectedActiveServiceId !== null) {
       setSelectedActiveServiceId(null);
+      setMenuSection("historial");
       return true;
     }
     if (requestingAnother && flowStep === "compose") {
       setRequestingAnother(false);
+      return true;
+    }
+    if (
+      menuSection === "preguntas" ||
+      menuSection === "ayuda" ||
+      menuSection === "seguridad"
+    ) {
+      setMenuSection("ayuda-hub");
+      return true;
+    }
+    if (menuSection === "notificaciones") {
+      setMenuSection("configuracion");
       return true;
     }
     if (menuSection !== "ciudad") {
@@ -2665,7 +2671,6 @@ export function ClientDashboard({
     }
     return false;
   }, [
-    menuOpen,
     pinField,
     addressSearchField,
     editingFromConfirm,
@@ -3029,7 +3034,7 @@ export function ClientDashboard({
       setRequestingAnother(false);
       setSelectedActiveServiceId(null);
       setMessage("Solicitud enviada. Espera ofertas y elige un chofer.");
-      setMenuSection("ciudad");
+      setMenuSection("historial");
     } catch (submitError) {
       setError(
         convexErrorMessage(submitError, "No se pudo crear la solicitud."),
@@ -3040,33 +3045,70 @@ export function ClientDashboard({
     }
   }
 
-  const drawer = (
-    <SideDrawer
-      visible={menuOpen}
-      onClose={() => setMenuOpen(false)}
-      userName={userName}
-      userEmail={me?.email}
-      avatarUrl={me?.selfieUrl}
-      activeItem={menuSection}
-      onSelectItem={(key) => {
-        setMenuSection(key);
-        if (key === "ciudad") {
-          setFlowStep("compose");
-          setRequestingAnother(false);
-          setSelectedActiveServiceId(null);
-        }
+  const clientTab: ClientTab =
+    menuSection === "historial"
+      ? "servicios"
+      : menuSection === "preguntas" ||
+          menuSection === "ayuda" ||
+          menuSection === "seguridad" ||
+          menuSection === "ayuda-hub"
+        ? "ayuda"
+        : menuSection === "configuracion" || menuSection === "notificaciones"
+          ? "perfil"
+          : "pedir";
+
+  function selectClientTab(tab: ClientTab) {
+    setSelectedActiveServiceId(null);
+    setRequestingAnother(false);
+    setFlowStep("compose");
+    if (tab === "pedir") {
+      setMenuSection("ciudad");
+      return;
+    }
+    if (tab === "servicios") {
+      setMenuSection("historial");
+      return;
+    }
+    if (tab === "ayuda") {
+      setMenuSection("ayuda-hub");
+      return;
+    }
+    setMenuSection("configuracion");
+  }
+
+  const tabBar = (
+    <ClientTabBar
+      active={clientTab}
+      onChange={selectClientTab}
+      badges={{
+        servicios: activeClientServices.length,
+        ayuda: supportUnread,
+        perfil: unreadNotifications,
       }}
     />
   );
+
+  if (menuSection === "ayuda-hub") {
+    return (
+      <View className="flex-1">
+        <ClientHelpHubScreen
+          onOpenFaq={() => setMenuSection("preguntas")}
+          onOpenSupport={() => setMenuSection("ayuda")}
+          onOpenSecurity={() => setMenuSection("seguridad")}
+        />
+        {tabBar}
+      </View>
+    );
+  }
 
   if (menuSection === "preguntas") {
     return (
       <View className="flex-1">
         <ClientFaqScreen
-          onOpenMenu={() => setMenuOpen(true)}
+          onBack={() => setMenuSection("ayuda-hub")}
           onOpenSupport={() => setMenuSection("ayuda")}
         />
-        {drawer}
+        {tabBar}
       </View>
     );
   }
@@ -3074,8 +3116,8 @@ export function ClientDashboard({
   if (menuSection === "ayuda") {
     return (
       <View className="flex-1">
-        <SupportChatScreen onOpenMenu={() => setMenuOpen(true)} />
-        {drawer}
+        <SupportChatScreen onBack={() => setMenuSection("ayuda-hub")} />
+        {tabBar}
       </View>
     );
   }
@@ -3084,12 +3126,12 @@ export function ClientDashboard({
     return (
       <View className="flex-1">
         <ClientSecurityScreen
-          onOpenMenu={() => setMenuOpen(true)}
+          onBack={() => setMenuSection("ayuda-hub")}
           {...(userCoords !== null
             ? { fallbackCenter: { lat: userCoords.lat, lng: userCoords.lng } }
             : {})}
         />
-        {drawer}
+        {tabBar}
       </View>
     );
   }
@@ -3097,23 +3139,29 @@ export function ClientDashboard({
   if (menuSection === "configuracion") {
     return (
       <View className="flex-1">
-        <ClientSettingsScreen onBack={() => setMenuSection("ciudad")} />
-        {drawer}
+        <ClientSettingsScreen
+          onOpenNotifications={() => setMenuSection("notificaciones")}
+        />
+        {tabBar}
       </View>
     );
   }
 
-  if (menuSection === "historial" || menuSection === "notificaciones") {
+  if (
+    menuSection === "notificaciones" ||
+    (menuSection === "historial" &&
+      (services === undefined || activeClientServices.length === 0))
+  ) {
     return (
-      <View className="flex-1" style={{ backgroundColor: TACTICAL_COLORS.base }}>
-        <UberScreenHeader
+      <View className="flex-1" style={{ backgroundColor: LIGHT_COLORS.base }}>
+        <MobilityHeader
           title={
-            menuSection === "notificaciones"
-              ? "Notificaciones"
-              : "Historial de servicios"
+            menuSection === "notificaciones" ? "Notificaciones" : "Servicios"
           }
           titleFontSize={menuSection === "historial" ? 22 : undefined}
-          onOpenMenu={() => setMenuOpen(true)}
+          {...(menuSection === "notificaciones"
+            ? { onBack: () => setMenuSection("configuracion") }
+            : {})}
         />
 
         <ScrollView
@@ -3153,8 +3201,8 @@ export function ClientDashboard({
                     key={notification._id}
                     className="mb-2 p-3"
                     style={{
-                      backgroundColor: TACTICAL_COLORS.surfaceSunken,
-                      borderRadius: TACTICAL_RADIUS.sharp,
+                      backgroundColor: LIGHT_COLORS.surfaceSunken,
+                      borderRadius: MOBILITY.radius.control,
                     }}
                   >
                     <TacticalLabel tone="text">
@@ -3168,7 +3216,7 @@ export function ClientDashboard({
               )}
             </UiCard>
           ) : services === undefined ? (
-            <ActivityIndicator color={TACTICAL_COLORS.accent} />
+            <ActivityIndicator color={LIGHT_COLORS.accent} />
           ) : finishedClientServices.length === 0 ? (
             <View style={{ alignItems: "center", paddingTop: 8 }}>
               <Image
@@ -3242,7 +3290,7 @@ export function ClientDashboard({
             </>
           )}
         </ScrollView>
-        {drawer}
+        {tabBar}
       </View>
     );
   }
@@ -3260,7 +3308,7 @@ export function ClientDashboard({
 
   // ——— Home: lista de viajes activos, luego el que elija ———
   if (
-    menuSection === "ciudad" &&
+    menuSection === "historial" &&
     flowStep === "compose" &&
     !addressSearchActive &&
     pinField === null &&
@@ -3271,7 +3319,7 @@ export function ClientDashboard({
   ) {
     return (
       <View className="flex-1" style={{ backgroundColor: HERCOM_COLORS.canvas }}>
-        <UberScreenHeader title="Tus servicios" onOpenMenu={() => setMenuOpen(true)} />
+        <MobilityHeader title="Servicios" />
         <ScrollView
           className="flex-1"
           contentContainerStyle={{
@@ -3318,7 +3366,10 @@ export function ClientDashboard({
             />
             <TouchableOpacity
               activeOpacity={0.75}
-              onPress={() => setSelectedActiveServiceId(service._id)}
+              onPress={() => {
+                setMenuSection("ciudad");
+                setSelectedActiveServiceId(service._id);
+              }}
             >
               <View
                 style={{
@@ -3384,7 +3435,7 @@ export function ClientDashboard({
                     marginTop: 6,
                     fontFamily: POPPINS.medium,
                     fontSize: 13,
-                    color: TACTICAL_COLORS.text,
+                    color: LIGHT_COLORS.text,
                   }}
                 >
                   {service.forSelf === false
@@ -3431,12 +3482,34 @@ export function ClientDashboard({
             </View>
             );
           })}
+          {finishedClientServices.length > 0 ? (
+            <>
+              <Text
+                style={{
+                  marginTop: 8,
+                  marginBottom: 12,
+                  fontFamily: POPPINS.bold,
+                  fontSize: 18,
+                  color: HERCOM_COLORS.text,
+                }}
+              >
+                Historial
+              </Text>
+              {finishedClientServices.map((service) => (
+                <ClientServiceCard
+                  key={service._id}
+                  service={service}
+                  userLocation={userCoords}
+                />
+              ))}
+            </>
+          ) : null}
         </ScrollView>
         <View
           style={{
             paddingHorizontal: 16,
             paddingTop: 12,
-            paddingBottom: insets.bottom + 12,
+            paddingBottom: 12,
             backgroundColor: HERCOM_COLORS.canvas,
             borderTopWidth: 1,
             borderTopColor: HERCOM_COLORS.border,
@@ -3444,6 +3517,7 @@ export function ClientDashboard({
         >
           <TouchableOpacity
             onPress={() => {
+              setMenuSection("ciudad");
               setRequestingAnother(true);
               setFlowStep("compose");
             }}
@@ -3484,7 +3558,7 @@ export function ClientDashboard({
             </Text>
           </TouchableOpacity>
         </View>
-        {drawer}
+        {tabBar}
       </View>
     );
   }
@@ -3500,7 +3574,10 @@ export function ClientDashboard({
       <View className="flex-1">
         <ClientDriverArrivedView
           service={selectedActiveService}
-          onBack={() => setSelectedActiveServiceId(null)}
+          onBack={() => {
+            setSelectedActiveServiceId(null);
+            setMenuSection("historial");
+          }}
           onShareArrival={() => setArrivedShareOpen(true)}
         />
         <LiveTripMapModal
@@ -3509,7 +3586,6 @@ export function ClientDashboard({
           onClose={() => setArrivedShareOpen(false)}
           title="Compartir llegada"
         />
-        {drawer}
       </View>
     );
   }
@@ -3542,7 +3618,10 @@ export function ClientDashboard({
             <View className="flex-row items-center gap-3">
               <FloatingCircleButton
                 accessibilityLabel="Volver a tus servicios"
-                onPress={() => setSelectedActiveServiceId(null)}
+                onPress={() => {
+                  setSelectedActiveServiceId(null);
+                  setMenuSection("historial");
+                }}
               >
                 <Ionicons name="chevron-back" size={26} color={HERCOM_COLORS.text} />
               </FloatingCircleButton>
@@ -3569,7 +3648,6 @@ export function ClientDashboard({
             </ClientActiveTripSheet>
           }
         />
-        {drawer}
       </View>
     );
   }
@@ -3630,7 +3708,6 @@ export function ClientDashboard({
           onCancel={() => setPinField(null)}
           onConfirm={applyPinResult}
         />
-        {drawer}
       </View>
     );
   }
@@ -3653,7 +3730,7 @@ export function ClientDashboard({
         />
         <View className="flex-1 justify-end">
         <Animated.View style={{ transform: [{ translateY: routeSheetRise }] }}>
-        <UberBottomSheet height={addressSheetHeight}>
+        <MobilitySheet height={addressSheetHeight}>
           <View className="flex-row items-center px-2 pb-2">
             <View style={{ width: 44 }} />
             <Text
@@ -3673,7 +3750,7 @@ export function ClientDashboard({
               className="h-11 w-11 items-center justify-center"
               hitSlop={8}
             >
-              <CloseGlyph size={20} color={TACTICAL_COLORS.steel} />
+              <CloseGlyph size={20} color={LIGHT_COLORS.steel} />
             </TouchableOpacity>
           </View>
           <ScrollView
@@ -3849,7 +3926,7 @@ export function ClientDashboard({
               </TouchableOpacity>
             </View>
           ) : null}
-        </UberBottomSheet>
+        </MobilitySheet>
         </Animated.View>
         </View>
       </View>
@@ -3903,10 +3980,6 @@ export function ClientDashboard({
             }
             topOverlay={
               <View className="flex-row items-center gap-3">
-                <HamburgerButton
-                  onPress={() => setMenuOpen(true)}
-                  variant="light"
-                />
                 {/*
                   Waze: en el home no mostramos el origen; se define al buscar destino o en confirmar.
                 {origin.trim() !== "" ? (
@@ -3945,7 +4018,7 @@ export function ClientDashboard({
                   addressRegion={addressRegion}
                   {...(gpsBias !== undefined ? { gpsCenter: gpsBias } : {})}
                   error={error}
-                  bottomInset={insets.bottom}
+                  bottomInset={8}
                   onSearchPress={() => openAddressSearch("origin")}
                   onLocateHome={() => setPinField("home")}
                   onSetHome={(place) =>
@@ -3994,7 +4067,7 @@ export function ClientDashboard({
               onDismiss={() => setLocationPrompt("hidden")}
             />
           )}
-        {drawer}
+        {!addressSearchActive ? tabBar : null}
       </View>
     );
   }
@@ -4064,21 +4137,21 @@ export function ClientDashboard({
           </View>
         }
         bottomSheet={
-          <UberBottomSheet height={confirmSheetHeight}>
+          <MobilitySheet height={confirmSheetHeight}>
             <ScrollView
               style={{ flex: 1 }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                paddingHorizontal: 16,
+                paddingHorizontal: 20,
                 paddingBottom: 12,
               }}
             >
               <Text
                 style={{
                   fontFamily: POPPINS.bold,
-                  fontSize: 18,
-                  lineHeight: 24,
+                  fontSize: 28,
+                  lineHeight: 32,
                   color: HERCOM_COLORS.text,
                   marginBottom: 12,
                 }}
@@ -4369,7 +4442,7 @@ export function ClientDashboard({
                 <TacticalText
                   size={13}
                   className="mb-2 text-center"
-                  style={{ color: TACTICAL_COLORS.danger }}
+                  style={{ color: LIGHT_COLORS.danger }}
                 >
                   {error}
                 </TacticalText>
@@ -4407,10 +4480,9 @@ export function ClientDashboard({
                 )}
               </TouchableOpacity>
             </View>
-          </UberBottomSheet>
+          </MobilitySheet>
         }
       />
-      {drawer}
     </View>
   );
 }

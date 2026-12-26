@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · M-C14 Confirmar</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .phone { background: var(--canvas); }
+      .body { padding: 8px 20px 108px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+      .block { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+      .hours { display: flex; gap: 8px; margin-bottom: 18px; }
+      .hours div { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 0; text-align: center; font-weight: 700; }
+      .fare { background: var(--primary-soft); border-radius: 20px; padding: 14px 16px; }
+      .foot { position: absolute; left: 20px; right: 20px; bottom: 24px; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/m-c14.html">← Comparación</a><span>C · M-C14 Confirmar</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <header class="header"><div class="side">‹</div><h1>Confirmar viaje</h1><div class="side"></div></header>
+        <div class="body">
+          <h2 class="title-xl">¿Cuándo te recogemos?</h2>
+          <p class="block">Fecha</p>
+          <div class="chips"><span class="chip">Hoy</span><span class="chip">Mañana</span><span class="chip">Vie 27</span><span class="chip">Sáb 28</span></div>
+          <p class="block">Hora · Sin elegir</p>
+          <p class="block">¿Cuánto tiempo necesitas?</p>
+          <div class="hours"><div>2h</div><div>3h</div><div>4h</div><div>5h</div></div>
+          <p class="block">¿Para quién es el servicio?</p>
+          <div class="chips"><span class="chip">Para mí</span><span class="chip">Otra persona</span></div>
+          <div class="fare"><small class="muted">Tarifa estimada</small><strong style="display:block;margin-top:4px">Elige la fecha, la hora y el tiempo</strong></div>
+        </div>
+        <div class="foot"><div class="cta off">Buscar choferes</div></div>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

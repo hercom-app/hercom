@@ -2,24 +2,23 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
-import * as SecureStore from "expo-secure-store";
 import {
-  applyColorScheme,
-  TACTICAL_BORDER,
-  TACTICAL_BORDER_SOFT,
-  TACTICAL_COLORS,
-  TACTICAL_GLOW,
-  TACTICAL_GRID_LINE,
+  HERCOM_COLORS,
+  LIGHT_COLORS,
   type AppColorScheme,
   type ThemeColors,
 } from "../constants/theme";
 
-const SCHEME_KEY = "hercomColorScheme";
+const EMPTY_GLOW = {
+  shadowColor: "transparent",
+  shadowOpacity: 0,
+  shadowRadius: 0,
+  shadowOffset: { width: 0, height: 0 },
+  elevation: 0,
+} as const;
 
 type ThemeContextValue = {
   scheme: AppColorScheme;
@@ -27,52 +26,34 @@ type ThemeContextValue = {
   border: string;
   borderSoft: string;
   gridLine: string;
-  glow: typeof TACTICAL_GLOW;
+  glow: typeof EMPTY_GLOW;
   setScheme: (scheme: AppColorScheme) => Promise<void>;
   toggleScheme: () => Promise<void>;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-async function loadStoredScheme(): Promise<AppColorScheme> {
-  const stored = await SecureStore.getItemAsync(SCHEME_KEY);
-  return stored === "dark" ? "dark" : "light";
-}
+const LIGHT_VALUE: ThemeContextValue = {
+  scheme: "light",
+  colors: LIGHT_COLORS,
+  border: HERCOM_COLORS.border,
+  borderSoft: HERCOM_COLORS.border,
+  gridLine: "transparent",
+  glow: EMPTY_GLOW,
+  setScheme: async () => undefined,
+  toggleScheme: async () => undefined,
+};
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [scheme, setSchemeState] = useState<AppColorScheme>("light");
-
-  useEffect(() => {
-    void (async () => {
-      const stored = await loadStoredScheme();
-      applyColorScheme(stored);
-      setSchemeState(stored);
-    })();
-  }, []);
-
-  const setScheme = useCallback(async (next: AppColorScheme) => {
-    applyColorScheme(next);
-    setSchemeState(next);
-    await SecureStore.setItemAsync(SCHEME_KEY, next);
-  }, []);
-
-  const toggleScheme = useCallback(async () => {
-    const next: AppColorScheme = scheme === "dark" ? "light" : "dark";
-    await setScheme(next);
-  }, [scheme, setScheme]);
-
+  const setScheme = useCallback(async (_scheme: AppColorScheme) => undefined, []);
+  const toggleScheme = useCallback(async () => undefined, []);
   const value = useMemo(
     (): ThemeContextValue => ({
-      scheme,
-      colors: TACTICAL_COLORS,
-      border: TACTICAL_BORDER,
-      borderSoft: TACTICAL_BORDER_SOFT,
-      gridLine: TACTICAL_GRID_LINE,
-      glow: TACTICAL_GLOW,
+      ...LIGHT_VALUE,
       setScheme,
       toggleScheme,
     }),
-    [scheme, setScheme, toggleScheme],
+    [setScheme, toggleScheme],
   );
 
   return (
@@ -83,16 +64,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useAppTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
   if (context === null) {
-    return {
-      scheme: "light",
-      colors: TACTICAL_COLORS,
-      border: TACTICAL_BORDER,
-      borderSoft: TACTICAL_BORDER_SOFT,
-      gridLine: TACTICAL_GRID_LINE,
-      glow: TACTICAL_GLOW,
-      setScheme: async () => undefined,
-      toggleScheme: async () => undefined,
-    };
+    return LIGHT_VALUE;
   }
   return context;
 }

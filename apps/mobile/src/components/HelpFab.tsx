@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { HELP_CONTACTS } from "../constants/helpContacts";
 import { DrawerIcon } from "./DrawerIcons";
 import { HERCOM_COLORS, ICON, MOBILITY, POPPINS } from "../constants/theme";
-import { FloatingCircleButton } from "./uber/FloatingCircleButton";
+import { FloatingCircleButton } from "./mobility/FloatingCircleButton";
 import {
   fetchNearbyHealthCenters,
   formatDistanceKm,
@@ -31,8 +31,8 @@ import {
   TacticalTitle,
 } from "./tactical";
 import {
+  LIGHT_COLORS,
   MONO,
-  TACTICAL_COLORS,
 } from "../constants/theme";
 
 type HelpFabProps = {
@@ -400,7 +400,7 @@ export function NearbyHealthModal({
           {healthError !== null && !healthLoading && (
             <Text
               className="py-6 text-center text-xs"
-              style={{ fontFamily: MONO.medium, color: TACTICAL_COLORS.danger }}
+              style={{ fontFamily: MONO.medium, color: LIGHT_COLORS.danger }}
             >
               {healthError}
             </Text>
@@ -513,11 +513,11 @@ function PlaceSection({
           >
             <View
               className="h-2 w-2"
-              style={{ backgroundColor: TACTICAL_COLORS.steel }}
+              style={{ backgroundColor: LIGHT_COLORS.steel }}
             />
             <View
               className="mt-1 h-1.5 w-1.5"
-              style={{ backgroundColor: TACTICAL_COLORS.steel, opacity: 0.5 }}
+              style={{ backgroundColor: LIGHT_COLORS.steel, opacity: 0.5 }}
             />
           </View>
         )}

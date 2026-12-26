@@ -17,7 +17,7 @@ import { AppIcon } from "../icons/AppIcon";
 import { DriverWalletTopUpView } from "../wallet/DriverWalletTopUpView";
 import { WalletScreenTransition } from "../wallet/WalletScreenTransition";
 import { useAppTheme } from "../../contexts/ThemeContext";
-import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../../constants/theme";
 import { useDriverTopInset } from "./DriverShellInset";
 
 export type WalletFlow = "balance" | "topup";
@@ -204,7 +204,7 @@ function MoneySummary({
         style={{
           marginHorizontal: 16,
           padding: 16,
-          borderRadius: UBER_RADIUS.card,
+          borderRadius: MOBILITY.radius.card,
           backgroundColor: colors.surfaceSunken,
         }}
       >
@@ -234,7 +234,7 @@ function MoneySummary({
           marginTop: 12,
           paddingHorizontal: 16,
           paddingVertical: 14,
-          borderRadius: UBER_RADIUS.card,
+          borderRadius: MOBILITY.radius.card,
           backgroundColor: colors.surfaceSunken,
           flexDirection: "row",
           alignItems: "center",

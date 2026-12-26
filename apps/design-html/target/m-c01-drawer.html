@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · Menú</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .scrim { position: absolute; inset: 0; background: rgba(11,11,12,.45); z-index: 20; }
+      .drawer { position: absolute; inset: 0 auto 0 0; width: 343px; background: var(--canvas); z-index: 21; padding: 52px 16px 20px; display: flex; flex-direction: column; }
+      .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+      .head h1 { margin: 0; font-size: 28px; }
+      .close { width: 40px; height: 40px; border-radius: 20px; background: #fff; display: flex; align-items: center; justify-content: center; }
+      .hero { display: flex; gap: 12px; align-items: center; padding: 14px; margin-bottom: 12px; }
+      .avatar { width: 48px; height: 48px; border-radius: 24px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+      .group { margin-bottom: 12px; padding: 0 14px; }
+      .logout { margin-top: auto; }
+      .follow { margin-top: 14px; color: var(--muted); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/m-c01.html">← Comparación</a><span>C · Menú</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone">
+        <div class="map"></div>
+        <div class="scrim"></div>
+        <aside class="drawer">
+          <div class="head"><h1>Menú</h1><div class="close">×</div></div>
+          <div class="card hero"><div class="avatar">M</div><div style="flex:1"><strong>María</strong><div class="muted">maria@correo.pe</div></div><span class="muted">›</span></div>
+          <div class="card group">
+            <div class="row"><div class="well">⌖</div><strong style="flex:1">Pedir un servicio</strong><span class="muted">›</span></div>
+            <div class="row"><div class="well">◷</div><strong style="flex:1">Historial de servicios</strong><span class="muted">›</span></div>
+          </div>
+          <div class="card group">
+            <div class="row"><div class="well">?</div><strong style="flex:1">Preguntas frecuentes</strong><span class="muted">›</span></div>
+            <div class="row"><div class="well">✉</div><strong style="flex:1">Soporte</strong><span class="muted">›</span></div>
+            <div class="row"><div class="well">⛨</div><strong style="flex:1">Seguridad</strong><span class="muted">›</span></div>
+          </div>
+          <div class="logout cta-sec">Cerrar sesión</div>
+          <div class="follow">Síguenos</div>
+        </aside>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

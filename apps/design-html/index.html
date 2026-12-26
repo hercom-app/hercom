@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hercom · HTML para Figma</title>
+    <link rel="stylesheet" href="./css/gallery.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <img src="./assets/hercom-mark.png" alt="Hercom" />
+        <h1>Vistas Hercom para Figma</h1>
+      </div>
+      <p class="lead">
+        HTML y CSS de las pantallas actuales de la app. Cada archivo es un
+        teléfono de 390×844. Sirve para importar capas editables y comparar
+        lado a lado con el molde Mobility AI.
+      </p>
+
+      <div class="steps">
+        <strong>Cómo pasar una vista a Figma</strong>
+        <ol>
+          <li>Levanta esta carpeta: <code>pnpm --filter @proyecto/design-html start</code></li>
+          <li>Abre la vista y pulsa <em>Solo teléfono</em> (o añade <code>?solo=1</code> / <code>#solo</code>).</li>
+          <li>En Figma usa el plugin <strong>html.to.design</strong> e importa la URL.</li>
+          <li>En la página Comparación deja tres columnas: Hercom hoy · molde · objetivo.</li>
+        </ol>
+      </div>
+
+      <div class="section">
+        <h2>Sesión</h2>
+        <div class="grid">
+          <a class="tile" href="./screens/m-c41-splash-nativo.html">
+            <strong>M-C41 Splash nativo</strong>
+            <span>Logo a 100 px, default de Expo</span>
+          </a>
+          <a class="tile" href="./screens/m-c41-splash.html">
+            <strong>M-C41 Splash JS</strong>
+            <span>Logo 168×142 mientras carga sesión</span>
+          </a>
+          <a class="tile" href="./screens/m-00-login.html">
+            <strong>M-00 Login</strong>
+            <span>Portada azul, marca y Continuar con Google</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Cliente</h2>
+        <div class="grid">
+          <a class="tile" href="./screens/m-c10-home.html">
+            <strong>M-C10 Home</strong>
+            <span>Mapa + hoja «¿Dónde te llevará tu chofer para remplazo?»</span>
+          </a>
+          <a class="tile" href="./screens/m-c10-home-scroll.html">
+            <strong>M-C10 Home expandido</strong>
+            <span>Servicios comerciales y Cuidamos de ti</span>
+          </a>
+          <a class="tile" href="./screens/m-c01-drawer.html">
+            <strong>M-C01 Menú</strong>
+            <span>Drawer con perfil, servicios y Síguenos</span>
+          </a>
+          <a class="tile" href="./screens/m-c11-ruta.html">
+            <strong>M-C11 Introduce tu ruta</strong>
+            <span>De / A y sugerencias</span>
+          </a>
+          <a class="tile" href="./screens/m-c14-confirm.html">
+            <strong>M-C14 Confirmar viaje</strong>
+            <span>Hora, tiempo y para quién, vacíos al abrir</span>
+          </a>
+          <a class="tile" href="./screens/m-c16-tus-servicios.html">
+            <strong>M-C16 Tus servicios</strong>
+            <span>Viajes activos y Pedir otro servicio</span>
+          </a>
+          <a class="tile" href="./screens/m-c17-activo.html">
+            <strong>M-C17 Viaje activo</strong>
+            <span>Estado, código, chofer y Chat</span>
+          </a>
+          <a class="tile" href="./screens/m-c20-oferta.html">
+            <strong>M-C20 Oferta de chofer</strong>
+            <span>Información del chofer antes de elegir</span>
+          </a>
+          <a class="tile" href="./screens/m-c02-historial.html">
+            <strong>M-C02 Historial</strong>
+            <span>Servicios terminados</span>
+          </a>
+          <a class="tile" href="./screens/m-c31-info.html">
+            <strong>M-C31 Mi información</strong>
+            <span>Nombres, apellidos y correo</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Chofer</h2>
+        <div class="grid">
+          <a class="tile" href="./screens/m-d01-chofer.html">
+            <strong>M-D01 Servicio</strong>
+            <span>Mapa, saldo, radio y deslizar para conectar</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Comparación</h2>
+        <div class="grid">
+          <a class="tile" href="./compare/index.html">
+            <strong>Lado a lado</strong>
+            <span>Hercom hoy · kit Mobility · objetivo</span>
+          </a>
+          <a class="tile" href="./proto/index.html">
+            <strong>Proto inversores</strong>
+            <span>Hilo cliente y un tramo de chofer, frames C</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

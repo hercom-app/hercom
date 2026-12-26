@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>C · M-C11 Ruta</title>
+    <link rel="stylesheet" href="../css/target.css" />
+    <style>
+      .phone { background: var(--canvas); }
+      .fields { padding: 8px 20px 0; }
+      .field { min-height: 56px; border-radius: 16px; background: #fff; border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 0 12px; margin-bottom: 10px; }
+      .field.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+      .cap { width: 28px; font-weight: 700; color: var(--muted); }
+      .list { padding: 8px 20px; }
+      .foot { position: absolute; left: 20px; right: 20px; bottom: 24px; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta"><a href="../compare/m-c11.html">← Comparación</a><span>C · M-C11 Ruta</span><a href="#solo">Solo teléfono</a></div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <header class="header"><div class="side">‹</div><h1>Introduce tu ruta</h1><div class="side"></div></header>
+        <div class="fields">
+          <div class="field"><span class="cap">De</span><span>Tu ubicación actual</span></div>
+          <div class="field on"><span class="cap">A</span><span>Larco</span></div>
+        </div>
+        <div class="list">
+          <div class="row"><div class="well">⌖</div><div style="flex:1"><strong>Av. Larco 123</strong><small>Miraflores, Lima · 2.4 km</small></div><span class="muted">›</span></div>
+          <div class="row"><div class="well">⌖</div><div style="flex:1"><strong>Larcomar</strong><small>Malecón de la Reserva · 2.8 km</small></div><span class="muted">›</span></div>
+          <div class="row"><div class="well">⌖</div><div style="flex:1"><strong>Parque Kennedy</strong><small>Miraflores, Lima · 3.1 km</small></div><span class="muted">›</span></div>
+        </div>
+        <div class="foot"><div class="cta">Continuar</div></div>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

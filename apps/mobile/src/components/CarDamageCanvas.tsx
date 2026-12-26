@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../contexts/ThemeContext";
-import { HERCOM_COLORS, POPPINS, UBER_RADIUS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 
 export type CarView = "front" | "rear" | "side" | "diagram";
 
@@ -234,7 +234,7 @@ function DiagramPad({
         height,
         alignSelf: "center",
         backgroundColor: HERCOM_COLORS.white,
-        borderRadius: UBER_RADIUS.card,
+        borderRadius: MOBILITY.radius.card,
         borderWidth: 1,
         borderColor: colors.surfaceSunken,
       }}

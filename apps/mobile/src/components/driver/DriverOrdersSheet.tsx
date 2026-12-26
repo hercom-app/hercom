@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DrawerIcon } from "../DrawerIcons";
 import { UiButton } from "../ui";
 import { useAppTheme } from "../../contexts/ThemeContext";
-import { POPPINS, UBER_RADIUS } from "../../constants/theme";
+import { MOBILITY, POPPINS } from "../../constants/theme";
 
 type DriverOrdersSheetProps = {
   visible: boolean;
@@ -49,8 +49,8 @@ export function DriverOrdersSheet({ visible, onClose, onComplete }: DriverOrders
           onPress={(event) => event.stopPropagation()}
           style={{
             backgroundColor: colors.surface,
-            borderTopLeftRadius: UBER_RADIUS.sheet,
-            borderTopRightRadius: UBER_RADIUS.sheet,
+            borderTopLeftRadius: MOBILITY.radius.sheet,
+            borderTopRightRadius: MOBILITY.radius.sheet,
             paddingTop: 8,
             paddingHorizontal: 20,
             paddingBottom: insets.bottom + 16,

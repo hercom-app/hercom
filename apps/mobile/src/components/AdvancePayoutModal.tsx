@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Image, Modal, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
-import { FloatingCircleButton } from "./uber/FloatingCircleButton";
+import { FloatingCircleButton } from "./mobility/FloatingCircleButton";
 import { DrawerIcon } from "./DrawerIcons";
 import { DriverPayoutCard } from "./DriverPayoutCard";
 

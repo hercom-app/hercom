@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-C17 Viaje activo · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .trip-sheet { height: 430px; padding: 4px 16px 16px; }
+      .trip-sheet h1 { margin: 4px 0 8px; text-align: center; font-size: 21px; }
+      .pin { background: var(--primary-soft); border-radius: 16px; padding: 12px; text-align: center; margin-bottom: 8px; }
+      .pin small { display: block; font-size: 12px; font-weight: 600; color: var(--secondary); margin-bottom: 8px; }
+      .digits { display: flex; justify-content: center; gap: 8px; }
+      .digits b { width: 46px; height: 46px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+      .driver { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+      .driver .avatar { width: 48px; height: 48px; border-radius: 24px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+      .driver strong { display: block; }
+      .driver small { color: var(--muted); }
+      .badge { display: inline-block; margin-top: 4px; background: var(--success-soft); color: var(--success); border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+      .route { padding: 10px 0; }
+      .route p { margin: 0 0 6px; font-size: 13px; }
+      .chat { margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-C17 · Viaje activo</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="map">
+          <div class="map-road h" style="top:30%"></div>
+          <div class="gps-dot" style="top:28%"></div>
+        </div>
+        <div class="top-scrim"></div>
+        <div class="top-bar">
+          <div class="fab"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+          <div class="fab"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/></svg></div>
+        </div>
+        <div class="sheet trip-sheet">
+          <div class="handle"></div>
+          <h1>Chofer asignado</h1>
+          <div class="pin">
+            <small>Código del viaje</small>
+            <div class="digits"><b>4</b><b>8</b><b>2</b><b>1</b></div>
+          </div>
+          <div class="driver">
+            <div class="avatar">C</div>
+            <div>
+              <strong>Carlos Mendoza</strong>
+              <small>4.9 · 128 servicios</small>
+              <div class="badge">Verificado</div>
+            </div>
+          </div>
+          <div class="route">
+            <p><strong>Recojo</strong> · Av. Arequipa 2450, Lince</p>
+            <p><strong>Destino</strong> · Av. Larco 123, Miraflores</p>
+          </div>
+          <div class="cta chat">Chat</div>
+        </div>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

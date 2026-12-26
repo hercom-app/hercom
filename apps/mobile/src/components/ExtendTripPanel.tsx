@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import type { Doc, Id } from "@proyecto/backend/dataModel";
 import { useAppTheme } from "../contexts/ThemeContext";
-import { HERCOM_COLORS, POPPINS, TABULAR, UBER_RADIUS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS, TABULAR } from "../constants/theme";
 import {
   canClientExtendTrip,
   formatRemainingTime,
@@ -79,7 +79,7 @@ export function ExtendTripPanel({ service }: Props) {
     <View
       style={{
         backgroundColor: colors.surfaceSunken,
-        borderRadius: UBER_RADIUS.card,
+        borderRadius: MOBILITY.radius.card,
         paddingHorizontal: 16,
         paddingVertical: 14,
         gap: 10,

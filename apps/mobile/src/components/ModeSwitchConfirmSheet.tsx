@@ -1,6 +1,6 @@
 import { ActivityIndicator, Image, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { HERCOM_COLORS, MOBILITY, POPPINS, UBER_RADIUS } from "../constants/theme";
+import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
 import { SHEET_SHADOW } from "./ui";
 
 export type ModeSwitchTarget = "driver" | "client";
@@ -62,8 +62,8 @@ export function ModeSwitchConfirmSheet({
           style={[
             {
               backgroundColor: HERCOM_COLORS.surface,
-              borderTopLeftRadius: UBER_RADIUS.sheet,
-              borderTopRightRadius: UBER_RADIUS.sheet,
+              borderTopLeftRadius: MOBILITY.radius.sheet,
+              borderTopRightRadius: MOBILITY.radius.sheet,
               paddingHorizontal: 20,
               paddingTop: 10,
               paddingBottom: insets.bottom + 16,

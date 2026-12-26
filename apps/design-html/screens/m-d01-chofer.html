@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-D01 Chofer servicio · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .radius { position: absolute; left: 50%; top: 34%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; border: 2px solid rgba(11,112,254,0.55); background: rgba(11,112,254,0.08); }
+      .fabs { position: absolute; left: 16px; right: 16px; bottom: 292px; display: flex; justify-content: space-between; z-index: 15; }
+      .dfab { width: 56px; height: 56px; border-radius: 28px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15,23,42,0.14); font-size: 20px; }
+      .driver-sheet { height: 268px; padding: 8px 16px 12px; }
+      .stats { display: flex; align-items: center; gap: 12px; padding: 0 4px 12px; }
+      .stats > div:not(.split) { flex: 1; }
+      .stats small { display: block; color: var(--muted); font-size: 14px; }
+      .stats strong { font-size: 22px; }
+      .split { width: 1px; height: 40px; background: var(--border); }
+      .near { background: var(--canvas); border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; margin-bottom: 12px; }
+      .near strong { display: block; font-size: 16px; }
+      .near small { color: var(--muted); }
+      .slide { height: 64px; border-radius: 999px; background: var(--primary); color: #fff; display: flex; align-items: center; padding: 4px; }
+      .thumb { width: 56px; height: 56px; border-radius: 28px; background: #fff; }
+      .slide span { flex: 1; text-align: center; font-weight: 600; }
+      .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid var(--border); display: flex; z-index: 25; }
+      .tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--primary); gap: 2px; }
+      .tabs .on { font-weight: 700; color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-D01 · Servicio chofer</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <div class="map">
+          <div class="radius"></div>
+          <div class="gps-dot" style="top:34%"></div>
+        </div>
+        <div class="fabs">
+          <div class="dfab">⚙</div>
+          <div class="dfab">⛨</div>
+        </div>
+        <div class="sheet driver-sheet" style="bottom:72px">
+          <div class="handle"></div>
+          <div class="stats">
+            <div><small>Saldo</small><strong>S/ 86.00</strong></div>
+            <div class="split"></div>
+            <div><small>Radio</small><strong>8 km</strong></div>
+          </div>
+          <div class="near">
+            <div style="flex:1">
+              <strong>Estás desconectado</strong>
+              <small>Conéctate para recibir solicitudes a 8 km</small>
+            </div>
+          </div>
+          <div class="slide"><div class="thumb"></div><span>Conéctate</span></div>
+        </div>
+        <nav class="tabs">
+          <div class="on">Servicio</div>
+          <div>Lista</div>
+          <div>Dinero</div>
+          <div>Chats</div>
+          <div>Perfil</div>
+        </nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

@@ -15,13 +15,12 @@ import { HamburgerButton } from "./HamburgerButton";
 import { useAppTheme } from "../contexts/ThemeContext";
 import {
   DISPLAY,
+  HERCOM_COLORS,
+  LIGHT_COLORS,
+  MOBILITY,
   MONO,
   POPPINS,
   TABULAR,
-  TACTICAL_BORDER,
-  TACTICAL_BORDER_SOFT,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
   TYPE,
 } from "../constants/theme";
 
@@ -151,7 +150,7 @@ export function FieldDataBand({
       className="px-5 py-4"
       style={{
         backgroundColor: colors.dataBandBg,
-        borderRadius: TACTICAL_RADIUS.panel,
+        borderRadius: MOBILITY.radius.card,
         borderWidth: 1,
         borderColor: borderSoft,
       }}
@@ -225,7 +224,7 @@ export function TacticalPanel({
       style={[
         {
           backgroundColor: background,
-          borderRadius: TACTICAL_RADIUS.panel,
+          borderRadius: MOBILITY.radius.card,
           borderWidth: scheme === "light" ? 0 : 1,
           borderColor: active ? colors.accent : border,
         },
@@ -442,7 +441,7 @@ export function TacticalButton({
       } ${disabled || loading ? "opacity-45" : ""} ${className}`.trim()}
       style={{
         backgroundColor: background,
-        borderRadius: TACTICAL_RADIUS.panel,
+        borderRadius: MOBILITY.radius.card,
         borderWidth: isPrimary ? 0 : 1,
         borderColor,
       }}
@@ -490,7 +489,7 @@ export function TacticalInput({
         style={[
           {
             backgroundColor: colors.surface,
-            borderRadius: TACTICAL_RADIUS.sharp,
+            borderRadius: MOBILITY.radius.control,
             borderWidth: 1,
             borderColor: border,
             paddingHorizontal: 16,
@@ -558,7 +557,7 @@ export function TacticalDivider({ label }: { label?: string }) {
   if (label === undefined) {
     return (
       <View
-        style={{ height: 1, backgroundColor: TACTICAL_BORDER_SOFT }}
+        style={{ height: 1, backgroundColor: HERCOM_COLORS.border }}
         className="my-4"
       />
     );
@@ -567,14 +566,14 @@ export function TacticalDivider({ label }: { label?: string }) {
     <View className="my-4 flex-row items-center">
       <View
         className="flex-1"
-        style={{ height: 1, backgroundColor: TACTICAL_BORDER_SOFT }}
+        style={{ height: 1, backgroundColor: HERCOM_COLORS.border }}
       />
       <TacticalLabel className="mx-3" size={TYPE.caption}>
         {label}
       </TacticalLabel>
       <View
         className="flex-1"
-        style={{ height: 1, backgroundColor: TACTICAL_BORDER_SOFT }}
+        style={{ height: 1, backgroundColor: HERCOM_COLORS.border }}
       />
     </View>
   );
@@ -595,7 +594,7 @@ export function TacticalEmpty({
         borderWidth: 1,
         borderColor: borderSoft,
         borderStyle: "dashed",
-        borderRadius: TACTICAL_RADIUS.panel,
+        borderRadius: MOBILITY.radius.card,
       }}
     >
       <TacticalLabel size={TYPE.body} tone="text" className="text-center">

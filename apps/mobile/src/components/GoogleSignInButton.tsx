@@ -11,10 +11,9 @@ import * as WebBrowser from "expo-web-browser";
 import { useAuthActions } from "@convex-dev/auth/react";
 import {
   HERCOM_COLORS,
+  LIGHT_COLORS,
+  MOBILITY,
   POPPINS,
-  TACTICAL_BORDER,
-  TACTICAL_COLORS,
-  TACTICAL_RADIUS,
 } from "../constants/theme";
 import { reportAppError } from "../lib/appErrorReporter";
 import { parseOAuthReturnUrl } from "../lib/oauthReturnUrl";
@@ -25,7 +24,7 @@ type GoogleSignInButtonProps = {
   disabled?: boolean;
   label?: string;
   onError?: (message: string) => void;
-  /** `welcome` = pill blanca. `splash` = CTA azul de la tarjeta de login. `consumer` = CTA azul. */
+  /** `welcome` = pill blanca. `splash` = CTA azul de la tarjeta de login. `splashSecondary` = Google bajo el correo. `consumer` = CTA azul. */
   variant?:
     | "light"
     | "tactical"
@@ -33,7 +32,8 @@ type GoogleSignInButtonProps = {
     | "consumer"
     | "loginPill"
     | "welcome"
-    | "splash";
+    | "splash"
+    | "splashSecondary";
 };
 
 function getRedirectTo(): string {
@@ -197,28 +197,31 @@ export function GoogleSignInButton({
     );
   }
 
-  if (variant === "splash") {
+  if (variant === "splash" || variant === "splashSecondary") {
+    const secondary = variant === "splashSecondary";
     return (
       <TouchableOpacity
         onPress={() => void handlePress()}
         disabled={disabled || submitting}
         activeOpacity={0.85}
-        className="h-[52px] flex-row items-center justify-center disabled:opacity-60"
+        className="h-14 flex-row items-center justify-center disabled:opacity-60"
         style={{
-          backgroundColor: HERCOM_COLORS.primaryDark,
-          borderRadius: 10,
+          backgroundColor: secondary ? "#FFFFFF" : HERCOM_COLORS.primary,
+          borderRadius: 16,
+          borderWidth: secondary ? 1.5 : 0,
+          borderColor: HERCOM_COLORS.primary,
         }}
       >
         {submitting ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={secondary ? HERCOM_COLORS.primary : "#FFFFFF"} />
         ) : (
           <>
             <GoogleGlyph />
             <Text
               style={{
-                fontFamily: POPPINS.medium,
-                fontSize: 16,
-                color: "#FFFFFF",
+                fontFamily: POPPINS.bold,
+                fontSize: 17,
+                color: secondary ? HERCOM_COLORS.primary : "#FFFFFF",
               }}
             >
               {label}
@@ -278,14 +281,14 @@ export function GoogleSignInButton({
         activeOpacity={0.75}
         className="h-14 flex-row items-center justify-center disabled:opacity-60"
         style={{
-          backgroundColor: TACTICAL_COLORS.surfaceSunken,
-          borderRadius: TACTICAL_RADIUS.sharp,
+          backgroundColor: LIGHT_COLORS.surfaceSunken,
+          borderRadius: MOBILITY.radius.control,
           borderWidth: 1,
-          borderColor: TACTICAL_BORDER,
+          borderColor: HERCOM_COLORS.border,
         }}
       >
         {submitting ? (
-          <ActivityIndicator color={TACTICAL_COLORS.accent} />
+          <ActivityIndicator color={LIGHT_COLORS.accent} />
         ) : (
           <>
             <GoogleGlyph />
@@ -293,7 +296,7 @@ export function GoogleSignInButton({
               style={{
                 fontFamily: POPPINS.semibold,
                 fontSize: 15,
-                color: TACTICAL_COLORS.text,
+                color: LIGHT_COLORS.text,
               }}
             >
               {label}

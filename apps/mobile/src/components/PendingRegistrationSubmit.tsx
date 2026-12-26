@@ -11,13 +11,13 @@ import {
 } from "../lib/driverRegistration";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import {
-  TacticalButton,
   TacticalPanel,
   TacticalScreen,
   TacticalStatus,
   TacticalText,
 } from "./tactical";
 import { BrandSplash } from "./BrandSplash";
+import { MobilityCtaButton } from "./MobilityCtaButton";
 
 function errorDetail(error: unknown): string {
   if (error instanceof Error) {
@@ -132,7 +132,7 @@ export function PendingRegistrationSubmit({
             {error}
           </TacticalText>
           <View className="mt-5">
-            <TacticalButton
+            <MobilityCtaButton
               label="Entrar a la app"
               variant="secondary"
               onPress={() => {

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M-C16 Tus servicios · Hercom</title>
+    <link rel="stylesheet" href="../css/phone.css" />
+    <style>
+      .list { padding: 16px; }
+      .svc-card { padding: 14px; margin-bottom: 10px; position: relative; }
+      .pill { display: inline-block; background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+      .star { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 11px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      .svc-card h2 { margin: 10px 0 4px; font-size: 16px; }
+      .svc-card p { margin: 0; color: var(--muted); font-size: 13px; }
+      .foot { position: absolute; left: 0; right: 0; bottom: 72px; padding: 12px 16px 12px; background: var(--canvas); border-top: 1px solid var(--border); }
+      .cta { height: 56px; font-size: 17px; gap: 8px; }
+      .cta b { font-size: 22px; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="stage-meta">
+        <a href="../index.html">← Galería</a>
+        <span>M-C16 · Tus servicios</span>
+        <a href="#solo">Solo teléfono</a>
+      </div>
+      <div class="phone has-tabs">
+        <div class="status"><span>9:41</span><span>LTE</span></div>
+        <header class="stack-header">
+          <h1>Servicios</h1>
+        </header>
+        <div class="list">
+          <article class="card svc-card">
+            <div class="star">2</div>
+            <span class="pill">Buscando chofer</span>
+            <h2>Lince → Miraflores</h2>
+            <p>Hoy · 3 h · Para mí</p>
+          </article>
+          <article class="card svc-card">
+            <span class="pill">Chofer asignado</span>
+            <h2>San Isidro → Surco</h2>
+            <p>Mañana 08:30 · 4 h · Otra persona</p>
+          </article>
+        </div>
+        <div class="foot">
+          <div class="cta"><b>+</b> Pedir otro servicio</div>
+        </div>
+        <nav class="client-tabs" aria-label="Menú cliente">
+          <div>Pedir</div>
+          <div class="on">Servicios</div>
+          <div>Ayuda</div>
+          <div>Perfil</div>
+        </nav>
+      </div>
+    </div>
+    <script src="../js/solo.js"></script>
+  </body>
+</html>

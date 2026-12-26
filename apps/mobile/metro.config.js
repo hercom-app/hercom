@@ -30,7 +30,9 @@ config.resolver.extraNodeModules = {
   ...(config.resolver.extraNodeModules ?? {}),
   react: resolvePackage("react"),
   "react-native": resolvePackage("react-native"),
-  "@expo-google-fonts/inter": resolvePackage("@expo-google-fonts/inter"),
+  "@expo-google-fonts/plus-jakarta-sans": resolvePackage(
+    "@expo-google-fonts/plus-jakarta-sans",
+  ),
 };
 
 module.exports = withNativeWind(config, { input: "./global.css" });

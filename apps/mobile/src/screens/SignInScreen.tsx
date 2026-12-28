@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmailSignInForm } from "../components/EmailSignInForm";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { MobilityCtaButton } from "../components/MobilityCtaButton";
 import { LegalDocumentModal } from "../components/LegalDocumentModal";
 import { SignInScreenBackground } from "../components/SignInScreenBackground";
 import { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "@proyecto/legal";
@@ -28,7 +29,16 @@ const CARD_TOP_RATIO = 0.37;
  * Portada al estilo de `apps/landing-page/assets/splash.jpg`: mapa azul arriba,
  * nube Hercom, tarjeta blanca sobre el borde y gris abajo.
  */
-export function SignInScreen() {
+type SignInScreenProps = {
+  /** Pantallas Correo y OTP aparte (Figma inicio de sesión). */
+  externalEmailFlow?: boolean;
+  onContinueWithEmail?: () => void;
+};
+
+export function SignInScreen({
+  externalEmailFlow = false,
+  onContinueWithEmail,
+}: SignInScreenProps) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [error, setError] = useState<string | null>(null);
@@ -163,21 +173,43 @@ export function SignInScreen() {
               >
                 Un chofer para remplazo cuando más lo necesites
               </Text>
-              <EmailSignInForm onError={setError} onStepChange={setEmailStep} />
-              {emailStep === "email" ? (
+              {externalEmailFlow ? (
                 <>
-                  <View style={styles.dividerRow}>
-                    <View style={styles.dividerLine} />
-                    <Text style={styles.dividerText}>o</Text>
-                    <View style={styles.dividerLine} />
-                  </View>
                   <GoogleSignInButton
                     variant="splashSecondary"
                     label="Continuar con Google"
                     onError={(message) => setError(message)}
                   />
+                  <View style={styles.dividerRow}>
+                    <View style={styles.dividerLine} />
+                    <Text style={styles.dividerText}>o</Text>
+                    <View style={styles.dividerLine} />
+                  </View>
+                  <MobilityCtaButton
+                    label="Continuar con Correo"
+                    variant="secondary"
+                    onPress={() => onContinueWithEmail?.()}
+                  />
                 </>
-              ) : null}
+              ) : (
+                <>
+                  <EmailSignInForm onError={setError} onStepChange={setEmailStep} />
+                  {emailStep === "email" ? (
+                    <>
+                      <View style={styles.dividerRow}>
+                        <View style={styles.dividerLine} />
+                        <Text style={styles.dividerText}>o</Text>
+                        <View style={styles.dividerLine} />
+                      </View>
+                      <GoogleSignInButton
+                        variant="splashSecondary"
+                        label="Continuar con Google"
+                        onError={(message) => setError(message)}
+                      />
+                    </>
+                  ) : null}
+                </>
+              )}
             </View>
 
             {error !== null && (

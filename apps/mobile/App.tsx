@@ -30,7 +30,8 @@ import { TripCallProvider } from "./src/components/TripCallHost";
 import { PendingRegistrationSubmit } from "./src/components/PendingRegistrationSubmit";
 import { AppModeProvider } from "./src/contexts/AppModeContext";
 import { ThemeProvider, useAppTheme } from "./src/contexts/ThemeContext";
-import { SignInScreen } from "./src/screens/SignInScreen";
+import { UnauthenticatedFlow } from "./src/components/UnauthenticatedFlow";
+import { AuthenticatedClientGate } from "./src/components/AuthenticatedClientGate";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { HERCOM_COLORS, POPPINS, TYPE } from "./src/constants/theme";
 import { PhotoSourceHost } from "./src/components/PhotoSourceHost";
@@ -176,18 +177,20 @@ function AuthChrome() {
       <LiveShareLinkListener />
       <WalletCheckoutReturnListener />
       <Unauthenticated>
-        <SignInScreen />
+        <UnauthenticatedFlow />
       </Unauthenticated>
       <Authenticated>
         <AuthSessionGuard>
-          <PendingRegistrationSubmit>
-            <AppModeProvider>
-              <TripCallProvider>
-                <NotificationBridge />
-                <HomeScreen />
-              </TripCallProvider>
-            </AppModeProvider>
-          </PendingRegistrationSubmit>
+          <AuthenticatedClientGate>
+            <PendingRegistrationSubmit>
+              <AppModeProvider>
+                <TripCallProvider>
+                  <NotificationBridge />
+                  <HomeScreen />
+                </TripCallProvider>
+              </AppModeProvider>
+            </PendingRegistrationSubmit>
+          </AuthenticatedClientGate>
         </AuthSessionGuard>
       </Authenticated>
       {showBrandSplashOverlay ? (

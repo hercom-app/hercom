@@ -8,9 +8,10 @@ Vista de trabajo en el repo: `apps/design-html/compare/`. Columna **A** = HTML a
 
 Decisiones fijas:
 
-- Del kit: composición, ritmo, jerarquía y componentes.
+- Del archivo **HERCOM Passenger** (sección `inicio de sesión`): flujo auth + onboard validado — ver [flujo-inicio-de-sesion.md](flujo-inicio-de-sesion.md).
+- Del kit Mobility genérico: composición, ritmo y jerarquía para pantallas **pendientes de migrar**.
 - De Hercom: azul `#0B70FE`, lienzo `#F4F6F9`, Plus Jakarta Sans, copy **remplazo**, campos vacíos al pedir, Lima/Callao, ofertas, anticipo.
-- No se copian: AI booking, Rent a car, City to city, login Apple/teléfono/email, onboard del kit.
+- No se copian: AI booking, Rent a car, City to city, login Apple/teléfono del kit, onboard del kit Uber.
 
 El asiento de Figma de esta sesión es View y el MCP alcanzó el tope del plan Starter. El mapa vive aquí y en `compare/` hasta poder clonar frames en una página Comparación.
 
@@ -18,17 +19,34 @@ El asiento de Figma de esta sesión es View y el MCP alcanzó el tope del plan S
 
 ## Cliente
 
+### Flujo Inicio de sesión · Figma sección `inicio de sesión` `1:6574`
+
+Documentación completa: [flujo-inicio-de-sesion.md](flujo-inicio-de-sesion.md). Orden en app: **Splash → Login → Correo/OTP → Onboard 1–3 → Setup → Permisos → Home** (onboard **después** del login).
+
+| Vista | Node | Estado |
+| --- | --- | --- |
+| Splash | `2167:68` | Congelado |
+| Iniciar Sesión | `2160:397` | Congelado (Google + Continuar con Correo) |
+| Onboard 1–3 | `1:963`, `2185:2`, `1:1994` | Validado; ilustraciones 3D |
+| Correo | `1:6240` | Pantalla lienzo, título 28 |
+| OTP | `1:6337` | 6 celdas |
+| Setup | `1:6391` | Nombres + apellido |
+| Permisos | `1:6472` | Dos tarjetas |
+| Ubicación off | `1:6528` | Ajustes + continuar |
+
+**No tocar** Splash ni Iniciar Sesión sin aprobación. El resto del cliente se migra 1×1 fuera de esta sección.
+
 ### M-00 Login · Hercom `2160:397` vs kit SignIn `1:6146`
 
 | | |
 | --- | --- |
-| A | Mapa azul, marca Hercom, tarjeta «Cuidamos de ti y de tu familia», un CTA Google. |
+| A | Mapa azul, marca Hercom, tarjeta «Cuidamos de ti y de tu familia», Google + Continuar con Correo (flujo externo a Correo/OTP). |
 | B | Título grande, cuatro métodos (Apple, Google, teléfono, email), CTA lima/negro. |
-| C | `apps/design-html/target/m-00-login.html` |
+| C | `SignInScreen.tsx` (congelado) + pasos en `screens/auth/` |
 
 - **Tomamos:** título con más peso, CTA alto 56, radio de control 16, pie legal quieto.
-- **Adaptamos:** un solo método, Google, con el glifo de cuatro colores. Copy de remplazo. Mapa y marca Hercom.
-- **No aplica:** Apple, teléfono, email, «Sign in or create an account», onboard del kit.
+- **Adaptamos:** Google + correo en pantallas separadas. Copy de remplazo. Mapa y marca Hercom.
+- **No aplica:** Apple, teléfono del kit, onboard del kit, login email embebido en una sola tarjeta (salvo modo legacy interno).
 
 ### M-C10 Home · kit Main `1:13863` / Ride Where `4:14564`
 

@@ -1,12 +1,23 @@
 # Mobility design system
 
-**Forma:** el Figma Mobility (composición, ritmo, jerarquía, radios, CTA, hoja, header, lista).  
-**Marca y flujo:** Hercom. Azul `#0B70FE`, lienzo `#F4F6F9`, Plus Jakarta Sans, copy **remplazo**, campos vacíos al pedir, Lima/Callao, ofertas y anticipo.
+**Forma:** composición, ritmo, jerarquía, radios y CTAs del archivo Figma **HERCOM** (página Passenger). El kit Mobility genérico sigue como referencia histórica para pantallas **aún no migradas**.
+
+**Marca y flujo:** Hercom. Azul institucional `#0B70FE`, lienzo `#F4F6F9`, Plus Jakarta Sans, copy **remplazo**, campos vacíos al pedir, Lima/Callao, ofertas y anticipo.
 
 **Fuente de verdad en código:** `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`.  
-**Mapa de pares:** [docs/mapa-hercom-kit.md](mapa-hercom-kit.md).
+**Mapa de pares:** [docs/mapa-hercom-kit.md](mapa-hercom-kit.md).  
+**Flujo validado Inicio de sesión:** [docs/flujo-inicio-de-sesion.md](flujo-inicio-de-sesion.md) (onboard **después** del login, estilo inDriver / Yango).
 
-No se copian flujos ajenos: AI booking, Rent a car, City to city, login Apple/teléfono/email, onboard del kit.
+No se copian flujos ajenos del kit: AI booking, Rent a car, City to city, login Apple/teléfono del kit, **onboard del kit** (el onboard propio está en la sección Figma `inicio de sesión`).
+
+### Dos capas visuales (transición)
+
+| Capa | Alcance | Regla |
+| --- | --- | --- |
+| **Passenger auth (validado)** | Splash, login, correo, OTP, onboard, setup, permisos | Seguir [flujo-inicio-de-sesion.md](flujo-inicio-de-sesion.md). Splash e Iniciar Sesión congelados. |
+| **Resto de la app** | Home, pedido, viaje, cuenta, chofer… | Mobility histórico; se alinea **1×1** usando los mismos tokens cuando se rediseñe cada pantalla. |
+
+En trabajos nuevos **solo dentro del flujo Inicio de sesión** se tocan las vistas ya cableadas; no mezclar el shell nuevo en otras pantallas sin migración explícita.
 
 ## Jerarquía de superficies
 
@@ -63,7 +74,9 @@ Tipografía: **Plus Jakarta Sans** (`POPPINS` es alias de esa familia).
 
 ## 2. Primitivos
 
-Un solo set para cliente y chofer, en `apps/mobile/src/components/mobility/`:
+### Mobility (pantallas operativas — migración gradual)
+
+En `apps/mobile/src/components/mobility/`:
 
 | Pieza | Archivo | Uso |
 | --- | --- | --- |
@@ -74,7 +87,15 @@ Un solo set para cliente y chofer, en `apps/mobile/src/components/mobility/`:
 | Campo De / A | `MobilityRouteField.tsx` | Pedido y confirmar |
 | Empty / error | `MobilityEmpty.tsx` | Historial vacío y fallos |
 
-Los shells antiguos (`uber/`, `tactical`) se sustituyen por estos primitivos. Un radio o un header distinto se corrige en el primitivo.
+### Passenger auth (flujo Inicio de sesión validado)
+
+| Pieza | Archivo | Uso |
+| --- | --- | --- |
+| Lienzo paso a paso | `signIn/SignInStepScaffold.tsx` | Correo, OTP, Setup, Permisos, ubicación off |
+| Onboard pager | `screens/auth/ClientOnboardingScreen.tsx` | Tres diapositivas post-login |
+| Login (congelado) | `screens/SignInScreen.tsx` | Mapa + tarjeta; Google + correo externo |
+
+Los shells antiguos (`uber/`, `tactical`) se sustituyen por Mobility o por el shell auth cuando la pantalla se migre. Un radio o un header distinto se corrige en el **primitivo**, no con estilos sueltos.
 
 ---
 
@@ -114,11 +135,30 @@ En el primer vistazo: estado, código, chofer, ruta y **Chat**. Chat no queda ba
 
 ---
 
-## 7. Checklist antes de merge
+## 7. Pedir / viaje / cuenta (sin cambiar hasta migración 1×1)
+
+Las reglas de las secciones 5 y 6 siguen vigentes para pantallas **no** incluidas en [flujo-inicio-de-sesion.md](flujo-inicio-de-sesion.md). Al rediseñar una pantalla suelta, aplicar tokens de la sección 1 y el checklist de la sección 8.
+
+---
+
+## 8. Checklist antes de merge
+
+**General**
 
 - [ ] ¿Canvas `#F4F6F9` y borde `#E6E6E1`?
-- [ ] ¿Primitivos Mobility, sin `TACTICAL_*` ni `UBER_RADIUS`?
-- [ ] ¿CTA `#0B70FE`, alto 56, texto blanco?
+- [ ] ¿Primitivos Mobility o shell auth, sin `TACTICAL_*` ni `UBER_RADIUS`?
+- [ ] ¿CTA `#0B70FE`, alto 56, texto blanco (o secundario blanco con borde azul)?
 - [ ] ¿Volver con `chevron-back`?
-- [ ] En confirmar, ¿fecha, hora, tiempo y para quién vacíos?
 - [ ] ¿Copy con **remplazo**, una e?
+
+**Solo flujo Inicio de sesión**
+
+- [ ] ¿Orden: login → onboard → setup → permisos (no onboard antes del login)?
+- [ ] ¿Onboard: ilustración en pozo `primarySoft`, pager, Omitir, títulos 28?
+- [ ] ¿Correo/OTP: pantalla completa en lienzo, OTP en 6 celdas?
+- [ ] ¿Permisos: dos tarjetas con icon well + «Permitir y continuar»?
+- [ ] ¿Splash e Iniciar Sesión intactos salvo cableado acordado?
+
+**Pedido (cuando se toque esa pantalla)**
+
+- [ ] En confirmar, ¿fecha, hora, tiempo y para quién vacíos?

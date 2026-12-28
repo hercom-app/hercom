@@ -169,6 +169,42 @@ export const getAdminContext = query({
  * Actualiza datos no identitarios del usuario autenticado.
  * Nombre y DNI de identidad no se editan aquí.
  */
+/**
+ * Primeros datos del cliente tras registrarse (pantalla Setup).
+ * No sustituye la identidad con DNI y selfie.
+ */
+export const completeClientSetup = mutation({
+  args: {
+    firstName: v.string(),
+    firstLastName: v.string(),
+    secondLastName: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    if (isStaffRole(user.role)) {
+      return user._id;
+    }
+    const firstName = normalizePersonNamePart(args.firstName);
+    const firstLastName = normalizePersonNamePart(args.firstLastName);
+    const secondLastName = normalizePersonNamePart(args.secondLastName ?? "");
+    if (firstName === "" || firstLastName === "") {
+      throw new ConvexError("Ingresa tus nombres y apellido.");
+    }
+    const fullName = formatPeruPersonFullName({
+      firstName,
+      firstLastName,
+      secondLastName,
+    });
+    await ctx.db.patch(user._id, {
+      firstName,
+      firstLastName,
+      ...(secondLastName !== "" ? { secondLastName } : {}),
+      name: fullName,
+    });
+    return user._id;
+  },
+});
+
 export const updateProfile = mutation({
   args: {
     phone: v.optional(v.string()),

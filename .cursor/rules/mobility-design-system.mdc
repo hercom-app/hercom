@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Mobility design system
 
-La forma sale del Figma Mobility. La marca y el flujo son Hercom. Mandan `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`, y [docs/mobility-design-system.md](../../docs/mobility-design-system.md).
+La forma sale del Figma HERCOM (Passenger). El flujo **Inicio de sesión** validado está en [docs/flujo-inicio-de-sesion.md](../../docs/flujo-inicio-de-sesion.md) (onboard **después** del login). El resto de pantallas siguen Mobility hasta migración 1×1. Mandan `MOBILITY` y `HERCOM_COLORS` en `apps/mobile/src/constants/theme.ts`, y [docs/mobility-design-system.md](../../docs/mobility-design-system.md).
 
 Superficies, solo tres:
 
@@ -27,3 +27,4 @@ Reglas:
 9. `ClientRoutePoint`: riel fijo, recojo verde, destino azul, mismo eje.
 10. Primitivos en `apps/mobile/src/components/mobility/`. No reintroducir `TACTICAL_*`, `UBER_RADIUS` ni nombres Uber en componentes nuevos.
 11. En textos visibles: **remplazo**, con una e.
+12. No rediseñar Splash ni Iniciar Sesión ni mezclar el shell `SignInStepScaffold` en pantallas fuera del flujo Inicio de sesión sin migración acordada.

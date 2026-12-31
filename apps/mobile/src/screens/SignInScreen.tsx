@@ -24,7 +24,7 @@ import { POPPINS } from "../constants/theme";
 import { appVersionLabel } from "../constants/appVersion";
 import { InicioMailIcon } from "./auth/inicio/InicioMailIcon";
 
-const LOGO = require("../../assets/images/auth/inicio/hercom.png");
+const LOGO = require("../../assets/images/auth/inicio/hercom-login.png");
 
 type SignInScreenProps = {
   /** Pantallas Correo y OTP aparte (Figma inicio de sesión). */
@@ -54,30 +54,18 @@ export function SignInScreen({
     <View style={styles.root}>
       <SignInScreenBackground />
 
-      <View
+      <Image
+        source={LOGO}
         style={{
           position: "absolute",
           top: logoTop,
           left: (width - logoWidth) / 2,
           width: logoWidth,
           height: logoHeight,
-          borderRadius: s(24),
-          backgroundColor: "#FFFFFF",
-          alignItems: "center",
-          justifyContent: "center",
         }}
+        resizeMode="contain"
         accessibilityLabel="Hercom"
-      >
-        <Image
-          source={LOGO}
-          style={{
-            width: logoWidth * 0.78,
-            height: logoHeight * 0.78,
-          }}
-          resizeMode="contain"
-          accessibilityIgnoresInvertColors
-        />
-      </View>
+      />
 
       <KeyboardAvoidingView
         style={styles.content}

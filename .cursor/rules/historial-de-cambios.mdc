@@ -1,0 +1,16 @@
+---
+description: Al cerrar cada chat, guardar el resultado en docs/historial-de-cambios con un archivo por dia.
+alwaysApply: true
+---
+
+# Historial de cambios por dia
+
+Al terminar cada chat, guarda el resultado en `docs/historial-de-cambios/`.
+
+- Un archivo por dia: `YYYY-MM-DD.md` (fecha local).
+- Si el archivo del dia ya existe, agrega una seccion nueva al final. No borres lo anterior.
+- Cada seccion lleva hora, lo que se pidio, lo que se hizo y el resultado.
+- Incluye la lista de archivos tocados.
+- Si hubo commit, push, EAS Update o deploy, anota hash, group id y enlace.
+
+Ejemplo de archivo: `docs/historial-de-cambios/2026-12-31.md`

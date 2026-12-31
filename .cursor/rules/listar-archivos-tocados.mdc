@@ -1,0 +1,23 @@
+---
+description: Al terminar un cambio, listar siempre los archivos tocados para que se pueda validar el codigo fuente.
+alwaysApply: true
+---
+
+# Listar archivos tocados
+
+Cuando hagas cualquier cambio (codigo, docs, reglas, assets, config), cierra la respuesta con la lista de archivos tocados.
+
+Incluye:
+- ruta de cada archivo
+- si se creo, modifico o borro
+- una linea de para que se toco
+
+Si el cambio se publico (commit, EAS Update, deploy), lista tambien esos archivos, no solo el resultado.
+
+No des por cerrado un cambio solo con el resumen. La lista de archivos es obligatoria.
+
+Ejemplo:
+
+Archivos tocados:
+- `apps/mobile/src/screens/SignInScreen.tsx` (modificado): version visible en el login
+- `.cursor/rules/listar-archivos-tocados.mdc` (creado): esta regla

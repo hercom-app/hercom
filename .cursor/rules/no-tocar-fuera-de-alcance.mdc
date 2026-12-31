@@ -1,0 +1,15 @@
+---
+description: Si el usuario pide un cambio, no tocar nada fuera de ese pedido.
+alwaysApply: true
+---
+
+# No tocar fuera de alcance
+
+Si el usuario pide una cosa, se toca solo esa cosa.
+
+- No abras, reformatees ni "aproveches" archivos de otro flujo.
+- Un pedido de onboarding no autoriza login. Un pedido de permisos no autoriza setup, correo ni splash.
+- Si hace falta tocar otro archivo para que el pedido funcione, dilo y espera OK. No lo cambies por tu cuenta.
+- No publiques, no subas version y no hagas EAS Update salvo que lo pidan.
+
+Ejemplo: "cambia el Omitir del onboarding" → solo las vistas de onboarding. El login queda intacto.

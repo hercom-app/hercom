@@ -1,0 +1,28 @@
+---
+description: Bloquea archivos de inicio de sesion y onboarding ya validados, salvo pedido explicito.
+alwaysApply: true
+---
+
+# Archivos validados bloqueados
+
+Inicio de sesion y onboarding ya estan validados. No se tocan salvo que el usuario lo pida con esas palabras o nombre el archivo.
+
+Bloqueados:
+- `apps/mobile/src/screens/SignInScreen.tsx`
+- `apps/mobile/src/components/SignInScreenBackground.tsx`
+- `apps/mobile/src/components/GoogleSignInButton.tsx`
+- `apps/mobile/src/screens/auth/SignInCorreoScreen.tsx`
+- `apps/mobile/src/screens/auth/SignInOtpScreen.tsx`
+- `apps/mobile/src/screens/auth/ClientOnboardingScreen.tsx`
+- `apps/mobile/src/screens/auth/onboard/`
+- `apps/mobile/src/screens/auth/ClientSetupScreen.tsx`
+- `apps/mobile/src/components/UnauthenticatedFlow.tsx`
+- `apps/mobile/assets/images/auth/inicio/`
+- `apps/mobile/assets/images/onboarding/`
+- `apps/mobile/src/lib/oauthReturnUrl.ts`
+- `packages/backend/convex/auth.ts`
+- `packages/backend/convex/http.ts`
+
+`apps/design-html/screens` es temporal (HTML → Figma). No es fuente de verdad. Si una vista ya esta en Figma, manda Figma.
+
+Para desbloquear: el usuario tiene que pedir ese arreglo de forma explicita.

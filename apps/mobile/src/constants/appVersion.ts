@@ -10,7 +10,7 @@
  * Antes de cada `eas update`, subir `APP_UPDATE_REVISION` en 1.
  */
 export const APP_MARKETING_VERSION = "1.0";
-export const APP_UPDATE_REVISION = 3;
+export const APP_UPDATE_REVISION = 4;
 
 export function appVersionLabel(): string {
   return `v${APP_MARKETING_VERSION}.${APP_UPDATE_REVISION}`;

@@ -93,9 +93,9 @@ export function HomeScreen() {
   }
 
   return (
-    <SystemRequirementsGate mode="client">
+    <>
       <ClientDashboard initialMenuSection={clientInitialSection} />
       <ClientPendingRating />
-    </SystemRequirementsGate>
+    </>
   );
 }

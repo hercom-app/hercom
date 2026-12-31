@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useQuery } from "convex/react";
+import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@proyecto/backend";
 import type { Doc } from "@proyecto/backend/dataModel";
 import { ClientOnboardingScreen } from "../screens/auth/ClientOnboardingScreen";
@@ -33,6 +34,7 @@ function shouldShowPostLoginOnboarding(me: Doc<"users">): boolean {
  */
 export function AuthenticatedClientGate({ children }: { children: ReactNode }) {
   const me = useQuery(api.users.getMe);
+  const { signOut } = useAuthActions();
   const [permissionsDone, setPermissionsDone] = useState<boolean | null>(null);
   const [onboardingSeen, setOnboardingSeen] = useState<boolean | null>(null);
   const [locationDenied, setLocationDenied] = useState(false);
@@ -111,7 +113,14 @@ export function AuthenticatedClientGate({ children }: { children: ReactNode }) {
   }
 
   if (phase === "setup") {
-    return <ClientSetupScreen onComplete={() => undefined} />;
+    return (
+      <ClientSetupScreen
+        onComplete={() => undefined}
+        onBack={() => {
+          void signOut();
+        }}
+      />
+    );
   }
 
   if (phase === "permissions") {

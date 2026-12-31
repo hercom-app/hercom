@@ -1,9 +1,11 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
 import * as Linking from "expo-linking";
@@ -24,7 +26,7 @@ type GoogleSignInButtonProps = {
   disabled?: boolean;
   label?: string;
   onError?: (message: string) => void;
-  /** `welcome` = pill blanca. `splash` = CTA azul de la tarjeta de login. `splashSecondary` = Google bajo el correo. `consumer` = CTA azul. */
+  /** `welcome` = pill blanca. `splash` = CTA azul de la tarjeta de login. `splashSecondary` = Google bajo el correo. `figmaInicio` = botón 52 del frame Inicio. `consumer` = CTA azul. */
   variant?:
     | "light"
     | "tactical"
@@ -33,7 +35,8 @@ type GoogleSignInButtonProps = {
     | "loginPill"
     | "welcome"
     | "splash"
-    | "splashSecondary";
+    | "splashSecondary"
+    | "figmaInicio";
 };
 
 function getRedirectTo(): string {
@@ -75,9 +78,15 @@ function waitForOAuthCode(timeoutMs: number): {
 }
 
 /** Marca Google (cuatro colores) en un cuadrado pequeño. */
-function GoogleGlyph() {
+function GoogleGlyph({ compact = false }: { compact?: boolean }) {
   return (
-    <View className="mr-3 h-6 w-6 overflow-hidden rounded-full bg-white">
+    <View
+      className={
+        compact
+          ? "h-6 w-6 overflow-hidden rounded-xl bg-white"
+          : "mr-3 h-6 w-6 overflow-hidden rounded-full bg-white"
+      }
+    >
       <View className="flex-1 flex-row flex-wrap">
         <View className="h-3 w-3 bg-[#EA4335]" />
         <View className="h-3 w-3 bg-[#FBBC05]" />
@@ -99,7 +108,9 @@ export function GoogleSignInButton({
   variant = "light",
 }: GoogleSignInButtonProps) {
   const { signIn } = useAuthActions();
+  const { width } = useWindowDimensions();
   const [submitting, setSubmitting] = useState(false);
+  const inicio = (n: number) => (n / 390) * width;
 
   async function handlePress() {
     if (disabled || submitting) {
@@ -187,6 +198,50 @@ export function GoogleSignInButton({
                 fontFamily: POPPINS.medium,
                 fontSize: 16,
                 color: "#1F2937",
+              }}
+            >
+              {label}
+            </Text>
+          </>
+        )}
+      </TouchableOpacity>
+    );
+  }
+
+  if (variant === "figmaInicio") {
+    return (
+      <TouchableOpacity
+        onPress={() => void handlePress()}
+        disabled={disabled || submitting}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={{
+          height: inicio(52),
+          borderRadius: inicio(16),
+          backgroundColor: "#0959CC",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: inicio(12),
+          opacity: disabled || submitting ? 0.6 : 1,
+        }}
+      >
+        {submitting ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <>
+            <Image
+              source={require("../../assets/images/auth/inicio/google-glyph.png")}
+              style={{ width: inicio(24), height: inicio(24) }}
+              resizeMode="contain"
+              accessibilityIgnoresInvertColors
+            />
+            <Text
+              style={{
+                fontFamily: POPPINS.bold,
+                fontSize: inicio(15),
+                color: "#FFFFFF",
               }}
             >
               {label}

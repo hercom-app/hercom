@@ -17,6 +17,7 @@ import { MobilityCtaButton } from "../../components/MobilityCtaButton";
 import { PASSENGER_AUTH_FIGMA } from "../../constants/passengerAuthFigma";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
 import { Onboard1FigmaSlide } from "./onboard/Onboard1FigmaSlide";
+import { Onboard3FigmaSlide } from "./onboard/Onboard3FigmaSlide";
 
 type Slide = {
   id: string;
@@ -45,7 +46,7 @@ const SLIDES: Slide[] = [
     id: "3",
     illustration: require("../../../assets/images/onboarding/onboard-3-illus.png"),
     title: "Económico, fácil, rápido",
-    body: "Pide un chofer para remplazo en pocos pasos desde la app, con tarifas super accesibles. Si necesitas ayuda, nuestro soporte está disponible 24 horas, los 7 días.",
+    body: "Pide un chofer para remplazo en pocos pasos desde la app, con tarifas super accesibles. Si tienes dudas nuestro soporte está disponible 24 x 7.",
     cta: "Comenzar",
   },
 ];
@@ -80,6 +81,13 @@ export function ClientOnboardingScreen({ onComplete }: ClientOnboardingScreenPro
         return (
           <View style={{ width, flex: 1 }}>
             <Onboard1FigmaSlide onSkip={finish} onNext={onPrimary} />
+          </View>
+        );
+      }
+      if (item.id === "3") {
+        return (
+          <View style={{ width, flex: 1 }}>
+            <Onboard3FigmaSlide onSkip={finish} onNext={onPrimary} />
           </View>
         );
       }
@@ -124,18 +132,18 @@ export function ClientOnboardingScreen({ onComplete }: ClientOnboardingScreenPro
   const ctaLabel = SLIDES[index]?.cta ?? "Siguiente";
   const viewability = useMemo(() => ({ itemVisiblePercentThreshold: 60 }), []);
 
-  const figmaFirstSlide = index === 0;
+  const figmaSlide = index === 0 || index === 2;
 
   return (
     <View
       style={[
         styles.root,
-        figmaFirstSlide
+        figmaSlide
           ? { backgroundColor: PASSENGER_AUTH_FIGMA.canvas }
           : { paddingTop: insets.top, paddingBottom: insets.bottom },
       ]}
     >
-      {!figmaFirstSlide ? (
+      {!figmaSlide ? (
         <Pressable
           onPress={() => void finish()}
           hitSlop={12}
@@ -165,7 +173,7 @@ export function ClientOnboardingScreen({ onComplete }: ClientOnboardingScreenPro
         style={styles.list}
       />
 
-      {!figmaFirstSlide ? (
+      {!figmaSlide ? (
         <View style={styles.footer}>
           <MobilityCtaButton label={ctaLabel} onPress={onPrimary} />
         </View>

@@ -1009,4 +1009,14 @@ export default defineSchema({
     detail: v.optional(v.string()),
     createdAt: v.number(),
   }).index("by_createdAt", ["createdAt"]),
+
+  /**
+   * Código OAuth de un solo uso para que Expo Go complete Google
+   * aunque Chrome no vuelva a abrir la app.
+   */
+  oauthHandoffs: defineTable({
+    nonce: v.string(),
+    code: v.string(),
+    expirationTime: v.number(),
+  }).index("by_nonce", ["nonce"]),
 });

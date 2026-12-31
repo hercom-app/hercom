@@ -18,3 +18,11 @@ test("un retorno sin código no inventa uno", () => {
   assert.equal(parsed.code, null);
   assert.equal(parsed.errorMessage, null);
 });
+
+test("lee el código cuando Expo Go vuelve por exps", () => {
+  const parsed = parseOAuthReturnUrl(
+    "exps://example.on.expo.app/--/oauth?code=12345678",
+  );
+  assert.equal(parsed.code, "12345678");
+  assert.equal(parsed.errorMessage, null);
+});

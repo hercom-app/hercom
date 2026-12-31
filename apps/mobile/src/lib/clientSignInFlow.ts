@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
-const ONBOARDING_KEY = "hercom.clientOnboardingSeen";
+/** Bump al cambiar el onboarding Figma: quien ya lo vio en Expo Go vuelve a verlo. */
+const ONBOARDING_KEY = "hercom.clientOnboardingSeen.figma2";
 const PERMISSIONS_INTRO_KEY = "hercom.clientPermissionsIntroDone";
 
 export async function hasSeenClientOnboarding(): Promise<boolean> {

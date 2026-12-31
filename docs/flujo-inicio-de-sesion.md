@@ -118,6 +118,15 @@ Patrón: **entrar primero, onboard después del login**.
 
 ---
 
+## Fidelidad 1:1 (iteración por frame)
+
+| Frame | Estado |
+| --- | --- |
+| Onboard 1 `1:963` | En curso — [`Onboard1FigmaSlide.tsx`](../apps/mobile/src/screens/auth/onboard/Onboard1FigmaSlide.tsx) + [`passengerAuthFigma.ts`](../apps/mobile/src/constants/passengerAuthFigma.ts) |
+| Onboard 2, 3, Correo, OTP, Setup, Permisos… | Pendiente (misma metodología: `get_design_context` + medidas + asset `node` exacto) |
+
+Proceso por pantalla: screenshot Figma → medidas → export ilustración → implementación → tu OK → EAS update.
+
 ## Migración del resto de la app
 
 1. Las pantallas **fuera** de esta lista mantienen Mobility / mapa histórico hasta touch 1×1.

@@ -14,7 +14,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MobilityCtaButton } from "../../components/MobilityCtaButton";
+import { PASSENGER_AUTH_FIGMA } from "../../constants/passengerAuthFigma";
 import { HERCOM_COLORS, MOBILITY, POPPINS } from "../../constants/theme";
+import { Onboard1FigmaSlide } from "./onboard/Onboard1FigmaSlide";
 
 type Slide = {
   id: string;
@@ -73,31 +75,40 @@ export function ClientOnboardingScreen({ onComplete }: ClientOnboardingScreenPro
   }, [finish, index]);
 
   const renderItem: ListRenderItem<Slide> = useCallback(
-    ({ item }) => (
-      <View style={[styles.page, { width }]}>
-        <View style={styles.illusWell}>
-          <Image source={item.illustration} style={styles.illus} resizeMode="contain" />
+    ({ item }) => {
+      if (item.id === "1") {
+        return (
+          <View style={{ width, flex: 1 }}>
+            <Onboard1FigmaSlide onSkip={finish} onNext={onPrimary} />
+          </View>
+        );
+      }
+      return (
+        <View style={[styles.page, { width }]}>
+          <View style={styles.illusWell}>
+            <Image source={item.illustration} style={styles.illus} resizeMode="contain" />
+          </View>
+          <View style={styles.dotsInline} accessibilityRole="tablist">
+            {SLIDES.map((slide, dotIndex) => (
+              <View
+                key={slide.id}
+                accessibilityRole="tab"
+                accessibilityState={{
+                  selected: dotIndex === Number(item.id) - 1,
+                }}
+                style={[
+                  styles.dot,
+                  dotIndex === Number(item.id) - 1 ? styles.dotActive : null,
+                ]}
+              />
+            ))}
+          </View>
+          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.body}>{item.body}</Text>
         </View>
-        <View style={styles.dotsInline} accessibilityRole="tablist">
-          {SLIDES.map((slide, dotIndex) => (
-            <View
-              key={slide.id}
-              accessibilityRole="tab"
-              accessibilityState={{
-                selected: dotIndex === Number(item.id) - 1,
-              }}
-              style={[
-                styles.dot,
-                dotIndex === Number(item.id) - 1 ? styles.dotActive : null,
-              ]}
-            />
-          ))}
-        </View>
-        <Text style={styles.title}>{item.title}</Text>
-        <Text style={styles.body}>{item.body}</Text>
-      </View>
-    ),
-    [width],
+      );
+    },
+    [finish, onPrimary, width],
   );
 
   const onScrollEnd = useCallback(
@@ -113,17 +124,28 @@ export function ClientOnboardingScreen({ onComplete }: ClientOnboardingScreenPro
   const ctaLabel = SLIDES[index]?.cta ?? "Siguiente";
   const viewability = useMemo(() => ({ itemVisiblePercentThreshold: 60 }), []);
 
+  const figmaFirstSlide = index === 0;
+
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <Pressable
-        onPress={() => void finish()}
-        hitSlop={12}
-        style={styles.skipWrap}
-        accessibilityRole="button"
-        accessibilityLabel="Omitir introducción"
-      >
-        <Text style={styles.skip}>Omitir</Text>
-      </Pressable>
+    <View
+      style={[
+        styles.root,
+        figmaFirstSlide
+          ? { backgroundColor: PASSENGER_AUTH_FIGMA.canvas }
+          : { paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
+    >
+      {!figmaFirstSlide ? (
+        <Pressable
+          onPress={() => void finish()}
+          hitSlop={12}
+          style={styles.skipWrap}
+          accessibilityRole="button"
+          accessibilityLabel="Omitir introducción"
+        >
+          <Text style={styles.skip}>Omitir</Text>
+        </Pressable>
+      ) : null}
 
       <FlatList
         ref={listRef}
@@ -143,9 +165,11 @@ export function ClientOnboardingScreen({ onComplete }: ClientOnboardingScreenPro
         style={styles.list}
       />
 
-      <View style={styles.footer}>
-        <MobilityCtaButton label={ctaLabel} onPress={onPrimary} />
-      </View>
+      {!figmaFirstSlide ? (
+        <View style={styles.footer}>
+          <MobilityCtaButton label={ctaLabel} onPress={onPrimary} />
+        </View>
+      ) : null}
     </View>
   );
 }

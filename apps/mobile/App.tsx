@@ -18,6 +18,7 @@ import {
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { AppErrorBoundary } from "./src/components/AppErrorBoundary";
 import { AppErrorBridge } from "./src/components/AppErrorBridge";
@@ -90,6 +91,7 @@ function App() {
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
   });
 
   const onBrandSplashPainted = useCallback(() => {

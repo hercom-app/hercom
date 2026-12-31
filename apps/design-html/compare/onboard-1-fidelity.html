@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Onboard 1 · Figma vs implementación</title>
+    <link rel="stylesheet" href="../css/compare.css" />
+    <style>
+      .pair {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 24px;
+      }
+      .col {
+        text-align: center;
+      }
+      .col h2 {
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        margin: 0 0 8px;
+      }
+      .phone {
+        width: 390px;
+        max-width: 100%;
+        border: 1px solid #cfd0ca;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+      .phone img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .impl {
+        background: #f5f5f2;
+        min-height: 844px;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        color: #0b0b0c;
+        text-align: left;
+        position: relative;
+      }
+      .impl .skip {
+        text-align: right;
+        padding: 12px 12px 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .impl .hero {
+        margin: 10px 20px 0;
+        height: 360px;
+        background: #eff6ff;
+        border-radius: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .impl .hero img {
+        width: 300px;
+        height: 300px;
+        object-fit: contain;
+      }
+      .impl .content {
+        padding: 30px 24px 100px;
+        max-width: 342px;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .dots .a {
+        width: 24px;
+        height: 8px;
+        background: #0b0b0c;
+        border-radius: 4px;
+      }
+      .dots .i {
+        width: 8px;
+        height: 8px;
+        background: #cfd0ca;
+        border-radius: 4px;
+      }
+      .impl h1 {
+        margin: 20px 0 0;
+        font-size: 28px;
+        line-height: 34px;
+        letter-spacing: -0.56px;
+        font-weight: 800;
+      }
+      .impl p {
+        margin: 8px 0 0;
+        font-size: 15px;
+        line-height: 22px;
+        color: #5e6066;
+      }
+      .impl .cta {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 40px;
+        height: 54px;
+        border: 0;
+        border-radius: 16px;
+        background: #305cde;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .tokens {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        max-width: 820px;
+        margin: 0 auto 24px;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e6e6e1;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <h1 class="stage-title">Onboard 1 (Figma `1:963`) — fidelidad 1:1</h1>
+      <p class="tokens">
+        Tokens: lienzo #F5F5F2 · hero #EFF6FF · CTA #305CDE 54px · puntos activo #0B0B0C / inactivo
+        #CFD0CA · título ExtraBold 28 · cuerpo #5E6066 15/22 · ilustración nodo `1:984` (sin pozo en el PNG)
+      </p>
+      <div class="pair">
+        <div class="col">
+          <h2>Figma (export frame)</h2>
+          <div class="phone">
+            <img src="assets/onboard-1-figma-ref.png" alt="Referencia Figma Onboard 1" />
+          </div>
+        </div>
+        <div class="col">
+          <h2>Implementación (tokens + arte)</h2>
+          <div class="phone">
+            <div class="impl">
+              <div class="skip">Omitir</div>
+              <div class="hero">
+                <img src="../../mobile/assets/images/onboarding/onboard-1-illus.png" alt="" />
+              </div>
+              <div class="content">
+                <div class="dots">
+                  <span class="a"></span><span class="i"></span><span class="i"></span>
+                </div>
+                <h1>Tomar y manejar no es una anécdota</h1>
+                <p>
+                  Si vas a beber no tomes el volante. Un chofer para remplazo te llevará de regreso con
+                  tu familia en la comodidad de tu propio vehículo.
+                </p>
+              </div>
+              <button type="button" class="cta">Siguiente</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align: center; font-size: 13px; color: #5e6066; max-width: 520px; margin: 0 auto">
+        En Expo Go: inicia sesión con cuenta de prueba → primera vez verás Onboard 1. Pantallas 2–3 siguen
+        estilo anterior hasta su iteración.
+      </p>
+    </div>
+  </body>
+</html>

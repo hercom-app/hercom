@@ -2,6 +2,14 @@
 
 Lista de lo que falta antes de publicar en producción o subir a Play Store.
 
+## Desarrollo y prueba en el teléfono
+
+| Pendiente | Detalle |
+| --- | --- |
+| App de desarrollo y app de producción | Hoy hay una sola app instalable (`com.proyecto.choferes`) y un solo Convex (`lovable-kudu-343`). Hace falta una app de desarrollo, con su propio identificador y canal, y otra de producción. Así se prueba sin pisar lo que verá el usuario final. |
+| Dejar de usar Expo Go como prueba principal | Expo Go por túnel tarda demasiado en abrir y en el login. Mientras no exista la app de desarrollo, las vistas y el login se comparan con un EAS Update completo sobre la app instalada. |
+| Probar ahora con producción | La app todavía no está publicada en Play Store. Mientras tanto se puede probar con el canal `production` y Convex de producción. Eso deja de ser aceptable cuando haya usuarios reales. |
+
 ## Play Store
 
 | Pendiente | Detalle |

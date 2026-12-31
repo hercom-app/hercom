@@ -51,10 +51,8 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
       const allowed =
         redirectTo.startsWith("http://localhost:") ||
         redirectTo.startsWith("https://localhost:") ||
-        redirectTo.startsWith("https://lovable-kudu-343.convex.site/oauth-app-return") ||
         redirectTo.startsWith("choferes://") ||
         redirectTo.startsWith("exp://") ||
-        redirectTo.startsWith("exps://") ||
         redirectTo.startsWith("exp+choferes://");
       if (allowed) {
         return redirectTo;

@@ -21,6 +21,7 @@ import {
   scalePassengerAuth,
 } from "../constants/passengerAuthFigma";
 import { POPPINS } from "../constants/theme";
+import { appVersionLabel } from "../constants/appVersion";
 import { InicioMailIcon } from "./auth/inicio/InicioMailIcon";
 
 const LOGO = require("../../assets/images/auth/inicio/hercom.png");
@@ -186,28 +187,48 @@ export function SignInScreen({
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Text
+      <View
         pointerEvents="box-none"
         style={[
           styles.legalFooter,
           {
             paddingHorizontal: s(T.legalX),
             paddingBottom: Math.max(insets.bottom, s(T.legalBottom)),
-            fontSize: s(T.legalSize),
-            lineHeight: s(T.legalLineHeight),
           },
         ]}
       >
-        Al unirte a nuestra aplicación, aceptas nuestros{" "}
-        <Text style={styles.legalLink} onPress={() => setLegalDoc("terms")}>
-          Términos de Uso
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: s(11),
+            lineHeight: s(14),
+            color: T.legal,
+            textAlign: "center",
+            marginBottom: s(6),
+          }}
+        >
+          {appVersionLabel()}
         </Text>
-        {" y "}
-        <Text style={styles.legalLink} onPress={() => setLegalDoc("privacy")}>
-          Política de Privacidad
+        <Text
+          style={{
+            fontFamily: POPPINS.regular,
+            fontSize: s(T.legalSize),
+            lineHeight: s(T.legalLineHeight),
+            color: T.legal,
+            textAlign: "center",
+          }}
+        >
+          Al unirte a nuestra aplicación, aceptas nuestros{" "}
+          <Text style={styles.legalLink} onPress={() => setLegalDoc("terms")}>
+            Términos de Uso
+          </Text>
+          {" y "}
+          <Text style={styles.legalLink} onPress={() => setLegalDoc("privacy")}>
+            Política de Privacidad
+          </Text>
+          .
         </Text>
-        .
-      </Text>
+      </View>
 
       <LegalDocumentModal
         visible={legalDoc === "terms"}
@@ -249,9 +270,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    fontFamily: POPPINS.regular,
-    color: T.legal,
-    textAlign: "center",
   },
   legalLink: {
     fontFamily: POPPINS.medium,

@@ -54,18 +54,30 @@ export function SignInScreen({
     <View style={styles.root}>
       <SignInScreenBackground />
 
-      <Image
-        source={LOGO}
+      <View
         style={{
           position: "absolute",
           top: logoTop,
           left: (width - logoWidth) / 2,
           width: logoWidth,
           height: logoHeight,
+          borderRadius: s(24),
+          backgroundColor: "#FFFFFF",
+          alignItems: "center",
+          justifyContent: "center",
         }}
-        resizeMode="contain"
         accessibilityLabel="Hercom"
-      />
+      >
+        <Image
+          source={LOGO}
+          style={{
+            width: logoWidth * 0.78,
+            height: logoHeight * 0.78,
+          }}
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
+      </View>
 
       <KeyboardAvoidingView
         style={styles.content}

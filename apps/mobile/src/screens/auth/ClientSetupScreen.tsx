@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -49,6 +49,20 @@ function formatPePhone(value: string): string {
   return `${nine.slice(0, 3)} ${nine.slice(3, 6)} ${nine.slice(6)}`;
 }
 
+function splitGoogleName(name: string): { firstName: string; firstLastName: string } {
+  const parts = name.trim().split(/\s+/).filter((part) => part !== "");
+  if (parts.length === 0) {
+    return { firstName: "", firstLastName: "" };
+  }
+  if (parts.length === 1) {
+    return { firstName: parts[0] ?? "", firstLastName: "" };
+  }
+  return {
+    firstName: parts[0] ?? "",
+    firstLastName: parts.slice(1).join(" "),
+  };
+}
+
 export function ClientSetupScreen({ onComplete, onBack }: ClientSetupScreenProps) {
   const insets = useSafeAreaInsets();
   const me = useQuery(api.users.getMe);
@@ -62,8 +76,30 @@ export function ClientSetupScreen({ onComplete, onBack }: ClientSetupScreenProps
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [legalDoc, setLegalDoc] = useState<"terms" | "privacy" | null>(null);
+  const hydratedFromProfile = useRef(false);
 
   const email = me?.email ?? "";
+
+  useEffect(() => {
+    if (me == null || hydratedFromProfile.current) {
+      return;
+    }
+    hydratedFromProfile.current = true;
+    const fromProfileFirst = me.firstName?.trim() ?? "";
+    const fromProfileLast = me.firstLastName?.trim() ?? "";
+    if (fromProfileFirst !== "" || fromProfileLast !== "") {
+      setFirstName(fromProfileFirst);
+      setFirstLastName(fromProfileLast);
+    } else {
+      const split = splitGoogleName(me.name ?? "");
+      setFirstName(split.firstName);
+      setFirstLastName(split.firstLastName);
+    }
+    const existingPhone = me.phone?.trim() ?? "";
+    if (existingPhone !== "") {
+      setPhone(formatPePhone(existingPhone));
+    }
+  }, [me]);
 
   async function handleSave() {
     if (submitting) {
@@ -137,8 +173,8 @@ export function ClientSetupScreen({ onComplete, onBack }: ClientSetupScreenProps
               <TextInput
                 value={firstName}
                 onChangeText={setFirstName}
-                placeholder="James"
-                placeholderTextColor={T.body}
+                placeholder="Nombres"
+                placeholderTextColor="#B0B3B8"
                 style={styles.input}
                 autoCapitalize="words"
               />
@@ -148,8 +184,8 @@ export function ClientSetupScreen({ onComplete, onBack }: ClientSetupScreenProps
               <TextInput
                 value={firstLastName}
                 onChangeText={setFirstLastName}
-                placeholder="Maurice"
-                placeholderTextColor={T.body}
+                placeholder="Apellido"
+                placeholderTextColor="#B0B3B8"
                 style={styles.input}
                 autoCapitalize="words"
               />
@@ -175,7 +211,7 @@ export function ClientSetupScreen({ onComplete, onBack }: ClientSetupScreenProps
                 value={phone}
                 onChangeText={(value) => setPhone(formatPePhone(value))}
                 placeholder="999 888 777"
-                placeholderTextColor={T.body}
+                placeholderTextColor="#B0B3B8"
                 keyboardType="phone-pad"
                 style={styles.phoneInput}
               />

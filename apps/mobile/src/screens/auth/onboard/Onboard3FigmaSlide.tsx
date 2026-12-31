@@ -26,8 +26,6 @@ export function Onboard3FigmaSlide({ onSkip, onNext }: Onboard3FigmaSlideProps) 
   const insets = useSafeAreaInsets();
   const s = (n: number) => scalePassengerAuth(n, width);
 
-  const heroTop = insets.top + s(PASSENGER_AUTH_FIGMA.skipY - 50);
-
   return (
     <View
       style={[
@@ -39,35 +37,40 @@ export function Onboard3FigmaSlide({ onSkip, onNext }: Onboard3FigmaSlideProps) 
         },
       ]}
     >
-      <Pressable
-        onPress={onSkip}
-        hitSlop={12}
+      <View
         style={{
-          position: "absolute",
-          right: s(PASSENGER_AUTH_FIGMA.designWidth - 316 - 68),
-          top: insets.top + s(PASSENGER_AUTH_FIGMA.skipY - 50),
-          paddingHorizontal: s(12),
-          paddingVertical: s(11),
-          zIndex: 2,
+          paddingTop: insets.top + s(8),
+          paddingHorizontal: s(20),
+          alignItems: "flex-end",
         }}
-        accessibilityRole="button"
-        accessibilityLabel="Omitir introducción"
       >
-        <Text
+        <Pressable
+          onPress={onSkip}
+          hitSlop={12}
           style={{
-            fontFamily: POPPINS.bold,
-            fontSize: s(PASSENGER_AUTH_FIGMA.skipLabelSize),
-            color: PASSENGER_AUTH_FIGMA.ink,
+            minHeight: s(44),
+            paddingHorizontal: s(8),
+            justifyContent: "center",
           }}
+          accessibilityRole="button"
+          accessibilityLabel="Omitir introducción"
         >
-          Omitir
-        </Text>
-      </Pressable>
+          <Text
+            style={{
+              fontFamily: POPPINS.semibold,
+              fontSize: s(PASSENGER_AUTH_FIGMA.skipLabelSize),
+              color: PASSENGER_AUTH_FIGMA.body,
+            }}
+          >
+            Omitir
+          </Text>
+        </Pressable>
+      </View>
 
       <View
         style={{
           marginLeft: s(PASSENGER_AUTH_FIGMA.heroX),
-          marginTop: heroTop,
+          marginTop: s(8),
           width: s(PASSENGER_AUTH_FIGMA.heroWidth),
           height: s(PASSENGER_AUTH_FIGMA.heroHeight),
           borderRadius: s(PASSENGER_AUTH_FIGMA.heroRadius),

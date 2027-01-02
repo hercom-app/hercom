@@ -19,10 +19,12 @@ const TABS: {
 
 const TAB_INACTIVE = "#4B5874";
 const TAB_ACTIVE_ICON_BG = "#EFF6FF";
-const TAB_TOP_PAD = 3;
-const TAB_ROW_HEIGHT = 54;
-/** Contenido de la barra (sin safe area): offset Figma + fila de tabs. */
-const TAB_BAR_CONTENT_HEIGHT = TAB_TOP_PAD + TAB_ROW_HEIGHT;
+/** Chrome Figma ClientTabBar: 60 px = 3 + 54 + 3 (sin safe area). */
+const TAB_BAR_CHROME_HEIGHT = 60;
+const TAB_MARGIN_Y = 3;
+const TAB_CELL_HEIGHT = 54;
+const TAB_ICON_TOP = 2.5;
+const TAB_LABEL_GAP = 4;
 const TAB_ICON_SIZE = 30;
 const TAB_ACTIVE_CAPSULE = { width: 52, height: 34, borderRadius: 16 };
 
@@ -33,7 +35,7 @@ function tabBarSafePadding(bottomInset: number): number {
 
 /** Altura total que ocupa la barra desde el borde inferior de la pantalla. */
 export function clientTabBarOccupiedHeight(bottomInset: number): number {
-  return TAB_BAR_CONTENT_HEIGHT + tabBarSafePadding(bottomInset);
+  return TAB_BAR_CHROME_HEIGHT + tabBarSafePadding(bottomInset);
 }
 
 /** Espacio para que el contenido no quede bajo la barra. */
@@ -79,101 +81,100 @@ export function ClientTabBar({
     >
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          height: TAB_ROW_HEIGHT,
-          paddingTop: TAB_TOP_PAD,
+          height: TAB_BAR_CHROME_HEIGHT,
+          paddingTop: TAB_MARGIN_Y,
+          paddingBottom: TAB_MARGIN_Y,
         }}
       >
-        {TABS.map((tab) => {
-          const selected = tab.key === active;
-          const badge = badges[tab.key] ?? 0;
-          const iconColor = selected ? HERCOM_COLORS.primary : TAB_INACTIVE;
-          const labelColor = selected ? HERCOM_COLORS.text : TAB_INACTIVE;
-          return (
-            <TouchableOpacity
-              key={tab.key}
-              onPress={() => onChange(tab.key)}
-              activeOpacity={0.75}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={
-                badge > 0 ? `${tab.label}, ${badge} nuevos` : tab.label
-              }
-              style={{
-                flex: 1,
-                height: TAB_ROW_HEIGHT,
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-              }}
-            >
-              <View
+        <View style={{ flexDirection: "row", height: TAB_CELL_HEIGHT }}>
+          {TABS.map((tab) => {
+            const selected = tab.key === active;
+            const badge = badges[tab.key] ?? 0;
+            const iconColor = selected ? HERCOM_COLORS.primary : TAB_INACTIVE;
+            const labelColor = selected ? HERCOM_COLORS.text : TAB_INACTIVE;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                onPress={() => onChange(tab.key)}
+                activeOpacity={0.75}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                accessibilityLabel={
+                  badge > 0 ? `${tab.label}, ${badge} nuevos` : tab.label
+                }
                 style={{
-                  width: TAB_ACTIVE_CAPSULE.width,
-                  height: TAB_ACTIVE_CAPSULE.height,
+                  flex: 1,
+                  height: TAB_CELL_HEIGHT,
                   alignItems: "center",
-                  justifyContent: "center",
+                  paddingTop: TAB_ICON_TOP,
                 }}
               >
-                {selected && (
-                  <View
-                    style={{
-                      position: "absolute",
-                      width: TAB_ACTIVE_CAPSULE.width,
-                      height: TAB_ACTIVE_CAPSULE.height,
-                      borderRadius: TAB_ACTIVE_CAPSULE.borderRadius,
-                      backgroundColor: TAB_ACTIVE_ICON_BG,
-                      borderWidth: 2,
-                      borderColor: TAB_ACTIVE_ICON_BG,
-                      top: 0.5,
-                    }}
-                  />
-                )}
-                <View>
-                  <AppIcon icon={tab.icon} size={TAB_ICON_SIZE} color={iconColor} />
-                  {badge > 0 && (
+                <View
+                  style={{
+                    width: TAB_ACTIVE_CAPSULE.width,
+                    height: TAB_ACTIVE_CAPSULE.height,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {selected && (
                     <View
                       style={{
                         position: "absolute",
-                        top: -4,
-                        right: -10,
-                        minWidth: 18,
-                        height: 18,
-                        paddingHorizontal: 4,
-                        borderRadius: 9,
-                        backgroundColor: HERCOM_COLORS.danger,
-                        alignItems: "center",
-                        justifyContent: "center",
+                        width: TAB_ACTIVE_CAPSULE.width,
+                        height: TAB_ACTIVE_CAPSULE.height,
+                        borderRadius: TAB_ACTIVE_CAPSULE.borderRadius,
+                        backgroundColor: TAB_ACTIVE_ICON_BG,
+                        top: 0.5,
                       }}
-                    >
-                      <Text
+                    />
+                  )}
+                  <View>
+                    <AppIcon icon={tab.icon} size={TAB_ICON_SIZE} color={iconColor} />
+                    {badge > 0 && (
+                      <View
                         style={{
-                          fontFamily: POPPINS.bold,
-                          fontSize: 11,
-                          color: HERCOM_COLORS.white,
+                          position: "absolute",
+                          top: -4,
+                          right: -10,
+                          minWidth: 18,
+                          height: 18,
+                          paddingHorizontal: 4,
+                          borderRadius: 9,
+                          backgroundColor: HERCOM_COLORS.danger,
+                          alignItems: "center",
+                          justifyContent: "center",
                         }}
                       >
-                        {badge > 9 ? "9+" : badge}
-                      </Text>
-                    </View>
-                  )}
+                        <Text
+                          style={{
+                            fontFamily: POPPINS.bold,
+                            fontSize: 11,
+                            color: HERCOM_COLORS.white,
+                          }}
+                        >
+                          {badge > 9 ? "9+" : badge}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
                 </View>
-              </View>
-              <Text
-                numberOfLines={1}
-                style={{
-                  fontFamily: selected ? POPPINS.extrabold : POPPINS.medium,
-                  fontSize: selected ? 12.5 : 11.5,
-                  lineHeight: 15,
-                  color: labelColor,
-                }}
-              >
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    marginTop: TAB_LABEL_GAP,
+                    fontFamily: selected ? POPPINS.extrabold : POPPINS.medium,
+                    fontSize: selected ? 12.5 : 11.5,
+                    lineHeight: 15,
+                    color: labelColor,
+                  }}
+                >
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
     </View>
   );

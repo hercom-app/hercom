@@ -158,8 +158,10 @@ export function AccountOutlinedDangerButton({
         pressed ? styles.outlinedDangerButtonPressed : null,
       ]}
     >
-      <Ionicons name={icon} size={18} color={MOBILITY.danger} />
-      <Text style={styles.outlinedDangerButtonText}>{label}</Text>
+      <View style={styles.outlinedDangerButtonRow}>
+        <Ionicons name={icon} size={18} color={MOBILITY.danger} />
+        <Text style={styles.outlinedDangerButtonText}>{label}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -1095,16 +1097,20 @@ const styles = StyleSheet.create({
   outlinedDangerButton: {
     alignSelf: "stretch",
     width: "100%",
-    minHeight: 50,
+    height: 50,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: MOBILITY.border,
+    backgroundColor: HERCOM_COLORS.white,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 18,
+  },
+  outlinedDangerButtonRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingHorizontal: 18,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: MOBILITY.border,
-    backgroundColor: MOBILITY.surface,
   },
   outlinedDangerButtonPressed: {
     opacity: 0.92,
@@ -1112,7 +1118,9 @@ const styles = StyleSheet.create({
   outlinedDangerButtonText: {
     fontFamily: POPPINS.bold,
     fontSize: 15,
+    lineHeight: 19,
     color: MOBILITY.danger,
+    flexShrink: 0,
   },
   previewRow: {
     flexDirection: "row",

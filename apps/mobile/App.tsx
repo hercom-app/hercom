@@ -40,7 +40,7 @@ import { useConfirmExitOnBack } from "./src/hooks/useConfirmExitOnBack";
 import { ensurePendingPhotoRecovered } from "./src/lib/pickProfilePhoto";
 import { useEasUpdate } from "./src/hooks/useEasUpdate";
 import { useAppBrandSplashOverlay } from "./src/hooks/useAppBrandSplashOverlay";
-import { NativeBrandSplashPaintedContext } from "./src/lib/nativeBrandSplash";
+import { BRAND_SPLASH_BACKGROUND } from "./src/constants/brandSplash";
 import * as Sentry from "@sentry/react-native";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -85,7 +85,6 @@ function applyTypeDefaults() {
 
 function App() {
   useEasUpdate();
-  const nativeSplashHidden = useRef(false);
   const [fontsLoaded] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -93,14 +92,6 @@ function App() {
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
   });
-
-  const hideNativeSplash = useCallback(() => {
-    if (nativeSplashHidden.current) {
-      return;
-    }
-    nativeSplashHidden.current = true;
-    void SplashScreen.hideAsync();
-  }, []);
 
   useEffect(() => {
     if (fontsLoaded) {
@@ -116,38 +107,74 @@ function App() {
     void ensurePendingPhotoRecovered();
   }, [fontsLoaded]);
 
-  /** Sin esto, al volver de la cámara la raíz queda en blanco mientras cargan las fuentes. */
+  /**
+   * Mientras cargan fuentes, solo el splash nativo (misma imagen).
+   * Evita un segundo logo en JS que suele verse más grande y “crecer”.
+   */
   if (!fontsLoaded) {
-    return (
-      <NativeBrandSplashPaintedContext.Provider value={hideNativeSplash}>
-        <BrandSplash />
-      </NativeBrandSplashPaintedContext.Provider>
-    );
+    return <View style={{ flex: 1, backgroundColor: BRAND_SPLASH_BACKGROUND }} />;
   }
 
   return (
     <AppErrorBoundary>
       <ThemeProvider>
-        <ThemedApp onBrandSplashPainted={hideNativeSplash} />
+        <ThemedApp />
       </ThemeProvider>
     </AppErrorBoundary>
   );
 }
 
-function ThemedApp({
-  onBrandSplashPainted,
-}: {
-  onBrandSplashPainted: () => void;
-}) {
+function ThemedApp() {
+  const nativeSplashHidden = useRef(false);
+  const hideNativeSplash = useCallback(() => {
+    if (nativeSplashHidden.current) {
+      return;
+    }
+    nativeSplashHidden.current = true;
+    void SplashScreen.hideAsync();
+  }, []);
+
   return (
-    <NativeBrandSplashPaintedContext.Provider value={onBrandSplashPainted}>
-      <ConvexAuthProvider client={convex} storage={secureStorage}>
-        <SafeAreaProvider>
-          <AppErrorBridge />
-          <AuthChrome />
-        </SafeAreaProvider>
-      </ConvexAuthProvider>
-    </NativeBrandSplashPaintedContext.Provider>
+    <ConvexAuthProvider client={convex} storage={secureStorage}>
+      <SafeAreaProvider>
+        <AppErrorBridge />
+        <AuthBootShell onHideNativeSplash={hideNativeSplash} />
+      </SafeAreaProvider>
+    </ConvexAuthProvider>
+  );
+}
+
+/**
+ * Arranque: sesión Convex bajo el splash nativo; se oculta en un solo corte al listo.
+ */
+function AuthBootShell({
+  onHideNativeSplash,
+}: {
+  onHideNativeSplash: () => void;
+}) {
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const hadSessionRef = useRef(isAuthenticated);
+  if (isAuthenticated) {
+    hadSessionRef.current = true;
+  }
+
+  const authBootBlocking = isLoading && !hadSessionRef.current;
+
+  useEffect(() => {
+    if (!authBootBlocking) {
+      onHideNativeSplash();
+    }
+  }, [authBootBlocking, onHideNativeSplash]);
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View
+        style={{ flex: 1, opacity: authBootBlocking ? 0 : 1 }}
+        pointerEvents={authBootBlocking ? "none" : "auto"}
+      >
+        <AuthChrome />
+      </View>
+    </View>
   );
 }
 
@@ -190,9 +217,7 @@ function AuthChrome() {
         </View>
       ) : null}
       <PhotoSourceHost />
-      <StatusBar
-        style={onBrandSplash ? "light" : "dark"}
-      />
+      <StatusBar style={onBrandSplash ? "light" : "dark"} />
     </SafeAreaView>
   );
 }

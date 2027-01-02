@@ -7,19 +7,16 @@ import { shouldSuppressResumeBrandSplash } from "../lib/suppressResumeBrandSplas
 const RESUME_SPLASH_MS = 550;
 
 /**
- * Cuándo mostrar el splash de marca encima del árbol de la app:
- * auth cargando/refrescando o reapertura desde background.
+ * Splash de marca encima de la app solo al reapertura desde background.
+ * El arranque en frío usa únicamente expo-splash-screen (`AuthBootShell`).
  */
 export function useAppBrandSplashOverlay(): boolean {
-  const { isLoading, isRefreshing, isAuthenticated } = useConvexAuth();
+  const { isAuthenticated } = useConvexAuth();
   const [resumeSplash, setResumeSplash] = useState(false);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hadSessionRef = useRef(false);
   const isAuthenticatedRef = useRef(isAuthenticated);
-  if (isAuthenticated) {
-    hadSessionRef.current = true;
-  }
+
   useEffect(() => {
     isAuthenticatedRef.current = isAuthenticated;
   }, [isAuthenticated]);
@@ -28,7 +25,6 @@ export function useAppBrandSplashOverlay(): boolean {
     const subscription = AppState.addEventListener("change", (next) => {
       const previous = appStateRef.current;
       appStateRef.current = next;
-      // Solo al volver del segundo plano real (no modales / inactive del SO).
       if (previous === "background" && next === "active") {
         if (isAuthenticatedRef.current || shouldSuppressResumeBrandSplash()) {
           return;
@@ -51,6 +47,5 @@ export function useAppBrandSplashOverlay(): boolean {
     };
   }, []);
 
-  const authBootSplash = isLoading || (isRefreshing && !hadSessionRef.current);
-  return authBootSplash || resumeSplash;
+  return resumeSplash;
 }

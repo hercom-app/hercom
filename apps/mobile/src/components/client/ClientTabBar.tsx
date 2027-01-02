@@ -1,4 +1,4 @@
-import { Platform, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { Calendar, House, MessageCircle, UserRound } from "lucide-react-native";
 import { AppIcon } from "../icons/AppIcon";
 import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
@@ -19,20 +19,21 @@ const TABS: {
 
 const TAB_INACTIVE = "#4B5874";
 const TAB_ACTIVE_ICON_BG = "#EFF6FF";
+const TAB_TOP_PAD = 3;
 const TAB_ROW_HEIGHT = 54;
-/** Alto del chrome de la barra en Figma (sin safe area). */
-const TAB_BAR_CHROME_HEIGHT = 60;
+/** Contenido de la barra (sin safe area): offset Figma + fila de tabs. */
+const TAB_BAR_CONTENT_HEIGHT = TAB_TOP_PAD + TAB_ROW_HEIGHT;
 const TAB_ICON_SIZE = 30;
 const TAB_ACTIVE_CAPSULE = { width: 52, height: 34, borderRadius: 16 };
 
+/** Solo inset del sistema; no sumar nav bar extra (ya viene en bottomInset). */
 function tabBarSafePadding(bottomInset: number): number {
-  const systemNav = Platform.OS === "android" ? 28 : 16;
-  return Math.max(bottomInset, 12) + systemNav;
+  return Math.max(bottomInset, 8);
 }
 
 /** Altura total que ocupa la barra desde el borde inferior de la pantalla. */
 export function clientTabBarOccupiedHeight(bottomInset: number): number {
-  return TAB_BAR_CHROME_HEIGHT + tabBarSafePadding(bottomInset);
+  return TAB_BAR_CONTENT_HEIGHT + tabBarSafePadding(bottomInset);
 }
 
 /** Espacio para que el contenido no quede bajo la barra. */
@@ -73,7 +74,6 @@ export function ClientTabBar({
         backgroundColor: HERCOM_COLORS.white,
         borderTopWidth: 1,
         borderTopColor: HERCOM_COLORS.border,
-        minHeight: TAB_BAR_CHROME_HEIGHT,
         paddingBottom: safePad,
       }}
     >
@@ -82,7 +82,7 @@ export function ClientTabBar({
           flexDirection: "row",
           alignItems: "center",
           height: TAB_ROW_HEIGHT,
-          marginTop: 3,
+          paddingTop: TAB_TOP_PAD,
         }}
       >
         {TABS.map((tab) => {

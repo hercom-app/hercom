@@ -15,7 +15,7 @@ type HomeScrollSheetProps = {
   collapsedHeight: number;
   /** Distancia desde arriba de la pantalla cuando el panel cubre el mapa. */
   expandedTop: number;
-  /** Espacio reservado bajo el panel para la pastilla ClientTabBar (no scroll). */
+  /** Altura de ClientTabBar desde el borde inferior; el panel termina justo encima. */
   bottomInset: number;
   children: ReactNode;
 };

@@ -55,6 +55,7 @@ import { ClientDriverArrivedView } from "../components/client/ClientDriverArrive
 import {
   ClientTabBar,
   clientTabBarClearance,
+  clientTabBarOccupiedHeight,
   type ClientTab,
 } from "../components/client/ClientTabBar";
 import { HelpFab } from "../components/HelpFab";
@@ -3000,6 +3001,7 @@ export function ClientDashboard({
   }
 
   const tabBarBottomClearance = clientTabBarClearance(insets.bottom);
+  const tabBarOccupiedHeight = clientTabBarOccupiedHeight(insets.bottom);
 
   const tabBar = (
     <ClientTabBar
@@ -3891,7 +3893,7 @@ export function ClientDashboard({
                 loadingIndicatorColor={HERCOM_COLORS.primary}
                 mapPadding={{
                   top: insets.top + 56,
-                  bottom: homePanelCollapsedHeight + tabBarBottomClearance * 0.35,
+                  bottom: homePanelCollapsedHeight + tabBarOccupiedHeight * 0.35,
                   left: 16,
                   right: 16,
                 }}
@@ -3945,7 +3947,7 @@ export function ClientDashboard({
                   addressRegion={addressRegion}
                   {...(gpsBias !== undefined ? { gpsCenter: gpsBias } : {})}
                   error={error}
-                  bottomInset={tabBarBottomClearance}
+                  bottomInset={tabBarOccupiedHeight}
                   onSearchPress={() => openAddressSearch("destination")}
                   onLocateHome={() => setPinField("home")}
                   onSetHome={(place) =>

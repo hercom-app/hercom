@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Animated,
   ScrollView,
@@ -15,9 +15,13 @@ type HomeScrollSheetProps = {
   collapsedHeight: number;
   /** Distancia desde arriba de la pantalla cuando el panel cubre el mapa. */
   expandedTop: number;
+  /** Espacio reservado bajo el panel para la pastilla ClientTabBar (no scroll). */
   bottomInset: number;
   children: ReactNode;
 };
+
+/** Asa + aire antes del contenido (debe coincidir con padding del handle). */
+const SHEET_HANDLE_BLOCK = 30;
 
 /**
  * Panel sobre el mapa que sube mientras el usuario hace scroll: los primeros
@@ -32,9 +36,19 @@ export function HomeScrollSheet({
   children,
 }: HomeScrollSheetProps) {
   const { height: screenHeight } = useWindowDimensions();
-  const fullHeight = Math.max(collapsedHeight, screenHeight - expandedTop);
+  const [contentHeight, setContentHeight] = useState(0);
+  const contentBlock = contentHeight + SHEET_HANDLE_BLOCK;
+  const expandedMax = screenHeight - expandedTop - bottomInset;
+  const fullHeight = Math.max(
+    collapsedHeight,
+    Math.min(
+      expandedMax,
+      Math.max(collapsedHeight, contentBlock > 0 ? contentBlock + 8 : collapsedHeight),
+    ),
+  );
   const travel = fullHeight - collapsedHeight;
   const range = Math.max(travel, 1);
+  const scrollMinHeight = Math.max(collapsedHeight, contentBlock || collapsedHeight) + travel;
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const scrollRef = useRef<ScrollView>(null);
@@ -72,6 +86,7 @@ export function HomeScrollSheet({
       style={[
         {
           height: fullHeight,
+          marginBottom: bottomInset,
           backgroundColor: HERCOM_COLORS.white,
           borderTopLeftRadius: MOBILITY.radius.sheet,
           borderTopRightRadius: MOBILITY.radius.sheet,
@@ -85,8 +100,8 @@ export function HomeScrollSheet({
         ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={{
-          minHeight: fullHeight + travel,
-          paddingBottom: travel + bottomInset + 12,
+          minHeight: scrollMinHeight,
+          paddingBottom: 8,
         }}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
@@ -102,7 +117,7 @@ export function HomeScrollSheet({
         overScrollMode="never"
       >
         <Animated.View style={{ transform: [{ translateY: contentTranslate }] }}>
-          <View style={{ alignItems: "center", paddingTop: 8, paddingBottom: 4 }}>
+          <View style={{ alignItems: "center", paddingTop: 10, paddingBottom: 12 }}>
             <View
               style={{
                 width: 40,
@@ -112,7 +127,16 @@ export function HomeScrollSheet({
               }}
             />
           </View>
-          {children}
+          <View
+            onLayout={(event) => {
+              const next = Math.round(event.nativeEvent.layout.height);
+              if (next !== contentHeight) {
+                setContentHeight(next);
+              }
+            }}
+          >
+            {children}
+          </View>
         </Animated.View>
       </Animated.ScrollView>
     </Animated.View>

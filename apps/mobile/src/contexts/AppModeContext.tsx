@@ -18,7 +18,8 @@ import {
   saveDriverRegistrationOpen,
   type AppMode,
 } from "../lib/appMode";
-import { BrandSplash } from "../components/BrandSplash";
+import { View } from "react-native";
+import { BRAND_SPLASH_BACKGROUND } from "../constants/brandSplash";
 
 type DriverApplicationStatus = Doc<"driverApplications">["status"] | null;
 
@@ -158,7 +159,9 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
   const queriesPending =
     me === undefined || driver === undefined || application === undefined;
   if (!bootstrapped && (queriesPending || !ready)) {
-    return <BrandSplash />;
+    return (
+      <View style={{ flex: 1, backgroundColor: BRAND_SPLASH_BACKGROUND }} />
+    );
   }
 
   return (

@@ -101,7 +101,6 @@ const FAQ_ITEMS: FaqItem[] = [
 ];
 
 type ClientFaqScreenProps = {
-  onOpenMenu?: () => void;
   onBack?: () => void;
   onOpenSupport: () => void;
 };
@@ -167,7 +166,6 @@ function FaqRow({
 
 /** Preguntas frecuentes del cliente. */
 export function ClientFaqScreen({
-  onOpenMenu,
   onBack,
   onOpenSupport,
 }: ClientFaqScreenProps) {
@@ -177,7 +175,6 @@ export function ClientFaqScreen({
   return (
     <AccountScreenShell
       title="Preguntas frecuentes"
-      onOpenMenu={onOpenMenu}
       onBack={onBack}
       variant="passenger"
     >

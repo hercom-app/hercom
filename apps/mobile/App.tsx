@@ -1,6 +1,6 @@
 import "./global.css";
 import { useCallback, useEffect, useRef } from "react";
-import { Image, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -94,13 +94,13 @@ function App() {
     PlusJakartaSans_800ExtraBold,
   });
 
-  const onBrandSplashPainted = useCallback(() => {
-    if (!fontsLoaded || nativeSplashHidden.current) {
+  const hideNativeSplash = useCallback(() => {
+    if (nativeSplashHidden.current) {
       return;
     }
     nativeSplashHidden.current = true;
     void SplashScreen.hideAsync();
-  }, [fontsLoaded]);
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded) {
@@ -119,27 +119,16 @@ function App() {
   /** Sin esto, al volver de la cámara la raíz queda en blanco mientras cargan las fuentes. */
   if (!fontsLoaded) {
     return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: HERCOM_COLORS.primary,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Image
-          source={require("./assets/images/hercom-mark.png")}
-          resizeMode="contain"
-          style={{ width: 168, height: 142 }}
-        />
-      </View>
+      <NativeBrandSplashPaintedContext.Provider value={hideNativeSplash}>
+        <BrandSplash />
+      </NativeBrandSplashPaintedContext.Provider>
     );
   }
 
   return (
     <AppErrorBoundary>
       <ThemeProvider>
-        <ThemedApp onBrandSplashPainted={onBrandSplashPainted} />
+        <ThemedApp onBrandSplashPainted={hideNativeSplash} />
       </ThemeProvider>
     </AppErrorBoundary>
   );

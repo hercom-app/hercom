@@ -24,10 +24,8 @@ import {
 } from "../components/DocumentPreviewModal";
 import { AccountPrimaryButton } from "../components/client/ClientAccountUi";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
-import { HamburgerButton } from "../components/HamburgerButton";
 import { MobilityCtaButton } from "../components/MobilityCtaButton";
 import { OfficialDocumentHint } from "../components/OfficialDocumentHint";
-import { SideDrawer } from "../components/SideDrawer";
 import {
   UiChip,
   UiFieldError,
@@ -119,9 +117,7 @@ export function DriverRegisterScreen({
   onSubmitSuccess,
 }: DriverRegisterScreenProps) {
   const insets = useSafeAreaInsets();
-  const { userName } = useAppMode();
   const me = useQuery(api.users.getMe);
-  const notifications = useQuery(api.notifications.listMine, { limit: 8 });
   const generateUploadUrl = useMutation(api.driverApplications.generateUploadUrl);
   const submitApplication = useMutation(api.driverApplications.submit);
   const lookupReniec = useAction(api.reniec.lookupDniForDriverApp);
@@ -163,7 +159,6 @@ export function DriverRegisterScreen({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [personalDataConsent, setPersonalDataConsent] = useState(false);
   const [legalDoc, setLegalDoc] = useState<
     "consent" | "privacy" | "terms" | null
@@ -187,15 +182,7 @@ export function DriverRegisterScreen({
     dniCheck?.registered === true && dniCheck.isMine !== true;
   const dniCheckPending = dni.length === 8 && dniCheck === undefined;
 
-  const unreadNotifications = (notifications ?? []).filter(
-    (n) => n.readAt === undefined,
-  ).length;
-
   useAndroidBackHandler(() => {
-    if (menuOpen) {
-      setMenuOpen(false);
-      return true;
-    }
     if (preview !== null) {
       setPreview(null);
       return true;
@@ -211,25 +198,6 @@ export function DriverRegisterScreen({
     onBack();
     return true;
   });
-
-  const drawer = (
-    <SideDrawer
-      visible={menuOpen}
-      onClose={() => setMenuOpen(false)}
-      userName={userName}
-      avatarUrl={me?.selfieUrl}
-      unreadCount={unreadNotifications}
-      activeItem=""
-      onSelectItem={(key) => {
-        setMenuOpen(false);
-        if (onSelectMenuSection !== undefined) {
-          onSelectMenuSection(key);
-        } else {
-          onBack();
-        }
-      }}
-    />
-  );
 
   useEffect(() => {
     if (!personalDataConsent) {
@@ -999,10 +967,11 @@ export function DriverRegisterScreen({
   if (submitted) {
     return (
       <View style={{ flex: 1, backgroundColor: MOBILITY.canvas }}>
-        {drawer}
-        <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }}>
-          <HamburgerButton onPress={() => setMenuOpen(true)} variant="light" />
-        </View>
+        <View
+          style={{
+            paddingTop: insets.top + 8,
+          }}
+        />
         <View
           style={{
             flex: 1,
@@ -1062,10 +1031,9 @@ export function DriverRegisterScreen({
           paddingBottom: 4,
           flexDirection: "row",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
         }}
       >
-        <HamburgerButton onPress={() => setMenuOpen(true)} variant="light" />
         <TouchableOpacity
           onPress={onBack}
           accessibilityRole="button"
@@ -1762,7 +1730,6 @@ export function DriverRegisterScreen({
             )}
           </View>
       </ScrollView>
-      {drawer}
       <DocumentPreviewModal file={preview} onClose={() => setPreview(null)} />
       <LegalDocumentModal
         visible={legalDoc === "consent"}

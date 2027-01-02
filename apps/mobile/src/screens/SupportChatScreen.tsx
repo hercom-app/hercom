@@ -17,7 +17,6 @@ import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { MOBILITY, POPPINS } from "../constants/theme";
 
 type SupportChatScreenProps = {
-  onOpenMenu?: () => void;
   onBack?: () => void;
   /** Sin cabecera propia: la pone la pestaña que lo contiene. */
   embedded?: boolean;
@@ -42,7 +41,6 @@ function formatTime(timestamp: number): string {
 
 /** Chat de operaciones: el mensaje llega al panel interno de Hercom. */
 export function SupportChatScreen({
-  onOpenMenu,
   onBack,
   embedded = false,
   initialDraft = "",
@@ -255,7 +253,6 @@ export function SupportChatScreen({
     <AccountScreenShell
       variant="passenger"
       title="Soporte"
-      onOpenMenu={onOpenMenu}
       onBack={onBack}
     >
       {body}

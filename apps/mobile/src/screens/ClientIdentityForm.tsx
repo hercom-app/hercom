@@ -22,13 +22,11 @@ import { promptProfilePhoto, useRecoveredLocalPhoto } from "../lib/pickProfilePh
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 
 type ClientIdentityFormProps = {
-  onOpenMenu: () => void;
   title?: string;
 };
 
 /** DNI, nombres y selfie declarados por el cliente. */
 export function ClientIdentityForm({
-  onOpenMenu,
   title = "Mi información",
 }: ClientIdentityFormProps) {
   const insets = useSafeAreaInsets();
@@ -154,7 +152,6 @@ export function ClientIdentityForm({
     <AccountScreenShell
       variant="passenger"
       title={title}
-      onOpenMenu={onOpenMenu}
     >
       <ScrollView
         className="flex-1"

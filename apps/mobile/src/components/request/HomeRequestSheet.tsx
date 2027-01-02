@@ -188,7 +188,13 @@ export function HomeRequestSheet({
         expandedTop={expandedTop}
         bottomInset={bottomInset}
       >
-        <View style={{ paddingHorizontal: HORIZONTAL_PADDING, gap: 12 }}>
+        <View
+          style={{
+            paddingHorizontal: HORIZONTAL_PADDING,
+            paddingTop: 4,
+            gap: 16,
+          }}
+        >
           <HomeGreeting firstName={userFirstName} />
           <HomeTripCard
             originTitle={originTitle}

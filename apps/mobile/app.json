@@ -79,6 +79,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/hercom-mark.png",
+          "imageWidth": 168,
           "resizeMode": "contain",
           "backgroundColor": "#0B70FE"
         }

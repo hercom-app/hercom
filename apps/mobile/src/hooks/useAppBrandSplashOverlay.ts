@@ -6,17 +6,13 @@ import { shouldSuppressResumeBrandSplash } from "../lib/suppressResumeBrandSplas
 /** Breve splash de marca al volver del segundo plano (no hay splash nativo otra vez). */
 const RESUME_SPLASH_MS = 550;
 
-/** Evita un salto al login si la sesión se lee muy rápido del SecureStore. */
-const LOGIN_GATE_MS = 400;
-
 /**
  * Cuándo mostrar el splash de marca encima del árbol de la app:
- * auth cargando/refrescando, reapertura desde background o transición a login.
+ * auth cargando/refrescando o reapertura desde background.
  */
 export function useAppBrandSplashOverlay(): boolean {
   const { isLoading, isRefreshing, isAuthenticated } = useConvexAuth();
   const [resumeSplash, setResumeSplash] = useState(false);
-  const [loginGate, setLoginGate] = useState(true);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hadSessionRef = useRef(false);
@@ -55,20 +51,6 @@ export function useAppBrandSplashOverlay(): boolean {
     };
   }, []);
 
-  useEffect(() => {
-    if (isLoading) {
-      setLoginGate(true);
-      return;
-    }
-    if (isAuthenticated) {
-      setLoginGate(false);
-      return;
-    }
-    const timer = setTimeout(() => setLoginGate(false), LOGIN_GATE_MS);
-    return () => clearTimeout(timer);
-  }, [isAuthenticated, isLoading]);
-
   const authBootSplash = isLoading || (isRefreshing && !hadSessionRef.current);
-  const loginTransitionSplash = loginGate && !isAuthenticated;
-  return authBootSplash || loginTransitionSplash || resumeSplash;
+  return authBootSplash || resumeSplash;
 }

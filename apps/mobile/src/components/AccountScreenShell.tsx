@@ -7,7 +7,6 @@ import { MobilityHeader } from "./mobility/MobilityHeader";
 type AccountScreenShellProps = {
   title: string;
   subtitle?: string;
-  onOpenMenu?: () => void;
   onBack?: () => void;
   children: ReactNode;
   /** `passenger` = canvas Mobility/Figma (Mi Información). `tactical` = legado. */
@@ -18,7 +17,6 @@ type AccountScreenShellProps = {
 export function AccountScreenShell({
   title,
   subtitle,
-  onOpenMenu,
   onBack,
   children,
   variant = "light",
@@ -35,7 +33,6 @@ export function AccountScreenShell({
       <MobilityHeader
         title={title}
         subtitle={subtitle}
-        onOpenMenu={onOpenMenu}
         onBack={onBack}
         variant="stack"
         {...(passenger

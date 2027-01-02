@@ -64,6 +64,7 @@ import { RateServiceStars } from "../components/RateServiceStars";
 import { ClientFaqScreen } from "./ClientFaqScreen";
 import { ClientHelpHubScreen } from "./ClientHelpHubScreen";
 import { ClientSecurityScreen } from "./ClientSecurityScreen";
+import { ClientProfileScreen } from "./ClientProfileScreen";
 import { ClientSettingsScreen } from "./ClientSettingsScreen";
 import { SupportChatScreen } from "./SupportChatScreen";
 import { UiButton, UiCard, UiChip, UiEmpty } from "../components/ui";
@@ -1895,6 +1896,9 @@ export function ClientDashboard({
   const countryCode = market?.countryCode ?? DEFAULT_COUNTRY_CODE;
 
   const [menuSection, setMenuSection] = useState(initialMenuSection);
+  const [securityReturnSection, setSecurityReturnSection] = useState<
+    "ayuda-hub" | "configuracion"
+  >("ayuda-hub");
   const supportUnread = useQuery(api.support.getMyUnreadCount) ?? 0;
   const [flowStep, setFlowStep] = useState<"compose" | "confirm">(() => {
     const draft = peekClientRequestDraft();
@@ -2977,7 +2981,9 @@ export function ClientDashboard({
           menuSection === "seguridad" ||
           menuSection === "ayuda-hub"
         ? "ayuda"
-        : menuSection === "configuracion" || menuSection === "notificaciones"
+        : menuSection === "configuracion" ||
+            menuSection === "notificaciones" ||
+            menuSection === "mi-informacion"
           ? "perfil"
           : "pedir";
 
@@ -3022,7 +3028,10 @@ export function ClientDashboard({
         <ClientHelpHubScreen
           onOpenFaq={() => setMenuSection("preguntas")}
           onOpenSupport={() => setMenuSection("ayuda")}
-          onOpenSecurity={() => setMenuSection("seguridad")}
+          onOpenSecurity={() => {
+            setSecurityReturnSection("ayuda-hub");
+            setMenuSection("seguridad");
+          }}
         />
         {tabBar}
       </View>
@@ -3054,7 +3063,7 @@ export function ClientDashboard({
     return (
       <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
         <ClientSecurityScreen
-          onBack={() => setMenuSection("ayuda-hub")}
+          onBack={() => setMenuSection(securityReturnSection)}
           {...(userCoords !== null
             ? { fallbackCenter: { lat: userCoords.lat, lng: userCoords.lng } }
             : {})}
@@ -3064,11 +3073,27 @@ export function ClientDashboard({
     );
   }
 
+  if (menuSection === "mi-informacion") {
+    return (
+      <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
+        <ClientSettingsScreen onBack={() => setMenuSection("configuracion")} />
+        {tabBar}
+      </View>
+    );
+  }
+
   if (menuSection === "configuracion") {
     return (
       <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
-        <ClientSettingsScreen
+        <ClientProfileScreen
+          bottomInset={tabBarBottomClearance}
+          onOpenMiInformacion={() => setMenuSection("mi-informacion")}
           onOpenNotifications={() => setMenuSection("notificaciones")}
+          onOpenSavedPlaces={() => selectClientTab("pedir")}
+          onOpenEmergencyContacts={() => {
+            setSecurityReturnSection("configuracion");
+            setMenuSection("seguridad");
+          }}
         />
         {tabBar}
       </View>

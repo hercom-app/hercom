@@ -12,15 +12,16 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useAuthActions } from "@convex-dev/auth/react";
-import { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "@proyecto/legal";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ClientSocialLinks } from "../components/ClientSocialLinks";
 import { DriverModeButton } from "../components/DriverModeButton";
-import { LegalDocumentModal } from "../components/LegalDocumentModal";
-import { formatClientDisplayName } from "../components/client/ClientAccountUi";
+import {
+  AccountScreenHeader,
+  AccountScrollBody,
+  formatClientDisplayName,
+} from "../components/client/ClientAccountUi";
+import { PASSENGER_INICIO_FIGMA } from "../constants/passengerAuthFigma";
 import { HERCOM_COLORS, POPPINS } from "../constants/theme";
 import { convexErrorMessage } from "../lib/convexErrorMessage";
 import { uploadToConvex } from "../lib/driverRegistration";
@@ -39,72 +40,13 @@ const UI = {
 } as const;
 
 type ClientSettingsScreenProps = {
-  onBack?: () => void;
-  onOpenNotifications?: () => void;
+  onBack: () => void;
 };
 
-function ScreenHeader({
-  title,
-  onBack,
-}: {
-  title: string;
-  onBack?: () => void;
-}) {
-  return (
-    <View style={styles.header}>
-      {onBack !== undefined ? (
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Volver"
-          style={styles.headerSide}
-        >
-          <Ionicons name="chevron-back" size={26} color={UI.text} />
-        </Pressable>
-      ) : (
-        <View style={styles.headerSide} />
-      )}
-      <Text style={styles.headerTitle}>{title}</Text>
-      <View style={styles.headerSide} />
-    </View>
-  );
-}
-
-function ProfileLink({
-  icon,
-  label,
-  onPress,
-  last = false,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  onPress: () => void;
-  last?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <View style={[styles.profileLink, last ? null : styles.lineDivider]}>
-        <Ionicons name={icon} size={20} color={HERCOM_COLORS.primary} />
-        <Text style={styles.profileLinkLabel}>{label}</Text>
-        <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-      </View>
-    </Pressable>
-  );
-}
-
-/** Mi información — perfil del pasajero (sin menú de configuración intermedio). */
-export function ClientSettingsScreen({
-  onBack,
-  onOpenNotifications,
-}: ClientSettingsScreenProps) {
+/** Mi información — edición de datos (desde lápiz en Perfil). */
+export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
   const insets = useSafeAreaInsets();
-  const { signOut } = useAuthActions();
   const me = useQuery(api.users.getMe);
-  const [legalDoc, setLegalDoc] = useState<"terms" | "privacy" | null>(null);
   const generateUploadUrl = useMutation(api.users.generateUploadUrl);
   const submitIdentity = useMutation(api.users.submitIdentity);
   const [firstName, setFirstName] = useState("");
@@ -264,24 +206,27 @@ export function ClientSettingsScreen({
   const showDniField = (me?.dni?.trim() ?? "") === "";
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top, backgroundColor: PASSENGER_INICIO_FIGMA.canvas },
+      ]}
+    >
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <ScreenHeader title="Mi información" onBack={onBack} />
+        <AccountScreenHeader title="Mi información" onBack={onBack} />
         {me === undefined || me === null ? (
           <ActivityIndicator color={HERCOM_COLORS.primary} style={{ marginTop: 32 }} />
         ) : (
           <ScrollView
             style={styles.flex}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[
-              styles.profileScroll,
-              { paddingBottom: insets.bottom + 20 },
-            ]}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
             showsVerticalScrollIndicator={false}
           >
+            <AccountScrollBody bottomInset={0}>
             <View style={styles.avatarWrap}>
               {preview !== null && preview !== "" ? (
                 <Image source={{ uri: preview }} style={styles.profileAvatar} />
@@ -367,58 +312,10 @@ export function ClientSettingsScreen({
               </Text>
             </Pressable>
 
-            {onOpenNotifications !== undefined ? (
-              <View style={[styles.card, { marginTop: 18 }]}>
-                <ProfileLink
-                  icon="notifications-outline"
-                  label="Notificaciones"
-                  onPress={onOpenNotifications}
-                />
-                <ProfileLink
-                  icon="document-text-outline"
-                  label="Términos de uso"
-                  onPress={() => setLegalDoc("terms")}
-                />
-                <ProfileLink
-                  icon="shield-outline"
-                  label="Políticas de privacidad"
-                  onPress={() => setLegalDoc("privacy")}
-                  last
-                />
-              </View>
-            ) : null}
-
-            {onBack === undefined ? (
-              <>
-                <Pressable
-                  style={styles.logoutButton}
-                  onPress={() => void signOut()}
-                  accessibilityRole="button"
-                  accessibilityLabel="Cerrar sesión"
-                >
-                  <Ionicons name="log-out-outline" size={18} color={UI.danger} />
-                  <Text style={styles.logoutText}>Cerrar sesión</Text>
-                </Pressable>
-                <View style={{ marginTop: 16 }}>
-                  <ClientSocialLinks />
-                </View>
-              </>
-            ) : null}
+            </AccountScrollBody>
           </ScrollView>
         )}
       </KeyboardAvoidingView>
-      <LegalDocumentModal
-        visible={legalDoc === "terms"}
-        document={TERMS_DOCUMENT}
-        title={TERMS_DOCUMENT.title}
-        onClose={() => setLegalDoc(null)}
-      />
-      <LegalDocumentModal
-        visible={legalDoc === "privacy"}
-        document={PRIVACY_DOCUMENT}
-        title={PRIVACY_DOCUMENT.title}
-        onClose={() => setLegalDoc(null)}
-      />
     </View>
   );
 }

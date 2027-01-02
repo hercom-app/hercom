@@ -269,8 +269,14 @@ export function AccountHeroCard({
   );
 }
 
-export function AccountSectionLabel({ children }: { children: string }) {
-  return <Text style={styles.sectionLabel}>{children}</Text>;
+export function AccountSectionLabel({
+  children,
+  style,
+}: {
+  children: string;
+  style?: import("react-native").TextStyle;
+}) {
+  return <Text style={[styles.sectionLabel, style]}>{children}</Text>;
 }
 
 export function AccountSectionCard({ children }: { children: ReactNode }) {
@@ -574,6 +580,92 @@ export function formatClientGivenName(parts: {
   return fb.split(/\s+/)[0] ?? fb;
 }
 
+/** Iniciales tipo Figma perfil (p. ej. James Maurice → JM). */
+export function formatProfileInitials(parts: {
+  firstName?: string | null;
+  firstLastName?: string | null;
+  fallback?: string;
+}): string {
+  const a = (parts.firstName?.trim()[0] ?? "").toUpperCase();
+  const b = (parts.firstLastName?.trim()[0] ?? "").toUpperCase();
+  if (a !== "" && b !== "") {
+    return `${a}${b}`;
+  }
+  if (a !== "") {
+    return a;
+  }
+  const fb = (parts.fallback?.trim()[0] ?? "H").toUpperCase();
+  return fb;
+}
+
+/** Tarjeta superior de Perfil (Figma `cuenta` / `perfil`). */
+export function AccountProfileHero({
+  displayName,
+  firstName,
+  firstLastName,
+  email,
+  phone,
+  photoUri,
+  onEdit,
+}: {
+  displayName: string;
+  firstName?: string | null;
+  firstLastName?: string | null;
+  email?: string;
+  phone?: string | null;
+  photoUri?: string | null;
+  onEdit: () => void;
+}) {
+  const initials = formatProfileInitials({
+    firstName,
+    firstLastName,
+    fallback: displayName,
+  });
+  const hasPhoto = photoUri !== undefined && photoUri !== null && photoUri.trim() !== "";
+
+  return (
+    <View style={[styles.card, styles.heroCard, { marginBottom: 0 }]}>
+      <View style={styles.heroRow}>
+        {hasPhoto ? (
+          <Image
+            source={{ uri: photoUri }}
+            style={styles.heroAvatar}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.heroAvatar, styles.heroAvatarPlaceholder]}>
+            <Text style={styles.heroInitial}>{initials}</Text>
+          </View>
+        )}
+        <View style={[styles.heroTextCol, { gap: 2 }]}>
+          <Text style={styles.heroName} numberOfLines={2}>
+            {displayName.trim() !== "" ? displayName : "Tu perfil Hercom"}
+          </Text>
+          {email !== undefined && email.trim() !== "" ? (
+            <Text style={styles.heroMetaLine} numberOfLines={1}>
+              {email}
+            </Text>
+          ) : null}
+          {phone !== undefined && phone !== null && phone.trim() !== "" ? (
+            <Text style={styles.heroMetaLine} numberOfLines={1}>
+              {phone}
+            </Text>
+          ) : null}
+        </View>
+        <Pressable
+          onPress={onEdit}
+          accessibilityRole="button"
+          accessibilityLabel="Editar mi información"
+          hitSlop={8}
+          style={styles.profileEditButton}
+        >
+          <Ionicons name="pencil" size={18} color={MOBILITY.ink} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     borderRadius: RADIUS.card,
@@ -622,6 +714,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 17,
     color: MOBILITY.muted,
+  },
+  heroMetaLine: {
+    fontFamily: POPPINS.regular,
+    fontSize: 12.5,
+    lineHeight: 16,
+    color: MOBILITY.muted,
+  },
+  profileEditButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#F2F2EF",
+    alignItems: "center",
+    justifyContent: "center",
   },
   verifiedChip: {
     alignSelf: "flex-start",
@@ -675,15 +781,15 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   navTitle: {
-    fontFamily: POPPINS.semibold,
-    fontSize: 15,
-    lineHeight: 19,
+    fontFamily: POPPINS.bold,
+    fontSize: 14.5,
+    lineHeight: 18,
     color: MOBILITY.ink,
   },
   navSubtitle: {
     fontFamily: POPPINS.regular,
-    fontSize: 13,
-    lineHeight: 17,
+    fontSize: 12.5,
+    lineHeight: 16,
     color: MOBILITY.muted,
   },
   row: {

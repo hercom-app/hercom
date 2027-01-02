@@ -52,7 +52,11 @@ import { TripCallRoundAction } from "../components/TripCallRoundAction";
 import { useTripCall } from "../components/TripCallHost";
 import { canPlaceTripCall, canUseTripChat } from "../lib/tripCallWindow";
 import { ClientDriverArrivedView } from "../components/client/ClientDriverArrivedView";
-import { ClientTabBar, type ClientTab } from "../components/client/ClientTabBar";
+import {
+  ClientTabBar,
+  clientTabBarClearance,
+  type ClientTab,
+} from "../components/client/ClientTabBar";
 import { HelpFab } from "../components/HelpFab";
 import { AdvanceDeadlineNotice } from "../components/AdvanceDeadlineNotice";
 import { RateServiceStars } from "../components/RateServiceStars";
@@ -104,7 +108,6 @@ import {
   addressDraftFromPinResult,
   destinationDraftHasRegion,
   destinationDraftNeedsRegion,
-  originDraftNeedsRegion,
   addressDraftFromPlace,
   createEmptyAddressDraft,
   toServiceLocation,
@@ -185,9 +188,6 @@ function mapRegionForCenter(
 }
 
 function draftRouteNeedsConfirm(draft: {
-  origin: string;
-  originLat: number | null;
-  originLng: number | null;
   department: string;
   province: string;
   district: string;
@@ -195,7 +195,6 @@ function draftRouteNeedsConfirm(draft: {
   extraDestinations: AddressDraft[];
 }): boolean {
   if (
-    originDraftNeedsRegion(draft) ||
     destinationDraftNeedsRegion(draft.destination) ||
     draft.extraDestinations.some((stop) => destinationDraftNeedsRegion(stop))
   ) {
@@ -1915,16 +1914,10 @@ export function ClientDashboard({
   const sheetScrollRef = useRef<ScrollView>(null);
   const addressSearchFieldRef = useRef(addressSearchField);
   addressSearchFieldRef.current = addressSearchField;
-  const [origin, setOrigin] = useState(() => peekClientRequestDraft()?.origin ?? "");
-  const [originLat, setOriginLat] = useState<number | null>(
-    () => peekClientRequestDraft()?.originLat ?? null,
-  );
-  const [originLng, setOriginLng] = useState<number | null>(
-    () => peekClientRequestDraft()?.originLng ?? null,
-  );
-  const [originPlaceId, setOriginPlaceId] = useState<string | null>(
-    () => peekClientRequestDraft()?.originPlaceId ?? null,
-  );
+  const [origin, setOrigin] = useState("");
+  const [originLat, setOriginLat] = useState<number | null>(null);
+  const [originLng, setOriginLng] = useState<number | null>(null);
+  const [originPlaceId, setOriginPlaceId] = useState<string | null>(null);
   const [destination, setDestination] = useState<AddressDraft>(
     () => peekClientRequestDraft()?.destination ?? createEmptyAddressDraft(),
   );
@@ -1985,9 +1978,6 @@ export function ClientDashboard({
     "checking" | "hidden" | "ask" | "blocked" | "gps-off"
   >("checking");
   const [routeAutofocus, setRouteAutofocus] = useState(false);
-  const originValueRef = useRef("");
-  originValueRef.current = origin;
-
   useEffect(() => {
     if (draftHydrated.current) {
       return;
@@ -2000,16 +1990,6 @@ export function ClientDashboard({
       draftHydrated.current = true;
       if (draft === null) {
         return;
-      }
-      if (draft.origin.trim() !== "") {
-        setOrigin(draft.origin);
-        setOriginLat(draft.originLat);
-        setOriginLng(draft.originLng);
-        setOriginPlaceId(draft.originPlaceId);
-      } else if (draft.originLat !== null && draft.originLng !== null) {
-        setOriginLat(draft.originLat);
-        setOriginLng(draft.originLng);
-        setOriginPlaceId(draft.originPlaceId);
       }
       setDestination(draft.destination);
       setExtraDestinations(draft.extraDestinations);
@@ -2027,15 +2007,10 @@ export function ClientDashboard({
       const needsConfirm = draftRouteNeedsConfirm(draft);
       setFlowStep(needsConfirm ? "compose" : draft.flowStep);
       if (
-        originDraftNeedsRegion(draft) ||
         destinationDraftNeedsRegion(draft.destination) ||
         draft.extraDestinations.some((stop) => destinationDraftNeedsRegion(stop))
       ) {
-        void repairDraftRegions(
-          draft,
-          draft.destination,
-          draft.extraDestinations,
-        );
+        void repairDraftRegions(draft.destination, draft.extraDestinations);
       } else if (needsConfirm) {
         setError(OUTSIDE_OPERATION_MESSAGE);
       }
@@ -2356,9 +2331,6 @@ export function ClientDashboard({
   function rememberDetectedOrigin(result: PickupLocationResult) {
     setUserCoords({ lat: result.lat, lng: result.lng });
     setShowsBlueDot(true);
-    if (originValueRef.current.trim() !== "") {
-      return;
-    }
     if (!placeIsInsideOperation(result)) {
       setError(OUTSIDE_OPERATION_MESSAGE);
       return;
@@ -2380,9 +2352,6 @@ export function ClientDashboard({
   function applyPickupCoordinates(coords: { lat: number; lng: number }) {
     setUserCoords(coords);
     setShowsBlueDot(true);
-    if (originValueRef.current.trim() !== "") {
-      return;
-    }
     setOriginLat(coords.lat);
     setOriginLng(coords.lng);
     setOriginPlaceId(null);
@@ -2394,9 +2363,7 @@ export function ClientDashboard({
         rememberDetectedOrigin(result);
       })
       .catch(() => {
-        if (originValueRef.current.trim() === "") {
-          setOrigin("Ubicación actual");
-        }
+        setOrigin("Ubicación actual");
       });
   }
 
@@ -2475,9 +2442,6 @@ export function ClientDashboard({
       if (nextState !== "active") {
         return;
       }
-      if (originValueRef.current.trim() !== "") {
-        return;
-      }
       void (async () => {
         const status = await getLocationAccessStatus();
         if (!status.permissionGranted || !status.servicesEnabled) {
@@ -2494,7 +2458,7 @@ export function ClientDashboard({
       })();
     });
     return () => subscription.remove();
-  }, [originLat]);
+  }, []);
 
   function applySelectedPlace(
     place: SelectedPlace,
@@ -2527,33 +2491,18 @@ export function ClientDashboard({
   }
 
   function alignOriginWithDashboard() {
-    setOrigin((current) => {
-      if (current.trim() === "") {
-        return current;
-      }
-      const pretty = toPeopleAddress(current);
-      return pretty !== current ? pretty : current;
-    });
-
-    if (originValueRef.current.trim() !== "") {
-      return;
-    }
-    const coords = pickupCoordsForDisplay;
+    const coords = userCoords;
     if (coords === null) {
       return;
     }
-    if (originLat === null || originLng === null) {
-      setOriginLat(coords.lat);
-      setOriginLng(coords.lng);
-      setOriginPlaceId(null);
-    }
+    setOriginLat(coords.lat);
+    setOriginLng(coords.lng);
+    setOriginPlaceId(null);
     setPickupResolving(true);
     void resolvePickupAddress(coords)
       .then((result) => rememberDetectedOrigin(result))
       .catch(() => {
-        if (originValueRef.current.trim() === "") {
-          setOrigin("Ubicación actual");
-        }
+        setOrigin("Ubicación actual");
       })
       .finally(() => setPickupResolving(false));
   }
@@ -2730,13 +2679,6 @@ export function ClientDashboard({
   }
 
   async function repairDraftRegions(
-    savedDraft: {
-      origin: string;
-      originLat: number | null;
-      originLng: number | null;
-      department: string;
-      province: string;
-    },
     savedDestination: AddressDraft,
     savedStops: AddressDraft[],
   ) {
@@ -2748,25 +2690,6 @@ export function ClientDashboard({
     }
     setError(null);
     try {
-      if (
-        originDraftNeedsRegion(savedDraft) &&
-        savedDraft.originLat !== null &&
-        savedDraft.originLng !== null
-      ) {
-        setOriginResolving(true);
-        const region = await reverseGeocodePoint(
-          savedDraft.originLat,
-          savedDraft.originLng,
-        );
-        if (!placeIsInsideOperation(region)) {
-          setError(OUTSIDE_OPERATION_MESSAGE);
-          return;
-        }
-        setDepartment(region.department);
-        setProvince(region.province ?? "");
-        setDistrict(region.district ?? "");
-        setOriginResolving(false);
-      }
       if (destinationDraftNeedsRegion(savedDestination)) {
         const nextDestination = await fillDraftRegion(savedDestination);
         if (nextDestination === null) {
@@ -3076,6 +2999,8 @@ export function ClientDashboard({
     setMenuSection("configuracion");
   }
 
+  const tabBarBottomClearance = clientTabBarClearance(insets.bottom);
+
   const tabBar = (
     <ClientTabBar
       active={clientTab}
@@ -3085,12 +3010,13 @@ export function ClientDashboard({
         ayuda: supportUnread,
         perfil: unreadNotifications,
       }}
+      bottomInset={insets.bottom}
     />
   );
 
   if (menuSection === "ayuda-hub") {
     return (
-      <View className="flex-1">
+      <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
         <ClientHelpHubScreen
           onOpenFaq={() => setMenuSection("preguntas")}
           onOpenSupport={() => setMenuSection("ayuda")}
@@ -3103,7 +3029,7 @@ export function ClientDashboard({
 
   if (menuSection === "preguntas") {
     return (
-      <View className="flex-1">
+      <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
         <ClientFaqScreen
           onBack={() => setMenuSection("ayuda-hub")}
           onOpenSupport={() => setMenuSection("ayuda")}
@@ -3115,7 +3041,7 @@ export function ClientDashboard({
 
   if (menuSection === "ayuda") {
     return (
-      <View className="flex-1">
+      <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
         <SupportChatScreen onBack={() => setMenuSection("ayuda-hub")} />
         {tabBar}
       </View>
@@ -3124,7 +3050,7 @@ export function ClientDashboard({
 
   if (menuSection === "seguridad") {
     return (
-      <View className="flex-1">
+      <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
         <ClientSecurityScreen
           onBack={() => setMenuSection("ayuda-hub")}
           {...(userCoords !== null
@@ -3138,7 +3064,7 @@ export function ClientDashboard({
 
   if (menuSection === "configuracion") {
     return (
-      <View className="flex-1">
+      <View className="flex-1" style={{ paddingBottom: tabBarBottomClearance }}>
         <ClientSettingsScreen
           onOpenNotifications={() => setMenuSection("notificaciones")}
         />
@@ -3169,7 +3095,7 @@ export function ClientDashboard({
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: 16,
-            paddingBottom: insets.bottom + 24,
+            paddingBottom: tabBarBottomClearance + 16,
           }}
           showsVerticalScrollIndicator={false}
         >
@@ -3325,7 +3251,7 @@ export function ClientDashboard({
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: 16,
-            paddingBottom: 16,
+            paddingBottom: tabBarBottomClearance + 16,
           }}
           showsVerticalScrollIndicator={false}
         >
@@ -3762,7 +3688,7 @@ export function ClientDashboard({
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
                   paddingHorizontal: 16,
-                  paddingBottom: insets.bottom + 24,
+                  paddingBottom: tabBarBottomClearance + 16,
                 }}
               >
                 <View className="mb-3">
@@ -3965,7 +3891,7 @@ export function ClientDashboard({
                 loadingIndicatorColor={HERCOM_COLORS.primary}
                 mapPadding={{
                   top: insets.top + 56,
-                  bottom: homePanelCollapsedHeight + 8,
+                  bottom: homePanelCollapsedHeight + tabBarBottomClearance * 0.35,
                   left: 16,
                   right: 16,
                 }}
@@ -4006,6 +3932,7 @@ export function ClientDashboard({
               <HomeRequestSheet
                   collapsedHeight={homePanelCollapsedHeight}
                   expandedTop={homePanelExpandedTop}
+                  userFirstName={me?.firstName}
                   originTitle={homeOriginTitle}
                   {...(origin.trim() !== ""
                     ? { originSubtitle: "Tu ubicación actual" }
@@ -4018,8 +3945,8 @@ export function ClientDashboard({
                   addressRegion={addressRegion}
                   {...(gpsBias !== undefined ? { gpsCenter: gpsBias } : {})}
                   error={error}
-                  bottomInset={8}
-                  onSearchPress={() => openAddressSearch("origin")}
+                  bottomInset={tabBarBottomClearance}
+                  onSearchPress={() => openAddressSearch("destination")}
                   onLocateHome={() => setPinField("home")}
                   onSetHome={(place) =>
                     persistSavedPlace(

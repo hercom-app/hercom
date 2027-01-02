@@ -6,9 +6,9 @@ import { HERCOM_COLORS, POPPINS } from "../../constants/theme";
 import type { AddressRegionFilter } from "../../lib/googlePlaces";
 import type { RecentDestination } from "../../lib/recentDestinations";
 import { HomeScrollSheet } from "./HomeScrollSheet";
+import { HomeGreeting } from "./HomeGreeting";
 import { HomeTripCard, type HomeShortcut } from "./HomeTripCard";
 import { HomeServicesRail } from "./HomeServicesRail";
-import { HomeSafetySection } from "./HomeSafetySection";
 import {
   HomePlaceEditor,
   HomePlacesModal,
@@ -23,6 +23,7 @@ const HORIZONTAL_PADDING = 16;
 const COMMERCIAL_BASE = HERCOM_WEB_BASE_URL;
 
 const FAVORITE_LABELS = ["Favorito 1", "Favorito 2"] as const;
+const WORK_LABEL = "Trabajo";
 
 export type HomeSavedPlace = RecentDestination & {
   id: Id<"savedPlaces">;
@@ -32,11 +33,12 @@ export type HomeSavedPlace = RecentDestination & {
 
 type FavoriteSlot = 0 | 1;
 
-type EditorTarget = { kind: "home" } | { kind: "favorite"; slot: FavoriteSlot };
+type EditorTarget = { kind: "home" } | { kind: "work" } | { kind: "favorite"; slot: FavoriteSlot };
 
 type HomeRequestSheetProps = {
   collapsedHeight: number;
   expandedTop: number;
+  userFirstName?: string | undefined;
   originTitle: string;
   originSubtitle?: string;
   onOriginPress: () => void;
@@ -60,6 +62,10 @@ type HomeRequestSheetProps = {
  * «Favorito 1» y «Favorito 2» se guardan con esa etiqueta; los favoritos antiguos
  * sin etiqueta ocupan los huecos libres en orden.
  */
+function workPlace(favorites: HomeSavedPlace[]): HomeSavedPlace | null {
+  return favorites.find((place) => place.label === WORK_LABEL) ?? null;
+}
+
 function favoriteSlots(
   favorites: HomeSavedPlace[],
 ): [HomeSavedPlace | null, HomeSavedPlace | null] {
@@ -79,6 +85,7 @@ function sameAddress(left: string, right: string): boolean {
 export function HomeRequestSheet({
   collapsedHeight,
   expandedTop,
+  userFirstName,
   originTitle,
   originSubtitle,
   onOriginPress,
@@ -100,6 +107,7 @@ export function HomeRequestSheet({
   const [editor, setEditor] = useState<EditorTarget | null>(null);
   const [placesOpen, setPlacesOpen] = useState(false);
   const slots = favoriteSlots(favorites);
+  const work = workPlace(favorites);
 
   const shortcuts: HomeShortcut[] = [
     {
@@ -110,18 +118,22 @@ export function HomeRequestSheet({
       onPress: () => (home === null ? setEditor({ kind: "home" }) : onSelectRecent(home)),
       onLongPress: () => setEditor({ kind: "home" }),
     },
-    ...([0, 1] as const).map((slot): HomeShortcut => {
-      const place = slots[slot];
-      return {
-        key: `favorite-${slot}`,
-        label: FAVORITE_LABELS[slot],
-        icon: "star",
-        saved: place !== null,
-        onPress: () =>
-          place === null ? setEditor({ kind: "favorite", slot }) : onSelectRecent(place),
-        onLongPress: () => setEditor({ kind: "favorite", slot }),
-      };
-    }),
+    {
+      key: "work",
+      label: WORK_LABEL,
+      icon: "work",
+      saved: work !== null,
+      onPress: () =>
+        work === null ? setEditor({ kind: "work" }) : onSelectRecent(work),
+      onLongPress: () => setEditor({ kind: "work" }),
+    },
+    {
+      key: "more",
+      label: "Otros",
+      icon: "more",
+      saved: false,
+      onPress: () => setPlacesOpen(true),
+    },
   ];
 
   const savedItems: HomePlaceListItem[] = [
@@ -154,6 +166,14 @@ export function HomeRequestSheet({
       await onSetHome(place);
       return;
     }
+    if (target.kind === "work") {
+      const current = workPlace(favorites);
+      await onSaveFavorite({ ...place, label: WORK_LABEL });
+      if (current !== null && !sameAddress(current.address, place.address)) {
+        await onRemovePlace(current.id);
+      }
+      return;
+    }
     const current = slots[target.slot];
     await onSaveFavorite({ ...place, label: FAVORITE_LABELS[target.slot] });
     if (current !== null && !sameAddress(current.address, place.address)) {
@@ -169,6 +189,7 @@ export function HomeRequestSheet({
         bottomInset={bottomInset}
       >
         <View style={{ paddingHorizontal: HORIZONTAL_PADDING, gap: 26 }}>
+          <HomeGreeting firstName={userFirstName} />
           <HomeTripCard
             originTitle={originTitle}
             {...(originSubtitle !== undefined ? { originSubtitle } : {})}
@@ -176,7 +197,6 @@ export function HomeRequestSheet({
             onDestinationPress={onSearchPress}
             shortcuts={shortcuts}
             shortcutsReady={placesReady}
-            onMorePress={() => setPlacesOpen(true)}
           />
 
           {error !== null && (
@@ -197,18 +217,19 @@ export function HomeRequestSheet({
             commercialBaseUrl={COMMERCIAL_BASE}
             horizontalPadding={HORIZONTAL_PADDING}
           />
-
-          <HomeSafetySection
-            commercialBaseUrl={COMMERCIAL_BASE}
-            horizontalPadding={HORIZONTAL_PADDING}
-          />
         </View>
       </HomeScrollSheet>
 
       <HomePlaceEditor
         visible={editor !== null}
         title={
-          editor === null || editor.kind === "home" ? "Casa" : FAVORITE_LABELS[editor.slot]
+          editor === null
+            ? "Lugar"
+            : editor.kind === "home"
+              ? "Casa"
+              : editor.kind === "work"
+                ? WORK_LABEL
+                : FAVORITE_LABELS[editor.slot]
         }
         region={addressRegion}
         {...(gpsCenter !== undefined ? { gpsCenter } : {})}

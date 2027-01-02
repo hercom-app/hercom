@@ -4,6 +4,7 @@ import type { AddressDraft } from "./addressDraft";
 const DRAFT_KEY = "hercomClientRequestDraft";
 
 export type ClientRequestDraft = {
+  /** @deprecated No se persiste: el punto de recojo sale siempre del GPS al abrir. */
   origin: string;
   originLat: number | null;
   originLng: number | null;
@@ -38,9 +39,18 @@ export function rememberClientRequestDraft(draft: ClientRequestDraft | null): vo
   memoryDraft = draft;
 }
 
+function stripEphemeralOrigin(draft: ClientRequestDraft): ClientRequestDraft {
+  return {
+    ...draft,
+    origin: "",
+    originLat: null,
+    originLng: null,
+    originPlaceId: null,
+  };
+}
+
 function hasContent(draft: ClientRequestDraft): boolean {
   return (
-    draft.origin.trim() !== "" ||
     draft.destination.address.trim() !== "" ||
     draft.notes.trim() !== "" ||
     draft.passengerName.trim() !== "" ||
@@ -57,7 +67,7 @@ export async function loadClientRequestDraft(): Promise<ClientRequestDraft | nul
     return null;
   }
   try {
-    const parsed = JSON.parse(raw) as ClientRequestDraft;
+    const parsed = stripEphemeralOrigin(JSON.parse(raw) as ClientRequestDraft);
     if (!hasContent(parsed)) {
       return null;
     }
@@ -69,12 +79,13 @@ export async function loadClientRequestDraft(): Promise<ClientRequestDraft | nul
 }
 
 export async function saveClientRequestDraft(draft: ClientRequestDraft): Promise<void> {
-  memoryDraft = draft;
-  if (!hasContent(draft)) {
+  const stored = stripEphemeralOrigin(draft);
+  memoryDraft = stored;
+  if (!hasContent(stored)) {
     await SecureStore.deleteItemAsync(DRAFT_KEY).catch(() => undefined);
     return;
   }
-  await SecureStore.setItemAsync(DRAFT_KEY, JSON.stringify(draft));
+  await SecureStore.setItemAsync(DRAFT_KEY, JSON.stringify(stored));
 }
 
 export async function clearClientRequestDraft(): Promise<void> {

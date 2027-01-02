@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Briefcase,
   ChevronRight,
   Clock,
   Ellipsis,
@@ -38,6 +39,10 @@ export function MapGlyph({ size = 22, color = BLUE_ROLES.action }: GlyphProps) {
 
 export function HomeGlyph({ size = 20, color = HERCOM_COLORS.text }: GlyphProps) {
   return <AppIcon icon={House} size={size} color={color} />;
+}
+
+export function WorkGlyph({ size = 20, color = HERCOM_COLORS.text }: GlyphProps) {
+  return <AppIcon icon={Briefcase} size={size} color={color} />;
 }
 
 /** Destinos recientes. */

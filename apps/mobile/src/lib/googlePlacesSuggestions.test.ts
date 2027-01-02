@@ -103,7 +103,14 @@ test("continuar pide departamento y provincia del origen y del destino", () => {
   assert.equal(client.includes("destinationDraftHasRegion(destination)"), true);
   assert.equal(client.includes("placeIsInsideOperation(destination)"), true);
   assert.equal(client.includes("province.trim() !== \"\""), true);
-  assert.equal(client.includes("originDraftNeedsRegion"), true);
+  assert.equal(client.includes("stripEphemeralOrigin"), false);
+  assert.equal(
+    readFileSync(
+      new URL("./clientRequestDraft.ts", import.meta.url),
+      "utf8",
+    ).includes("stripEphemeralOrigin"),
+    true,
+  );
   assert.equal(client.includes("draftRouteNeedsConfirm"), true);
   assert.equal(client.includes("repairDraftRegions"), true);
   assert.equal(client.includes("canContinue &&"), true);

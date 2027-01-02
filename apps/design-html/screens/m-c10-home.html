@@ -6,10 +6,25 @@
     <title>M-C10 Home · Hercom</title>
     <link rel="stylesheet" href="../css/phone.css" />
     <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: var(--phone-w);
+        height: var(--phone-h);
+        overflow: hidden;
+        background: var(--canvas);
+      }
+      .phone {
+        box-shadow: none;
+      }
       .home-sheet {
-        height: 422px;
-        padding: 0 16px 20px;
+        top: 108px;
+        height: auto;
         bottom: 72px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 0 16px 24px;
       }
       .trip-card {
         padding: 14px;
@@ -104,11 +119,18 @@
         gap: 8px;
         margin-top: 12px;
       }
+      .greeting {
+        margin: 0 0 18px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.44px;
+        line-height: 1.25;
+      }
       .chip {
         flex: 1;
         min-width: 0;
         height: 44px;
-        border-radius: 14px;
+        border-radius: 999px;
         border: 1px solid var(--border-strong);
         display: flex;
         align-items: center;
@@ -151,16 +173,147 @@
         width: 20px;
         height: 20px;
       }
+      h2.block {
+        margin: 26px 0 12px;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+      }
+      .rail-services {
+        display: flex;
+        gap: 12px;
+        overflow: hidden;
+        padding-top: 4px;
+        padding-bottom: 14px;
+      }
+      .svc {
+        width: 164px;
+        flex: none;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 6px 14px rgba(11, 11, 12, 0.06);
+      }
+      .svc img {
+        width: 100%;
+        height: 123px;
+        object-fit: cover;
+        display: block;
+      }
+      .svc footer {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .svc .mini {
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+        flex: none;
+      }
+      .svc .mini svg {
+        width: 16px;
+        height: 16px;
+        stroke: #fff;
+        fill: none;
+        stroke-width: 2;
+      }
+      .safety {
+        margin: 0 -16px 0;
+        padding: 20px 16px 8px;
+        background: var(--canvas);
+        border-top: 1px solid var(--border);
+      }
+      .safety h2 {
+        margin: 0 0 14px;
+        font-size: 24px;
+        letter-spacing: -0.5px;
+        font-weight: 700;
+      }
+      .bento {
+        border-radius: 24px;
+        overflow: hidden;
+        color: #fff;
+        padding: 18px;
+        margin-bottom: 14px;
+      }
+      .bento.red {
+        background: linear-gradient(135deg, #b91c1c, #5c1111 55%, #1a0909);
+      }
+      .bento.blue {
+        background: linear-gradient(160deg, #070b14, #111e42 45%, #1d4ed8);
+      }
+      .giant {
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .bento h3 {
+        margin: 8px 0 4px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .bento p {
+        margin: 0 0 14px;
+        opacity: 0.86;
+        font-size: 14px;
+        line-height: 1.35;
+      }
+      .glass {
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .metrics {
+        display: flex;
+        gap: 14px;
+        margin: 14px 0;
+      }
+      .metrics small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        opacity: 0.8;
+      }
+      .metrics strong {
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .cell {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
     </style>
   </head>
   <body>
-    <div class="stage">
-      <div class="stage-meta">
-        <a href="../index.html">← Galería</a>
-        <span>M-C10 · Home cliente</span>
-        <a href="#solo">Solo teléfono</a>
-      </div>
-      <div class="phone has-tabs">
+    <div class="phone has-tabs">
         <div class="status"><span>9:41</span><span>LTE</span></div>
         <div class="map">
           <div class="map-road h" style="top: 28%"></div>
@@ -178,6 +331,7 @@
         </div>
         <div class="sheet home-sheet">
           <div class="handle"></div>
+          <h1 class="greeting">Buenas noches, James</h1>
           <div class="card trip-card">
             <div class="origin-row">
               <div class="rail">
@@ -194,8 +348,7 @@
                 <div class="dest-dot"></div>
               </div>
               <div class="dest-box">
-                <svg class="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                <span>¿Dónde te llevará tu chofer para remplazo?</span>
+                <span>¿Dónde te llevamos?</span>
                 <div class="go">
                   <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </div>
@@ -207,27 +360,54 @@
                 Casa
               </div>
               <div class="chip">
-                <svg viewBox="0 0 24 24"><path d="M12 3.5 14.7 9l6 .5-4.6 4 1.4 5.8L12 16.8 6.5 19.3 7.9 13.5 3.3 9.5l6-.5z"/></svg>
-                Favorito 1
+                <svg viewBox="0 0 24 24"><path d="M20 7h-3V4h-2v3H7V6H5v1H2v2h3v10h14V9h3V7z"/></svg>
+                Trabajo
               </div>
-              <div class="chip">
-                <svg viewBox="0 0 24 24"><path d="M12 3.5 14.7 9l6 .5-4.6 4 1.4 5.8L12 16.8 6.5 19.3 7.9 13.5 3.3 9.5l6-.5z"/></svg>
-                Favorito 2
-              </div>
-              <div class="chip more">
-                <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+              <div class="chip more" style="flex: none; width: 102px">
+                Otros
               </div>
             </div>
           </div>
+
+          <h2 class="block">Nuestros servicios</h2>
+          <div class="rail-services" aria-label="Nuestros servicios">
+            <article class="svc">
+              <img src="../assets/services/chofer-premium.jpg" alt="" />
+              <footer>
+                Chofer Premium
+                <span class="mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </footer>
+            </article>
+            <article class="svc">
+              <img src="../assets/services/chofer-corporativo.jpg" alt="" />
+              <footer>
+                Chofer Corporativo
+                <span class="mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </footer>
+            </article>
+            <article class="svc">
+              <img src="../assets/services/chofer-seguro.jpg" alt="" />
+              <footer>
+                Chofer Seguro
+                <span class="mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </footer>
+            </article>
+            <article class="svc">
+              <img src="../assets/services/chofer-flota.jpg" alt="" />
+              <footer>
+                Chofer de Flota
+                <span class="mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </footer>
+            </article>
+          </div>
+
         </div>
-        <nav class="client-tabs" aria-label="Menú cliente">
-          <div class="on"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Pedir</div>
-          <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Servicios</div>
-          <div><svg viewBox="0 0 24 24"><path d="M5 6h14v9H8l-3 3z"/></svg>Ayuda</div>
+        <nav class="client-tabs" aria-label="Menú cliente" style="left:16px;right:16px;width:auto;border-radius:24px;height:68px;bottom:12px;box-shadow:0 4px 6px rgba(11,11,12,0.18)">
+          <div class="on"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20H4z"/></svg>Inicio</div>
+          <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14 10l-2 2-1.5-1.5"/></svg>Explorar</div>
+          <div><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Reservas</div>
           <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg>Perfil</div>
         </nav>
-      </div>
     </div>
-    <script src="../js/solo.js"></script>
   </body>
 </html>

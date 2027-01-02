@@ -4,6 +4,7 @@ import {
   ELEVATION,
   HERCOM_COLORS,
   ICON,
+  MOBILITY,
   POPPINS,
   RADIUS,
 } from "../../constants/theme";
@@ -12,17 +13,15 @@ import {
   ChevronRightGlyph,
   DotsGlyph,
   HomeGlyph,
-  SearchGlyph,
-  StarGlyph,
+  WorkGlyph,
 } from "./RouteIcons";
 
-export const HOME_DESTINATION_PROMPT = "¿Dónde te llevará tu chofer para remplazo?";
+export const HOME_DESTINATION_PROMPT = "¿Dónde te llevamos?";
 
 export type HomeShortcut = {
   key: string;
   label: string;
-  icon: "home" | "star";
-  /** El lugar ya está guardado: el toque lo usa como destino. */
+  icon: "home" | "work" | "more";
   saved: boolean;
   onPress: () => void;
   onLongPress?: () => void;
@@ -35,24 +34,79 @@ type HomeTripCardProps = {
   onDestinationPress: () => void;
   shortcuts: HomeShortcut[];
   shortcutsReady: boolean;
-  onMorePress: () => void;
 };
 
 const SHORTCUT_HEIGHT = 44;
 const RAIL_WIDTH = 24;
 
-const SHORTCUT_BOX = {
-  height: SHORTCUT_HEIGHT,
-  flexDirection: "row" as const,
-  alignItems: "center" as const,
-  justifyContent: "center" as const,
-  gap: 5,
-  paddingHorizontal: 8,
-  borderRadius: RADIUS.tile,
-  borderWidth: 1,
-  borderColor: HERCOM_COLORS.borderStrong,
-  backgroundColor: HERCOM_COLORS.white,
-};
+function ShortcutButton({
+  shortcut,
+  flex,
+}: {
+  shortcut: HomeShortcut;
+  flex?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
+      onPress={shortcut.onPress}
+      onLongPress={shortcut.onLongPress}
+      accessibilityRole="button"
+      accessibilityLabel={shortcut.label}
+      accessibilityHint={
+        shortcut.icon === "more"
+          ? "Ver todos tus lugares y destinos recientes"
+          : shortcut.saved
+            ? "Usar como destino. Mantén presionado para cambiarlo"
+            : "Guardar esta dirección"
+      }
+      style={flex ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }}
+    >
+      <View
+        style={{
+          height: SHORTCUT_HEIGHT,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 8,
+          paddingLeft: 6,
+          paddingRight: 16,
+          borderRadius: MOBILITY.radius.pill,
+          borderWidth: 1,
+          borderColor: HERCOM_COLORS.border,
+          backgroundColor: HERCOM_COLORS.white,
+        }}
+      >
+        <View
+          style={{
+            width: 32,
+            height: 32,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {shortcut.icon === "home" ? (
+            <HomeGlyph size={ICON.size.sm} color={HERCOM_COLORS.text} />
+          ) : shortcut.icon === "work" ? (
+            <WorkGlyph size={ICON.size.sm} color={HERCOM_COLORS.text} />
+          ) : (
+            <DotsGlyph size={ICON.size.md} color={HERCOM_COLORS.text} />
+          )}
+        </View>
+        <Text
+          numberOfLines={1}
+          style={{
+            fontFamily: POPPINS.semibold,
+            fontSize: 13.5,
+            color: HERCOM_COLORS.text,
+          }}
+        >
+          {shortcut.label}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
 
 function OriginDot() {
   return (
@@ -91,53 +145,16 @@ function DestinationDot() {
   );
 }
 
-function ShortcutButton({ shortcut }: { shortcut: HomeShortcut }) {
-  return (
-    <TouchableOpacity
-      activeOpacity={0.75}
-      onPress={shortcut.onPress}
-      onLongPress={shortcut.onLongPress}
-      accessibilityRole="button"
-      accessibilityLabel={shortcut.label}
-      accessibilityHint={
-        shortcut.saved
-          ? "Usar como destino. Mantén presionado para cambiarlo"
-          : "Guardar esta dirección"
-      }
-      style={{ flex: 1, minWidth: 0 }}
-    >
-      <View style={SHORTCUT_BOX}>
-        {shortcut.icon === "home" ? (
-          <HomeGlyph size={ICON.size.sm} color={BLUE_ROLES.action} />
-        ) : (
-          <StarGlyph size={ICON.size.sm} color={BLUE_ROLES.action} filled={shortcut.saved} />
-        )}
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.82}
-          style={{
-            flexShrink: 1,
-            fontFamily: POPPINS.semibold,
-            fontSize: 13,
-            color: HERCOM_COLORS.text,
-          }}
-        >
-          {shortcut.label}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
-}
-
 export function HomeTripCard({
   originTitle,
   onOriginPress,
   onDestinationPress,
   shortcuts,
   shortcutsReady,
-  onMorePress,
 }: HomeTripCardProps) {
+  const tripShortcuts = shortcuts.filter((item) => item.icon !== "more");
+  const moreShortcut = shortcuts.find((item) => item.icon === "more");
+
   return (
     <View
       style={{
@@ -149,7 +166,6 @@ export function HomeTripCard({
         ...ELEVATION.card,
       }}
     >
-      {/* Fila de origen con bolita azul a la izquierda y conector vertical */}
       <View style={{ flexDirection: "row" }}>
         <View
           style={{
@@ -213,7 +229,6 @@ export function HomeTripCard({
         </TouchableOpacity>
       </View>
 
-      {/* Fila de destino con bolita gris a la izquierda y cuadro gris con lupa + botón azul */}
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View
           style={{
@@ -245,24 +260,23 @@ export function HomeTripCard({
         >
           <View
             style={{
-              minHeight: 56,
+              minHeight: 54,
               flexDirection: "row",
               alignItems: "center",
               gap: 10,
               paddingLeft: 14,
               paddingRight: 7,
               paddingVertical: 7,
-              borderRadius: 16,
+              borderRadius: 14,
               backgroundColor: HERCOM_COLORS.surfaceMuted,
             }}
           >
-            <SearchGlyph size={ICON.size.md} color={HERCOM_COLORS.textMuted} />
             <Text
               numberOfLines={2}
               style={{
                 flex: 1,
                 fontFamily: POPPINS.medium,
-                fontSize: 14,
+                fontSize: 16,
                 lineHeight: 19,
                 color: HERCOM_COLORS.textMuted,
               }}
@@ -287,21 +301,12 @@ export function HomeTripCard({
 
       {shortcutsReady && (
         <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
-          {shortcuts.map((shortcut) => (
-            <ShortcutButton key={shortcut.key} shortcut={shortcut} />
+          {tripShortcuts.map((shortcut) => (
+            <ShortcutButton key={shortcut.key} shortcut={shortcut} flex />
           ))}
-          <TouchableOpacity
-            activeOpacity={0.75}
-            onPress={onMorePress}
-            accessibilityRole="button"
-            accessibilityLabel="Más"
-            accessibilityHint="Ver todos tus lugares y destinos recientes"
-            style={{ width: 48 }}
-          >
-            <View style={SHORTCUT_BOX}>
-              <DotsGlyph size={ICON.size.md} color={HERCOM_COLORS.text} />
-            </View>
-          </TouchableOpacity>
+          {moreShortcut !== undefined && (
+            <ShortcutButton shortcut={moreShortcut} />
+          )}
         </View>
       )}
     </View>

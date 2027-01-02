@@ -17,10 +17,11 @@ const TABS: {
   { key: "perfil", label: "Perfil", icon: UserRound },
 ];
 
-const TAB_INACTIVE = "#4A4A4A";
+const TAB_INACTIVE = "#4B5874";
 const TAB_ACTIVE_ICON_BG = "#EFF6FF";
 const TAB_ROW_HEIGHT = 54;
-const TAB_BAR_TOP_PAD = 4;
+/** Alto del chrome de la barra en Figma (sin safe area). */
+const TAB_BAR_CHROME_HEIGHT = 60;
 const TAB_ICON_SIZE = 30;
 const TAB_ACTIVE_CAPSULE = { width: 52, height: 34, borderRadius: 16 };
 
@@ -31,7 +32,7 @@ function tabBarSafePadding(bottomInset: number): number {
 
 /** Altura total que ocupa la barra desde el borde inferior de la pantalla. */
 export function clientTabBarOccupiedHeight(bottomInset: number): number {
-  return TAB_BAR_TOP_PAD + TAB_ROW_HEIGHT + tabBarSafePadding(bottomInset);
+  return TAB_BAR_CHROME_HEIGHT + tabBarSafePadding(bottomInset);
 }
 
 /** Espacio para que el contenido no quede bajo la barra. */
@@ -72,7 +73,7 @@ export function ClientTabBar({
         backgroundColor: HERCOM_COLORS.white,
         borderTopWidth: 1,
         borderTopColor: HERCOM_COLORS.border,
-        paddingTop: TAB_BAR_TOP_PAD,
+        minHeight: TAB_BAR_CHROME_HEIGHT,
         paddingBottom: safePad,
       }}
     >
@@ -80,13 +81,15 @@ export function ClientTabBar({
         style={{
           flexDirection: "row",
           alignItems: "center",
-          minHeight: TAB_ROW_HEIGHT,
+          height: TAB_ROW_HEIGHT,
+          marginTop: 3,
         }}
       >
         {TABS.map((tab) => {
           const selected = tab.key === active;
           const badge = badges[tab.key] ?? 0;
           const iconColor = selected ? HERCOM_COLORS.primary : TAB_INACTIVE;
+          const labelColor = selected ? HERCOM_COLORS.text : TAB_INACTIVE;
           return (
             <TouchableOpacity
               key={tab.key}
@@ -123,6 +126,7 @@ export function ClientTabBar({
                       backgroundColor: TAB_ACTIVE_ICON_BG,
                       borderWidth: 2,
                       borderColor: TAB_ACTIVE_ICON_BG,
+                      top: 0.5,
                     }}
                   />
                 )}
@@ -162,7 +166,7 @@ export function ClientTabBar({
                   fontFamily: selected ? POPPINS.extrabold : POPPINS.medium,
                   fontSize: selected ? 12.5 : 11.5,
                   lineHeight: 15,
-                  color: TAB_INACTIVE,
+                  color: labelColor,
                 }}
               >
                 {tab.label}

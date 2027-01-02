@@ -7,20 +7,24 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  BLUE_ROLES,
-  ELEVATION,
-  HERCOM_COLORS,
-  ICON,
-  POPPINS,
-  RADIUS,
-} from "../../constants/theme";
+import { ELEVATION, HERCOM_COLORS, POPPINS, RADIUS } from "../../constants/theme";
 import { SERVICE_PHOTOS } from "../../constants/homeAssets";
-import { ArrowRightGlyph } from "./RouteIcons";
+import { ChevronRightGlyph } from "./RouteIcons";
 
-const SERVICE_CARD_WIDTH = 164;
-/** 4:3 como el bloque comercial de hercom.pe; evita recortar chofer o cliente. */
-const SERVICE_PHOTO_HEIGHT = 123;
+const SERVICE_CARD_WIDTH = 171;
+/** Alto foto en Figma ServiceCard_premium. */
+const SERVICE_PHOTO_HEIGHT = 135;
+
+function serviceTitleLines(title: string): { line1: string; line2: string } {
+  if (title.startsWith("Chofer ")) {
+    return { line1: "Chofer", line2: title.slice("Chofer ".length) };
+  }
+  const space = title.indexOf(" ");
+  if (space > 0) {
+    return { line1: title.slice(0, space), line2: title.slice(space + 1) };
+  }
+  return { line1: title, line2: "" };
+}
 
 type HomeService = {
   key: string;
@@ -103,34 +107,40 @@ function ServiceCard({
             minHeight: 58,
             flexDirection: "row",
             alignItems: "center",
-            gap: 8,
+            justifyContent: "space-between",
             paddingHorizontal: 12,
-            paddingVertical: 10,
+            paddingVertical: 11,
           }}
         >
-          <Text
-            numberOfLines={2}
-            style={{
-              flex: 1,
-              fontFamily: POPPINS.semibold,
-              fontSize: 14,
-              lineHeight: 18,
-              color: HERCOM_COLORS.text,
-            }}
-          >
-            {service.title}
-          </Text>
+          <View style={{ flexShrink: 1, paddingRight: 8 }}>
+            {(() => {
+              const { line1, line2 } = serviceTitleLines(service.title);
+              const titleStyle = {
+                fontFamily: POPPINS.semibold,
+                fontSize: 14,
+                lineHeight: 18,
+                color: HERCOM_COLORS.text,
+              } as const;
+              return line2 !== "" ? (
+                <>
+                  <Text style={titleStyle}>{line1}</Text>
+                  <Text style={titleStyle}>{line2}</Text>
+                </>
+              ) : (
+                <Text style={titleStyle}>{line1}</Text>
+              );
+            })()}
+          </View>
           <View
             style={{
               width: 32,
               height: 32,
               borderRadius: 16,
-              backgroundColor: BLUE_ROLES.action,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ArrowRightGlyph size={ICON.size.sm} color={BLUE_ROLES.onAction} />
+            <ChevronRightGlyph size={16} color={HERCOM_COLORS.iconMuted} />
           </View>
         </View>
       </View>

@@ -86,7 +86,7 @@ export function HomeScrollSheet({
         style={{ flex: 1 }}
         contentContainerStyle={{
           minHeight: fullHeight + travel,
-          paddingBottom: travel + bottomInset + 32,
+          paddingBottom: travel + bottomInset + 12,
         }}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
@@ -102,7 +102,7 @@ export function HomeScrollSheet({
         overScrollMode="never"
       >
         <Animated.View style={{ transform: [{ translateY: contentTranslate }] }}>
-          <View style={{ alignItems: "center", paddingTop: 10, paddingBottom: 12 }}>
+          <View style={{ alignItems: "center", paddingTop: 8, paddingBottom: 4 }}>
             <View
               style={{
                 width: 40,

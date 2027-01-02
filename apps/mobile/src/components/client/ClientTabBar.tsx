@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { Platform, Text, TouchableOpacity, View } from "react-native";
 import { Calendar, Compass, House, UserRound } from "lucide-react-native";
 import { AppIcon } from "../icons/AppIcon";
 import { ELEVATION, HERCOM_COLORS, POPPINS } from "../../constants/theme";
@@ -27,6 +27,12 @@ type ClientTabBarProps = {
   bottomInset: number;
 };
 
+/** Espacio sobre la barra de navegación del sistema (gestos / 3 botones en Android). */
+export function clientTabBarBottomOffset(bottomInset: number): number {
+  const systemNav = Platform.OS === "android" ? 28 : 16;
+  return Math.max(bottomInset, 12) + systemNav;
+}
+
 /** Menú inferior del cliente — pastilla flotante estilo Figma dashboard-cliente. */
 export function ClientTabBar({
   active,
@@ -41,7 +47,7 @@ export function ClientTabBar({
         position: "absolute",
         left: 16,
         right: 16,
-        bottom: Math.max(bottomInset, 12),
+        bottom: clientTabBarBottomOffset(bottomInset),
         zIndex: 20,
       }}
     >
@@ -143,5 +149,5 @@ export function ClientTabBar({
 
 /** Espacio para que el contenido no quede bajo la pastilla. */
 export function clientTabBarClearance(bottomInset: number): number {
-  return 68 + 16 + Math.max(bottomInset, 12);
+  return 68 + 16 + clientTabBarBottomOffset(bottomInset);
 }

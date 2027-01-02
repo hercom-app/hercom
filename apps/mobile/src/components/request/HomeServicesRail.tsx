@@ -164,7 +164,7 @@ export function HomeServicesRail({
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToInterval={SERVICE_CARD_WIDTH + 12}
-        style={{ marginHorizontal: -horizontalPadding, marginBottom: -8 }}
+        style={{ marginHorizontal: -horizontalPadding }}
         contentContainerStyle={{
           gap: 12,
           paddingHorizontal: horizontalPadding,

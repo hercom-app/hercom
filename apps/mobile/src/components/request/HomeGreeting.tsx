@@ -8,7 +8,7 @@ type HomeGreetingProps = {
 
 export function HomeGreeting({ firstName }: HomeGreetingProps) {
   return (
-    <View style={{ marginBottom: 18 }}>
+    <View>
       <Text
         style={{
           fontFamily: POPPINS.extrabold,

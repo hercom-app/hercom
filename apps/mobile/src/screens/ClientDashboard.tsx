@@ -2213,7 +2213,7 @@ export function ClientDashboard({
   );
   /** Panel inicial: deja ver medio mapa y sube al hacer scroll. */
   const homePanelCollapsedHeight = Math.round(
-    Math.min(480, Math.max(380, screenHeight * 0.5)),
+    Math.min(430, Math.max(330, screenHeight * 0.42)),
   );
   const homePanelExpandedTop = insets.top + 64;
   const activeClientServices = (services ?? []).filter((service) =>

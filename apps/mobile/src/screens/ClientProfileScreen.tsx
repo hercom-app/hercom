@@ -1,11 +1,11 @@
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, ScrollView, Text, View } from "react-native";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
 import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import {
   AccountNavRow,
+  AccountOutlinedDangerButton,
   AccountProfileHero,
   AccountScrollBody,
   AccountSectionCard,
@@ -16,7 +16,7 @@ import { LegalDocumentModal } from "../components/LegalDocumentModal";
 import { PRIVACY_DOCUMENT, TERMS_DOCUMENT } from "@proyecto/legal";
 import { appVersionLabel } from "../constants/appVersion";
 import { PASSENGER_INICIO_FIGMA } from "../constants/passengerAuthFigma";
-import { HERCOM_COLORS, MOBILITY, POPPINS } from "../constants/theme";
+import { MOBILITY, POPPINS } from "../constants/theme";
 import { useState } from "react";
 
 type ClientProfileScreenProps = {
@@ -182,37 +182,10 @@ export function ClientProfileScreen({
           </AccountSectionCard>
 
           <View style={{ marginTop: 20 }}>
-            <Pressable
+            <AccountOutlinedDangerButton
+              label="Cerrar sesión"
               onPress={() => void signOut()}
-              accessibilityRole="button"
-              accessibilityLabel="Cerrar sesión"
-              style={({ pressed }) => [
-                {
-                  minHeight: 50,
-                  borderRadius: 16,
-                  borderWidth: 1,
-                  borderColor: MOBILITY.border,
-                  backgroundColor: MOBILITY.surface,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  paddingHorizontal: 18,
-                },
-                pressed ? { opacity: 0.92 } : null,
-              ]}
-            >
-              <Ionicons name="log-out-outline" size={18} color={MOBILITY.danger} />
-              <Text
-                style={{
-                  fontFamily: POPPINS.bold,
-                  fontSize: 15,
-                  color: HERCOM_COLORS.danger,
-                }}
-              >
-                Cerrar sesión
-              </Text>
-            </Pressable>
+            />
           </View>
 
           <Text
@@ -224,7 +197,7 @@ export function ClientProfileScreen({
               color: MOBILITY.muted,
             }}
           >
-            Versión {appVersionLabel()}
+            {appVersionLabel()}
           </Text>
         </AccountScrollBody>
       </ScrollView>

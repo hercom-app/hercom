@@ -138,6 +138,32 @@ export function AccountDocumentThumb({
   );
 }
 
+/** Botón bordeado rojo — Figma perfil (Cerrar sesión / Eliminar cuenta). */
+export function AccountOutlinedDangerButton({
+  label,
+  icon = "log-out-outline",
+  onPress,
+}: {
+  label: string;
+  icon?: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.outlinedDangerButton,
+        pressed ? styles.outlinedDangerButtonPressed : null,
+      ]}
+    >
+      <Ionicons name={icon} size={18} color={MOBILITY.danger} />
+      <Text style={styles.outlinedDangerButtonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function AccountSignOutButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
@@ -1063,6 +1089,28 @@ const styles = StyleSheet.create({
   },
   signOutText: {
     fontFamily: POPPINS.semibold,
+    fontSize: 15,
+    color: MOBILITY.danger,
+  },
+  outlinedDangerButton: {
+    alignSelf: "stretch",
+    width: "100%",
+    minHeight: 50,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: MOBILITY.border,
+    backgroundColor: MOBILITY.surface,
+  },
+  outlinedDangerButtonPressed: {
+    opacity: 0.92,
+  },
+  outlinedDangerButtonText: {
+    fontFamily: POPPINS.bold,
     fontSize: 15,
     color: MOBILITY.danger,
   },

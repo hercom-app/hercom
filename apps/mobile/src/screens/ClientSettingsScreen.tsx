@@ -17,6 +17,7 @@ import { api } from "@proyecto/backend";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DriverModeButton } from "../components/DriverModeButton";
 import {
+  AccountOutlinedDangerButton,
   AccountScreenHeader,
   AccountScrollBody,
   formatClientDisplayName,
@@ -295,22 +296,13 @@ export function ClientSettingsScreen({ onBack }: ClientSettingsScreenProps) {
             <View style={styles.driverSlot}>
               <DriverModeButton appearance="account" />
             </View>
-            <Pressable
-              onPress={() => setDeletingAccount(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Eliminar cuenta"
-              style={{ marginTop: 18, alignItems: "center", paddingVertical: 12 }}
-            >
-              <Text
-                style={{
-                  fontFamily: POPPINS.semibold,
-                  fontSize: 15,
-                  color: "#DC2626",
-                }}
-              >
-                Eliminar cuenta
-              </Text>
-            </Pressable>
+            <View style={{ marginTop: 18 }}>
+              <AccountOutlinedDangerButton
+                label="Eliminar cuenta"
+                icon="trash-outline"
+                onPress={() => setDeletingAccount(true)}
+              />
+            </View>
 
             </AccountScrollBody>
           </ScrollView>
